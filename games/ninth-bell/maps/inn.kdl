@@ -1,0 +1,51 @@
+map "inn" name="The Last Lantern" music="town" indoor=#true {
+    key "#" "inner-wall"
+    key "p" "planks"
+    key "n" "counter"
+    key "t" "table"
+    spot "1" "door" on="planks"
+    spot "d" "out" on="planks"
+    spot "h" "hearth" on="planks"
+    spot "m" "maud" on="planks"
+    spot "b" "beds" on="planks"
+    spot "k" "books" on="planks"
+    spot "o" "barrels" on="planks"
+    spot "w" "windows" on="planks"
+    spot "s" "bedside" on="planks"
+    spot "c" "chest" on="planks"
+    spot "l" "candles" on="planks"
+    row "###############"
+    row "#ophpwpwp#pkbc#"
+    row "#oppppppp#pppp#"
+    row "#pppppmppppspp#"
+    row "#ppppnnnn#pppp#"
+    row "#ppppppppppppp#"
+    row "#pptpppppppppp#"
+    row "#ppppppppptppp#"
+    row "#lpppppppppppo#"
+    row "#ppppp1ppppppp#"
+    row "       d       "
+
+    thing "out" step=#true to="merrow" spot="inn-steps"
+    thing "maud" look="maud" talk="maud"
+    thing "hearth" prop="hearth" { do "narrate" "A driftwood fire. It burns green at the edges, from the salt." }
+    thing "beds" prop="bed" {
+        do "narrate" "Clean sheets, and a window that has been nailed shut."
+        do "fade" n=1
+        do "camp"
+        do "wait" n=0.6
+        do "fade" n=0
+        do "narrate" "You sleep. You are nearly sure you sleep. Everyone is well again."
+    }
+    thing "books" prop="bookcase" {
+        do "narrate" "Tide tables, forty years of them. One summer has been cut out with a knife."
+        do "learn" "storm"
+    }
+    thing "barrels" prop="barrel"
+    thing "candles" prop="candles"
+    thing "windows" prop="window"
+    thing "chest" prop="chest" after="chest-open" once=#true {
+        do "narrate" "A traveller's trunk, never claimed. Maud's note on it says: *take what helps.*"
+        do "give" "broth" n=2
+    }
+}

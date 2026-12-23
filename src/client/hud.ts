@@ -1,0 +1,591 @@
+// The interface: talk, the party's book, battle commands, news and endings, as HTML over the picture. It reads the
+// world and sends commands. What it remembers itself (an open page, a chosen tile) is never game state.
+
+import { type World } from 'display-engine/core';
+import { type Content } from 'display-engine/content';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, MapKind, QuestKind, STATS, StatusKind, WordKind } from '../sim/kinds.ts';
+import { type Point } from '../sim/map.ts';
+import { Act, Ask, Choose, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, modeOf, Script, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
+import { abilitiesOf, asking, canWear, choicesNow, holds, statsOf } from '../sim/story.ts';
+import { facingThing, walking } from '../sim/field.ts';
+import { currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
+import { gridOf } from '../sim/map.ts';
+import { type Mark, type Stage } from './stage.ts';
+import { type Art } from './art.ts';
+import { escape, letters, rich } from './text.ts';
+
+export interface HudHost {
+  root: HTMLElement;
+  world(): World;
+  content(): Content;
+  send: import('display-engine/core').Sim['send'];
+  art(): Art;
+  stage: Stage;
+  text(id: string, extra?: Record<string, string | number>): string;
+  setting(id: string): number;
+  cue(id: string): void;
+  /** Back to the title, and to the last save. */
+  leave(): void;
+  reload(): void;
+  canReload(): boolean;
+}
+
+type FightMode = 'menu' | 'move' | 'aim' | 'item' | 'throw' | 'speak' | 'face';
+type Tab = 'party' | 'bag' | 'journal' | 'words';
+export interface Keys { x: number; y: number; accept: boolean; cancel: boolean; book: boolean; pointer: Point | null }
+
+const el = (cls: string, html = '', tag = 'div'): HTMLElement => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+
+export class Hud {
+  readonly #h: HudHost;
+  readonly #root: HTMLElement;
+  readonly #line = el('line box');
+  readonly #talk = el('talk');
+  readonly #toasts = el('toasts');
+  readonly #hint = el('hint');
+  readonly #corner = el('corner');
+  readonly #places = el('places');
+  readonly #pops = el('pops');
+  readonly #fight = el('fight');
+  readonly #over = el('overlay');
+  readonly #keys = new Map<HTMLElement, string>();
+  #serial = -1;
+  #letters: HTMLElement[] = [];
+  #shown = 0;
+  #news = 0;
+  #seen = 0;
+  #tick = 0;
+  #map = '';
+  // Battle choices.
+  #mode: FightMode = 'menu';
+  #turn = '';
+  #ability = '';
+  #item = '';
+  #cursor: Point = { x: 0, y: 0 };
+  #hover: Point | undefined;
+  #tiles: Point[] = [];
+  // The book.
+  book: Tab | undefined;
+  #pick = '';
+  #page = 0;
+
+  constructor(host: HudHost) {
+    this.#h = host;
+    this.#root = el('rpg');
+    this.#root.append(this.#corner, this.#places, this.#hint, this.#pops, this.#fight, this.#talk, this.#line, this.#toasts, this.#over);
+    host.root.append(this.#root);
+    this.#line.addEventListener('click', () => this.#advance());
+    // Typing a word must not walk the party about.
+    for (const type of ['keydown', 'keyup'] as const) this.#root.addEventListener(type, (e) => {
+      if (!(e.target instanceof HTMLInputElement)) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab') e.preventDefault(); return; }
+      e.stopPropagation();
+      if (type !== 'keydown') return;
+      if (e.key === 'Enter') { const word = e.target.value; e.target.value = ''; e.target.blur(); if (word.trim() !== '') this.#h.send(Ask, { word }); }
+      if (e.key === 'Escape' || e.key === 'ArrowUp' || e.key === 'Tab') { e.preventDefault(); e.target.blur(); this.#focusFirst(); }
+    });
+  }
+
+  /** True while the book or an ending is over the game, so nobody walks about behind it. */
+  get covering(): boolean { return this.book !== undefined; }
+  get fightMode(): string { return this.#mode; }
+
+  dress(): void {
+    const s = this.#h.art().palette.style, hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
+    const vars = { '--panel': hex(s.panel), '--edge': hex(s.panelEdge), '--line': hex(s.outline), '--text': hex(s.text), '--muted': hex(s.muted), '--accent': hex(s.accent), '--font': `"${s.font}"`, '--title': `"${s.titleFont}"`, '--fs': String(s.fontScale) };
+    for (const [k, v] of Object.entries(vars)) this.#root.style.setProperty(k, v);
+    const ui = this.#h.root.querySelector<HTMLElement>('.de-ui') ?? this.#h.root;
+    for (const [k, v] of Object.entries({ ...vars, '--ui-panel': vars['--panel'], '--ui-background': hex(s.outline), '--ui-text': vars['--text'], '--ui-muted': vars['--muted'], '--ui-accent': vars['--accent'], '--ui-accent-text': hex(s.outline), '--ui-focus': vars['--accent'], '--ui-font': `${vars['--font']}, monospace` })) ui.style.setProperty(k, v);
+    this.#keys.clear(); this.#serial = -1;
+  }
+
+  /** Forgets what it has shown, after a load or a new game. */
+  reset(): void {
+    const w = this.#h.world();
+    this.#news = this.#seen = this.#tick = w.tick; this.#serial = -1; this.#map = ''; this.book = undefined; this.#mode = 'menu'; this.#turn = ''; this.#page = 0;
+    this.#toasts.replaceChildren(); this.#pops.replaceChildren(); this.#places.replaceChildren(); this.#keys.clear();
+  }
+  show(on: boolean): void { this.#root.hidden = !on; }
+
+  /** Replaces an element's content only when what it says has changed, so focus and scrolling stay. */
+  #fill(e: HTMLElement, key: string, make: () => (HTMLElement | string)[] | undefined): boolean {
+    if (this.#keys.get(e) === key) return false;
+    this.#keys.set(e, key);
+    const parts = make();
+    e.hidden = parts === undefined;
+    e.replaceChildren(...(parts ?? []));
+    return true;
+  }
+  #button(label: string, act: () => void, options: { cls?: string; off?: string; key?: string } = {}): HTMLButtonElement {
+    const b = document.createElement('button');
+    b.innerHTML = label;
+    b.className = options.cls ?? '';
+    b.type = 'button';
+    if (options.key !== undefined) b.dataset['key'] = options.key;
+    if (options.off !== undefined && options.off !== '') { b.setAttribute('aria-disabled', 'true'); b.title = options.off; }
+    b.addEventListener('mouseenter', () => { if (document.activeElement?.tagName !== 'INPUT') b.focus({ preventScroll: true }); });
+    b.addEventListener('click', () => { if (options.off) { this.#h.cue('bump'); return; } this.#h.cue('ui-accept'); act(); });
+    return b;
+  }
+  #name(id: string): string { const c = this.#h.content(); return c.has(CharacterKind, id) ? c.get(CharacterKind, id).name : ''; }
+  #rich(s: string): string { const c = this.#h.content(); return rich(s, (w) => (c.has(WordKind, w) ? c.get(WordKind, w).name : w)); }
+  #face(character: string): string { const c = this.#h.content(), look = c.get(CharacterKind, character).look; return look === '' ? '' : `<img class="face" alt="" src="${this.#h.art().portraitUrl(look)}">`; }
+
+  // --- Moving through menus -----------------------------------------------------------------------------------------
+
+  #active(): HTMLElement | undefined {
+    if (!this.#over.hidden && this.#over.childElementCount > 0) return this.#over;
+    if (!this.#talk.hidden && this.#talk.childElementCount > 0) return this.#talk;
+    if (!this.#fight.hidden && this.#fight.childElementCount > 0) return this.#fight;
+    return undefined;
+  }
+  #buttons(): HTMLElement[] { return [...(this.#active()?.querySelectorAll<HTMLElement>('button') ?? [])]; }
+  #focusFirst(): void { this.#buttons()[0]?.focus({ preventScroll: true }); }
+  #focused(): HTMLElement | undefined { return this.#buttons().find((b) => b === document.activeElement); }
+  #steer(x: number, y: number): void {
+    const all = this.#buttons(), now = this.#focused();
+    if (now === undefined) { this.#focusFirst(); return; }
+    const a = now.getBoundingClientRect(), at = { x: a.left + Math.min(a.width / 2, 60), y: a.top + a.height / 2 };
+    const best = all.filter((b) => b !== now).map((b) => {
+      const r = b.getBoundingClientRect(), dx = r.left + Math.min(r.width / 2, 60) - at.x, dy = r.top + r.height / 2 - at.y;
+      const along = dx * x + dy * y, off = Math.abs(dx * y) + Math.abs(dy * x);
+      return { b, along, cost: along + off * 2.5 };
+    }).filter((c) => c.along > 4).sort((p, q) => p.cost - q.cost)[0];
+    const last = this.#talk.contains(now) ? this.#talk.querySelector('input') : null;
+    if (best !== undefined) { best.b.focus(); best.b.scrollIntoView({ block: 'nearest' }); this.#h.cue('ui-move'); }
+    else if (y > 0 && last !== null) last.focus();
+    else if (y !== 0 && x === 0) { (y > 0 ? all[0] : all.at(-1))?.focus(); }
+  }
+
+  /** The frame's keys. True when they were for the interface and not for walking. */
+  keys(k: Keys): void {
+    const mode = modeOf(this.#h.world());
+    if (document.activeElement instanceof HTMLInputElement && this.#root.contains(document.activeElement)) return;
+    if (this.book !== undefined) {
+      if (k.cancel || k.book) { this.book = undefined; this.#h.cue('ui-back'); return; }
+      if (k.accept) this.#focused()?.click(); else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
+      return;
+    }
+    switch (mode) {
+      case 'line': if (k.accept || k.cancel) this.#advance(); return;
+      case 'ending': if (k.accept) (this.#focused() ?? this.#buttons()[0])?.click(); return;
+      case 'talk':
+        if (k.accept) (this.#focused() ?? this.#buttons()[0])?.click();
+        else if (k.cancel && asking(this.#h.world())) this.#h.send(Farewell, {});
+        else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
+        return;
+      case 'field': if (k.book) { this.book = 'party'; this.#pick = ''; this.#h.cue('ui-accept'); } return;
+      case 'battle': this.#fightKeys(k); return;
+      default:
+    }
+  }
+
+  #advance(): void {
+    if (modeOf(this.#h.world()) !== 'line') return;
+    if (this.#shown < this.#letters.length) { this.#shown = this.#letters.length; this.#letters.forEach((c) => c.classList.add('s')); return; }
+    this.#h.send(Act, {});
+  }
+
+  // --- Each frame ---------------------------------------------------------------------------------------------------
+
+  frame(dt: number, unit: number, playing: boolean): void {
+    const h = this.#h, world = h.world(), mode = modeOf(world);
+    if (world.tick < this.#tick) this.reset();
+    this.#tick = world.tick;
+    this.#root.style.setProperty('--u', `${unit}px`);
+    this.#root.classList.toggle('still', h.setting('reduced-motion') === 1);
+    this.#root.classList.toggle('asking', mode === 'talk');
+    this.#lineBox(world, mode, dt);
+    this.#talkBox(world, mode);
+    this.#cornerBox(mode);
+    this.#hintBox(world, mode);
+    this.#newsBox(world);
+    this.#popups(world);
+    this.#fightBox(world, mode);
+    this.#overlay(world, mode);
+    const map = world.resource(Fight).id === '' ? world.resource(Field).map : '';
+    if (map !== '' && map !== this.#map && (mode === 'field' || mode === 'line') && world.resource(Script).fade < 0.5) {
+      this.#map = map;
+      const p = el('place', escape(h.content().get(MapKind, map).name));
+      this.#places.replaceChildren(p); setTimeout(() => p.remove(), 3000);
+    }
+    // Something is always in focus, so a key does what the picture shows. Text boxes keep theirs.
+    if (playing && this.#active() !== undefined && this.#focused() === undefined && !(document.activeElement instanceof HTMLInputElement)) this.#focusFirst();
+  }
+
+  #lineBox(world: World, mode: string, dt: number): void {
+    const line = world.resource(Script).line, h = this.#h;
+    if (line === null) {
+      if (mode !== 'talk') { this.#line.hidden = true; this.#serial = -1; return; }
+      if (this.#serial === -1) {
+        // A conversation with nothing said yet, or one loaded from a save.
+        this.#line.hidden = true;
+      } else for (const m of this.#line.querySelectorAll('.more')) m.remove();
+      return;
+    }
+    if (line.serial !== this.#serial) {
+      this.#serial = line.serial;
+      this.#line.hidden = false;
+      const name = this.#name(line.who), told = name === '';
+      this.#line.classList.toggle('told', told);
+      this.#line.innerHTML = `${told ? '' : `${this.#face(line.who)}<span class="name">${escape(name)}</span>`}<div class="body"><div>${this.#rich(line.text)}</div></div>`;
+      this.#letters = letters(this.#line.querySelector('.body')!);
+      this.#shown = 0;
+    }
+    if (this.#shown < this.#letters.length) {
+      const speed = h.setting('text-speed'), before = Math.floor(this.#shown);
+      this.#shown = speed >= 4 ? this.#letters.length : Math.min(this.#letters.length, this.#shown + dt * 32 * speed);
+      for (let i = before; i < Math.floor(this.#shown); i++) this.#letters[i]!.classList.add('s');
+      if (Math.floor(this.#shown / 3) > Math.floor(before / 3) && !this.#line.classList.contains('told')) h.cue('blip');
+    } else if (this.#line.querySelector('.more') === null) this.#line.append(el('more', '▼'));
+  }
+
+  #talkBox(world: World, mode: string): void {
+    const talk = world.resource(Talk), story = world.resource(Story), h = this.#h, content = h.content();
+    const on = mode === 'talk', choices = on ? choicesNow(world) : [], ask = on && asking(world);
+    this.#fill(this.#talk, on ? `${talk.id}/${talk.node}/${choices.map((c) => c.index).join()}/${ask ? story.words.join() + talk.asked.length : ''}/${world.resource(Script).serial}` : '', () => {
+      if (!on) return undefined;
+      const out: HTMLElement[] = [];
+      if (ask) {
+        const box = el('ask box', `<h3>${escape(h.text('talk-ask'))}</h3>`), chips = el('chips');
+        for (const w of story.words) chips.append(this.#button(escape(content.get(WordKind, w).name), () => h.send(Ask, { word: w }), { cls: talk.asked.includes(`${talk.id}/${w}`) ? 'asked' : '' }));
+        const input = document.createElement('input');
+        input.placeholder = h.text('talk-type'); input.maxLength = 40; input.setAttribute('aria-label', h.text('talk-type'));
+        box.append(chips, input);
+        out.push(box);
+      }
+      const list = el('choices box');
+      for (const c of choices) list.append(this.#button(this.#rich(c.text), () => h.send(Choose, { index: c.index })));
+      if (choices.length === 0) list.append(this.#button(escape(h.text('talk-leave')), () => h.send(Farewell, {})));
+      out.push(list);
+      // The first choice is the one in focus, so it is found first.
+      queueMicrotask(() => (list.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true }));
+      return out;
+    });
+  }
+
+  #cornerBox(mode: string): void {
+    this.#fill(this.#corner, mode === 'field' ? 'on' : '', () => (mode !== 'field' ? undefined : [this.#button(escape(this.#h.text('book-party')), () => { this.book = 'party'; this.#pick = ''; })]));
+  }
+
+  #hintBox(world: World, mode: string): void {
+    const thing = mode === 'field' && !this.covering && !walking(world, world.resource(Field)) ? facingThing(world) : undefined;
+    this.#hint.hidden = thing === undefined;
+    if (thing === undefined) return;
+    this.#hint.textContent = this.#h.text(thing.def.look !== '' && thing.def.talk !== '' ? 'hint-talk' : thing.def.to !== '' || thing.def.after !== '' ? 'hint-use' : 'hint-look');
+    const grid = gridOf(this.#h.content(), world.resource(Field).map), at = this.#h.stage.screenOf(thing.x + 0.5, grid.ground(thing.x, thing.y) / 2 + (thing.def.look !== '' ? 2.05 : 1.7), thing.y + 0.5);
+    this.#hint.style.left = `${at.x}px`; this.#hint.style.top = `${at.y}px`;
+  }
+
+  #newsBox(world: World): void {
+    const h = this.#h, content = h.content();
+    for (const n of world.resource(Story).news) {
+      if (n.tick <= this.#news) continue;
+      const name = (kind: Parameters<Content['get']>[0]): string => (content.get(kind as typeof ItemKind, n.id) as { name: string }).name;
+      let text = '', cue = 'gain';
+      switch (n.what) {
+        case 'item': text = h.text('news-item', { name: name(ItemKind), n: n.n }); break;
+        case 'gold': text = h.text('news-gold', { n: n.n > 0 ? `+${n.n}` : n.n }); break;
+        case 'word': text = h.text('news-word', { name: name(WordKind) }); cue = 'word'; break;
+        case 'quest': text = h.text('news-quest', { name: name(QuestKind) }); break;
+        case 'join': text = h.text('news-join', { name: this.#name(n.id) }); cue = 'duet'; break;
+        case 'bond': text = h.text('news-bond', { name: this.#name(n.id), bond: content.get(CharacterKind, n.id).bonds[n.n - 1] ?? n.n }); cue = 'word'; break;
+        case 'teach': text = h.text('news-teach', { name: name(AbilityKind) }); cue = 'duet'; break;
+        default: continue;
+      }
+      const t = el('box', escape(text));
+      this.#toasts.append(t); h.cue(cue); setTimeout(() => t.remove(), 4200);
+    }
+    this.#news = Math.max(this.#news, ...world.resource(Story).news.map((n) => n.tick));
+  }
+
+  #popups(world: World): void {
+    const fight = world.resource(Fight), content = this.#h.content();
+    if (fight.id === '') { if (this.#pops.childElementCount > 0) this.#pops.replaceChildren(); this.#seen = Math.max(this.#seen, world.tick - 1); return; }
+    const grid = gridOf(content, content.get(BattleKind, fight.id).map);
+    let late = 0;
+    for (const f of fight.fx) {
+      if (f.tick <= this.#seen) continue;
+      const text = f.kind === 'number' ? f.text : f.kind === 'mend' ? `+${f.text}` : f.kind === 'miss' ? this.#h.text('fight-miss') : f.kind === 'word' ? `“${f.text}”`
+        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : '';
+      if (text === '') continue;
+      const at = this.#h.stage.screenOf(f.x + 0.5, grid.ground(f.x, f.y) / 2 + 1.5 + late * 0.5, f.y + 0.5), p = el(`pop ${f.kind}`, escape(text));
+      if (f.kind === 'status') p.style.color = `#${content.get(StatusKind, f.text).color.replace('#', '')}`;
+      p.style.left = `${at.x + (f.kind === 'number' ? 0 : late * 6)}px`; p.style.top = `${at.y}px`;
+      const wait = f.kind === 'number' || f.kind === 'miss' || f.kind === 'mend' ? 160 : f.kind === 'status' ? 380 : 0;
+      setTimeout(() => this.#pops.append(p), wait); setTimeout(() => p.remove(), wait + (f.kind === 'word' ? 1900 : f.kind === 'status' ? 1500 : 1000));
+      if (f.kind === 'status') late++;
+    }
+    this.#seen = Math.max(this.#seen, ...fight.fx.map((f) => f.tick));
+  }
+
+  // --- Battle -------------------------------------------------------------------------------------------------------
+
+  /** The player's unit, while it is theirs to command. */
+  #mine(world: World): Unit | undefined { const f = world.resource(Fight), u = currentUnit(world); return modeOf(world) === 'battle' && f.phase === 'command' && u !== undefined && !u.foe ? u : undefined; }
+
+  #to(mode: FightMode): void {
+    const world = this.#h.world(), u = this.#mine(world);
+    this.#mode = mode;
+    if (u === undefined) return;
+    this.#cursor = { x: u.x, y: u.y };
+    if (mode === 'move') this.#tiles = reach(world, u).filter((r) => r.x !== u.x || r.y !== u.y);
+    else if (mode === 'aim') this.#tiles = targetsFrom(world, this.#ability, u);
+    else if (mode === 'throw') { const it = this.#h.content().get(ItemKind, this.#item); this.#tiles = world.resource(Fight).units.filter((t) => !t.foe && distance(t, u) <= 2 && (!t.down || it.revive)).map((t) => ({ x: t.x, y: t.y })); }
+    else this.#tiles = [];
+    if (mode === 'aim' || mode === 'throw') {
+      // Starts on whoever it would do the most to.
+      const score = (p: Point): number => (mode === 'throw' ? fightStats(world, unitAt(world, p.x, p.y) ?? u).hp - (unitAt(world, p.x, p.y)?.hp ?? 0) : struck(world, u, this.#ability, p.x, p.y).reduce((n, t) => { const c = forecast(world, u, this.#ability, t); return n + 1 + c.amount * c.chance; }, 0) - distance(u, p) * 0.01);
+      const best = this.#tiles.map((p) => ({ p, n: score(p) })).sort((a, b) => b.n - a.n)[0];
+      if (best !== undefined) this.#cursor = { ...best.p };
+    }
+  }
+
+  marks(): { marks: Mark[]; focus: Point | undefined } {
+    const world = this.#h.world(), u = this.#mine(world);
+    if (u === undefined) return { marks: [], focus: undefined };
+    const marks: Mark[] = [], at = this.#cursor;
+    switch (this.#mode) {
+      case 'move': for (const t of this.#tiles) marks.push({ kind: 'move', x: t.x, y: t.y }); break;
+      case 'aim': {
+        const a = this.#h.content().get(AbilityKind, this.#ability), kind = a.kind === 'mend' || a.kind === 'aid' ? 'help' : 'range';
+        const area = (p: Point): boolean => Math.abs(p.x - at.x) + Math.abs(p.y - at.y) <= a.area;
+        for (const t of this.#tiles) if (!area(t)) marks.push({ kind, x: t.x, y: t.y });
+        const grid = gridOf(this.#h.content(), this.#h.content().get(BattleKind, world.resource(Fight).id).map);
+        if (this.#tiles.some((t) => t.x === at.x && t.y === at.y)) for (let y = at.y - a.area; y <= at.y + a.area; y++) for (let x = at.x - a.area; x <= at.x + a.area; x++) if (area({ x, y }) && grid.open(x, y)) marks.push({ kind: kind === 'help' ? 'help' : 'hit', x, y });
+        break;
+      }
+      case 'throw': for (const t of this.#tiles) marks.push({ kind: 'help', x: t.x, y: t.y }); break;
+      default: marks.push({ kind: 'here', x: u.x, y: u.y }); return { marks, focus: undefined };
+    }
+    marks.push({ kind: 'cursor', x: at.x, y: at.y });
+    return { marks, focus: this.#mode === 'move' ? undefined : at };
+  }
+
+  #fightKeys(k: Keys): void {
+    const world = this.#h.world(), u = this.#mine(world);
+    this.#hover = k.pointer === null ? undefined : this.#h.stage.tileAt(k.pointer.x, k.pointer.y);
+    if (u === undefined) { if (world.resource(Fight).phase === 'lost') { if (k.accept) (this.#focused() ?? this.#buttons()[0])?.click(); else if (k.y !== 0) this.#steer(k.x, k.y); } return; }
+    switch (this.#mode) {
+      case 'menu': case 'item': case 'speak':
+        if (k.accept) (this.#focused() ?? this.#buttons()[0])?.click();
+        else if (k.cancel) { if (this.#mode !== 'menu') { this.#to('menu'); this.#h.cue('ui-back'); } else if (u.moved && !u.acted) { this.#h.send(FightBack, {}); this.#h.cue('ui-back'); } }
+        else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
+        return;
+      case 'face': {
+        if (k.cancel) { this.#to('menu'); return; }
+        if (k.x !== 0 || k.y !== 0) this.#end(k.x > 0 ? 'right' : k.x < 0 ? 'left' : k.y > 0 ? 'down' : 'up'); else if (k.accept) this.#end(u.facing);
+        return;
+      }
+      default:
+        if (k.cancel) { this.#to('menu'); this.#h.cue('ui-back'); return; }
+        if (k.x !== 0 || k.y !== 0) { this.#nudge(k.x, k.y); return; }
+        if (k.accept) this.#confirm();
+    }
+  }
+  /** Moves the cursor: freely over nearby tiles when walking, from target to target when aiming at few. */
+  #nudge(dx: number, dy: number): void {
+    const c = this.#cursor;
+    const next = this.#tiles.filter((t) => t.x !== c.x || t.y !== c.y).map((t) => ({ t, along: (t.x - c.x) * dx + (t.y - c.y) * dy, off: Math.abs((t.x - c.x) * dy) + Math.abs((t.y - c.y) * dx) })).filter((x) => x.along > 0).sort((a, b) => a.along + a.off * 2 - b.along - b.off * 2)[0];
+    if (next !== undefined) { this.#cursor = { ...next.t }; this.#h.cue('ui-move'); }
+  }
+  #confirm(): void {
+    const world = this.#h.world(), u = this.#mine(world), c = this.#cursor, h = this.#h;
+    if (u === undefined || !this.#tiles.some((t) => t.x === c.x && t.y === c.y)) { h.cue('bump'); return; }
+    if (this.#mode === 'move') h.send(FightMove, { ...c });
+    else if (this.#mode === 'aim') { if (struck(world, u, this.#ability, c.x, c.y).length === 0) { h.cue('bump'); return; } h.send(FightAct, { ability: this.#ability, ...c }); }
+    else h.send(FightItem, { item: this.#item, ...c });
+    h.cue('ui-accept');
+    this.#mode = 'menu';
+  }
+  #end(facing: string): void { this.#h.send(FightWait, { facing }); this.#h.cue('ui-accept'); this.#mode = 'menu'; }
+
+  /** A click on the picture. True when the battle used it. */
+  click(p: Point): boolean {
+    const world = this.#h.world();
+    if (modeOf(world) !== 'battle') return false;
+    const u = this.#mine(world), t = this.#h.stage.tileAt(p.x, p.y);
+    if (u === undefined || t === undefined) return true;
+    if (this.#mode === 'face') { this.#end(Math.abs(t.x - u.x) > Math.abs(t.y - u.y) ? (t.x > u.x ? 'right' : 'left') : t.y < u.y ? 'up' : 'down'); return true; }
+    if (!['move', 'aim', 'throw'].includes(this.#mode)) return true;
+    if (this.#tiles.some((q) => q.x === t.x && q.y === t.y)) {
+      // The first tap aims and shows what would happen; the second does it.
+      const sure = this.#mode === 'move' || (this.#cursor.x === t.x && this.#cursor.y === t.y);
+      this.#cursor = t;
+      if (sure) this.#confirm();
+    } else { this.#to('menu'); }
+    return true;
+  }
+
+  #unitBox(world: World, u: Unit, cls: string): HTMLElement {
+    const c = this.#h.content(), who = c.get(CharacterKind, u.character), s = fightStats(world, u);
+    const tags = u.statuses.map((x) => { const st = c.get(StatusKind, x.id); return `<span style="color:#${st.color.replace('#', '')}" title="${escape(st.about)}">${escape(st.name)}</span>`; }).join('');
+    return el(`unit box ${cls} ${u.foe ? 'foe' : ''}`, `${this.#face(u.character)}<div><h3>${escape(who.name)}</h3><div class="bar ${u.hp < s.hp * 0.35 ? 'low' : ''}"><i style="width:${(100 * u.hp) / s.hp}%"></i></div>`
+      + `<small>${u.hp} / ${s.hp}</small> <span class="pips">${'◆'.repeat(Math.max(0, u.focus))}${'◇'.repeat(Math.max(0, s.focus - u.focus))}</span><div class="tags">${tags}</div></div>`);
+  }
+
+  #fightBox(world: World, mode: string): void {
+    const f = world.resource(Fight), h = this.#h, content = h.content(), u = this.#mine(world);
+    const turn = u === undefined ? '' : `${f.rounds}`;
+    if (turn !== this.#turn) { this.#turn = turn; this.#mode = 'menu'; }
+    if (f.id === '') { this.#fill(this.#fight, '', () => undefined); return; }
+    if (this.#hover !== undefined && this.#tiles.some((t) => t.x === this.#hover!.x && t.y === this.#hover!.y) && ['move', 'aim', 'throw'].includes(this.#mode) && this.#moved()) this.#cursor = { ...this.#hover };
+    const over = this.#hover === undefined ? undefined : f.units.find((x) => !x.down && x.x === this.#hover!.x && x.y === this.#hover!.y);
+    const about = this.#mode === 'aim' && u !== undefined ? struck(world, u, this.#ability, this.#cursor.x, this.#cursor.y)[0] : over;
+    const show = world.tick < f.bannerUntil && f.banner !== '';
+    const state = f.units.map((x) => `${x.hp}.${x.focus}.${x.down}.${x.statuses.map((s) => s.id + s.turns).join('+')}`).join();
+    const focus = (this.#fight.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] : undefined) ?? '';
+    const changed = this.#fill(this.#fight, `${f.id}/${f.turn}/${f.phase}/${mode}/${state}/${this.#mode}/${this.#ability}/${this.#cursor.x},${this.#cursor.y}/${about?.id}/${show ? f.banner : ''}/${u?.moved}${u?.acted}/${u?.x},${u?.y}`, () => {
+      const out: HTMLElement[] = [], b = content.get(BattleKind, f.id);
+      const strip = el('order');
+      if (f.phase !== 'won' && f.phase !== 'lost') for (const o of order(world)) strip.append(el(o.foe ? 'foe' : '', this.#face(o.character), 'span'));
+      out.push(strip, el('goal box', escape(b.goal)));
+      if (show) out.push(el('banner box', escape(f.banner)));
+      const active = currentUnit(world);
+      if (active !== undefined && !active.down) out.push(this.#unitBox(world, active, ''));
+      if (about !== undefined && about !== active) out.push(this.#unitBox(world, about, 'other'));
+      if (f.phase === 'won') out.push(el('banner box', escape(h.text('fight-won'))));
+      if (f.phase === 'lost') {
+        const o = el('over', `<h1>${escape(h.text('fight-lost'))}</h1>`);
+        o.append(this.#button(escape(h.text('fight-retry')), () => h.send(FightRetry, {})));
+        if (h.canReload()) o.append(this.#button(escape(h.text('fight-load')), () => h.reload()));
+        return [o];
+      }
+      if (u !== undefined) out.push(...this.#commands(world, u));
+      return out;
+    });
+    if (changed && u !== undefined) {
+      const again = this.#fight.querySelector<HTMLElement>(`button[data-key="${CSS.escape(focus || (u.moved ? 'cut' : 'move'))}"]`);
+      if (again !== null && again.getAttribute('aria-disabled') !== 'true') again.focus({ preventScroll: true });
+    }
+  }
+  #lastHover = '';
+  /** Whether the pointer went to another tile since the last look, so a resting mouse does not fight the keys. */
+  #moved(): boolean { const k = `${this.#hover?.x},${this.#hover?.y}`; if (k === this.#lastHover) return false; this.#lastHover = k; return true; }
+
+  #commands(world: World, u: Unit): HTMLElement[] {
+    const h = this.#h, content = h.content(), out: HTMLElement[] = [], text = (id: string, x?: Record<string, string | number>): string => escape(h.text(id, x));
+    const tip = el('tip box'), hintFor = (html: string) => (b: HTMLElement): void => { const say = (): void => { tip.innerHTML = html; tip.hidden = html === ''; }; b.addEventListener('focus', say); };
+    tip.hidden = true;
+    const story = world.resource(Story);
+    if (this.#mode === 'menu') {
+      const cmd = el('cmd box'), acted = u.acted ? h.text('fight-acted') : '';
+      const add = (b: HTMLElement, html: string): void => { hintFor(html)(b); cmd.append(b); };
+      if (u.moved && !u.acted) add(this.#button(text('fight-undo'), () => h.send(FightBack, {}), { key: 'move' }), '');
+      else add(this.#button(text('fight-move'), () => this.#to('move'), { off: u.moved ? h.text('fight-moved') : '', key: 'move' }), u.moved ? text('fight-moved') : text('fight-pick-tile'));
+      cmd.append(document.createElement('hr'));
+      for (const id of unitAbilities(world, u)) {
+        const a = content.get(AbilityKind, id), why = whyNot(world, u, id), partner = a.partner === null ? '' : this.#name(a.partner);
+        const targets = why === '' && acted === '' && targetsFrom(world, id, u).some((p) => struck(world, u, id, p.x, p.y).length > 0);
+        const off = acted || (why === 'focus' ? h.text('fight-focus', { n: a.cost }) : why === 'partner' ? h.text('fight-need-partner', { name: partner }) : why === 'bond' ? h.text('fight-need-bond', { name: partner }) : targets ? '' : h.text('fight-no-target'));
+        add(this.#button(`${escape(a.name)}${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)}${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
+      }
+      cmd.append(document.createElement('hr'));
+      const items = story.bag.filter((x) => content.get(ItemKind, x.item).kind === 'use');
+      add(this.#button(text('fight-item'), () => this.#to('item'), { off: acted || (items.length === 0 ? h.text('fight-nothing') : ''), key: 'item' }), acted || items.length === 0 ? escape(acted || h.text('fight-nothing')) : '');
+      add(this.#button(text('fight-speak'), () => this.#to('speak'), { off: acted || (story.words.length === 0 ? h.text('fight-nothing') : ''), key: 'speak' }), escape(acted));
+      add(this.#button(text('fight-wait'), () => this.#to('face'), { key: 'wait' }), '');
+      out.push(cmd);
+    } else if (this.#mode === 'item' || this.#mode === 'speak') {
+      const cmd = el('cmd box');
+      if (this.#mode === 'item') for (const x of story.bag) { const it = content.get(ItemKind, x.item); if (it.kind !== 'use') continue; const b = this.#button(`${escape(it.name)}<i>×${x.n}</i>`, () => { this.#item = x.item; this.#to('throw'); }); hintFor(escape(it.about))(b); cmd.append(b); }
+      else for (const w of story.words) { const b = this.#button(`${escape(content.get(WordKind, w).name)}`, () => { h.send(FightSpeak, { word: w }); this.#mode = 'menu'; }, { cls: world.resource(Fight).spoken.includes(w) ? 'muted' : '' }); hintFor(escape(content.get(WordKind, w).about))(b); cmd.append(b); }
+      cmd.append(document.createElement('hr'), this.#button(text('fight-back'), () => this.#to('menu')));
+      out.push(cmd);
+    } else {
+      tip.hidden = false;
+      tip.innerHTML = this.#mode === 'move' ? text('fight-pick-tile') : this.#mode === 'face' ? text('fight-face') : this.#mode === 'throw' ? escape(content.get(ItemKind, this.#item).name) : this.#aim(world, u);
+      const cmd = el('cmd box');
+      if (this.#mode === 'face') for (const d of ['up', 'left', 'right', 'down']) cmd.append(this.#button({ up: '▲', left: '◀', right: '▶', down: '▼' }[d]!, () => this.#end(d)));
+      cmd.append(this.#button(text('fight-back'), () => this.#to('menu')));
+      out.push(cmd);
+    }
+    out.push(tip);
+    return out;
+  }
+
+  /** What the aimed ability would do, in words. */
+  #aim(world: World, u: Unit): string {
+    const h = this.#h, a = h.content().get(AbilityKind, this.#ability), c = this.#cursor, hit = this.#tiles.some((t) => t.x === c.x && t.y === c.y) ? struck(world, u, this.#ability, c.x, c.y) : [];
+    if (hit.length === 0) return escape(h.text(this.#tiles.length === 0 ? 'fight-no-target' : 'fight-pick-target'));
+    const text = (id: string, x?: Record<string, string | number>): string => escape(h.text(id, x));
+    return hit.map((t) => {
+      const p = forecast(world, u, this.#ability, t), who = escape(this.#name(t.character)), status = a.status === null ? '' : escape(h.content().get(StatusKind, a.status).name);
+      if (a.kind === 'mend') return `<div>${who} <span class="big">${text('fight-heals', { n: p.amount })}</span></div>`;
+      if (a.kind === 'aid') return `<div>${who} <span class="big">${status}</span></div>`;
+      const notes = [hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character) }), status, p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
+      return `<div>${who} <span class="big">${text('fight-damage', { n: p.amount })}</span> ${text('fight-chance', { n: Math.round(p.chance * 100) })}${notes.length > 0 ? ` <small>${notes.join(' · ')}</small>` : ''}</div>`;
+    }).join('');
+  }
+
+  // --- The book, and the end ----------------------------------------------------------------------------------------
+
+  #overlay(world: World, mode: string): void {
+    const story = world.resource(Story), h = this.#h;
+    if (mode === 'ending') { this.#ending(world); return; }
+    this.#page = 0;
+    if (mode !== 'field') this.book = undefined;
+    const key = this.book === undefined ? '' : `${this.book}/${this.#pick}/${JSON.stringify([story.party, story.bag, story.gold, story.words.length, story.quests])}`;
+    const was = (this.#over.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] : undefined) ?? '';
+    const changed = this.#fill(this.#over, key, () => {
+      if (this.book === undefined) return undefined;
+      const box = el('book box'), tabs = el('tabs'), page = el('page');
+      for (const t of ['party', 'bag', 'journal', 'words'] as const) tabs.append(this.#button(escape(h.text(`book-${t}`)), () => { this.book = t; this.#pick = ''; }, { cls: this.book === t ? 'on' : '', key: `tab-${t}` }));
+      tabs.append(el('gold', escape(h.text('book-gold', { n: story.gold })), 'span'), this.#button(escape(h.text('book-close')), () => { this.book = undefined; }));
+      page.append(...this.#bookPage(world, this.book));
+      box.append(tabs, page);
+      const shade = el('shade');
+      shade.addEventListener('click', () => { this.book = undefined; });
+      return [shade, box];
+    });
+    if (changed && this.book !== undefined) (this.#over.querySelector<HTMLElement>(`button[data-key="${CSS.escape(was)}"]`) ?? this.#over.querySelector<HTMLElement>(`button[data-key="tab-${this.book}"]`))?.focus({ preventScroll: true });
+  }
+
+  #bookPage(world: World, tab: Tab): HTMLElement[] {
+    const h = this.#h, content = h.content(), story = world.resource(Story), text = (id: string, x?: Record<string, string | number>): string => escape(h.text(id, x));
+    const empty = (): HTMLElement[] => [el('muted', text('book-empty'))];
+    if (tab === 'party') {
+      const cards = el('cards');
+      for (const m of story.party) {
+        const c = content.get(CharacterKind, m.id), s = statsOf(content, m.id, m), worn = (id: string): string => (id === '' ? `<span class="muted">${text('slot-none')}</span>` : escape(content.get(ItemKind, id).name));
+        cards.append(el('card', `${this.#face(m.id)}<div><h3>${escape(c.name)}</h3><small>${escape(c.title)}</small>`
+          + (c.bonds.length > 0 ? `<div><span class="hearts">${'♥'.repeat(m.bond)}${'♡'.repeat(Math.max(0, c.bonds.length - m.bond))}</span> <small>${escape(c.bonds[m.bond - 1] ?? '')}</small></div>` : '')
+          + `<div class="bar ${m.hp < s.hp * 0.35 ? 'low' : ''}"><i style="width:${(100 * m.hp) / s.hp}%"></i></div><div class="stats">${STATS.map((k) => `<span>${text(`stat-${k}`)} ${k === 'hp' ? `${m.hp}/${s.hp}` : s[k]}</span>`).join('')}</div>`
+          + `<div>${worn(m.weapon)} · ${worn(m.armour)} · ${worn(m.charm)}</div><small>${abilitiesOf(content, m.id, m).map((a) => escape(content.get(AbilityKind, a).name)).join(', ')}</small><p><small>${escape(c.about)}</small></p></div>`));
+      }
+      return [cards];
+    }
+    if (tab === 'bag') {
+      if (story.bag.length === 0) return empty();
+      const two = el('two'), list = el('list'), side = el('side'), picked = story.bag.some((b) => b.item === this.#pick) ? this.#pick : story.bag[0]!.item;
+      for (const b of story.bag) list.append(this.#button(`${escape(content.get(ItemKind, b.item).name)} <small>×${b.n}</small>`, () => { this.#pick = b.item; }, { cls: picked === b.item ? 'on' : '', key: `item-${b.item}` }));
+      const it = content.get(ItemKind, picked), plus = STATS.filter((k) => it.stats[k] !== 0).map((k) => `${text(`stat-${k}`)} ${it.stats[k] > 0 ? '+' : ''}${it.stats[k]}`).join(', ');
+      side.append(el('entry', `<h3>${escape(it.name)}</h3><p>${this.#rich(it.about)}</p><small>${plus}</small>`));
+      for (const m of story.party) {
+        const name = this.#name(m.id);
+        if (it.kind === 'use' && it.heal > 0) side.append(this.#button(`${text('book-use', { name })} <small>${m.hp}/${statsOf(content, m.id, m).hp}</small>`, () => h.send(UseItem, { item: picked, member: m.id }), { off: m.hp >= statsOf(content, m.id, m).hp ? ' ' : '', key: `on-${m.id}` }));
+        else if (canWear(content, m.id, picked)) side.append(this.#button(text('book-wear', { name }), () => h.send(Equip, { item: picked, member: m.id }), { key: `on-${m.id}` }));
+      }
+      two.append(list, side);
+      return [two];
+    }
+    if (tab === 'journal') {
+      if (story.quests.length === 0) return empty();
+      return story.quests.map((q) => { const r = content.get(QuestKind, q.id), at = r.stages.findIndex((s) => s.id === q.stage), stage = r.stages[at]; return { done: stage?.done === true, e: el(`entry ${stage?.done ? 'done' : ''}`, `<h3>${escape(r.name)}${stage?.done ? ` <small>(${text('book-done')})</small>` : ''}</h3><p>${escape(stage?.text ?? '')}</p>`) }; }).sort((a, b) => Number(a.done) - Number(b.done)).map((x) => x.e);
+    }
+    if (story.words.length === 0) return empty();
+    const cards = el('cards');
+    for (const w of story.words) { const r = content.get(WordKind, w); cards.append(el('entry', `<h3>${escape(r.name)}</h3><p>${escape(r.about)}</p>`)); }
+    return [cards];
+  }
+
+  #ending(world: World): void {
+    const story = world.resource(Story), h = this.#h, e = h.content().get(EndingKind, story.ending), pages = e.pages.filter((p) => holds(world, p.when));
+    this.#fill(this.#over, `ending/${story.ending}/${this.#page}`, () => {
+      const box = el('ending'), last = this.#page >= pages.length;
+      const campaign = h.content().get(CampaignKind, h.content().ids(CampaignKind)[0]!);
+      box.append(el('', escape(last ? h.text('end-the-end') : e.title), 'h1'), el('', last ? escape(campaign.title) : this.#rich(pages[this.#page]!.text), 'p'));
+      box.append(last ? this.#button(escape(h.text('end-title')), () => h.leave()) : this.#button(escape(h.text('end-next')), () => { this.#page++; }));
+      return [box];
+    });
+  }
+}

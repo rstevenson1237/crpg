@@ -1,0 +1,293 @@
+// The people of Merrow. `[word]` or `[word|other text]` in a line teaches the party a word to ask about.
+
+talk "guard" who="guard" unknown="Not my business. The gate's my business." {
+    open "won" when="won:warden"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "gate" "gate"
+    topic "storm" "storm"
+    topic "corin" "corin"
+    node "hello" ask=#true {
+        say "Wardens! Thank the hours. The gate's locked from dusk, but for you I'll look the other way."
+        say "South road's the [causeway]. If you've any sense you won't."
+        choice "We'll be careful." "end"
+    }
+    node "bell" { say "I put wax in my ears at the eighth. Everyone on the wall does. It's [gate|a rule of the gate]. An old one." }
+    node "gate" { say "Never opened after the eighth bell. Not for anybody. My gran said they made that rule in one night, and nobody would tell her which." }
+    node "storm" { say "Before my time. Ask somebody with white hair, and watch them go deaf." }
+    node "corin" { say "Who? ...No. No, I don't know that name." ; say "Why do I feel like I ought to?" }
+    node "won" { say "They came back! Hallam came back! In his *nightshirt!*" }
+}
+
+talk "wick" who="wick" unknown="I dunno. I just do the lamps." {
+    open "again" when="met:wick"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "let-me-in" "letmein"
+    topic "blank-stone" "stone"
+    topic "corin" "corin"
+    topic "road-wardens" "wardens"
+    node "hello" ask=#true {
+        say "Are you a real [road-wardens|road warden]? Where's your road?"
+        choice "I'm between roads." "between"
+        choice "Is that your lamp?" "lamp"
+        choice "Goodnight, Wick." "end"
+    }
+    node "again" ask=#true { say "Did you find it yet?"; choice "Not yet." "end" }
+    node "between" to="again" { say who="ines" "I'm between roads."; say "That's what my da said. Then he was between houses." }
+    node "lamp" { say "All of them are. If one goes out I get up and light it. That way nobody out there thinks we've gone to bed." }
+    node "bell" { say "I *like* it. Is that bad? It isn't angry. It sounds like when you've been knocking a long time and your hand's sore." }
+    node "letmein" { say "That's what it says! Everyone says it doesn't say anything. It says *let me in*." }
+    node "stone" { say "Maud puts reeds on it. She goes when it's dark so nobody'll see, but I'm up. I do the lamps." }
+    node "corin" { say "Was he the one ringing? Is he *still?*" ; say "Somebody ought to tell him he can stop." }
+    node "wardens" { say "You bring people home. That's the whole job. Is it hard?" ; say who="ines" "Only sometimes." }
+}
+
+talk "fisher" who="fisher" unknown="Couldn't tell you. Could tell you about eels." {
+    open "thanks" when="won:marsh-crabs !crab-paid"
+    open "again" when="met:fisher"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "storm" "storm"
+    topic "gate" "gate"
+    topic "causeway" "causeway"
+    topic "corin" "corin"
+    topic "blank-stone" "stone"
+    topic "register" "register"
+    node "hello" ask=#true {
+        say "Mind the boards. They're younger than me, but they've had a harder life."
+        say "You'll be asking about [ninth-bell|the bell]. They all ask about the bell. Nobody asks about my traps."
+        choice "What's wrong with your traps?" "traps" when="!quest:crabs !won:marsh-crabs"
+        choice "Fair winds." "end"
+    }
+    node "again" ask=#true { say "Still here. Still no eels."; choice "What's wrong with your traps?" "traps" when="!quest:crabs !won:marsh-crabs"; choice "Fair winds." "end" }
+    node "traps" to="again" { say "Crabs. Big as a stool, with *bells* on. West side of the marsh, past where the boards turn. Clear them out and I'll see you right."; do "quest" "crabs" "start" }
+    node "thanks" to="again" {
+        say "I heard the splashing from here. First quiet water in a month."
+        say "This was in the net the night of [storm|the great storm]. Never knew who to give it to. Might be it's yours."
+        do "set" "crab-paid"
+        do "quest" "crabs" "done"
+        do "give" "warm-stone"
+        do "gold" n=15
+    }
+    node "bell" { say "There were always eight. The chapel out there kept the count, to walk folk in over [causeway|the causeway]. Then came [storm|the storm], and after that the chapel was in the water, and nobody kept anything." }
+    node "storm" { say "Forty years back. Worst water I ever saw. Thirty people out on that road, and every one of them came in, following the bell."; say "Thirty. Not thirty-one." ; do "learn" "gate" }
+    node "gate" { say "Aye. It was shut. It was shut, and there was knocking, and in the morning there wasn't." ; say "I was twenty. I had two good arms. I've had forty years to think about those arms." }
+    node "causeway" { say "Water's down eight hours in the day. South-east brings you to the old chapel. The door there's got a mind of its own." }
+    node "stone" { say "Ask Maud. She won't thank you." }
+    node "register" { say "Old Halloran had a page out of it, that was the start of it. Then it was the tide tables. Then it was just a thing you didn't say at supper." }
+    node "corin" {
+        say "..."
+        say "He used to come down here and tell me the tides, as if I didn't know. He was always right, the little beast."
+        say "Say it at [causeway|the chapel door]. Say it loud."
+    }
+}
+
+talk "smith" who="smith" unknown="I know iron. Try me on iron." {
+    open "again" when="met:smith"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "register" "register"
+    topic "corin" "corin"
+    topic "gate" "gate"
+    node "hello" ask=#true {
+        say "Brannoch. If it's broken I'll mend it. If it's cursed, that's extra."
+        choice "Show me what you've got." "shop"
+        choice "Another time." "end"
+    }
+    node "again" ask=#true { say "Mind the sparks."; choice "Show me what you've got." "shop"; choice "Another time." "end" }
+    node "shop" {
+        say "Coin on the anvil."
+        choice "Bell-Bronze Sword, 30 gold." "sold" when="gold>=30 !bought-sword" { do "gold" n=-30; do "give" "bell-bronze-sword"; do "set" "bought-sword" }
+        choice "Clay Bell charm, 20 gold." "sold" when="gold>=20 !bought-bell" { do "gold" n=-20; do "give" "clay-bell"; do "set" "bought-bell" }
+        choice "Reed Tonic, 10 gold." "sold" when="gold>=10" { do "gold" n=-10; do "give" "tonic" }
+        choice "Blessed Lamp Oil, 12 gold." "sold" when="gold>=12" { do "gold" n=-12; do "give" "lamp-oil" }
+        choice "Nothing, thanks." "again"
+    }
+    node "sold" to="shop" { say "Bring it back in one piece." }
+    node "bell" { say "Whoever's ringing it has cracked it. Hear the buzz under the note? You only get that by ringing far too hard, for far too long." }
+    node "register" { say "The lad in the stocks had a page on him. The Reeve took one look and went the colour of tallow." ; do "quest" "tobin" "start" }
+    node "gate" { say "I made the new lock. The old one had scratches on it. On the outside. Low down." }
+    node "corin" { say "Is *that* what was filed off the ringers' roll? My master did that. He cried the whole time and wouldn't say why." }
+}
+
+talk "tobin" who="tobin" unknown="Lovely question. Ask me again when I can feel my neck." {
+    open "again" when="met:tobin"
+    open "hello"
+    topic "register" "register"
+    topic "ninth-bell" "bell"
+    topic "corin" "corin"
+    topic "gate" "gate"
+    node "hello" ask=#true {
+        say "Evening. Forgive me not getting up."
+        say who="ines" "What did you do?"
+        say "Stole a page out of a book. *One* page. I've had whole candlesticks with less fuss."
+        do "quest" "tobin" "start"
+        do "learn" "register"
+        choice "Why a page?" "why"
+        choice "What would it take to get you out?" "price"
+        choice "I'm sure you earned it." "end"
+    }
+    node "again" ask=#true { say "Still here. It's the wood. It really holds you."; choice "Why a page?" "why"; choice "What would it take to get you out?" "price"; choice "Not tonight." "end" }
+    node "why" { say "Because it was behind three locks and a false back, in a *chapel*. Nobody hides a thing that hard unless it's worth something, or it's true."; say "It wasn't worth anything." }
+    node "price" { say "Thirty gold, to the Reeve. Or ask him what was on [register|the page]. Loudly. With people about." }
+    node "register" { say "A name with a line through it. Get me out and I'll show you. That's not blackmail, it's in my boot and I can't reach my boot." }
+    node "bell" { say "I'm *outdoors*, friend. I've heard it nine nights running. It isn't calling people out. It's asking to come in." ; do "learn" "let-me-in" }
+    node "gate" { say "You see it, don't you? A name struck out, and a gate everybody's a bit too proud of." }
+    node "corin" { say "Well, look at you. You didn't need my boot at all." }
+}
+
+talk "reeve" who="reeve" unknown="That is not a matter for visitors." {
+    open "order" when="item:gate-order"
+    open "again" when="met:reeve"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "register" "register" when="!freed-tobin"
+    topic "register" "register-after"
+    topic "storm" "storm"
+    topic "gate" "gate"
+    topic "corin" "corin" when="!freed-tobin"
+    topic "corin" "corin-after"
+    topic "blank-stone" "stone"
+    node "hello" ask=#true {
+        say "Halloran. Reeve of Merrow. You'll find us a quiet town."
+        say who="pell" "Nine people walked into the marsh."
+        say "...A quiet town with a *draught*."
+        choice "I'll pay the tinker's fine. (30 gold)" "paid" when="gold>=30 !freed-tobin quest:tobin" { do "gold" n=-30; do "scene" "free-tobin" }
+        choice "Good evening, Reeve." "end"
+    }
+    node "again" ask=#true { say "Was there something else?"; choice "I'll pay the tinker's fine. (30 gold)" "paid" when="gold>=30 !freed-tobin quest:tobin" { do "gold" n=-30; do "scene" "free-tobin" }; choice "Good evening, Reeve." "end" }
+    node "paid" to="end" { say "Thirty. And ten more if I see him near the chapel." }
+    node "bell" { say "A loose shutter. Marsh gas. A *story*. We have eight bells here, and eight is what we have always had." }
+    node "storm" { say "I was a child. I slept through it." ; say who="pell" "Nobody sleeps through a storm that sinks a chapel." }
+    node "gate" { say "The gate keeps the town safe. My father made that rule, and I have kept it. That is all a Reeve is." }
+    node "stone" { say "A mason's error. We never replaced it. It would be a waste of stone." }
+    node "register" {
+        say "Lower your voice."
+        say who="ines" "What was on the page, Reeve? He's in the stocks for it. The whole square can see him."
+        say "...If I let him go, does this conversation stop?"
+        choice "For now." "end" { do "scene" "free-tobin" }
+        choice "No. But let him go anyway." "end" { do "set" "pressed-reeve"; do "scene" "free-tobin" }
+    }
+    node "register-after" { say "You have your thief. Leave me my town." }
+    node "corin" {
+        say "Where did you hear that?"
+        say who="ines" "Does it matter?"
+        say "Take the tinker. Take him, and take that name out of my square."
+        choice "It isn't your square he's in." "end" { do "set" "pressed-reeve"; do "scene" "free-tobin" }
+    }
+    node "corin-after" { say "He had a whistle. I'd forgotten. He used to whistle the hours to us. The little ones." ; say "Please go away." }
+    node "order" ask=#true {
+        say "Is that... That's my father's hand."
+        choice "Did you know?" "knew"
+        choice "You'll read it out. All of it." "read"
+        choice "We'll talk when this is over." "end"
+    }
+    node "knew" to="order" { say "I was seven. I heard the knocking. I asked him who it was, and he said, *It's only the wind, Eamon.*" ; say "So it was the wind. For forty years I have made very sure it was the wind." }
+    node "read" to="end" { say "...Yes." ; say "Yes. Stop him ringing, and I'll read it." ; do "set" "reeve-will-read" }
+}
+scene "free-tobin" {
+    do "set" "freed-tobin"
+    do "cue" "door"
+    do "say" "tobin" "Ohh. *Ohh*, that's a neck. Hello, neck."
+    do "say" "tobin" "Right. Boot." 
+    do "give" "register-page"
+    do "narrate" "A page from the parish register: *[corin|Corin Ashby], ringer, aged sixteen. Drowned in [storm|the great storm], the [gate|gate] being shut.* Someone has drawn a line through it."
+    do "say" "pell" "They didn't lose him. They crossed him *out*."
+    do "say" "tobin" "You're going out there, aren't you? I've got two hands, no plans, and I'm owed an ending."
+    do "join" "tobin"
+    do "bond" "tobin"
+    do "quest" "tobin" "done"
+    do "quest" "bell" "door"
+}
+
+talk "maud" who="maud" unknown="I couldn't say, my love. Eat something." {
+    open "won" when="won:warden"
+    open "again" when="met:maud"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "storm" "storm"
+    topic "blank-stone" "stone"
+    topic "gate" "gate"
+    topic "let-me-in" "letmein"
+    topic "register" "register"
+    topic "corin" "corin"
+    topic "causeway" "causeway"
+    node "hello" ask=#true {
+        say "Come in, come in, you're letting the marsh in. There's broth. There's beds, if you don't mind the windows nailed."
+        choice "Why are they nailed?" "windows"
+        choice "Broth, please." "broth" when="!had-broth"
+        choice "Thank you, Maud." "end"
+    }
+    node "again" ask=#true { say "Sit by the fire, my love."; choice "Broth, please." "broth" when="!had-broth"; choice "Why are the windows nailed?" "windows"; choice "Thank you, Maud." "end" }
+    node "windows" { say "Two of the nine were mine. Lodgers. I put my hand on the one's arm, and he looked at me so *kindly*, and out he went." ; say "It's only [ninth-bell|the bell], people say. As if that were an *only*." }
+    node "broth" to="again" { say "There. And one for your pocket." ; do "set" "had-broth" ; do "give" "broth" ; do "heal" }
+    node "bell" { say "I don't listen to it." ; say who="pell" "Everyone else says there's nothing to hear." ; say "...Well. I'm not everyone else." }
+    node "storm" { say "I don't talk about that summer. I've cut it out of the tide books so I needn't dust it." }
+    node "causeway" { say "I used to know someone who could tell you the water to the minute. Take the boards south, then east." }
+    node "gate" { say "They could all hear. That's what I can't... They could all *hear*, and they stood there with their hands in their sleeves." }
+    node "register" { say "There was a page. There was a name on it. They couldn't bear the one, so they took the other." }
+    node "stone" {
+        say "Somebody has to."
+        say who="ines" "Who is it for?"
+        choice "(Wait.)" "waited"
+        choice "You don't have to say." "letgo"
+    }
+    node "letgo" to="again" { say "No. No, I don't. That's what they always tell me." ; do "learn" "gate" }
+    node "waited" to="corin" { say "..." ; say "You're the first person who's just stood there." }
+    node "letmein" to="corin" { say "Don't. Don't you say that in here." ; say "...That's what he *said*. That's what he was saying." }
+    node "corin" {
+        say "[corin|Corin]. Corin Ashby. My little brother. Sixteen, and he'd got the chapel bells all to himself, and you'd think they'd made him king."
+        say "He rang all of them in. Thirty people. Then he came in himself, last, and the gate was shut."
+        say who="ines" "And no one opened it."
+        say "I had hold of the bar. My father had hold of me."
+        say "If that's him out there, you tell him. You tell him I had hold of the bar."
+        do "set" "asked:maud/corin"
+        do "quest" "bell" "door"
+        do "bond" "pell" when="!maud-bond bond:pell<2"
+        do "set" "maud-bond"
+    }
+    node "won" { say "It's stopped." ; say "Oh, it's *stopped*." }
+}
+
+talk "oda" who="oda" unknown="I keep a lamp. I am not a library." {
+    open "again" when="met:oda"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "register" "register"
+    topic "storm" "storm"
+    topic "corin" "corin"
+    topic "blank-stone" "stone"
+    topic "gate" "gate"
+    topic "let-me-in" "letmein"
+    topic "harrow-ford" "harrow"
+    node "hello" ask=#true {
+        say "The chapel is closed after the eighth. You may sit, if you are tired. You may not touch the bell."
+        do "quest" "oda" "start"
+        choice "Come with us. Into the marsh." "come"
+        choice "We'll leave you to it." "end"
+    }
+    node "again" ask=#true { say "The lamp is still lit. So."; choice "Come with us. Into the marsh." "come"; choice "We'll leave you to it." "end" }
+    node "come" { say "After a *ghost?* I have thirty living people who cannot sleep." ; say "Bring me a person. Bring me somebody with a name, who is out there in the dark, and I will take that lantern down." }
+    node "bell" { say "When I came here they told me eight, and they told me not to ask. I was young. I thought that was a kind of holiness." }
+    node "register" { say "It was cut before my time. I found the stub of it. I have prayed for *whoever it is* every night for thirty years. It is a very poor sort of prayer." }
+    node "storm" { say "People confess to it. They never say what it was. They say *the storm*, and then they cry, and then they leave me a fish." }
+    node "stone" { say "I keep the grass short. It is all I could think of." }
+    node "gate" { say "Then it was not the storm that did it." ; say "No. I think I always knew the shape of it." }
+    node "letmein" { say "They say that here, too. In confession. In their sleep. I thought they were asking for *themselves*." }
+    node "harrow" { say "Eleven. And you carry them all yourself? Child. Put them *down* sometimes. They will still be there." }
+    node "corin" to="end" {
+        say "Say it again."
+        say who="ines" "Corin Ashby. He was the ringer. He was sixteen."
+        say "Corin Ashby."
+        say "Thirty years. And I could have been using his *name*."
+        do "scene" "oda-joins"
+    }
+}
+scene "oda-joins" {
+    do "narrate" "She takes the eighth lantern down off its hook. Without it, the hook looks very small."
+    do "say" "oda" "Well? He has been waiting long enough."
+    do "join" "oda"
+    do "bond" "oda"
+    do "quest" "oda" "done"
+}

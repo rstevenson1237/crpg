@@ -1,0 +1,231 @@
+// Every record a campaign is written in. This file is the whole vocabulary of a game: if it is not here, a campaign
+// cannot say it, and if it is here, no code change is needed to use it. docs/MAKING-A-GAME.md explains it with examples.
+
+import { defineKind, t, type DataOf } from 'display-engine/core';
+
+/**
+ * One step of a script: `do "<verb>" "<a>" "<b>" n=1 when="..."`. Things, scenes, talk nodes and battles all hold lists
+ * of these, so anything can cause anything. VERBS below says what `a`, `b` and `n` mean for each.
+ */
+const step = t.struct({
+  verb: t.str(),
+  a: t.str(),
+  b: t.str(),
+  n: t.num(1),
+  when: t.str(),
+}, { args: ['verb', 'a', 'b'] });
+export type Step = DataOf<{ s: typeof step }>['s'];
+const steps = () => t.list(step, { each: 'do' });
+
+/** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
+export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
+| 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | '';
+
+export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
+  say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
+  narrate: { a: 'text', b: '', says: 'The narrator speaks.' },
+  set: { a: 'flag', b: '', says: 'Sets a flag.' },
+  clear: { a: 'flag', b: '', says: 'Clears a flag.' },
+  give: { a: 'item', b: '', says: 'Adds n of an item to the bag.' },
+  take: { a: 'item', b: '', says: 'Removes n of an item.' },
+  gold: { a: '', b: '', says: 'Adds n gold; n below 0 spends it.' },
+  learn: { a: 'word', b: '', says: 'The party learns a word it can ask about.' },
+  quest: { a: 'quest', b: 'stage', says: 'Moves a quest to a stage.' },
+  join: { a: 'character', b: '', says: 'A character joins the party.' },
+  leave: { a: 'character', b: '', says: 'A character leaves the party.' },
+  bond: { a: 'character', b: '', says: "Raises a companion's bond by n." },
+  teach: { a: 'character', b: 'ability', says: 'A character learns an ability.' },
+  grow: { a: 'character', b: 'stat', says: 'Raises a stat by n for good.' },
+  heal: { a: '', b: '', says: 'The whole party recovers.' },
+  battle: { a: 'battle', b: '', says: 'Starts a battle. The script goes on after it is won.' },
+  go: { a: 'map', b: 'spot', says: 'Moves the party to a spot on a map.' },
+  talk: { a: 'talk', b: '', says: 'Opens a conversation.' },
+  scene: { a: 'scene', b: '', says: 'Runs a scene, then goes on.' },
+  walk: { a: 'who', b: 'spot', says: 'A thing, or "party", walks to a spot.' },
+  face: { a: 'who', b: 'facing', says: 'A thing, or "party", turns.' },
+  wait: { a: '', b: '', says: 'Waits n seconds.' },
+  fade: { a: '', b: '', says: 'Fades to black (n=1) or back (n=0).' },
+  shake: { a: '', b: '', says: 'Shakes the view for n seconds.' },
+  cue: { a: 'cue', b: '', says: 'Plays a sound.' },
+  music: { a: 'music', b: '', says: 'Changes the music until the next map.' },
+  camp: { a: '', b: '', says: 'Recovers the party and marks a rest.' },
+  ending: { a: 'ending', b: '', says: 'Ends the game with an ending.' },
+};
+
+export const STATS = ['hp', 'focus', 'might', 'wit', 'guard', 'speed', 'move', 'jump'] as const;
+export type Stat = (typeof STATS)[number];
+const stats = () => t.struct({
+  hp: t.int(0), focus: t.int(0), might: t.int(0), wit: t.int(0), guard: t.int(0), speed: t.int(0), move: t.int(0),
+  jump: t.int(0),
+});
+
+// --- The game -------------------------------------------------------------------------------------------------------
+
+export const CampaignKind = defineKind('campaign', {
+  title: t.str(), tagline: t.str(), startMap: t.ref('map'), startSpot: t.str('start'),
+  party: t.list(t.ref('character')), partyMax: t.int(4), gold: t.int(0), opening: t.ref('scene'),
+  /** The look the game starts in. The player may change it in Settings. */
+  style: t.ref('style'),
+  bag: t.list(t.struct({ item: t.ref('item'), n: t.int(1) }, { args: ['item', 'n'] }), { each: 'carry' }),
+});
+
+export const EndingKind = defineKind('ending', {
+  title: t.str(), pages: t.list(t.struct({ text: t.str(), when: t.str() }, { args: ['text'] }), { each: 'page' }),
+});
+
+// --- Places ---------------------------------------------------------------------------------------------------------
+
+/** What the ground is painted with: a pattern in the painter, and colours by name from the style, or as #rrggbb. */
+export const TextureKind = defineKind('texture', {
+  pattern: t.oneOf('flat', 'grass', 'earth', 'cobble', 'brick', 'ashlar', 'planks', 'shingle', 'water', 'plaster', 'flag',
+    'mud', 'carpet', 'timber', 'sand'),
+  color: t.str('stone'), accent: t.str(), image: t.str(),
+}, { args: ['pattern', 'color', 'accent'] });
+
+export const TileKind = defineKind('tile', {
+  top: t.ref('texture'), side: t.ref('texture'), height: t.int(0), walk: t.bool(true), cost: t.int(1),
+  prop: t.ref('prop'), water: t.bool(false),
+});
+
+export const PropKind = defineKind('prop', {
+  shape: t.oneOf('tree', 'pine', 'bush', 'reeds', 'flowers', 'lamp', 'brazier', 'barrel', 'crate', 'sign', 'grave', 'well',
+    'stocks', 'bell', 'chest', 'chest-open', 'lever', 'lever-down', 'door', 'door-open', 'statue', 'boat', 'altar', 'bed',
+    'table', 'candles', 'bookcase', 'campfire', 'stall', 'fence', 'pillar', 'grate', 'rubble', 'mark', 'deadtree', 'counter',
+    'pew', 'hearth', 'window', 'none'),
+  color: t.str(), accent: t.str(), image: t.str(),
+  light: t.str(), lightSize: t.num(4), solid: t.bool(true),
+});
+
+/**
+ * A place, drawn in text. Each `row` is a line of characters, and the `key` says which tile each character is. A
+ * `spot` character is a tile with a name, where a thing stands or a path leads. `lift` rows, if there are any, raise the
+ * ground by one step for each unit.
+ */
+export const MapKind = defineKind('map', {
+  name: t.str(), music: t.ref('music'), sky: t.str(), indoor: t.bool(false), arena: t.bool(false),
+  keys: t.list(t.struct({ char: t.str(), tile: t.ref('tile') }, { args: ['char', 'tile'] }), { each: 'key' }),
+  spots: t.list(t.struct({ char: t.str(), name: t.str(), on: t.ref('tile') }, { args: ['char', 'name', 'on'] }), { each: 'spot' }),
+  rows: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'row' }),
+  lifts: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'lift' }),
+  /** Runs each time the party arrives. */
+  arrive: t.ref('scene'),
+  things: t.list(t.struct({
+    id: t.str(), at: t.str(), name: t.str(), look: t.ref('look'), prop: t.ref('prop'), facing: t.oneOf('down', 'up', 'left', 'right'),
+    talk: t.ref('talk'), when: t.str(), once: t.bool(false), after: t.ref('prop'), step: t.bool(false), wander: t.bool(false),
+    to: t.ref('map'), spot: t.str(), solid: t.bool(true), steps: steps(),
+  }, { args: ['id'] }), { each: 'thing' }),
+});
+
+// --- People ---------------------------------------------------------------------------------------------------------
+
+/** How somebody is drawn, on the map and as a portrait. Colours are names from the style, or #rrggbb. */
+export const LookKind = defineKind('look', {
+  body: t.oneOf('person', 'drowned', 'warden', 'leech', 'crab', 'wisp', 'hound'),
+  build: t.oneOf('slim', 'broad', 'small', 'old'),
+  skin: t.str('skin-2'), hair: t.str('hair-brown'), eyes: t.str('#2a3448'),
+  hairStyle: t.oneOf('short', 'long', 'bun', 'bald', 'shaggy', 'braid', 'ponytail', 'curly'),
+  beard: t.bool(false), glasses: t.bool(false),
+  outfit: t.oneOf('tunic', 'coat', 'robe', 'armour', 'dress', 'rags'),
+  color: t.str('cloth-blue'), accent: t.str('cloth-gold'), legs: t.str('leather'),
+  hat: t.oneOf('none', 'hood', 'wide', 'cap', 'helm', 'circlet', 'veil'), hatColor: t.str(),
+  cape: t.str(), weapon: t.oneOf('none', 'sword', 'staff', 'dagger', 'mace', 'spear', 'lantern', 'bow', 'hammer'), shield: t.bool(false),
+  scale: t.num(1),
+  /** Image files in public/assets, in place of the painter: `npm run art:intake` makes them. */
+  sheet: t.str(), portrait: t.str(),
+});
+
+export const ClassKind = defineKind('class', {
+  name: t.str(), about: t.str(), stats: stats(), abilities: t.list(t.ref('ability')),
+  wields: t.list(t.str()),
+});
+
+export const CharacterKind = defineKind('character', {
+  name: t.str(), title: t.str(), about: t.str(), look: t.ref('look'), class: t.maybe(t.ref('class')), stats: stats(),
+  abilities: t.list(t.ref('ability')), weapon: t.maybe(t.ref('item')), armour: t.maybe(t.ref('item')), charm: t.maybe(t.ref('item')),
+  /** What each level of bond is called, from 1. */
+  bonds: t.list(t.str()), big: t.bool(false),
+});
+
+export const AbilityKind = defineKind('ability', {
+  name: t.str(), about: t.str(), kind: t.oneOf('strike', 'spell', 'mend', 'aid'), power: t.int(0), range: t.int(1), minRange: t.int(1),
+  /** Tiles around the target that are hit as well. */
+  area: t.int(0), cost: t.int(0), climb: t.int(2), status: t.maybe(t.ref('status')), chance: t.num(1), push: t.int(0),
+  /** A duet: needs this companion within 2 tiles, with at least this bond. */
+  partner: t.maybe(t.ref('character')), bond: t.int(1),
+  fx: t.oneOf('slash', 'fire', 'light', 'water', 'arrow', 'shade', 'ward', 'smash'), cue: t.ref('cue'),
+});
+
+export const StatusKind = defineKind('status', {
+  name: t.str(), about: t.str(), turns: t.int(2), good: t.bool(false), might: t.int(0), wit: t.int(0), guard: t.int(0), speed: t.int(0),
+  move: t.int(0), hurt: t.int(0), stun: t.bool(false), color: t.str('#ffffff'),
+});
+
+export const ItemKind = defineKind('item', {
+  name: t.str(), about: t.str(), kind: t.oneOf('use', 'weapon', 'armour', 'charm', 'key'), type: t.str(), price: t.int(0),
+  heal: t.int(0), focus: t.int(0), cures: t.bool(false), revive: t.bool(false), stats: stats(),
+});
+
+// --- Talk, words and quests -----------------------------------------------------------------------------------------
+
+/** Something worth asking about. `[ninth-bell]` or `[ninth-bell|the ninth bell]` in any text teaches it. */
+export const WordKind = defineKind('word', { name: t.str(), about: t.str(), also: t.list(t.str()) }, { args: ['name'] });
+
+/**
+ * A conversation. The first `open` whose `when` holds picks the node it starts on. A node with `ask=#true` lets the
+ * player ask about any word they know: `topic` sends a word to a node, and `unknown` answers the rest.
+ */
+export const TalkKind = defineKind('talk', {
+  who: t.ref('character'),
+  opens: t.list(t.struct({ node: t.str(), when: t.str() }, { args: ['node'] }), { each: 'open' }),
+  topics: t.list(t.struct({ word: t.ref('word'), node: t.str(), when: t.str() }, { args: ['word', 'node'] }), { each: 'topic' }),
+  unknown: t.str(),
+  nodes: t.list(t.struct({
+    id: t.str(),
+    says: t.list(t.struct({ text: t.str(), who: t.str(), when: t.str() }, { args: ['text'] }), { each: 'say' }),
+    steps: steps(),
+    choices: t.list(t.struct({
+      text: t.str(), to: t.str(), when: t.str(), steps: steps(),
+    }, { args: ['text', 'to'] }), { each: 'choice' }),
+    ask: t.bool(false), to: t.str(),
+  }, { args: ['id'] }), { each: 'node' }),
+});
+
+export const QuestKind = defineKind('quest', {
+  name: t.str(), stages: t.list(t.struct({ id: t.str(), text: t.str(), done: t.bool(false) }, { args: ['id', 'text'] }), { each: 'stage' }),
+});
+
+export const SceneKind = defineKind('scene', { steps: steps() });
+
+// --- Battles --------------------------------------------------------------------------------------------------------
+
+export const BattleKind = defineKind('battle', {
+  name: t.str(), map: t.ref('map'), music: t.ref('music'), goal: t.str(),
+  /** The foe whose fall wins it, or empty for all of them. */
+  target: t.str(),
+  foes: t.list(t.struct({ id: t.str(), character: t.ref('character'), at: t.str(), when: t.str() }, { args: ['id', 'character', 'at'] }), { each: 'foe' }),
+  before: t.ref('scene'), win: t.ref('scene'),
+  /** What a word does when somebody speaks it in this battle. */
+  pleas: t.list(t.struct({
+    word: t.ref('word'), text: t.str(), foe: t.str(), status: t.maybe(t.ref('status')), hurt: t.int(0), when: t.str(), steps: steps(),
+  }, { args: ['word'] }), { each: 'plea' }),
+  silence: t.str(),
+});
+
+// --- Looks of the whole game ----------------------------------------------------------------------------------------
+
+/** An art direction: every colour the painter uses, the light, and the look of the menus. */
+export const StyleKind = defineKind('style', {
+  name: t.str(), about: t.str(),
+  colors: t.list(t.struct({ name: t.str(), value: t.color() }, { args: ['name', 'value'] }), { each: 'color' }),
+  /** Pulls every shadow toward one colour and every highlight toward another, which is what makes a palette one palette. */
+  shadow: t.color('#1a1a40'), highlight: t.color('#fff4d0'), shadowPull: t.num(0.35), highlightPull: t.num(0.25),
+  outline: t.color('#1a1420'), contrast: t.num(1), saturation: t.num(1),
+  ambient: t.color('#8090c0'), ambientPower: t.num(1), sun: t.color('#fff0d0'), sunPower: t.num(1.6), sunFrom: t.vec3(-0.5, 1, 0.6),
+  indoor: t.color('#5a5070'), indoorPower: t.num(1), lampPower: t.num(1),
+  haze: t.color('#203040'), hazePower: t.num(0), vignette: t.num(0.3), dither: t.num(1), levels: t.int(32), motes: t.color('#ffe0a0'), moteCount: t.int(0),
+  panel: t.color('#1c2438'), panelEdge: t.color('#c8a860'), text: t.color('#f4ecd8'), muted: t.color('#a8a8b8'), accent: t.color('#ffcf6a'),
+  font: t.str('VT323'), titleFont: t.str('Jersey 15'), fontScale: t.num(1),
+});
+
+export const RPG_KINDS = [CampaignKind, EndingKind, TextureKind, TileKind, PropKind, MapKind, LookKind, ClassKind, CharacterKind,
+  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, QuestKind, SceneKind, BattleKind, StyleKind];

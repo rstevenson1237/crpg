@@ -1,0 +1,402 @@
+// What is true in the story, and the scripts that change it. `holds` reads a `when`, `run` does one `do`, and
+// `runScripts` works through the stack of scripts a step at a time, waiting where a step has to be watched.
+
+import { type World } from 'display-engine/core';
+import { type Content } from 'display-engine/content';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, SceneKind, STATS, TalkKind,
+  WordKind, type Stat, type Step } from './kinds.ts';
+import { DIRS, gridOf, pathTo, toward } from './map.ts';
+import { contentIn, Field, Fight, Script, Story, Talk, type Member } from './state.ts';
+import { startFight } from './fight.ts';
+
+export const TICKS = 60;
+
+// --- Conditions -----------------------------------------------------------------------------------------------------
+
+/** The prefixes `when` knows. Anything else before a colon is part of a flag's name. */
+export const CONDITION_PREFIXES = ['word', 'item', 'party', 'class', 'bond', 'quest'] as const;
+
+/**
+ * True when every part of `when` holds. Parts are split by spaces; `a|b` is either; `!a` is not. A part is a flag, or
+ * `word:x`, `item:x`, `party:x`, `class:x`, `bond:x>=2`, `quest:x=stage`, `gold>=10`. The game sets flags of its own:
+ * `won:<battle>`, `met:<talk>`, `done:<map>/<thing>`, `asked:<talk>/<word>` and `been:<map>`.
+ */
+export function holds(world: World, when: string): boolean {
+  if (when === '') return true;
+  return when.split(/\s+/).filter((w) => w !== '').every((part) => part.split('|').some((p) => (p.startsWith('!') ? !one(world, p.slice(1)) : one(world, p))));
+}
+
+function one(world: World, part: string): boolean {
+  const s = world.resource(Story);
+  const compare = /^(.*?)(>=|<|=)(.+)$/.exec(part);
+  const [name, op, value] = compare === null ? [part, '', ''] : [compare[1]!, compare[2]!, compare[3]!];
+  const test = (n: number): boolean => (op === '>=' ? n >= Number(value) : op === '<' ? n < Number(value) : op === '=' ? n === Number(value) : n > 0);
+  if (name === 'gold') return test(s.gold);
+  const colon = name.indexOf(':');
+  const id = name.slice(colon + 1);
+  switch (colon < 0 ? '' : name.slice(0, colon)) {
+    case 'word': return s.words.includes(id);
+    case 'item': return test(carried(world, id));
+    case 'party': return s.party.some((m) => m.id === id);
+    case 'class': return s.party.some((m) => contentIn(world).get(CharacterKind, m.id).class === id);
+    case 'bond': return test(memberOf(world, id)?.bond ?? 0);
+    case 'quest': { const stage = s.quests.find((q) => q.id === id)?.stage; return op === '=' ? stage === value : stage !== undefined; }
+    default: return s.flags.includes(part);
+  }
+}
+
+// --- The party ------------------------------------------------------------------------------------------------------
+
+export const memberOf = (world: World, id: string): Member | undefined => {
+  const s = world.resource(Story);
+  return s.party.find((m) => m.id === id) ?? s.away.find((m) => m.id === id);
+};
+export const carried = (world: World, item: string): number => world.resource(Story).bag.find((b) => b.item === item)?.n ?? 0;
+export const setFlag = (world: World, flag: string): void => {
+  const s = world.resource(Story);
+  if (!s.flags.includes(flag)) s.flags.push(flag);
+};
+export const news = (world: World, what: string, id: string, n = 1): void => {
+  const s = world.resource(Story);
+  s.news = [...s.news.slice(-7), { what, id, n, tick: world.tick }];
+};
+
+/** Adds to the bag, or takes from it when `n` is below 0. */
+export function carry(world: World, item: string, n: number): void {
+  const s = world.resource(Story);
+  const slot = s.bag.find((b) => b.item === item);
+  if (slot === undefined) { if (n > 0) s.bag.push({ item, n }); } else slot.n += n;
+  s.bag = s.bag.filter((b) => b.n > 0);
+}
+
+export function learnWord(world: World, word: string): void {
+  const s = world.resource(Story);
+  if (s.words.includes(word) || !contentIn(world).has(WordKind, word)) return;
+  s.words.push(word);
+  news(world, 'word', word);
+}
+
+/** A character's stats: the class, their own, what they wear and what they have grown. Foes have no member. */
+export function statsOf(content: Content, id: string, member?: Member): Record<Stat, number> {
+  const c = content.get(CharacterKind, id);
+  const out = { ...c.stats } as Record<Stat, number>;
+  const add = (more: Readonly<Record<Stat, number>>): void => { for (const k of STATS) out[k] += more[k]; };
+  if (c.class !== null) add(content.get(ClassKind, c.class).stats);
+  for (const worn of member === undefined ? [c.weapon ?? '', c.armour ?? '', c.charm ?? ''] : [member.weapon, member.armour, member.charm]) {
+    if (worn !== '') add(content.get(ItemKind, worn).stats);
+  }
+  for (const g of member?.grown ?? []) out[g.stat as Stat] += g.n;
+  return out;
+}
+
+export function abilitiesOf(content: Content, id: string, member?: Member): string[] {
+  const c = content.get(CharacterKind, id);
+  const all = [...(c.class === null ? [] : content.get(ClassKind, c.class).abilities), ...c.abilities, ...(member?.learned ?? [])];
+  return [...new Set(all)];
+}
+
+export function makeMember(content: Content, id: string): Member {
+  const c = content.get(CharacterKind, id);
+  const m: Member = { id, hp: 0, bond: 0, weapon: c.weapon ?? '', armour: c.armour ?? '', charm: c.charm ?? '', learned: [], grown: [] };
+  m.hp = statsOf(content, id, m).hp;
+  return m;
+}
+
+function join(world: World, id: string): void {
+  const s = world.resource(Story);
+  if (s.party.some((m) => m.id === id)) return;
+  const back = s.away.find((m) => m.id === id);
+  s.away = s.away.filter((m) => m !== back);
+  s.party.push(back ?? makeMember(contentIn(world), id));
+  const f = world.resource(Field);
+  const last = f.trail.at(-1) ?? f;
+  if (s.party.length > 1) f.trail.push({ x: last.x, y: last.y, fromX: last.x, fromY: last.y, since: -999, facing: last.facing });
+  news(world, 'join', id);
+}
+
+export function rest(world: World): void {
+  const content = contentIn(world);
+  for (const m of world.resource(Story).party) m.hp = statsOf(content, m.id, m).hp;
+}
+
+/** Whether somebody can wear an item: their class lists its type, or it has none. */
+export function canWear(content: Content, id: string, item: string): boolean {
+  const it = content.get(ItemKind, item);
+  if (it.kind === 'use' || it.kind === 'key') return false;
+  const cls = content.get(CharacterKind, id).class;
+  return it.type === '' || (cls !== null && content.get(ClassKind, cls).wields.includes(it.type));
+}
+
+/** Wears an item from the bag, and puts back what was worn in its place. */
+export function wear(world: World, id: string, item: string): void {
+  const content = contentIn(world);
+  const m = world.resource(Story).party.find((x) => x.id === id);
+  if (m === undefined || carried(world, item) === 0 || !canWear(content, id, item)) return;
+  const slot = content.get(ItemKind, item).kind as 'weapon' | 'armour' | 'charm';
+  if (m[slot] !== '') carry(world, m[slot], 1);
+  carry(world, item, -1);
+  m[slot] = item;
+  m.hp = Math.min(m.hp, statsOf(content, id, m).hp);
+}
+
+export function useOn(world: World, item: string, m: Member): boolean {
+  const it = contentIn(world).get(ItemKind, item);
+  const max = statsOf(contentIn(world), m.id, m).hp;
+  if (it.kind !== 'use' || it.heal === 0 || carried(world, item) === 0 || m.hp >= max || (m.hp <= 0 && !it.revive)) return false;
+  m.hp = Math.min(max, m.hp + it.heal);
+  carry(world, item, -1);
+  return true;
+}
+
+// --- Scripts --------------------------------------------------------------------------------------------------------
+
+/** The steps a script's `src` names, so that a save holds only where each script has got to. */
+export function stepsOf(content: Content, src: string): readonly Step[] {
+  const [kind = '', a = '', b = '', c = ''] = src.split('/');
+  switch (kind) {
+    case 'scene': return a === '' ? [] : content.get(SceneKind, a).steps;
+    case 'thing': return content.get(MapKind, a).things.find((x) => x.id === b.split('#')[0])?.steps ?? [];
+    case 'node': return content.get(TalkKind, a).nodes.find((n) => n.id === b)?.steps ?? [];
+    case 'choice': return content.get(TalkKind, a).nodes.find((n) => n.id === b)?.choices[Number(c)]?.steps ?? [];
+    case 'plea': return content.get(BattleKind, a).pleas[Number(b)]?.steps ?? [];
+    default: return [];
+  }
+}
+
+export function runScript(world: World, src: string): void {
+  if (stepsOf(contentIn(world), src).length > 0) world.resource(Script).stack.push({ src, at: 0 });
+}
+
+const MARKUP = /\[([a-z0-9-]+)(?:\|([^\]]*))?\]/g;
+/** Shows a line and teaches the words in it. */
+export function showLine(world: World, who: string, text: string): void {
+  const s = world.resource(Script);
+  s.serial++;
+  s.line = { who, text, serial: s.serial };
+  for (const m of text.matchAll(MARKUP)) learnWord(world, m[1]!);
+}
+
+/** The walker a script means: "party" or a thing's id on this map. */
+function walkerOf(world: World, who: string) {
+  const f = world.resource(Field);
+  return who === 'party' ? f : f.things.find((x) => x.id === who);
+}
+
+/** Puts the party on a map, with every thing at its own place. */
+export function arrive(world: World, map: string, spot: string): void {
+  const content = contentIn(world);
+  const f = world.resource(Field), grid = gridOf(content, map);
+  const at = grid.spots.get(spot)?.[0] ?? { x: 1, y: 1 };
+  const facing = f.facing;
+  Object.assign(f, { map, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing, arrived: false, partyPath: [] });
+  f.trail = world.resource(Story).party.slice(1).map(() => ({ x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing }));
+  f.things = grid.things.map((p) => ({ id: p.id, path: [], x: p.x, y: p.y, fromX: p.x, fromY: p.y, since: -999, facing: p.def.facing }));
+  world.resource(Script).music = '';
+}
+
+/** Does one step. True when the script may go straight on to the next. */
+function run(world: World, step: Step): boolean {
+  if (!holds(world, step.when)) return true;
+  const content = contentIn(world);
+  const s = world.resource(Story), sc = world.resource(Script), f = world.resource(Field);
+  const { a, b, n } = step;
+  switch (step.verb) {
+    case 'say': showLine(world, a, b); return false;
+    case 'narrate': showLine(world, '', a); return false;
+    case 'set': setFlag(world, a); return true;
+    case 'clear': s.flags = s.flags.filter((x) => x !== a); return true;
+    case 'give': carry(world, a, n); news(world, 'item', a, n); return true;
+    case 'take': carry(world, a, -n); return true;
+    case 'gold': s.gold = Math.max(0, s.gold + n); if (n !== 0) news(world, 'gold', '', n); return true;
+    case 'learn': learnWord(world, a); return true;
+    case 'quest': {
+      const q = s.quests.find((x) => x.id === a);
+      const order = content.get(QuestKind, a).stages.map((x) => x.id);
+      if (q === undefined) s.quests.push({ id: a, stage: b });
+      // A quest never goes back: a clue found late must not undo a stage already reached.
+      else if (order.indexOf(b) > order.indexOf(q.stage)) q.stage = b; else return true;
+      news(world, 'quest', a); return true;
+    }
+    case 'join': join(world, a); return true;
+    case 'leave': {
+      const at = s.party.findIndex((m) => m.id === a);
+      if (at > 0) { s.away.push(s.party[at]!); s.party.splice(at, 1); f.trail.pop(); }
+      return true;
+    }
+    case 'bond': {
+      const m = memberOf(world, a);
+      const top = content.get(CharacterKind, a).bonds.length;
+      if (m !== undefined && m.bond < top) { m.bond = Math.min(top, m.bond + n); news(world, 'bond', a, m.bond); }
+      return true;
+    }
+    case 'teach': { const m = memberOf(world, a); if (m !== undefined && !m.learned.includes(b) && content.has(AbilityKind, b)) { m.learned.push(b); news(world, 'teach', b); } return true; }
+    case 'grow': { const m = memberOf(world, a); if (m !== undefined) { m.grown.push({ stat: b, n }); if (b === 'hp') m.hp += n; news(world, 'grow', `${a}/${b}`, n); } return true; }
+    case 'heal': case 'camp': rest(world); if (step.verb === 'camp') setFlag(world, 'camped'); return true;
+    case 'battle': startFight(world, a); return false;
+    case 'go': arrive(world, a, b); return true;
+    case 'talk': startTalk(world, a, ''); return false;
+    case 'scene': runScript(world, `scene/${a}`); return false;
+    case 'walk': {
+      const w = walkerOf(world, a), to = gridOf(content, f.map).spots.get(b)?.[0];
+      if (w === undefined || to === undefined) return true;
+      const grid = gridOf(content, f.map);
+      const path = pathTo(w, to, (x, y) => grid.open(x, y)) ?? [];
+      const flat = path.flatMap((p) => [p.x, p.y]);
+      if (w === f) f.partyPath = flat; else (w as (typeof f.things)[number]).path = flat;
+      return flat.length === 0;
+    }
+    case 'face': { const w = walkerOf(world, a); if (w !== undefined && b in DIRS) w.facing = b; return true; }
+    case 'wait': sc.waitUntil = world.tick + Math.round(n * TICKS); return false;
+    case 'fade': sc.fadeFrom = sc.fade; sc.fade = n; sc.fadeAt = world.tick; sc.waitUntil = world.tick + 30; return false;
+    case 'shake': sc.shakeUntil = world.tick + Math.round(n * TICKS); return true;
+    case 'cue': cue(world, a); return true;
+    case 'music': sc.music = a; return true;
+    case 'ending': s.ending = a; sc.stack = []; return false;
+    default: return true;
+  }
+}
+
+export function cue(world: World, id: string): void {
+  const s = world.resource(Script);
+  if (id !== '') s.cues = [...s.cues.slice(-7), { id, tick: world.tick }];
+}
+
+const blocked = (world: World): boolean => {
+  const f = world.resource(Field), s = world.resource(Script);
+  return s.line !== null || world.tick < s.waitUntil || (world.resource(Fight).id !== '' && s.stack.length <= world.resource(Fight).depth) || f.partyPath.length > 0
+    || f.things.some((x) => x.path.length > 0) || world.resource(Story).ending !== '';
+};
+
+/** Runs scripts until one has to wait. A conversation holds the scripts beneath it until it closes. */
+export function runScripts(world: World): void {
+  const s = world.resource(Script), talk = world.resource(Talk);
+  for (let guard = 0; guard < 500; guard++) {
+    if (blocked(world)) return;
+    if (talk.id !== '' && s.stack.length <= talk.depth) {
+      if (!talkOn(world)) return;
+      continue;
+    }
+    const top = s.stack.at(-1);
+    if (top === undefined) return;
+    const step = stepsOf(contentIn(world), top.src)[top.at];
+    if (step === undefined) { s.stack.pop(); continue; }
+    top.at++;
+    run(world, step);
+  }
+  throw new Error(`a script never stops: ${s.stack.map((x) => x.src).join(' > ')}`);
+}
+
+// --- Conversations --------------------------------------------------------------------------------------------------
+
+export function startTalk(world: World, id: string, thing: string): void {
+  const content = contentIn(world);
+  const record = content.get(TalkKind, id);
+  const node = record.opens.find((o) => holds(world, o.when))?.node ?? record.nodes[0]?.id ?? '';
+  const talk = world.resource(Talk);
+  Object.assign(talk, { id, thing, node, said: 0, hub: '', phase: 'say', depth: world.resource(Script).stack.length });
+}
+
+export const nodeOf = (content: Content, id: string, node: string) => content.get(TalkKind, id).nodes.find((n) => n.id === node);
+
+/** The choices on offer now, each with its place in the node. */
+export function choicesNow(world: World): { index: number; text: string }[] {
+  const talk = world.resource(Talk);
+  const node = talk.id === '' ? undefined : nodeOf(contentIn(world), talk.id, talk.node);
+  return (node?.choices ?? []).map((c, index) => ({ index, text: c.text, when: c.when })).filter((c) => holds(world, c.when));
+}
+
+export const asking = (world: World): boolean => {
+  const talk = world.resource(Talk);
+  return talk.id !== '' && talk.phase === 'choose' && (nodeOf(contentIn(world), talk.id, talk.node)?.ask ?? false);
+};
+
+export function closeTalk(world: World): void {
+  const talk = world.resource(Talk);
+  if (talk.id === '') return;
+  setFlag(world, `met:${talk.id}`);
+  Object.assign(talk, { id: '', thing: '', node: '', hub: '', phase: 'say', said: 0, depth: 0 });
+}
+
+function goNode(world: World, node: string): void {
+  const talk = world.resource(Talk);
+  if (node === '' || node === 'end') closeTalk(world);
+  else Object.assign(talk, { node, said: 0, phase: 'say' });
+}
+
+/** Moves the conversation on by one piece. False when it waits for the player. */
+function talkOn(world: World): boolean {
+  const content = contentIn(world), talk = world.resource(Talk);
+  const node = nodeOf(content, talk.id, talk.node);
+  if (node === undefined) { closeTalk(world); return true; }
+  if (talk.phase === 'say') {
+    const line = node.says[talk.said];
+    if (line === undefined) { talk.phase = 'do'; runScript(world, `node/${talk.id}/${talk.node}`); return true; }
+    talk.said++;
+    if (holds(world, line.when)) showLine(world, line.who || content.get(TalkKind, talk.id).who, line.text);
+    return true;
+  }
+  if (talk.phase === 'do') {
+    if (node.ask) talk.hub = node.id;
+    if (node.ask || choicesNow(world).length > 0) { talk.phase = 'choose'; return false; }
+    // A node that goes nowhere goes back to where the question was asked.
+    goNode(world, node.to || (talk.hub === node.id ? '' : talk.hub));
+    // Coming back to the question does not repeat the greeting.
+    if (talk.node === talk.hub && talk.hub !== '') talk.phase = 'choose';
+    return true;
+  }
+  return false;
+}
+
+export function choose(world: World, index: number): void {
+  const talk = world.resource(Talk);
+  const c = nodeOf(contentIn(world), talk.id, talk.node)?.choices[index];
+  if (talk.phase !== 'choose' || c === undefined || !holds(world, c.when)) return;
+  const src = `choice/${talk.id}/${talk.node}/${index}`;
+  goNode(world, c.to);
+  runScript(world, src);
+}
+
+/** What somebody typed, as a word's id: by id, name or one of its other names. */
+export function wordFrom(content: Content, typed: string): string {
+  const plain = (x: string): string => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+  const want = plain(typed);
+  return content.ids(WordKind).find((id) => {
+    const w = content.get(WordKind, id);
+    return [id, w.name, ...w.also].some((x) => plain(x) === want);
+  }) ?? '';
+}
+
+/** Asks about a word. A word the player worked out for themselves counts, whether or not anyone has said it. */
+export function ask(world: World, typed: string): void {
+  if (!asking(world)) return;
+  const content = contentIn(world), talk = world.resource(Talk);
+  const word = wordFrom(content, typed);
+  const record = content.get(TalkKind, talk.id);
+  const topic = record.topics.find((x) => x.word === word && holds(world, x.when));
+  if (word !== '') {
+    setFlag(world, `asked:${talk.id}/${word}`);
+    if (!talk.asked.includes(`${talk.id}/${word}`)) talk.asked.push(`${talk.id}/${word}`);
+  }
+  if (topic !== undefined) { learnWord(world, word); goNode(world, topic.node); return; }
+  showLine(world, record.who, record.unknown || '…');
+}
+
+/** Starts a new game: the campaign's first map, party and scene. */
+export function newGame(world: World): void {
+  const content = contentIn(world);
+  const id = content.ids(CampaignKind)[0];
+  if (id === undefined) throw new Error('this content has no campaign record, so there is no game to start');
+  const c = content.get(CampaignKind, id);
+  const s = world.resource(Story);
+  Object.assign(s, { begun: true, flags: [], words: [], quests: [], bag: c.bag.map((b) => ({ ...b })), gold: c.gold, away: [], ending: '', news: [],
+    party: c.party.map((m) => makeMember(content, m)) });
+  Object.assign(world.resource(Script), { stack: [], waitUntil: 0, fade: 0, fadeFrom: 0, fadeAt: -999, shakeUntil: 0, cues: [], music: '', line: null, serial: 0 });
+  Object.assign(world.resource(Talk), { id: '', thing: '', node: '', said: 0, hub: '', phase: 'say', depth: 0, asked: [] });
+  Object.assign(world.resource(Fight), { id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
+  const f = world.resource(Field);
+  Object.assign(f, { facing: 'up', heldDir: '', steps: 0 });
+  arrive(world, c.startMap, c.startSpot);
+  if (c.opening !== '') runScript(world, `scene/${c.opening}`);
+}
+
+export { toward };

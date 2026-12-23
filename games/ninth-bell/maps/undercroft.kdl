@@ -1,0 +1,80 @@
+map "undercroft" name="The Undercroft" music="crypt" indoor=#true arrive="undercroft-arrive" {
+    key "f" "flagstone-dark"
+    key "#" "crypt-wall"
+    key "~" "water"
+    key "P" "pillar"
+    key "R" "rubble"
+    key "c" "carpet"
+    spot "1" "entry" on="flagstone-dark"
+    spot "2" "exit" on="flagstone-dark"
+    spot "3" "hall" on="flagstone-dark"
+    spot "4" "grate" on="flagstone-dark"
+    spot "5" "lever" on="flagstone-dark"
+    spot "6" "chest" on="flagstone-dark"
+    spot "7" "gate" on="flagstone-dark"
+    spot "8" "warden" on="carpet"
+    spot "9" "braziers" on="flagstone-dark"
+    spot "0" "page" on="flagstone-dark"
+    spot "a" "candles" on="flagstone-dark"
+    spot "b" "bell" on="carpet"
+    spot "g" "sleepers" on="flagstone-dark"
+    spot "h" "trap" on="flagstone-dark"
+    spot "i" "statue" on="flagstone-dark"
+    spot "k" "coffer" on="flagstone-dark"
+    row "                              "
+    row "        ##############        "
+    row "        #9ffffbcffff9#        "
+    row "        #fffccccccfff#        "
+    row "        #fPfccccccfPf#        "
+    row "        #fffcc88ccfff#        "
+    row "        #fffccccccfff#        "
+    row "        #fPfccccccfPf#        "
+    row "        #Rfffffffffff#        "
+    row "             #ff#             "
+    row "             #77#    ######## "
+    row "          ####ff#### #affffa# "
+    row " ######## #9ffffff9# #f~~5ff# "
+    row " #0ffifa###fPffffPf###f~~fff# "
+    row " #fffffffhfffgffgfff4fffffff# "
+    row " #ffffff# #ffffffff# #ffffff# "
+    row " #f~~~~f# #fPffffPf# #fffff6# "
+    row " #f~~~~f# #fff33fff# #ffffRf# "
+    row " #Rffffk#    #ff#             "
+    row "           ###ff###           "
+    row "           #9ffff9#           "
+    row "           #ffffff#           "
+    row "           #ffffff#           "
+    row "           #ff1fff#           "
+    row "           #fR22ff#           "
+    row "                              "
+
+    thing "exit" step=#true to="saltmarsh" spot="door-step"
+    thing "braziers" prop="brazier"
+    thing "candles" prop="candles"
+    thing "sleepers" look="drowned" facing="up" when="!won:undercroft-hall" solid=#true
+    thing "hall" step=#true once=#true when="!won:undercroft-hall" { do "scene" "hall-wakes" }
+
+    // West: the page.
+    thing "trap" step=#true once=#true when="!disarmed" { do "scene" "dart-trap" }
+    thing "statue" prop="statue" { do "narrate" "This ringer still has its face. It is very young." }
+    thing "page" prop="chest" after="chest-open" once=#true { do "scene" "find-page" }
+    thing "coffer" prop="chest" after="chest-open" once=#true {
+        do "narrate" "Offerings, sealed in wax."
+        do "give" "warm-stone"
+        do "give" "tonic"
+    }
+
+    // East: a grate for a tinker, or for whoever found the ferryman's key.
+    thing "grate" prop="grate" when="!grate-open" { do "scene" "grate" }
+    thing "lever" prop="lever" after="lever-down" once=#true { do "scene" "pull-lever" }
+    thing "chest" prop="chest" after="chest-open" once=#true {
+        do "narrate" "The chapel's own silver, and a mace that was blessed for heavier work."
+        do "give" "hour-mace"
+        do "gold" n=40
+    }
+
+    // North: the Ninth Bell.
+    thing "gate" prop="grate" when="!gate-up" { do "narrate" "Iron bars as thick as a wrist, sunk into the floor. Chains run away east, inside the wall." }
+    thing "bell" prop="bell-lit"
+    thing "warden" step=#true once=#true when="!won:warden" { do "scene" "meet-warden" }
+}

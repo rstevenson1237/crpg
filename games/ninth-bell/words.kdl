@@ -1,0 +1,34 @@
+// The words the party can learn and ask about. `also` is what else a player might type for the same thing.
+
+word "ninth-bell" "The Ninth Bell" about="Rings from the marsh after the eighth hour. Nine nights running, someone has walked out to it." { also "bell" "bells" "ninth" "the bell" }
+word "causeway" "The Causeway" about="The one safe road over the marsh. The bells told travellers when the water was down." { also "marsh" "road" "saltmarsh" }
+word "storm" "The Great Storm" about="Forty years ago. Every record of that summer has been cut out." { also "storm" "forty years" "flood" }
+word "register" "The Parish Register" about="Names everyone Merrow ever buried. One page is missing." { also "register" "page" "missing page" "book" }
+word "gate" "The Marsh Gate" about="It was shut on the night of the storm. Someone was outside." { also "gate" "shut gate" "town gate" }
+word "blank-stone" "The Blank Stone" about="A grave with no name, and a ninth bell chiselled off it. Someone lays reeds there." { also "grave" "stone" "gravestone" "blank grave" }
+word "let-me-in" "Let Me In" about="What the sleepwalkers say, in a voice that is not theirs." { also "let me in" "open" "open the gate" }
+word "corin" "Corin Ashby" about="The ringer. Sixteen. He rang the causeway home through the storm, and nobody opened the gate for him." { also "corin" "ashby" "ringer" "the ringer" "boy" }
+word "road-wardens" "Road Wardens" about="They see travellers home. There used to be more of them." { also "warden" "wardens" "ines" }
+word "harrow-ford" "Harrow Ford" about="Where Ines lost eleven people in one night." { also "harrow" "ford" "eleven" }
+
+quest "bell" name="The Ninth Bell" {
+    stage "start" "People are walking into the marsh when a ninth bell rings. Find out who in Merrow will talk about it."
+    stage "name" "There is a grave with no name, and a page cut from the register. Find out who the town has forgotten."
+    stage "door" "The ringer was Corin Ashby. The bell is in the drowned chapel, south-east across the marsh, and the door there wants a word."
+    stage "under" "The chapel door has opened. Find the bell in the undercroft, and get the gate below it up."
+    stage "warden" "The way to the Ninth Bell is open."
+    stage "done" "The bell has stopped." done=#true
+}
+quest "tobin" name="A Man in the Stocks" {
+    stage "start" "Tobin Reck is in the stocks for stealing a page out of a book. The Reeve wants thirty gold for him, or a very good reason."
+    stage "done" "Tobin is free, and has decided to come along." done=#true
+}
+quest "oda" name="The Eighth Lantern" {
+    stage "start" "Sister Oda will not go into the marsh for a ghost story. She would go for a person, if anyone could tell her who."
+    stage "done" "Oda has taken her lantern down off its hook." done=#true
+}
+quest "crabs" name="Bell Crabs" {
+    stage "start" "Old Sorrel's eel traps, west in the marsh, are full of something that is not eels."
+    stage "won" "The crabs are gone. Old Sorrel said to come by the jetty."
+    stage "done" "Old Sorrel has eels again." done=#true
+}

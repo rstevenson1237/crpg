@@ -1,0 +1,35 @@
+// The sounds every game has. The rules play door, turn, speak, mend, fall, ally-fall, victory and defeat by name; the
+// rest are for scripts and abilities to name.
+
+sound-style "default" key="D" scale="minor"
+sound "s-blade" variants=4 { strike "metal" pitch=720 damp=0.5; strike "metal" pitch=1130 damp=0.35 gain=0.5 delay=0.004 }
+sound "s-smash" variants=4 level=-16 { strike "wood" force=1.4; strike "flesh" force=1.2 }
+sound "s-bite" variants=4 level=-18 { strike "flesh" force=1.3; strike "cloth" gain=0.4 }
+sound "s-fire" variants=3 level=-18 { flow length=0.55 low=180 high=1600 sway=0.8 sway-rate=6 attack=0.05 decay=0.4 }
+sound "s-water" variants=3 level=-18 { flow length=0.6 low=120 high=700 sway=0.9 sway-rate=3 attack=0.1 decay=0.4 }
+sound "s-bell" level=-15 { strike "metal" pitch=196 damp=5 force=0.7; strike "metal" pitch=294 damp=4 force=0.4 }
+sound "s-toll" level=-15 { strike "metal" pitch=147 damp=4 force=0.9; flow length=0.8 low=80 high=300 sway=0.5 sway-rate=2 attack=0.02 decay=0.6 }
+sound "s-door" level=-18 { strike "wood" force=1; strike "wood" force=0.6 delay=0.12 }
+sound "s-victory" level=-16 { strike "metal" pitch=294 damp=3 force=0.6; strike "metal" pitch=370 damp=3 force=0.6 delay=0.18; strike "metal" pitch=440 damp=3 force=0.6 delay=0.36; strike "metal" pitch=587 damp=3 force=0.6 delay=0.54 }
+
+cue "blade" volume=0.6 sound="s-blade"
+cue "smash" volume=0.7 sound="s-smash"
+cue "bite" volume=0.7 sound="s-bite"
+cue "fire" volume=0.7 sound="s-fire"
+cue "water" volume=0.7 sound="s-water"
+cue "toll" volume=0.8 sound="s-toll"
+cue "bell" volume=0.8 voices=2 sound="s-bell"
+cue "door" volume=0.6 sound="s-door"
+cue "fall" volume=0.7 sound="s-smash"
+cue "ally-fall" volume=0.8 { synth wave="triangle" pitch=330 slide=-180 decay=0.6 }
+cue "mend" volume=0.45 { synth wave="sine" pitch=523 decay=0.25; synth wave="sine" pitch=784 delay=0.09 decay=0.35 }
+cue "ward" volume=0.4 { synth wave="triangle" pitch=392 decay=0.3; synth wave="triangle" pitch=587 delay=0.07 decay=0.35 }
+cue "duet" volume=0.55 { synth wave="square" pitch=440 decay=0.18 cutoff=2400; synth wave="square" pitch=660 delay=0.08 decay=0.2 cutoff=2400; synth wave="square" pitch=880 delay=0.16 decay=0.4 cutoff=2400 }
+cue "speak" volume=0.5 { synth wave="sine" pitch=220 decay=0.9 vibrato=0.02; synth wave="sine" pitch=330 delay=0.1 decay=0.9 }
+cue "turn" bus="interface" volume=0.28 { synth wave="triangle" pitch=660 decay=0.1; synth wave="triangle" pitch=880 delay=0.06 decay=0.12 }
+cue "blip" bus="interface" volume=0.1 voices=2 { synth wave="square" pitch=420 decay=0.03 cutoff=1800 }
+cue "word" bus="interface" volume=0.35 { synth wave="sine" pitch=880 decay=0.2; synth wave="sine" pitch=1175 delay=0.08 decay=0.35 }
+cue "gain" bus="interface" volume=0.35 { synth wave="triangle" pitch=587 decay=0.12; synth wave="triangle" pitch=880 delay=0.08 decay=0.25 }
+cue "bump" bus="interface" volume=0.2 { synth wave="square" pitch=110 decay=0.06 cutoff=600 }
+cue "victory" bus="interface" volume=0.7 sound="s-victory"
+cue "defeat" bus="interface" volume=0.6 { synth wave="triangle" pitch=294 slide=-60 decay=0.7; synth wave="triangle" pitch=196 delay=0.35 slide=-60 decay=1.2 }

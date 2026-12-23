@@ -1,0 +1,45 @@
+// Things that stand about. `shape` names a drawing in src/art/props.ts, or give `image="file.png"` from public/assets.
+// `light` is a colour, and makes it a lamp.
+
+prop "tree" shape="tree"
+prop "pine" shape="pine"
+prop "deadtree" shape="deadtree"
+prop "bush" shape="bush"
+prop "reeds" shape="reeds" solid=#false
+prop "flowers" shape="flowers" solid=#false
+prop "fence" shape="fence"
+prop "lamp" shape="lamp" light="lamp" light-size=4.5
+prop "brazier" shape="brazier" light="lamp" light-size=5
+prop "campfire" shape="campfire" light="lamp" light-size=6
+prop "candles" shape="candles" light="lamp" light-size=3
+prop "hearth" shape="hearth" light="lamp" light-size=6
+prop "window" shape="window" light="lamp" light-size=2.2 solid=#false
+prop "barrel" shape="barrel"
+prop "crate" shape="crate"
+prop "sign" shape="sign"
+prop "grave" shape="grave"
+prop "grave-blank" shape="grave" accent="blank" color="stone-pale"
+prop "well" shape="well"
+prop "stocks" shape="stocks"
+prop "bell" shape="bell"
+prop "bell-lit" shape="bell" light="ghost" light-size=6
+prop "chest" shape="chest"
+prop "chest-open" shape="chest-open"
+prop "lever" shape="lever"
+prop "lever-down" shape="lever-down"
+prop "door" shape="door"
+prop "door-open" shape="door-open" solid=#false
+prop "grate" shape="grate" color="stone-dark"
+prop "statue" shape="statue" color="stone-pale"
+prop "pillar" shape="pillar"
+prop "rubble" shape="rubble"
+prop "boat" shape="boat"
+prop "altar" shape="altar"
+prop "bed" shape="bed"
+prop "table" shape="table"
+prop "counter" shape="counter"
+prop "pew" shape="pew"
+prop "bookcase" shape="bookcase"
+prop "stall" shape="stall"
+prop "mark" shape="mark" light="ghost" light-size=2 solid=#false
+prop "none" shape="none" solid=#false

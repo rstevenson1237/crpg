@@ -1,0 +1,45 @@
+// The campaign's music, written as chords and patterns. No audio file is involved.
+
+sound-style "marsh-minor" key="D" scale="minor"
+sound-style "town-mode" key="F" scale="major"
+
+tune "merrow" style="town-mode" tempo=76 bars=8 chords="vi IV I V" level=-20 {
+    layer "pad" instrument="pad" octave=3 gain=0.45
+    layer "pluck" instrument="pluck" pattern="x..x.x.." notes="chord" octave=4 gain=0.7 pan=-0.2
+    layer "bell" instrument="bell" pattern="x......." notes="scale" octave=5 gain=0.35 pan=0.3
+}
+tune "saltmarsh" style="marsh-minor" tempo=66 bars=8 chords="i VI i VII" level=-21 {
+    layer "drone" instrument="drone" octave=2 gain=0.6
+    layer "pad" instrument="pad" octave=3 gain=0.5
+    layer "pluck" instrument="pluck" pattern="..x...x." notes="scale" octave=4 gain=0.5 pan=0.25
+}
+tune "hours" style="town-mode" tempo=56 bars=8 chords="I vi IV V" level=-21 {
+    layer "pad" instrument="pad" octave=3 gain=0.7
+    layer "bell" instrument="bell" pattern="x...x..." notes="chord" octave=4 gain=0.5
+}
+tune "undercroft" style="marsh-minor" tempo=58 bars=8 chords="i i VI v" level=-21 {
+    layer "drone" instrument="drone" octave=2 gain=0.8
+    layer "bell" instrument="bell" pattern="x......." notes="root" octave=3 gain=0.6
+    layer "shaker" instrument="shaker" pattern="...x...." gain=0.2 pan=-0.4
+}
+tune "skirmish" style="marsh-minor" tempo=128 bars=8 chords="i VII VI VII" level=-17 {
+    layer "bass" instrument="bass" pattern="x.xxx.xx" notes="root" octave=2
+    layer "pad" instrument="pad" octave=3 gain=0.4
+    layer "lead" instrument="lead" pattern="X..x..x." notes="scale" octave=4 gain=0.6 pan=0.2
+    layer "drums" instrument="drum" pattern="X..xX..x" gain=0.8
+}
+tune "the-ninth" style="marsh-minor" tempo=112 bars=8 chords="i VI iv v" level=-16 {
+    layer "drone" instrument="drone" octave=1 gain=0.6
+    layer "bass" instrument="bass" pattern="X.x.X.xx" notes="root" octave=2
+    layer "bell" instrument="bell" pattern="X...x..." notes="chord" octave=4 gain=0.7
+    layer "lead" instrument="lead" pattern="x.x.X..x" notes="scale" octave=4 gain=0.5
+    layer "drums" instrument="drum" pattern="X.xXX.x."
+}
+
+music "title" tune="saltmarsh" volume=0.8
+music "town" tune="merrow" volume=0.8
+music "marsh" tune="saltmarsh" volume=0.8
+music "chapel" tune="hours" volume=0.8
+music "crypt" tune="undercroft" volume=0.85
+music "battle" tune="skirmish" volume=0.75 fade=0.4
+music "boss" tune="the-ninth" volume=0.85 fade=0.4

@@ -1,0 +1,101 @@
+// Everything battles are made of: what people can do, what it leaves on them, what they carry and what they face.
+
+// --- The company
+ability "cut" name="Cut" about="A plain, honest blow." kind="strike" power=4 cue="blade" fx="slash"
+ability "shield-bash" name="Shield Bash" about="Knocks a foe back a tile. Into water, off ledges, away from Pell." kind="strike" power=1 cost=1 push=1 cue="smash" fx="smash"
+ability "hold-the-line" name="Hold the Line" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" cue="ward" fx="ward"
+ability "staff-rap" name="Staff Rap" about="Undignified, but free." kind="strike" power=3 cue="smash" fx="smash"
+ability "ember" name="Ember" about="A thrown coal of light. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 cue="fire" fx="fire"
+ability "flare" name="Flare" about="Bursts on every foe near the target." kind="spell" power=1 range=4 area=1 cost=4 climb=9 cue="fire" fx="fire"
+ability "knife" name="Knife" about="Fast, and much worse from behind." kind="strike" power=4 cue="blade" fx="slash"
+ability "thrown-knife" name="Thrown Knife" about="Reaches three tiles. Tobin always gets it back." kind="strike" power=2 range=3 min-range=2 climb=6 cost=1 cue="blade" fx="arrow"
+ability "hamstring" name="Hamstring" about="A light cut that leaves a foe slow." kind="strike" power=1 cost=2 status="slowed" cue="blade" fx="slash"
+ability "mace" name="Mace" about="Blessed iron." kind="strike" power=4 cue="smash" fx="smash"
+ability "mend" name="Mend" about="Restores a friend within three tiles." kind="mend" power=7 range=3 min-range=0 cost=3 climb=9 cue="mend" fx="light"
+ability "lamplight" name="Lamplight" about="Friends near the target strike harder." kind="aid" range=3 min-range=0 area=1 cost=2 climb=9 status="kindled" cue="ward" fx="light"
+
+// --- Duets: a companion must stand within two tiles, and trust you.
+ability "flarewall" name="Flarewall" about="With Pell. Ines raises the shield; Pell sets the air behind it alight. Burns all it touches." kind="spell" power=9 range=2 area=1 cost=3 climb=9 partner="pell" bond=2 status="burning" cue="duet" fx="fire"
+ability "cutpurse-feint" name="Cutpurse Feint" about="With Tobin. While they watch the shield, he is behind them. Stops a foe cold." kind="strike" power=9 cost=3 partner="tobin" bond=2 status="staggered" cue="duet" fx="slash"
+ability "vigil" name="Vigil" about="With Oda. Nobody else is lost tonight. Heals every friend nearby." kind="mend" power=9 range=0 min-range=0 area=3 cost=3 partner="oda" bond=2 cue="duet" fx="light"
+
+// --- What faces them
+ability "bite" name="Bite" about="" kind="strike" power=4 cue="bite" fx="slash"
+ability "latch" name="Latch" about="" kind="strike" power=2 cost=3 status="bleeding" cue="bite" fx="slash"
+ability "pincer" name="Pincer" about="" kind="strike" power=5 cue="smash" fx="smash"
+ability "scuttle" name="Scuttling Charge" about="" kind="strike" power=2 cost=3 push=1 cue="smash" fx="smash"
+ability "cold-fire" name="Cold Fire" about="" kind="spell" power=2 range=3 cost=1 climb=9 cue="water" fx="light"
+ability "grasp" name="Grasp" about="" kind="strike" power=4 cue="water" fx="shade"
+ability "drag-under" name="Drag Under" about="" kind="strike" power=3 cost=3 status="slowed" cue="water" fx="water"
+ability "handbell" name="Handbell" about="" kind="spell" power=1 range=3 cost=2 climb=9 status="hollow" cue="toll" fx="shade"
+ability "rope-lash" name="Rope Lash" about="" kind="strike" power=5 range=2 climb=9 cue="blade" fx="slash"
+ability "toll" name="The Ninth Toll" about="" kind="spell" power=4 range=4 area=1 cost=4 climb=9 status="hollow" cue="toll" fx="water"
+ability "undertow" name="Undertow" about="" kind="strike" power=4 cost=2 push=2 climb=9 cue="water" fx="water"
+
+status "guarded" name="Guarded" about="Takes less from blows." turns=2 good=#true guard=3 color="#a0c8f0"
+status "kindled" name="Kindled" about="Strikes harder." turns=3 good=#true might=3 wit=3 color="#ffd070"
+status "slowed" name="Slowed" about="Acts later, moves less." turns=2 speed=-4 move=-2 color="#80a0b0"
+status "burning" name="Burning" about="Loses health each turn." turns=2 hurt=3 color="#ff8040"
+status "bleeding" name="Bleeding" about="Loses health each turn." turns=3 hurt=2 color="#d04050"
+status "staggered" name="Staggered" about="Loses a turn." turns=1 stun=#true color="#f0e080"
+status "hollow" name="Hollow" about="Hears the bell. Hits softer." turns=2 might=-2 wit=-2 color="#80f0e0"
+status "listening" name="Listening" about="Has stopped to listen." turns=1 stun=#true color="#c0fff0"
+status "remembered" name="Remembered" about="Someone said his name. The bell has less of a hold." turns=9 guard=-3 might=-3 wit=-3 color="#ffe0a0"
+
+character "leech" name="Bog Leech" look="leech" { stats hp=19 focus=3 might=6 wit=0 guard=1 speed=7 move=3 jump=1; abilities "bite" "latch" }
+character "crab" name="Bell Crab" look="crab" { stats hp=24 focus=3 might=7 wit=0 guard=4 speed=6 move=3 jump=1; abilities "pincer" "scuttle" }
+character "wisp" name="Marsh Wisp" look="wisp" { stats hp=14 focus=6 might=1 wit=6 guard=0 speed=10 move=4 jump=4; abilities "cold-fire" }
+character "drowned" name="Drowned Walker" look="drowned" { stats hp=24 focus=3 might=6 wit=1 guard=2 speed=6 move=3 jump=1; abilities "grasp" "drag-under" }
+character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" { stats hp=26 focus=6 might=6 wit=4 guard=2 speed=7 move=3 jump=1; abilities "grasp" "handbell" }
+character "warden" name="The Bell-Warden" look="warden" big=#true { stats hp=90 focus=9 might=9 wit=8 guard=4 speed=9 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
+
+// --- Things to carry
+item "tonic" name="Reed Tonic" about="Bitter, green and warming. Restores 14 health." kind="use" heal=14 price=10
+item "broth" name="Maud's Broth" about="Restores 8 health and clears whatever ails you." kind="use" heal=8 cures=#true price=6
+item "warm-stone" name="Warm Stone" about="Still holds somebody's prayer. Gets a fallen friend up with 12 health." kind="use" heal=12 revive=#true price=30
+item "lamp-oil" name="Blessed Lamp Oil" about="Restores 5 focus." kind="use" focus=5 price=12
+item "warden-blade" name="Warden's Blade" about="Issue steel. Eleven notches on the guard." kind="weapon" type="sword" { stats might=2 }
+item "bell-bronze-sword" name="Bell-Bronze Sword" about="Brannoch cast it from a cracked handbell. It hums near the marsh." kind="weapon" type="sword" price=30 { stats might=4 }
+item "ash-staff" name="Ash Staff" about="Annotated along its length in very small writing." kind="weapon" type="staff" { stats wit=1 }
+item "lockpicks-edge" name="Pick and Knife" about="One tool, two trades." kind="weapon" type="dagger" { stats might=1 }
+item "keepers-mace" name="Keeper's Mace" about="For snuffing candles. Officially." kind="weapon" type="mace" { stats might=1 }
+item "hour-mace" name="Mace of the Hours" about="Eight flanges, and the stump of a ninth." kind="weapon" type="mace" { stats might=4 wit=1 }
+item "mail" name="Road Mail" about="Mended more often than washed." kind="armour" type="heavy" { stats guard=1 }
+item "roadwarden-mail" name="Lost Warden's Mail" about="From a strongbox in the marsh. Another warden came this way, and got this far." kind="armour" type="heavy" { stats guard=3 hp=4 }
+item "scholars-coat" name="Scholar's Coat" about="All pockets." kind="armour" type="light" { stats hp=2 }
+item "patched-coat" name="Patched Coat" about="No two buttons match, and every one was somebody else's." kind="armour" type="light" { stats guard=1 }
+item "habit" name="Keeper's Habit" about="Smells of lamp smoke." kind="armour" type="light" { stats hp=2 }
+item "clay-bell" name="Clay Bell" about="A causeway charm, fingerprints still in it. The wearer thinks a little faster." kind="charm" price=20 { stats speed=1 focus=2 }
+item "iron-key" name="Ferryman's Key" about="Green with age. Cut for a big, plain, old lock." kind="key"
+item "register-page" name="Stolen Page" about="From the parish register. *Corin Ashby, ringer, aged sixteen. Drowned in the great storm, the gate being shut.* A second hand has struck it through." kind="key"
+item "gate-order" name="The Gate Order" about="*The marsh gate to stay shut whoever may call. Let the ringer ring. By my hand, E. Halloran, Reeve.* The present Reeve's father." kind="key"
+
+// --- The battles
+battle "marsh-leeches" name="Something Under the Boards" map="arena-marsh" music="battle" goal="Defeat every foe" silence="The marsh does not know that word." win="after-leeches" {
+    foe "a" "leech" "west"
+    foe "b" "leech" "east"
+    foe "c" "wisp" "north"
+    foe "d" "leech" "far" when="party:tobin party:oda"
+}
+battle "marsh-crabs" name="Bell Crabs" map="arena-marsh" music="battle" goal="Defeat every foe" silence="The crabs click. It may be laughter." win="after-crabs" {
+    foe "a" "crab" "west"
+    foe "b" "crab" "east"
+    foe "c" "crab" "north" when="party:tobin|party:oda"
+}
+battle "undercroft-hall" name="The Ones Who Walked Out" map="arena-hall" music="battle" goal="Break the bell's hold on every one" before="hall-before" win="after-hall" silence="They tilt their heads. It is not the word they are listening for." {
+    foe "a" "drowned" "left"
+    foe "b" "drowned" "right"
+    foe "c" "drowned-ringer" "back"
+    foe "d" "drowned" "west" when="party:tobin|party:oda"
+    foe "e" "wisp" "east" when="party:tobin party:oda"
+    plea "corin" status="listening" text="Every drowned head turns. For one long breath, not one of them moves."
+    plea "let-me-in" status="listening" text="*Let me in,* they answer, all together, and forget what their hands were doing."
+}
+battle "warden" name="The Ninth Bell" map="arena-bell" music="boss" goal="Bring down the Bell-Warden" target="warden" before="warden-before" win="after-warden" silence="The bell rolls over the word and drowns it. That is not what he is waiting to hear." {
+    foe "warden" "warden" "warden"
+    foe "left" "drowned" "left" when="party:tobin|party:oda"
+    foe "right" "drowned-ringer" "right" when="party:tobin|party:oda"
+    plea "corin" foe="warden" status="remembered" text="...Who said that? Who *said* that? Nobody says that. They cut it out." { do "shake" n=0.5 }
+    plea "gate" foe="warden" status="listening" hurt=8 text="It was shut. I rang and I rang and it was SHUT."
+    plea "let-me-in" foe="warden" status="listening" text="Yes. Yes. That's what I said. That's all I said."
+}

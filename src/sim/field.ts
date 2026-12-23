@@ -1,0 +1,151 @@
+// Walking about: the party a tile at a time, its followers behind it, and the people and things of the map.
+
+import { type World } from 'display-engine/core';
+import { PropKind } from './kinds.ts';
+import { DIRS, gridOf, toward, type Placed } from './map.ts';
+import { contentIn, Field, Story, type Walker } from './state.ts';
+import { arrive, cue, holds, runScript, setFlag, startTalk } from './story.ts';
+
+/** Ticks to walk one tile. The page draws the way between. */
+export const WALK = 11;
+const CLIMB = 1;
+
+export const walking = (world: World, w: Walker): boolean => world.tick < w.since + WALK;
+
+export function stepTo(world: World, w: Walker, x: number, y: number): void {
+  w.facing = toward(w, { x, y });
+  Object.assign(w, { fromX: w.x, fromY: w.y, x, y, since: world.tick });
+}
+
+/** The things of this map that are there now, with where they stand. */
+export function thingsHere(world: World): (Placed & { walker: Walker })[] {
+  const f = world.resource(Field);
+  const grid = gridOf(contentIn(world), f.map);
+  return f.things.flatMap((w) => {
+    const placed = grid.things.find((p) => p.id === w.id);
+    if (placed === undefined || !holds(world, placed.def.when)) return [];
+    // A thing done with leaves, unless it says what it looks like after.
+    if (spent(world, placed) && placed.def.after === '') return [];
+    return [{ ...placed, x: w.x, y: w.y, walker: w }];
+  });
+}
+
+export const spent = (world: World, p: Placed): boolean => p.def.once && world.resource(Story).flags.includes(`done:${p.key}`);
+
+/** What a thing looks like now. */
+export const propNow = (world: World, p: Placed): string => (spent(world, p) ? p.def.after : p.def.prop);
+
+/** Whether a thing is in the way. */
+export const solid = (world: World, p: Placed): boolean => {
+  if (p.def.step) return false;
+  if (p.def.look !== '') return p.def.solid;
+  const prop = propNow(world, p);
+  return p.def.solid && (prop === '' || contentIn(world).get(PropKind, prop).solid);
+};
+
+function free(world: World, x: number, y: number, from: { x: number; y: number }, things: readonly Placed[]): boolean {
+  const grid = gotGrid(world);
+  if (!grid.open(x, y) || Math.abs(grid.ground(x, y) - grid.ground(from.x, from.y)) > CLIMB) return false;
+  return !things.some((p) => p.x === x && p.y === y && solid(world, p));
+}
+const gotGrid = (world: World) => gridOf(contentIn(world), world.resource(Field).map);
+
+/** Runs a thing: its conversation, or its script. */
+function use(world: World, p: Placed): void {
+  if (spent(world, p)) return;
+  if (p.def.to !== '') { arrive(world, p.def.to, p.def.spot); cue(world, 'door'); return; }
+  if (p.def.talk !== '') { startTalk(world, p.def.talk, p.id); return; }
+  if (p.def.once) setFlag(world, `done:${p.key}`);
+  runScript(world, `thing/${gotGrid(world).id}/${p.id}`);
+}
+
+/** The thing the party would use now. The page shows it. */
+export function facingThing(world: World): Placed | undefined {
+  const f = world.resource(Field);
+  const d = DIRS[f.facing]!;
+  const usable = (p: Placed): boolean => !p.def.step && !spent(world, p) && (p.def.talk !== '' || p.def.steps.length > 0 || p.def.to !== '');
+  const here = thingsHere(world);
+  const front = here.find((p) => p.x === f.x + d.x && p.y === f.y + d.y && usable(p));
+  if (front !== undefined) return front;
+  const grid = gotGrid(world);
+  // Across a counter or a table.
+  const prop = grid.tile(f.x + d.x, f.y + d.y).prop;
+  if (prop !== '' && ['counter', 'table', 'stall'].includes(contentIn(world).get(PropKind, prop).shape)) {
+    return here.find((p) => p.x === f.x + 2 * d.x && p.y === f.y + 2 * d.y && usable(p));
+  }
+  return here.find((p) => p.x === f.x && p.y === f.y && usable(p));
+}
+
+export function interact(world: World): void {
+  const f = world.resource(Field);
+  if (walking(world, f)) return;
+  const p = facingThing(world);
+  if (p === undefined) return;
+  const w = f.things.find((t) => t.id === p.id)!;
+  if (p.def.look !== '' && !walking(world, w)) w.facing = toward(w, f);
+  use(world, p);
+}
+
+/** Moves the party a tile, with each follower stepping where the one before it stood. */
+function moveParty(world: World, x: number, y: number): void {
+  const f = world.resource(Field);
+  let to = { x: f.x, y: f.y };
+  stepTo(world, f, x, y);
+  for (const w of f.trail) {
+    const was = { x: w.x, y: w.y };
+    if (to.x !== w.x || to.y !== w.y) stepTo(world, w, to.x, to.y);
+    to = was;
+  }
+  f.steps++;
+}
+
+function landed(world: World): boolean {
+  const f = world.resource(Field);
+  const p = thingsHere(world).find((q) => q.x === f.x && q.y === f.y && q.def.step && !spent(world, q));
+  if (p === undefined) return false;
+  use(world, p);
+  return true;
+}
+
+/** Walks scripted paths. These run while a script waits for them. */
+export function walkPaths(world: World): void {
+  const f = world.resource(Field);
+  if (f.partyPath.length > 0 && !walking(world, f)) { const [x, y] = f.partyPath.splice(0, 2); moveParty(world, x!, y!); }
+  for (const w of f.things) if (w.path.length > 0 && !walking(world, w)) { const [x, y] = w.path.splice(0, 2); stepTo(world, w, x!, y!); }
+}
+
+/** One tick of free walking. */
+export function walkField(world: World): void {
+  const f = world.resource(Field);
+  if (!f.arrived) {
+    f.arrived = true;
+    setFlag(world, `been:${f.map}`);
+    const scene = gotGrid(world).record.arrive;
+    if (scene !== '') { runScript(world, `scene/${scene}`); return; }
+  }
+  if (!walking(world, f)) {
+    // `steps` counts landings: a tile acts once when stepped on, never while standing on it.
+    if (f.since > 0 && world.tick === f.since + WALK && landed(world)) return;
+    const d = DIRS[f.heldDir];
+    if (d !== undefined) {
+      f.facing = f.heldDir;
+      const x = f.x + d.x, y = f.y + d.y;
+      if (free(world, x, y, f, thingsHere(world))) moveParty(world, x, y);
+    }
+  }
+  wander(world);
+}
+
+function wander(world: World): void {
+  if (world.tick % 48 !== 0) return;
+  const f = world.resource(Field), here = thingsHere(world);
+  for (const p of here) {
+    if (!p.def.wander || walking(world, p.walker) || !world.stream('wander').chance(0.35)) continue;
+    const d = world.stream('wander').pick(Object.values(DIRS))!;
+    const home = gotGrid(world).things.find((q) => q.id === p.id)!;
+    const x = p.x + d.x, y = p.y + d.y;
+    const taken = [f, ...f.trail].some((w) => w.x === x && w.y === y) || here.some((q) => q.x === x && q.y === y);
+    if (taken || Math.abs(x - home.x) + Math.abs(y - home.y) > 2 || !free(world, x, y, p, here)) continue;
+    stepTo(world, p.walker, x, y);
+  }
+}

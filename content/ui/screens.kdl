@@ -1,0 +1,40 @@
+// The engine's menus. Every string is a text id in content/text/.
+
+screen "loading" title="game-title" {
+    item "bar" value="progress"
+}
+screen "main" title="game-title" {
+    item "label" text="game-tagline"
+    item "button" text="main-continue" do="load" target="auto"
+    item "button" text="main-new" do="event" target="new-game"
+    item "button" text="main-load" do="load" target="slot"
+    item "button" text="main-settings" do="open" target="settings"
+    item "button" text="main-controls" do="open" target="controls"
+}
+screen "pause" title="pause-title" {
+    item "button" text="pause-resume" do="resume"
+    item "button" text="pause-save" do="save" target="slot"
+    item "button" text="main-load" do="load" target="slot"
+    item "button" text="main-settings" do="open" target="settings"
+    item "button" text="main-controls" do="open" target="controls"
+    item "button" text="pause-quit" do="menu"
+}
+screen "settings" title="main-settings" {
+    item "setting" target="style"
+    item "setting" target="text-speed"
+    item "setting" target="music"
+    item "setting" target="effects"
+    item "setting" target="interface-sounds"
+    item "setting" target="interface-scale"
+    item "setting" target="reduced-motion"
+    item "button" text="common-back" do="back"
+}
+screen "controls" title="main-controls" {
+    item "binding" text="action-move" target="move"
+    item "binding" text="action-accept" target="accept"
+    item "binding" text="action-cancel" target="cancel"
+    item "binding" text="action-party" target="party"
+    item "binding" text="action-pause" target="pause"
+    item "button" text="controls-reset" do="reset-bindings"
+    item "button" text="common-back" do="back"
+}
