@@ -1,0 +1,11 @@
+// The engine's settings. A game folder may replace this record to change the title.
+game title="The Ninth Bell" start-level="stage" profile="smooth" tick-rate=60 language="en"
+
+// The one level: an empty stage. Maps, people and battles are records of their own (docs/MAKING-A-GAME.md).
+level "stage" {
+}
+// The game draws its own small picture and enlarges it by whole numbers, so the engine's buffer is the screen's.
+display "smooth" internal-height=0 max-pixel-ratio=2 antialias=#false
+quality "low" resolution-scale=1 shadow-map-size=1024 draw-distance=200
+quality "medium" resolution-scale=1 shadow-map-size=1024 draw-distance=200
+quality "high" resolution-scale=1 shadow-map-size=2048 draw-distance=200

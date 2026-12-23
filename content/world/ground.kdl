@@ -1,0 +1,68 @@
+// The ground any game can use. A texture is a pattern in one or two of the style's colours; a tile is a texture with
+// rules. Add your own in your game's folder, or replace one by giving the same id.
+
+texture "grass" "grass" "grass" "grass-2"
+texture "meadow" "grass" "grass-2" "foliage-2"
+texture "bog" "grass" "foliage-2" "foliage"
+texture "earth" "earth" "earth"
+texture "road" "earth" "sand"
+texture "mud" "mud" "mud" "water"
+texture "sand" "sand" "sand"
+texture "cobble" "cobble" "stone" "stone-dark"
+texture "cobble-pale" "cobble" "stone-pale" "stone"
+texture "brick" "brick" "brick" "stone"
+texture "ashlar" "ashlar" "stone" "stone-pale"
+texture "ashlar-dark" "ashlar" "stone-dark" "stone"
+texture "flagstone" "flag" "stone" "stone-pale"
+texture "flagstone-dark" "flag" "stone-dark" "stone"
+texture "planks" "planks" "wood" "wood"
+texture "planks-old" "planks" "wood-dark" "wood"
+texture "timber" "timber" "wood-dark" "wood"
+texture "roof-red" "shingle" "roof" "brick"
+texture "roof-slate" "shingle" "roof-2" "stone-dark"
+texture "plaster" "plaster" "plaster"
+texture "water" "water" "water" "water-2"
+texture "carpet" "carpet" "cloth-red" "gold"
+texture "void" "flat" "#07070d"
+
+tile "grass" top="grass" side="earth"
+tile "meadow" top="meadow" side="earth"
+tile "bog" top="bog" side="mud" cost=2
+tile "earth" top="earth" side="earth"
+tile "road" top="road" side="earth"
+tile "mud" top="mud" side="mud" cost=2
+tile "sand" top="sand" side="earth"
+tile "cobble" top="cobble" side="ashlar"
+tile "cobble-pale" top="cobble-pale" side="ashlar"
+tile "flagstone" top="flagstone" side="ashlar"
+tile "flagstone-dark" top="flagstone-dark" side="ashlar-dark"
+tile "planks" top="planks" side="timber"
+tile "boardwalk" top="planks-old" side="timber"
+tile "carpet" top="carpet" side="ashlar"
+tile "water" top="water" side="water" walk=#false water=#true
+
+// Built things. `height` is in steps of half a metre.
+tile "house" top="roof-red" side="plaster" height=5 walk=#false
+tile "house-slate" top="roof-slate" side="plaster" height=5 walk=#false
+tile "house-brick" top="roof-slate" side="brick" height=5 walk=#false
+tile "chapel-wall" top="roof-slate" side="ashlar" height=6 walk=#false
+tile "town-wall" top="flagstone" side="ashlar" height=3 walk=#false
+tile "inner-wall" top="void" side="plaster" height=5 walk=#false
+tile "stone-wall" top="void" side="ashlar" height=5 walk=#false
+tile "crypt-wall" top="void" side="ashlar-dark" height=5 walk=#false
+tile "low-wall" top="flagstone-dark" side="ashlar-dark" height=1 walk=#false
+
+// Ground with something on it.
+tile "tree" top="grass" side="earth" prop="tree"
+tile "pine" top="grass" side="earth" prop="pine"
+tile "bush" top="grass" side="earth" prop="bush"
+tile "flowers" top="grass" side="earth" prop="flowers"
+tile "fence" top="grass" side="earth" prop="fence"
+tile "deadtree" top="bog" side="mud" prop="deadtree"
+tile "reeds" top="bog" side="mud" prop="reeds" cost=2
+tile "reeds-mud" top="mud" side="mud" prop="reeds" cost=2
+tile "rubble" top="flagstone-dark" side="ashlar-dark" prop="rubble"
+tile "pillar" top="flagstone-dark" side="ashlar-dark" prop="pillar"
+tile "table" top="planks" side="timber" prop="table"
+tile "counter" top="planks" side="timber" prop="counter"
+tile "pew" top="flagstone" side="ashlar" prop="pew"

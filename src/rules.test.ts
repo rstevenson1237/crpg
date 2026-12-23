@@ -1,0 +1,149 @@
+// The rules a player relies on: what conditions mean, and that the numbers shown before a blow are the ones it does.
+import { describe, expect, it } from 'vitest';
+import { headless } from './headless.ts';
+import { Bot } from './bot.ts';
+import { carried, carry, holds, makeMember, setFlag, startTalk } from './sim/story.ts';
+import { catcher, currentUnit, forecast, reach, startFight, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
+import { Act, Ask, Buy, Choose, contentIn, Equip, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, LeaveShop, modeOf, Sell, Shop, Story, UseItem } from './sim/state.ts';
+import { loadGame } from '../tools/load.ts';
+
+const content = loadGame('ninth-bell');
+const game = () => { const sim = headless(content); new Bot(sim).settle(); return sim; };
+
+describe('conditions', () => {
+  const sim = game(), w = sim.world, story = w.resource(Story);
+  it('joins words with "and", "|" with "or" and "!" with "not"', () => {
+    setFlag(w, 'red');
+    expect(holds(w, '')).toBe(true);
+    expect(holds(w, 'red')).toBe(true);
+    expect(holds(w, 'red blue')).toBe(false);
+    expect(holds(w, 'red !blue')).toBe(true);
+    expect(holds(w, 'blue|red')).toBe(true);
+    expect(holds(w, '!red|blue')).toBe(false);
+  });
+  it('reads the party, the bag and quests', () => {
+    expect(story.gold).toBe(35);
+    expect(holds(w, 'gold>=35')).toBe(true);
+    expect(holds(w, 'gold<35')).toBe(false);
+    expect(holds(w, 'party:pell !party:tobin item:tonic quest:bell=start')).toBe(true);
+    expect(holds(w, 'bond:pell>=2')).toBe(false);
+  });
+});
+
+describe('battle', () => {
+  it('does exactly the damage it forecast', () => {
+    const sim = game(), w = sim.world, f = w.resource(Fight);
+    startFight(w, 'marsh-leeches');
+    let seen = 0;
+    for (let i = 0; i < 30000 && f.phase !== 'won' && f.phase !== 'lost' && seen < 6; i++) {
+      sim.tick(1);
+      const u = currentUnit(w);
+      if (modeOf(w) !== 'battle' || f.phase !== 'command' || u === undefined || u.foe) continue;
+      // Any blow on one foe that no friend will join, since a friend's help is counted apart.
+      const can = unitAbilities(w, u).filter((a) => ['cut', 'staff-rap', 'ember'].includes(a) && whyNot(w, u, a) === '').flatMap((a) => targetsFrom(w, a, u).map((p) => ({ a, p }))).find(({ a, p }) => { const t = struck(w, u, a, p.x, p.y)[0]; return t !== undefined && forecast(w, u, a, t).helper === ''; });
+      const id = can?.a ?? '', at = can?.p;
+      if (at !== undefined && !u.acted) {
+        const t = struck(w, u, id, at.x, at.y)[0]!, before = t.hp, want = forecast(w, u, id, t);
+        sim.send(FightAct, { ability: id, x: at.x, y: at.y }); sim.tick(1);
+        for (let k = 0; k < 90 && t.hp === before; k++) sim.tick(1);
+        if (t.hp !== before && want.helper === '') { expect(before - t.hp).toBe(Math.min(before, want.amount)); seen++; }
+      } else { sim.send(FightWait, { facing: 'down' }); sim.tick(1); }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+  it('ignores moves and blows that are not allowed', () => {
+    const sim = game(), w = sim.world, f = w.resource(Fight);
+    startFight(w, 'marsh-leeches');
+    for (let i = 0; i < 6000; i++) { sim.tick(1); const u = currentUnit(w); if (modeOf(w) === 'battle' && f.phase === 'command' && u !== undefined && !u.foe) break; }
+    const u = currentUnit(w)!, was = [u.x, u.y], hp = f.units.map((x) => x.hp).join();
+    sim.send(FightMove, { x: 0, y: 0 }); sim.send(FightAct, { ability: 'toll', x: 1, y: 1 }); sim.send(FightAct, { ability: 'nonsense', x: -5, y: 99 }); sim.send(FightItem, { item: 'nonsense', x: u.x, y: u.y }); sim.send(FightSpeak, { word: 'nonsense' }); sim.send(Equip, { member: 'nobody', item: 'nonsense' }); sim.send(UseItem, { member: 'nobody', item: 'nonsense' }); sim.send(Ask, { word: 'nonsense' }); sim.send(Choose, { index: 99 });
+    sim.tick(2);
+    expect([u.x, u.y]).toEqual(was);
+    expect(f.units.map((x) => x.hp).join()).toBe(hp);
+  });
+});
+
+describe('things a review found', () => {
+  const fight = (id: string) => { const sim = game(); startFight(sim.world, id); return sim; };
+  const until = (sim: ReturnType<typeof game>, ok: () => boolean) => { for (let i = 0; i < 20000 && !ok(); i++) { if (modeOf(sim.world) === 'line') sim.send(Act, {}); sim.tick(1); } expect(ok()).toBe(true); };
+
+  it('a lost battle gives back what was used in it', () => {
+    const sim = fight('marsh-leeches'), w = sim.world, f = w.resource(Fight);
+    carry(w, 'tonic', -1);
+    for (const u of f.units) if (!u.foe) { u.hp = 0; u.down = true; }
+    until(sim, () => f.phase === 'lost');
+    sim.send(FightRetry, {}); sim.tick(2);
+    expect(carried(w, 'tonic')).toBe(2);
+    expect(f.units.filter((u) => !u.foe).every((u) => !u.down && u.hp > 0)).toBe(true);
+  });
+  it('nobody gets up underneath somebody else', () => {
+    const w = fight('marsh-leeches').world, f = w.resource(Fight), pell = f.units.find((u) => u.id === 'pell')!, foe = f.units.find((u) => u.foe)!;
+    pell.down = true; foe.x = pell.x; foe.y = pell.y;
+    expect(catcher(w, 'warm-stone', pell.x, pell.y)).toBeUndefined();
+    foe.x = 0; foe.y = 0;
+    expect(catcher(w, 'warm-stone', pell.x, pell.y)).toBe(pell);
+    expect(catcher(w, 'tonic', pell.x, pell.y)).toBeUndefined();
+  });
+  it('water hurts more than a wall, and the forecast says so', () => {
+    const w = fight('marsh-leeches').world, f = w.resource(Fight), ines = f.units.find((u) => u.id === 'ines')!, foe = f.units.find((u) => u.id === 'a')!;
+    // Row 5 of the arena is boardwalk with water on each side.
+    Object.assign(ines, { x: 7, y: 5 }); Object.assign(foe, { x: 6, y: 5 });
+    const c = forecast(w, ines, 'shield-bash', foe);
+    expect([c.push, c.pushHurt]).toEqual(['water', 8]);
+  });
+  it('after a move and a blow there is still a way to face to choose', () => {
+    const sim = fight('marsh-leeches'), w = sim.world, f = w.resource(Fight);
+    until(sim, () => f.phase === 'command' && currentUnit(w)?.id === 'ines');
+    const u = currentUnit(w)!, foe = f.units.find((x) => x.foe)!, to = reach(w, u).find((r) => r.x !== u.x || r.y !== u.y)!;
+    sim.send(FightMove, { x: to.x, y: to.y }); sim.tick(1);
+    until(sim, () => f.phase === 'command');
+    Object.assign(foe, { x: u.x, y: u.y - 1, hp: 99 });
+    sim.send(FightAct, { ability: 'cut', x: foe.x, y: foe.y }); sim.tick(1);
+    until(sim, () => f.phase !== 'acting');
+    expect([f.phase, currentUnit(w)?.id]).toEqual(['command', 'ines']);
+    sim.send(FightWait, { facing: 'left' }); sim.tick(1);
+    expect(u.facing).toBe('left');
+  });
+  it('the Warden calls for help once, when half beaten', () => {
+    const sim = game(), w = sim.world, f = w.resource(Fight), s = w.resource(Story);
+    for (const m of ['tobin', 'oda']) s.party.push(makeMember(contentIn(w), m));
+    startFight(w, 'warden');
+    expect(f.units.some((u) => u.id === 'right')).toBe(false);
+    f.units.find((u) => u.id === 'warden')!.hp = 40;
+    until(sim, () => f.beats.length === 1 && modeOf(w) === 'battle');
+    expect(f.units.filter((u) => u.id === 'right')).toHaveLength(1);
+  });
+  it('a shop sells once what it sells once, and never on credit', () => {
+    const sim = game(), w = sim.world, s = w.resource(Story);
+    w.resource(Shop).id = 'smith';
+    expect(modeOf(w)).toBe('shop');
+    const send = (type: typeof Buy | typeof Sell, item: string) => { sim.send(type, { item }); sim.tick(1); };
+    send(Buy, 'bell-bronze-sword'); send(Buy, 'bell-bronze-sword'); send(Buy, 'nonsense');
+    expect([s.gold, carried(w, 'bell-bronze-sword')]).toEqual([5, 1]);
+    send(Buy, 'tonic'); expect(s.gold).toBe(5);
+    send(Sell, 'bell-bronze-sword'); expect(s.gold).toBe(20);
+    sim.send(LeaveShop, {}); sim.tick(1);
+    expect(modeOf(w)).toBe('field');
+  });
+  it('guessing "boy" at the crypt door does not open it, and the name does', () => {
+    const sim = game(), w = sim.world, b = new Bot(sim);
+    startTalk(w, 'crypt-door', ''); b.settle();
+    b.ask('boy'); b.ask('the ringer');
+    expect(holds(w, 'crypt-open')).toBe(false);
+    b.ask('Corin');
+    expect(holds(w, 'crypt-open')).toBe(true);
+  });
+  it('an edited map puts a new thing in the world at once', () => {
+    const sim = game(), f = sim.world.resource(Field), n = f.things.length;
+    f.things.pop(); f.things[0]!.homeX = -5;
+    sim.tick(1);
+    expect(f.things).toHaveLength(n);
+    expect(f.things[0]!.homeX).toBe(f.things[0]!.x);
+  });
+  it('companions can be asked about words anywhere', () => {
+    const sim = game(), b = new Bot(sim);
+    b.converse('pell').ask('ninth bell').bye();
+    expect(b.heard.at(-1)).toContain('pell: ');
+    expect(b.mode).toBe('field');
+  });
+});

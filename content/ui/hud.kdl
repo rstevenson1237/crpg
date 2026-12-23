@@ -1,0 +1,3 @@
+// The game draws its own interface over play (src/client/hud.ts), so the engine adds nothing.
+hud "play" {
+}

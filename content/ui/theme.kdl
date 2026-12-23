@@ -1,0 +1,2 @@
+// The engine menus' first colours. The game's style replaces them once it has loaded.
+theme "default" background="#0c1020" panel="#141c34" text="#f8ecd0" muted="#a4b0c8" accent="#ffc864" accent-text="#1a1208" focus="#ffe0a0" font="VT323, monospace" size=22 radius=0

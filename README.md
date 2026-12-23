@@ -1,0 +1,61 @@
+# CRPG
+
+An old-school CRPG engine whose games are written in plain text, and **The Ninth Bell**, the first game made with it. Grid battles
+with height and facing, conversations with choices and keywords, and companions who come to trust you.
+
+![The town of Merrow](docs/art/town.png)
+
+Built on [display-engine](https://github.com/rstevenson1237/display_engine) 0.2.0. Needs Node 22.18 or later.
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+Then open <http://localhost:5173>. It is a short game, start to finish.
+
+**Keys:** arrows or WASD to walk, Enter or Space to talk and choose, Tab for the party, Escape to pause. A mouse or a gamepad does
+everything too.
+
+## Read next
+
+| Document | For |
+|---|---|
+| [docs/MAKING-A-GAME.md](docs/MAKING-A-GAME.md) | Changing this game, or making your own. No code |
+| [docs/ART-PROMPT.md](docs/ART-PROMPT.md) | The art direction, and prompts for an image tool |
+| [docs/DESIGN.md](docs/DESIGN.md) | What the game is trying to be, and how it is built |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Serves the game; saving a `.kdl` file updates the running game |
+| `npm run build` | Builds the game into `dist/` |
+| `npm run check` | Type checks under strict TypeScript |
+| `npm test` | Plays the game in Node and checks it repeats |
+| `npm run new-game -- <folder> "<Title>"` | Starts a new game as a copy of `games/starter` |
+| `npm run lint:game` | Finds story mistakes: dead ends, missing ids, things nobody can reach |
+| `npm run balance -- <battle>` | Fights one battle with every party that could turn up, many times over |
+| `npm run playtest` | A bot plays the whole game and reports how close each battle was |
+| `npm run art:contact` | Paints every person, prop and texture on one sheet for each style |
+| `npm run art:intake -- <picture.png> --look <id>` | Turns an image tool's picture into game art |
+| `npm run shots` | Takes screenshots of every scene into `shots/` (needs Playwright) |
+| `npm run try` | Plays the first minutes in a real browser with real keys (needs Playwright) |
+| `npm run content:check` | Checks every KDL file and that the generated files are current |
+| `npm run content:build` | Writes the generated content files |
+| `npm run art:sync` | Runs artgen's export (when installed) and writes the generated art layer |
+| `npm run audio:review -- <file>` | Saves the answers copied from a published listening page (`npm run dev` has the page at `/listen/`) |
+| `npm run feedback -- "<title>"` | Writes a report for the engine and prints the issue link |
+
+`GAME=<folder>` before a command picks another game: `GAME=starter npm run dev`. Add `?style=lanternfall` to the address for
+another look, or choose one in Settings.
+
+Add `?debug=1` to the address for the frame budget and the replay panel.
+
+## Publishing
+
+`.github/workflows/deploy.yml` publishes the game from `main` to GitHub Pages once Settings > Pages > Source is set to
+"GitHub Actions". `.github/workflows/ci.yml` runs the checks on every push and pull request.

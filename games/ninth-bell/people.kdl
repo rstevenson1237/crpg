@@ -1,0 +1,41 @@
+// Who is who: the company, and everyone who speaks.
+
+class "road-warden" name="Road Warden" about="Holds the line. Heavy armour, a shield, and a habit of standing in front of people." {
+    stats hp=32 focus=6 might=7 wit=2 guard=4 speed=9 move=4 jump=2
+    abilities "cut" "shield-bash" "hold-the-line"
+    wields "sword" "heavy"
+}
+class "hedge-scholar" name="Hedge Scholar" about="Reads the world, then argues with it. Fire at a distance; trouble up close." {
+    stats hp=21 focus=10 might=3 wit=7 guard=1 speed=8 move=3 jump=1
+    abilities "staff-rap" "ember" "flare"
+    wields "staff" "light"
+}
+class "tinker" name="Tinker" about="Quick hands, quicker feet. Best from behind, or from above." {
+    stats hp=24 focus=6 might=6 wit=3 guard=2 speed=12 move=5 jump=3
+    abilities "knife" "thrown-knife" "hamstring"
+    wields "dagger" "light"
+}
+class "lantern-keeper" name="Lantern Keeper" about="Keeps people alive, and keeps them brave. Slow to anger. Not that slow." {
+    stats hp=28 focus=9 might=6 wit=6 guard=3 speed=7 move=3 jump=1
+    abilities "mace" "mend" "lamplight"
+    wields "mace" "light"
+}
+
+character "ines" name="Ines Vale" title="Road warden, lately without a road" look="ines" class="road-warden" weapon="warden-blade" armour="mail" about="Sworn to see travellers home. Lost eleven of them in a single night at Harrow Ford, and has not said so to anyone."
+character "pell" talk="with-pell" name="Pell Astor" title="Scholar of small and local terrors" look="pell" class="hedge-scholar" weapon="ash-staff" armour="scholars-coat" about="Collects ghost stories the way other people collect debts. Talks when frightened. Talks a great deal." {
+    bonds "Travelling companions" "Trusted" "Sworn"
+}
+character "tobin" talk="with-tobin" name="Tobin Reck" title="Tinker, thief, in the stocks" look="tobin" class="tinker" weapon="lockpicks-edge" armour="patched-coat" about="Will steal anything that is being hidden. Nothing else is worth the bother." {
+    bonds "Even, for now" "Trusted" "Sworn"
+}
+character "oda" talk="with-oda" name="Sister Oda" title="Keeper of the eighth lantern" look="oda" class="lantern-keeper" weapon="keepers-mace" armour="habit" about="Thirty years of lighting a lamp for people who were told not to look at it." {
+    bonds "Allied" "Trusted" "Sworn"
+}
+
+character "maud" name="Maud" title="Keeps the Last Lantern" look="maud"
+character "reeve" name="Reeve Halloran" title="Reeve of Merrow" look="reeve"
+character "wick" name="Wick" title="Lamplighter's apprentice" look="wick"
+character "fisher" name="Old Sorrel" title="Eel fisher" look="fisher"
+character "smith" name="Brannoch" title="Smith" look="smith"
+character "guard" name="Gate Watch" title="Watching the gate" look="guard"
+character "corin" name="Corin Ashby" title="Ringer" look="corin"

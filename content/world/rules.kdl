@@ -1,0 +1,8 @@
+// The numbers every battle and shop is reckoned with. Copy this record into a game's folder to change them for that game.
+// What each one means is in content-reference.md, under `rules`.
+rules "rules" side-blow=1.2 back-blow=1.5 front-chance=0.88 side-chance=0.95 back-chance=1.0 speed-chance=0.01 \
+    height-blow=0.1 height-most=0.3 \
+    assist-bond=1 assist-power=3 assist-share=0.7 assist-top-bond=3 assist-top-share=1.0 \
+    duet-reach=2 throw-reach=2 \
+    push-wall=3 push-water=8 fall-from=2 push-fall=3 \
+    ready-one=15 ready-none=30 focus-back=1 sell-share=0.5

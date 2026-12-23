@@ -1,0 +1,145 @@
+/* The game's interface. Colours and fonts come from the style, sizes from --u, one unit of the picture's pixels. */
+.rpg { --u: 3px; position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--text); font-family: var(--font), monospace; font-size: max(15px, calc(var(--u) * 7 * var(--fs, 1))); line-height: 1.22; user-select: none; }
+.rpg [hidden] { display: none !important; }
+.rpg h1, .rpg h2, .rpg h3, .rpg p { margin: 0; font-weight: normal; }
+.rpg .box { background: var(--panel); border: var(--u) solid var(--edge); outline: var(--u) solid var(--line); box-shadow: inset 0 0 0 var(--u) var(--line), inset 0 0 calc(var(--u) * 14) color-mix(in srgb, var(--panel), #000 35%); padding: calc(var(--u) * 4) calc(var(--u) * 6); pointer-events: auto; }
+.rpg button { font: inherit; color: inherit; background: none; border: 0; border-left: calc(var(--u) * 3) solid transparent; text-align: left; padding: calc(var(--u) * 1) calc(var(--u) * 3); cursor: pointer; display: block; width: 100%; box-sizing: border-box; }
+.rpg button:focus, .rpg button.on { outline: none; background: color-mix(in srgb, var(--accent) 22%, transparent); border-left-color: var(--accent); }
+.rpg button[aria-disabled="true"] { color: var(--muted); opacity: 0.75; }
+.rpg small, .rpg .muted { color: var(--muted); font-size: 0.86em; }
+.rpg b.word { color: var(--accent); font-weight: normal; border-bottom: max(1px, calc(var(--u) * 0.5)) dotted var(--accent); }
+.rpg em { color: color-mix(in srgb, var(--text) 78%, var(--accent)); font-style: italic; }
+.rpg strong { color: var(--accent); font-weight: normal; }
+.rpg img { image-rendering: pixelated; display: block; }
+
+.rpg .line { position: absolute; left: 50%; bottom: calc(var(--u) * 7); transform: translateX(-50%); width: min(94%, calc(var(--u) * 400)); min-height: calc(var(--u) * 40); box-sizing: border-box; display: flex; gap: calc(var(--u) * 7); align-items: center; }
+.rpg .line .face { flex: none; width: calc(var(--u) * 72); height: calc(var(--u) * 72); margin: calc(var(--u) * -34) 0 calc(var(--u) * -4) calc(var(--u) * -2); align-self: flex-end; filter: drop-shadow(0 calc(var(--u) * 1) 0 var(--line)); }
+.rpg .line .body { flex: 1; font-size: 1.14em; min-height: 3.6em; display: flex; flex-direction: column; justify-content: center; }
+.rpg .line .name { position: absolute; top: calc(var(--u) * -9); left: calc(var(--u) * 82); background: var(--panel); border: var(--u) solid var(--edge); outline: var(--u) solid var(--line); padding: 0 calc(var(--u) * 5); color: var(--accent); font-family: var(--title); }
+.rpg .line.told .body { text-align: center; color: color-mix(in srgb, var(--text) 90%, var(--muted)); }
+.rpg .line .c { visibility: hidden; }
+.rpg .line .c.s { visibility: visible; }
+.rpg .line .more { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 2); color: var(--accent); animation: rpg-bob 0.7s steps(2) infinite; }
+.rpg.asking .line .body { opacity: 0.72; }
+@keyframes rpg-bob { 50% { transform: translateY(calc(var(--u) * 1)); } }
+
+.rpg .talk { position: absolute; left: 50%; bottom: calc(var(--u) * 92); transform: translateX(-50%); width: min(94%, calc(var(--u) * 400)); display: flex; gap: calc(var(--u) * 8); align-items: flex-end; justify-content: flex-end; }
+.rpg .talk .choices { flex: 1 1 55%; max-width: 62%; margin-left: auto; }
+.rpg .talk .ask { flex: 1 1 40%; max-width: 50%; }
+.rpg .talk .ask h3 { color: var(--accent); font-family: var(--title); margin-bottom: calc(var(--u) * 2); }
+.rpg .chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5); max-height: calc(var(--u) * 80); overflow-y: auto; }
+.rpg .chips button { width: auto; border: max(1px, calc(var(--u) * 0.7)) solid var(--muted); padding: 0 calc(var(--u) * 3); }
+.rpg .chips button:focus { border-color: var(--accent); }
+.rpg .chips button.asked { color: var(--muted); border-color: color-mix(in srgb, var(--muted) 40%, transparent); }
+.rpg input { font: inherit; color: var(--text); background: color-mix(in srgb, var(--panel), #000 40%); border: max(1px, calc(var(--u) * 0.7)) solid var(--muted); width: 100%; box-sizing: border-box; padding: calc(var(--u) * 1) calc(var(--u) * 3); margin-top: calc(var(--u) * 3); user-select: text; }
+.rpg input:focus { outline: none; border-color: var(--accent); }
+
+.rpg .hint { position: absolute; transform: translate(-50%, -100%); background: var(--panel); border: var(--u) solid var(--edge); outline: var(--u) solid var(--line); padding: 0 calc(var(--u) * 3); font-size: 0.86em; white-space: nowrap; }
+.rpg .place { position: absolute; top: 12%; left: 0; right: 0; text-align: center; font-family: var(--title); font-size: 2.6em; text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--line), 0 0 calc(var(--u) * 6) var(--line); animation: rpg-place 3s forwards; }
+@keyframes rpg-place { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.rpg .toasts { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 6); display: grid; gap: calc(var(--u) * 4); justify-items: end; }
+.rpg .toasts .box { padding: calc(var(--u) * 1) calc(var(--u) * 5); animation: rpg-toast 4.2s forwards; }
+@keyframes rpg-toast { 0% { opacity: 0; transform: translateX(20%); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.rpg .corner { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); display: flex; gap: calc(var(--u) * 4); }
+.rpg .corner button { pointer-events: auto; width: auto; background: var(--panel); border: var(--u) solid var(--edge); outline: var(--u) solid var(--line); padding: 0 calc(var(--u) * 4); font-size: 0.86em; }
+
+.rpg .pop { position: absolute; font-family: var(--title); font-size: 1.7em; transform: translate(-50%, -50%); text-shadow: calc(var(--u) * 0.8) 0 0 #000, calc(var(--u) * -0.8) 0 0 #000, 0 calc(var(--u) * 0.8) 0 #000, 0 calc(var(--u) * -0.8) 0 #000; animation: rpg-pop 1s forwards; white-space: nowrap; }
+.rpg .pop.mend { color: #9cf09c; } .rpg .pop.miss { color: #c0c8d8; font-size: 1.2em; } .rpg .pop.status { font-size: 1.05em; animation-duration: 1.5s; } .rpg .pop.word { color: var(--accent); font-size: 1.8em; animation-duration: 1.9s; } .rpg .pop.assist { color: var(--accent); font-size: 1em; }
+@keyframes rpg-pop { 0% { margin-top: 0; opacity: 0; } 12% { margin-top: -1em; opacity: 1; } 24% { margin-top: -0.6em; } 75% { opacity: 1; } 100% { margin-top: -1.1em; opacity: 0; } }
+
+.rpg .order { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); display: flex; gap: calc(var(--u) * 1.5); align-items: center; }
+.rpg .order span { width: calc(var(--u) * 22); height: calc(var(--u) * 22); overflow: hidden; background: color-mix(in srgb, var(--panel) 85%, #6cd078); border: var(--u) solid #6cd078; outline: var(--u) solid var(--line); }
+.rpg .order span.foe { border-color: #e0584c; background: color-mix(in srgb, var(--panel) 80%, #e0584c); }
+.rpg .order span:first-child { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+.rpg .order img { width: 200%; margin: -18% 0 0 -50%; }
+.rpg .order img.beast { width: 124%; margin: -30% 0 0 -12%; }
+.rpg .banner { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 14); font-family: var(--title); font-size: 1.5em; color: var(--accent); white-space: nowrap; }
+.rpg .goal { position: absolute; top: calc(var(--u) * 6); right: calc(var(--u) * 6); padding: calc(var(--u) * 1) calc(var(--u) * 5); font-size: 0.9em; }
+.rpg .unit { position: absolute; left: calc(var(--u) * 6); bottom: calc(var(--u) * 6); width: calc(var(--u) * 142); box-sizing: border-box; display: flex; gap: calc(var(--u) * 5); }
+.rpg .unit .face { width: calc(var(--u) * 48); height: calc(var(--u) * 48); flex: none; margin: calc(var(--u) * -1) 0; }
+.rpg .unit > div { flex: 1; }
+.rpg .unit h3 { font-family: var(--title); color: var(--accent); }
+.rpg .unit.other { left: auto; right: calc(var(--u) * 6); bottom: auto; top: calc(var(--u) * 24); }
+.rpg .bar { height: calc(var(--u) * 5); background: #0a0a12; border: var(--u) solid var(--line); margin: calc(var(--u) * 1) 0; position: relative; }
+.rpg .bar i { display: block; height: 100%; background: #6cd078; box-shadow: inset 0 calc(var(--u) * -1.4) 0 #00000038; }
+.rpg .bar.low i { background: #f0b040; } .rpg .foe .bar i { background: #e0584c; }
+.rpg .pips { letter-spacing: calc(var(--u) * 0.6); color: #7cc4f4; font-size: 0.8em; }
+.rpg .tags span { font-size: 0.84em; margin-right: 0.6em; }
+.rpg .cmd { position: absolute; right: calc(var(--u) * 6); bottom: calc(var(--u) * 6); width: calc(var(--u) * 132); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 2); max-height: 74%; overflow-y: auto; }
+.rpg .cmd button { display: flex; justify-content: space-between; gap: 0.6em; }
+.rpg .cmd button i { font-style: normal; color: #7cc4f4; font-size: 0.86em; } .rpg .cmd button.duet { color: var(--accent); }
+.rpg .cmd hr { border: 0; border-top: max(1px, calc(var(--u) * 0.6)) solid color-mix(in srgb, var(--edge) 50%, transparent); margin: calc(var(--u) * 1.5) 0; }
+.rpg .tip { position: absolute; left: calc(var(--u) * 152); right: calc(var(--u) * 142); bottom: calc(var(--u) * 6); box-sizing: border-box; text-align: center; font-size: 0.92em; padding: calc(var(--u) * 2) calc(var(--u) * 4); }
+.rpg .tip .big { font-size: 1.24em; color: var(--accent); }
+.rpg .over { position: absolute; inset: 0; background: #000a; display: grid; place-content: center; justify-items: center; gap: 1em; pointer-events: auto; }
+.rpg .over h1 { font-family: var(--title); font-size: 3em; color: var(--accent); }
+.rpg .over button { width: auto; }
+
+.rpg .book { position: absolute; inset: 7% 0 0; margin: 0 auto; width: min(94%, calc(var(--u) * 420)); height: 84%; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(var(--u) * 4); }
+.rpg .shade { position: absolute; inset: 0; background: #0007; pointer-events: auto; }
+.rpg .tabs { display: flex; gap: calc(var(--u) * 2); border-bottom: var(--u) solid color-mix(in srgb, var(--edge) 50%, transparent); padding-bottom: calc(var(--u) * 2); align-items: center; }
+.rpg .tabs button { width: auto; font-family: var(--title); font-size: 1.15em; }
+.rpg .tabs .gold { margin-left: auto; color: var(--accent); }
+.rpg .page { flex: 1; overflow-y: auto; min-height: 0; padding-right: calc(var(--u) * 2); }
+.rpg .cards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 6); }
+.rpg .card { display: flex; gap: calc(var(--u) * 4); }
+.rpg .card .face { width: calc(var(--u) * 54); height: calc(var(--u) * 54); flex: none; background: color-mix(in srgb, var(--panel), #000 30%); border: var(--u) solid color-mix(in srgb, var(--edge) 60%, transparent); }
+.rpg .card h3 { font-family: var(--title); font-size: 1.15em; color: var(--accent); }
+.rpg .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 1em; font-size: 0.86em; }
+.rpg .hearts { color: #f08090; }
+.rpg .two { display: grid; grid-template-columns: 45% 1fr; gap: calc(var(--u) * 6); height: 100%; }
+.rpg .two > * { overflow-y: auto; }
+.rpg .entry { margin-bottom: 0.7em; } .rpg .entry h3 { color: var(--accent); font-family: var(--title); } .rpg .entry.done { opacity: 0.6; }
+
+.rpg .ending { position: absolute; inset: 0; background: #05050a; pointer-events: auto; display: grid; place-content: center; justify-items: center; gap: 1.2em; text-align: center; padding: 8%; }
+.rpg .ending h1 { font-family: var(--title); font-size: 2.8em; color: var(--accent); } .rpg .ending p { font-size: 1.4em; max-width: 26em; min-height: 6em; animation: rpg-in 1.4s; }
+.rpg .ending button { width: auto; }
+@keyframes rpg-in { 0% { opacity: 0; } }
+.rpg.still * { animation-duration: 0.01s !important; }
+.rpg.still .toasts .box { animation: none; } .rpg.still .pop, .rpg.still .place { animation: none; }
+
+.rpg .icon, .rpg .slot { display: inline-block; width: calc(var(--u) * 14); height: calc(var(--u) * 14); vertical-align: middle; margin-right: calc(var(--u) * 3); }
+.rpg .slot, .rpg .two .list .icon, .rpg .worn .icon { border: max(1px, calc(var(--u) * 0.7)) solid color-mix(in srgb, var(--edge) 70%, transparent); background: color-mix(in srgb, var(--panel-low), #000 35%); border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 0.7); }
+.rpg .worn { display: grid; gap: calc(var(--u) * 1); margin: calc(var(--u) * 2) 0; }
+.rpg .meter { display: flex; align-items: center; gap: calc(var(--u) * 2); white-space: nowrap; } .rpg .meter .bar { flex: 1; min-width: calc(var(--u) * 24); }
+.rpg .bar { border-radius: calc(var(--u) * 4); overflow: hidden; border: calc(var(--u) * 1) solid var(--edge); box-shadow: 0 0 0 calc(var(--u) * 0.7) var(--line); }
+.rpg .bar.focus i { background: #3a9ad0; }
+.rpg .pop.number { color: #fff; }
+
+/* A style with a painted frame: silver knots at the corners and a panel that falls from light to dark. */
+.framed.rpg .box, .rpg.framed .hint, .rpg.framed .corner button, .rpg.framed .line .name { background: linear-gradient(var(--panel), var(--panel-low)) padding-box; border: calc(var(--u) * 7) solid transparent; border-image: var(--frame) 7 / calc(var(--u) * 7) stretch; outline: 0; box-shadow: none; background-clip: content-box, padding-box; image-rendering: pixelated; background-origin: border-box; background-clip: border-box; clip-path: inset(calc(var(--u) * 1)); }
+.framed.rpg .box { padding: calc(var(--u) * 1) calc(var(--u) * 3); }
+.rpg.framed .line { clip-path: none; background: none; border-image: none; } .rpg.framed .line::before { content: ''; position: absolute; inset: calc(var(--u) * -7); background: linear-gradient(var(--panel), var(--panel-low)) border-box; border: calc(var(--u) * 7) solid transparent; border-image: var(--frame) 7 / calc(var(--u) * 7) stretch; clip-path: inset(calc(var(--u) * 1)); z-index: -1; }
+.rpg.framed .line .name { top: calc(var(--u) * -20); left: calc(var(--u) * 78); padding: 0 calc(var(--u) * 2); }
+.rpg.framed .hint, .rpg.framed .corner button { padding: 0 calc(var(--u) * 1); }
+.rpg.framed .toasts .box { padding: 0 calc(var(--u) * 2); }
+.framed .de-ui .de-panel { background: linear-gradient(var(--panel), var(--panel-low)); border: 21px solid transparent; border-image: var(--frame) 7 / 21px stretch; outline: 0; background-origin: border-box; clip-path: inset(3px); image-rendering: pixelated; }
+.framed .de-ui button, .framed .de-ui [role="slider"] { background: #10142c88; }
+
+/* The engine's menus, dressed the same. */
+.de-ui { font-size: max(15px, calc(var(--u, 3px) * 7.6)) !important; z-index: 5; }
+.de-ui .de-panel { max-height: 94%; overflow-y: auto; box-sizing: border-box; }
+.de-ui .de-panel { border: 3px solid var(--edge, #c89c50); outline: 3px solid var(--line, #141428); }
+.de-ui h1 { font-family: var(--title, inherit); }
+.rpg .corner.low { top: calc(var(--u) * 40); }
+.rpg .up { color: #8ce08c; } .rpg .down { color: #f08a7c; }
+.rpg .shop .list button { display: flex; justify-content: space-between; } .rpg .shop .list button i { font-style: normal; color: var(--accent); } .rpg .shop .poor { opacity: 0.6; }
+.rpg .shop .two { flex: 1; min-height: 0; }
+
+/* Fingers are wider than pointers. */
+@media (pointer: coarse) { .rpg button { min-height: 34px; } }
+@media (max-width: 720px) { .rpg .cards { grid-template-columns: 1fr; } }
+/* Held upright: the picture above, everything to press below it. */
+@media (max-aspect-ratio: 1/1) {
+  .rpg .talk { flex-direction: column; align-items: stretch; bottom: calc(var(--u) * 104); }
+  .rpg .talk .choices, .rpg .talk .ask { max-width: none; width: 100%; box-sizing: border-box; flex: none; }
+  .rpg .talk .ask { order: 1; } .rpg .talk .choices { order: 2; } .rpg .chips { max-height: 24vh; }
+  .rpg .line .face { width: calc(var(--u) * 54); height: calc(var(--u) * 54); } .rpg .line .name, .rpg.framed .line .name { left: calc(var(--u) * 62); }
+  .rpg .cmd { left: calc(var(--u) * 4); right: calc(var(--u) * 4); bottom: calc(var(--u) * 4); width: auto; display: grid; grid-template-columns: 1fr 1fr; max-height: 36vh; } .rpg .cmd hr { display: none; }
+  .rpg .unit { left: calc(var(--u) * 4); top: calc(var(--u) * 58); bottom: auto; width: calc(var(--u) * 88); } .rpg .unit .face { display: none; }
+  .rpg .unit.other { left: auto; right: calc(var(--u) * 4); }
+  .rpg .tip { left: calc(var(--u) * 4); right: calc(var(--u) * 4); top: auto; bottom: calc(var(--u) * 86); }
+  .rpg .order span { width: calc(var(--u) * 18); height: calc(var(--u) * 18); } .rpg .order span:first-child { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
+  .rpg .goal { top: calc(var(--u) * 34); } .rpg .corner.low { top: calc(var(--u) * 34); }
+  .rpg .tabs { flex-wrap: wrap; } .rpg .tabs .gold { margin-left: 0; order: 1; } .rpg .two { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
+}

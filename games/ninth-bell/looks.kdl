@@ -1,0 +1,24 @@
+// How everyone is drawn. Change a word here and the map sprite and the portrait both change.
+
+// The company.
+look "ines" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" eyes="#2e5c48" outfit="armour" color="cloth-blue" accent="cloth-gold" legs="leather" cape="cloth-blue" weapon="sword" shield=#true
+look "pell" build="slim" skin="skin-3" hair="hair-black" hair-style="curly" eyes="#4a3020" glasses=#true outfit="robe" color="cloth-violet" accent="cloth-gold" hat="pointed" cape="cloth-violet" weapon="staff"
+look "tobin" build="small" skin="skin-1" hair="hair-blond" hair-style="shaggy" eyes="#3c6c94" outfit="coat" color="cloth-green" accent="leather" legs="wood-dark" weapon="dagger"
+look "oda" build="broad" skin="skin-3" hair="hair-grey" hair-style="bun" eyes="#3a2c28" outfit="robe" color="cloth-white" accent="cloth-red" hat="veil" hat-color="cloth-white" weapon="lantern"
+
+// Merrow.
+look "maud" build="old" skin="skin-2" hair="hair-white" hair-style="bun" eyes="#4c6480" outfit="dress" color="cloth-red" accent="cloth-white"
+look "reeve" build="broad" skin="skin-1" hair="hair-grey" hair-style="bald" beard=#true outfit="coat" color="cloth-black" accent="cloth-red" hat="cap"
+look "wick" build="small" skin="skin-3" hair="hair-black" hair-style="shaggy" outfit="tunic" color="cloth-gold" accent="cloth-red"
+look "fisher" build="old" skin="skin-3" hair="hair-white" hair-style="short" beard=#true outfit="coat" color="cloth-blue" accent="wood" hat="wide" hat-color="reed" weapon="spear"
+look "smith" build="broad" skin="skin-3" hair="hair-black" hair-style="braid" outfit="tunic" color="leather" accent="cloth-white" weapon="hammer"
+look "guard" build="broad" skin="skin-2" hair="hair-brown" outfit="armour" color="cloth-red" accent="cloth-red" hat="helm" weapon="spear"
+
+// The marsh, and what is under it.
+look "leech" body="leech" color="slime" accent="skin-dead"
+look "crab" body="crab" color="shell" accent="cloth-red"
+look "wisp" body="wisp" color="ghost" accent="cloth-white"
+look "drowned" body="drowned" skin="skin-dead" hair="hair-black" hair-style="long" outfit="rags" color="mud" accent="foliage"
+look "drowned-ringer" body="drowned" build="broad" skin="skin-dead" hair="hair-grey" hair-style="shaggy" outfit="robe" color="cloth-black" accent="bell" weapon="mace"
+look "warden" body="warden" skin="skin-dead" color="stone-dark" accent="bell" scale=1.6
+look "corin" skin="skin-1" hair="hair-brown" hair-style="short" eyes="#3a7060" outfit="tunic" color="cloth-white" accent="bell" build="slim"

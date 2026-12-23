@@ -1,0 +1,32 @@
+// The Ninth Bell: a short campaign, and a worked example of everything a campaign can hold.
+
+campaign "ninth-bell" title="The Ninth Bell" tagline="Eight bells to walk by. One you should not answer." start-map="merrow" start-spot="start" party-max=4 gold=35 opening="opening" style="crown-crystal" silence="The word hangs in the air, and nothing answers." unknown="They only shrug." {
+    party "ines" "pell"
+    carry "tonic" n=2
+}
+
+ending "named" title="The Hour of Corin Ashby" {
+    page "They cut the name that same night, by lamplight, with the whole town holding lamps. *Corin Ashby. He rang us home.*"
+    page "The nine came back up the causeway before dawn, wet through, asking what day it was." 
+    page "The Reeve read his father's order aloud from the chapel step, every word of it. Then he unlocked the marsh gate, and threw the key as far as he could." when="reeve-will-read"
+    page "Ines nailed the old Reeve's order to the gate, where the notice used to hang. By morning everyone in Merrow had read it, and nobody would say so." when="item:gate-order !reeve-will-read"
+    page "No one could say who had signed the order to shut the gate. The Reeve did not meet anyone's eye." when="!item:gate-order"
+    page "There was a new Reeve by the spring. Nobody had needed to say very much." when="pressed-reeve !reeve-will-read"
+    page "Maud laid fresh reeds and sat a while. She told the stone about the summer, and the trunks upstairs, and who had married whom." when="asked:maud/corin"
+    page "Tobin went back to the stocks, just once, to carve something rude on them. Then packed for the road." when="party:tobin"
+    page "Sister Oda rings nine now. The last one is for anybody still out there." when="party:oda"
+    page "Pell filled eleven pages and would not let Ines read them. *There's a good deal about you,* Pell said. *It's flattering. Mostly.*"
+    page "In the morning there was a road, and four of them on it." when="party:tobin party:oda"
+    page "In the morning there was a road, and somebody to walk it with." when="!party:tobin|!party:oda"
+}
+
+ending "silenced" title="Eight Hours" {
+    page "One blow, and the bell cracked from lip to crown. It sounded, once, exactly like a boy calling out."
+    page "The nine came home before dawn. The town rang eight bells and barred the gate, and slept."
+    page "The Reeve had got as far as the second line of his father's order. Nobody asked him for the rest. He burned it, and slept worse." when="reeve-will-read"
+    page "Ines carried the old Reeve's order out of Merrow in her coat. She has never decided what to do with it." when="item:gate-order !reeve-will-read"
+    page "Maud asked where the ringer was. Ines had been ready for almost any other question." when="asked:maud/corin"
+    page "Oda put out her lantern on the chapel step and left it there. She did not say goodbye." when="party:oda"
+    page "*It was the safe thing,* Tobin said, a mile down the road. It did not sound like praise." when="party:tobin"
+    page "Merrow is quiet now. On still nights the ringers stop at eight, and everybody lies awake, listening to what comes after."
+}

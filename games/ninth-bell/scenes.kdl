@@ -1,0 +1,163 @@
+// What happens, step by step. The verbs are listed in docs/MAKING-A-GAME.md.
+
+scene "opening" {
+    do "fade" n=1
+    do "cue" "bell"
+    do "narrate" "Eight bells keep the Merrow causeway. One for each hour the marsh will let you cross."
+    do "cue" "bell"
+    do "narrate" "Tonight, as you come in off the road with the gate closing behind you, somebody rings a ninth."
+    do "fade" n=0
+    do "wait" n=0.4
+    do "say" "pell" "Seven. Eight. ...Ines. Ines, that was *nine*."
+    do "say" "ines" "I can count, Pell."
+    do "say" "pell" "You don't understand. There's a pamphlet. Every place with a [ninth-bell|ninth bell] has the same story. They ring it and somebody walks."
+    do "face" "party" "down"
+    do "say" "guard" "Gate's shut! Nobody out till morning! [hallam|Hallam], come away from there. *Hallam.* Oh, not again."
+    do "wait" n=0.5
+    do "say" "ines" "What happened?"
+    do "say" "guard" "Over the wall. In his nightshirt. That's nine, now. Nine nights and nine of them."
+    do "face" "party" "up"
+    do "say" "ines" "Travellers on a road at night. That's still my job, whatever else isn't."
+    do "say" "pell" "Then we start with who's *not* surprised. Someone always isn't."
+    do "bond" "pell"
+    do "quest" "bell" "start"
+}
+
+scene "merrow-arrive" {
+    do "narrate" "Lamps in every window, and not a soul at any of them." when="been:saltmarsh !seen-return"
+    do "set" "seen-return" when="been:saltmarsh"
+}
+
+scene "leave-town" {
+    do "say" "guard" "You'd go *out* there? You don't even know what's ringing it." when="!word:storm !word:gate !word:blank-stone !word:corin"
+    do "say" "pell" "They're right, annoyingly. Let's ask around first. The inn, the chapel, that old fisher." when="!word:storm !word:gate !word:blank-stone !word:corin"
+    do "walk" "party" "from-marsh" when="!word:storm !word:gate !word:blank-stone !word:corin"
+    do "go" "saltmarsh" "from-town" when="word:storm|word:gate|word:blank-stone|word:corin"
+}
+
+scene "marsh-arrive" {
+    do "say" "ines" "Stay on the boards. Where there aren't boards, stay behind me." when="!marsh-seen"
+    do "say" "pell" "And where there isn't a *behind you*?" when="!marsh-seen"
+    do "say" "ines" "Then you'll want to be quick." when="!marsh-seen"
+    do "set" "marsh-seen"
+}
+
+scene "after-leeches" {
+    do "say" "pell" "I'd like it noted that I did not scream."
+    do "say" "ines" "Noted."
+    do "say" "tobin" "I'd like it noted that somebody did." when="party:tobin"
+    do "say" "oda" "The marsh was never like this. It is taking after its keeper." when="party:oda"
+    do "gold" n=8
+    do "grow" "ines" "might" n=1
+    do "narrate" "Ines shakes the weed off her blade. She is getting the measure of this place. *(Ines: might +1)*"
+}
+scene "after-crabs" {
+    do "gold" n=10
+    do "give" "clay-bell"
+    do "narrate" "In the last of the shells, worn smooth: a clay bell, the sort travellers touch for luck."
+    do "grow" "pell" "wit" n=1
+    do "quest" "crabs" "won" when="quest:crabs"
+}
+
+scene "crypt-door" {
+    do "narrate" "A stone door with no handle. Words have been cut across it with something blunt, by somebody with a great deal of time." when="!met:crypt-door"
+    do "talk" "crypt-door"
+}
+scene "crypt-opens" {
+    do "shake" n=1
+    do "cue" "door"
+    do "set" "crypt-open"
+    do "quest" "bell" "under"
+    do "narrate" "The stone gives a long breath out, and swings in."
+    do "say" "oda" "Forty years. And it only wanted asking." when="party:oda"
+    do "say" "pell" "It wasn't a lock. It was a *question*." when="!party:oda"
+}
+
+scene "undercroft-arrive" {
+    do "say" "ines" "Down here the bell isn't a sound. It's in the floor." when="!under-seen"
+    do "say" "tobin" "Lot of locks for a church." when="!under-seen party:tobin"
+    do "set" "under-seen"
+}
+scene "hall-wakes" {
+    do "say" "ines" "It's them. It's everyone who walked out."
+    do "say" "pell" "Ines, their eyes. Don't kill them, they're only *rung*. Knock it out of them."
+    do "battle" "undercroft-hall"
+}
+scene "hall-before" {
+    do "narrate" "They turn around all at once, like something on a single string."
+}
+scene "after-hall" {
+    do "narrate" "One by one they sit down where they stand, blinking, and begin to shiver like living people."
+    do "say" "oda" "Hallam Pike, you get up those stairs and you walk toward the *lamps*. All of you. Go." when="party:oda"
+    do "say" "ines" "Up the stairs. Follow the boards and keep the lamps in front of you. Go home." when="!party:oda"
+    do "grow" "ines" "hp" n=4
+    do "grow" "pell" "wit" n=1
+    do "narrate" "*(Ines: health +4. Pell: wit +1)*"
+}
+scene "dart-trap" {
+    do "set" "disarmed"
+    do "say" "tobin" "Hold it. Nobody breathe. That flagstone's been re-laid by a liar." when="party:tobin"
+    do "narrate" "Tobin slides a knife along the joint. Something under the floor goes *tick*, and thinks better of it." when="party:tobin"
+    do "bond" "tobin" when="party:tobin bond:tobin<2 !trap-bond"
+    do "set" "trap-bond" when="party:tobin"
+    do "cue" "blade" when="!party:tobin"
+    do "narrate" "A flagstone sinks. Rust-red darts snap out of the wall; most of them break on Ines's shield. Most." when="!party:tobin"
+    do "hurt" "pell" n=6 when="!party:tobin"
+    do "say" "pell" "Ow. *Ow.* I would pay a thief. I would pay a thief *today*." when="!party:tobin"
+}
+scene "find-page" {
+    do "narrate" "A Reeve's strongbox, soldered shut and sunk down here where nobody would look. Inside, one sheet, dry as the day it was written."
+    do "give" "gate-order"
+    do "narrate" "*The marsh [gate|gate] to stay shut whoever may call. Let the ringer ring. By my hand, E. Halloran, Reeve.*"
+    do "say" "pell" "Halloran. As in *the* Halloran. As in his *father*."
+    do "say" "ines" "They heard him the whole time."
+}
+scene "grate" {
+    do "say" "tobin" "Oh, that's adorable. Somebody hold my coat." when="party:tobin"
+    do "narrate" "It takes Tobin about as long as it takes to say so." when="party:tobin"
+    do "narrate" "The ferryman's green key turns as if it had been oiled this morning." when="!party:tobin item:iron-key"
+    do "set" "grate-open" when="party:tobin|item:iron-key"
+    do "cue" "door" when="party:tobin|item:iron-key"
+    do "narrate" "Locked, and the lock is older than the town. It would take a tinker, or a key someone forgot in the marsh." when="!party:tobin !item:iron-key"
+}
+scene "pull-lever" {
+    do "cue" "smash"
+    do "shake" n=1.2
+    do "set" "gate-up"
+    do "quest" "bell" "warden"
+    do "narrate" "Chains howl in the wall. Somewhere north, forty years of rust lets go."
+    do "say" "pell" "Whatever's at the end of that chain, I'd like us to be rested first. And wearing everything we own."
+}
+
+scene "meet-warden" {
+    do "cue" "bell"
+    do "shake" n=0.8
+    do "say" "corin" "Eight o'clock and the water's up. Nine o'clock and the water's up. Is somebody there? I've been ringing."
+    do "say" "ines" "Eleven people walked behind me into Harrow Ford. I know what it is to ring and have nobody come." when="told-harrow"
+    do "say" "ines" "We heard you. We came." when="!told-harrow"
+    do "say" "corin" "Nobody comes. The gate's shut. I'll ring *louder*."
+    do "battle" "warden"
+}
+scene "warden-half" {
+    do "shake" n=0.8
+    do "cue" "toll"
+    do "say" "warden" "Ring LOUDER. Somebody will come. If I ring it LOUD enough, somebody will have to COME."
+    do "narrate" "The water at the edges of the hall stands up, and has hands." when="party:tobin party:oda"
+    do "summon" "right"
+    do "say" "pell" "He isn't fighting us. He's *calling for help.*" when="!party:oda"
+    do "say" "oda" "He is not fighting us. Listen to him. He is calling for *help*." when="party:oda"
+}
+scene "warden-before" {
+    do "say" "pell" "Say his *name*, Ines. Under all that there's still a boy. He'll hear it if you *say* it." when="word:corin"
+}
+scene "after-warden" {
+    do "music" "chapel"
+    do "narrate" "The great robe folds up like a wet sail. Under it, holding the rope in both hands, is a boy of sixteen."
+    do "talk" "corin"
+}
+
+scene "camp" {
+    do "narrate" "Somebody has kept a fire laid here, under a slate, for whoever came next. It takes at the first spark." when="!camped"
+    do "camp"
+    do "talk" "camp"
+}

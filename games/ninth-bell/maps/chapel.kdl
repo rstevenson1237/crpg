@@ -1,0 +1,43 @@
+map "chapel" name="Chapel of the Eight Hours" music="chapel" indoor=#true {
+    key "#" "stone-wall"
+    key "f" "flagstone"
+    key "c" "carpet"
+    key "w" "pew"
+    spot "d" "out" on="carpet"
+    spot "1" "door" on="carpet"
+    spot "a" "altar" on="carpet"
+    spot "o" "oda" on="carpet"
+    spot "l" "candles" on="flagstone"
+    spot "s" "statues" on="flagstone"
+    spot "b" "bell" on="flagstone"
+    spot "g" "register" on="flagstone"
+    spot "n" "windows" on="flagstone"
+    spot "t" "braziers" on="flagstone"
+    row "#################"
+    row "#ffsffnfffnffsff#"
+    row "#fffflfcacflffff#"
+    row "#fgffffcccffffbf#"
+    row "#ffffffcocffffff#"
+    row "#ffffffcccffffff#"
+    row "#fwwwwfcccfwwwwf#"
+    row "#ffffffcccffffff#"
+    row "#fwwwwfcccfwwwwf#"
+    row "#ffffffcccffffff#"
+    row "#fwwwwfcccfwwwwf#"
+    row "#ffffffcccffffff#"
+    row "#tfffffc1cffffft#"
+    row "        d        "
+
+    thing "out" step=#true to="merrow" spot="chapel-steps"
+    thing "oda" look="oda" talk="oda" when="!party:oda"
+    thing "altar" prop="altar" { do "narrate" "Eight hours are carved on the altar's face. Beneath them the stone has been worn smooth by a hand, over and over, in one place." }
+    thing "candles" prop="candles"
+    thing "statues" prop="statue" { do "narrate" "A hooded ringer. The rope in its hands was real once." }
+    thing "bell" prop="bell" { do "narrate" "The Eighth Bell. It has not been rung at night for forty years." }
+    thing "register" prop="bookcase" {
+        do "narrate" "[register|The parish register.] Births, weddings, drownings. The page for the year of [storm|the great storm] is gone, cut close to the spine."
+        do "quest" "bell" "name"
+    }
+    thing "windows" prop="window"
+    thing "braziers" prop="brazier"
+}

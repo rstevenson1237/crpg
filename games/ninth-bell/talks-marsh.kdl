@@ -1,0 +1,143 @@
+// The marsh: a door that wants a word, a fire to talk by, and the end of it.
+
+talk "crypt-door" unknown="The stone listens. Nothing." {
+    open "door"
+    topic "corin" "opens"
+    topic "let-me-in" "letmein"
+    topic "gate" "gate"
+    topic "ninth-bell" "bell"
+    topic "ringer" "ringer"
+    node "door" ask=#true {
+        say "*WHO RANG YOU HOME?*"
+        choice "Step back." "end"
+    }
+    node "letmein" { say "From the other side, very quietly, somebody says it back." }
+    node "gate" { say "Water runs down the letters, as if the stone were sweating. That was *what*. It is asking *who*." }
+    node "bell" { say "A hum in the rock, almost pleased. Closer. But a bell does not ring itself." }
+    node "ringer" { say "The stone waits. It knows what he *did*. It is asking what he was *called*." }
+    node "opens" to="end" { say "You say it. You say it properly, the way you would call somebody in for supper." ; do "scene" "crypt-opens" }
+}
+
+talk "camp" {
+    open "fire"
+    node "fire" to="hub" {
+        say who="pell" "Dry socks. I would trade my entire library for dry socks." when="!camp-again"
+        say who="tobin" "What's a library worth?" when="!camp-again party:tobin"
+        say who="oda" "Sit. All of you. The dark will keep." when="!camp-again party:oda"
+        say "The fire is still warm." when="camp-again"
+        do "set" "camp-again"
+    }
+    node "hub" {
+        choice "Sit with Pell." "pell" when="!camp-pell"
+        choice "Sit with Tobin." "tobin" when="party:tobin !camp-tobin"
+        choice "Sit with Oda." "oda" when="party:oda !camp-oda"
+        choice "Watch the fire a while." "alone" when="!camp-alone"
+        choice "Get moving." "end"
+    }
+    node "pell" {
+        say who="pell" "You didn't sleep at the last inn. Or the one before. I don't *mind*, only you pace, and I'm a light sleeper."
+        choice "It's nothing." "pell-no"
+        choice "There was a ford. Harrow Ford." "pell-yes" { do "set" "told-harrow"; do "learn" "harrow-ford" }
+    }
+    node "pell-no" to="hub" {
+        say who="pell" "All right. I'm going to keep asking, though. Every inn. Until we run out of inns."
+        do "set" "camp-pell"
+        do "bond" "pell"
+        do "scene" "learn-flarewall"
+    }
+    node "pell-yes" to="hub" {
+        say who="ines" "Eleven of them, and the river came up, and I was at the front. I should have been at the *back*, Pell. I didn't hear them go."
+        say who="pell" "..."
+        say who="pell" "That's why you always make me walk ahead of you."
+        say who="pell" "Well, I don't care for it. I'm going to walk *next* to you. It's a wide road."
+        do "set" "camp-pell"
+        do "bond" "pell" n=2
+        do "scene" "learn-flarewall"
+    }
+    node "tobin" {
+        say who="tobin" "You haven't asked if I'll run."
+        choice "Will you?" "tobin-ask"
+        choice "I don't need to." "tobin-trust"
+    }
+    node "tobin-ask" to="hub" { say who="tobin" "Ha. Thought about it at the gate. Thought about it at the leeches. Then I thought, *I want to see that Reeve's face.*"; do "set" "camp-tobin"; do "bond" "tobin"; do "scene" "learn-feint" }
+    node "tobin-trust" to="hub" {
+        say who="tobin" "...People don't usually lead with that."
+        say who="tobin" "I was left outside a gate once. I was four. It was only a *parish house*, it wasn't a storm. But you learn what a bar sounds like going down."
+        say who="tobin" "That's why I took the page. In case you were wondering what I steal *for*."
+        do "set" "camp-tobin"
+        do "bond" "tobin" n=2
+        do "scene" "learn-feint"
+    }
+    node "oda" {
+        say who="oda" "In thirty years nobody has asked me what I pray for. They assume it is *them*."
+        choice "What do you pray for?" "oda-ask"
+        choice "Does it work?" "oda-work"
+    }
+    node "oda-ask" to="hub" { say who="oda" "A better question to be asked." ; say who="oda" "And tonight I got one. So you see, it is not all foolishness."; do "set" "camp-oda"; do "bond" "oda" n=2; do "scene" "learn-vigil" }
+    node "oda-work" to="hub" { say who="oda" "It gets me up the stairs with the lamp. The lamp works. I do not ask it to be cleverer than that."; do "set" "camp-oda"; do "bond" "oda"; do "scene" "learn-vigil" }
+    node "alone" to="hub" {
+        say "The bell sounds, a long way off. You listen all the way to the end of it. Under the bronze there is a second, smaller sound, and it takes you a moment to place it."
+        say "Somebody is whistling the hours."
+        do "set" "camp-alone"
+        do "learn" "let-me-in"
+        do "grow" "ines" "focus" n=1
+    }
+}
+scene "learn-flarewall" {
+    do "teach" "ines" "flarewall"
+    do "narrate" "*Ines and Pell can fight as one: **Flarewall**. Stand within two tiles of each other to use it.*"
+}
+scene "learn-feint" {
+    do "teach" "ines" "cutpurse-feint"
+    do "narrate" "*Ines and Tobin can fight as one: **Cutpurse Feint**. Stand within two tiles of each other to use it.*"
+}
+scene "learn-vigil" {
+    do "teach" "ines" "vigil"
+    do "narrate" "*Ines and Oda can fight as one: **Vigil**. Stand within two tiles of each other to use it.*"
+}
+
+talk "corin" who="corin" {
+    open "awake"
+    node "awake" {
+        say "Did they get in? The people on the road. I couldn't see. I just kept ringing."
+        choice "All thirty. You brought every one of them home." "home"
+        choice "They shut the gate on you, Corin." "truth"
+    }
+    node "home" to="rope" { say "Thirty. I only counted twenty-nine. I've been so *worried*." }
+    node "truth" to="rope" { say "I know. I was *there*." ; say "It's only that nobody ever said it before." }
+    node "rope" {
+        say who="ines" "Your sister had hold of the bar. She wanted you to know." when="asked:maud/corin"
+        say "Maudie did?" when="asked:maud/corin"
+        say "If I let go of the rope, who tells them when it's safe?"
+        choice "We will. Your name goes back on the stone, and the gate stays open." "named"
+        choice "Nobody needs to. Let go. I'll break the bell." "break"
+    }
+    node "named" to="end" {
+        say "On the stone. With a *nine* on it?"
+        say who="oda" "With a nine on it. I will cut it myself." when="party:oda"
+        say who="ines" "With a nine on it." when="!party:oda"
+        say "All right."
+        say "Mind the third step going up. It's always wet."
+        do "scene" "end-named"
+    }
+    node "break" to="end" {
+        say "Oh."
+        say "Will they remember which hour it was?"
+        do "scene" "end-silenced"
+    }
+}
+scene "end-named" {
+    do "cue" "bell"
+    do "quest" "bell" "done"
+    do "fade" n=1
+    do "wait" n=0.6
+    do "ending" "named"
+}
+scene "end-silenced" {
+    do "cue" "smash"
+    do "shake" n=1.4
+    do "quest" "bell" "done"
+    do "fade" n=1
+    do "wait" n=0.6
+    do "ending" "silenced"
+}
