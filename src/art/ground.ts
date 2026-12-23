@@ -32,14 +32,15 @@ function dab(t: Texture, x: number, y: number): Dab {
       const broad = n(8, 1) * 0.6 + n(16, 2) * 0.4;
       // Tufts: small marks with a light side.
       const cell = hash(Math.floor(x / 6), Math.floor(y / 5), 9), cx = Math.floor(x / 6) * 6 + 1 + Math.floor(cell * 4), cy = Math.floor(y / 5) * 5 + 3;
-      const tuft = cell > 0.52 && ((x === cx && y >= cy - 2 && y <= cy) || (x === cx - 1 && y === cy - 1) || (x === cx + 1 && y >= cy - 1 && y <= cy));
-      return { lum: 0.34 + broad * 0.26 + (tuft ? (x <= cx ? 0.26 : -0.16) : 0) + (grain - 0.5) * 0.05, second: broad > 0.6 || (tuft && cell > 0.88) };
+      const tuft = cell > 0.8 && ((x === cx && y >= cy - 2 && y <= cy) || (x === cx - 1 && y === cy - 1) || (x === cx + 1 && y >= cy - 1 && y <= cy));
+      const blade = grain > 0.93 ? 0.13 : grain < 0.06 ? -0.13 : 0;
+      return { lum: 0.42 + (broad - 0.5) * 0.36 + (tuft ? (x <= cx ? 0.24 : -0.2) : blade), second: broad > 0.68 };
     }
     case 'earth': case 'mud': {
       const broad = n(8, 4) * 0.5 + n(24, 6) * 0.5, stone = hash(Math.floor(x / 5), Math.floor(y / 4), 12);
       const pebble = stone > 0.9 && mod(x, 5) < 3 && mod(y, 4) < 2;
       if (t.pattern === 'mud' && broad > 0.62) return { lum: 0.16 + (broad > 0.66 && mod(y, 4) === 0 && grain > 0.4 ? 0.5 : 0), second: true };
-      return { lum: 0.3 + broad * 0.32 + (pebble ? (mod(y, 4) === 0 ? 0.3 : -0.1) : 0) + (grain > 0.95 ? -0.16 : 0), second: false };
+      return { lum: 0.42 + (broad - 0.5) * 0.34 + (pebble ? (mod(y, 4) === 0 ? 0.3 : -0.1) : 0) + (grain > 0.95 ? -0.16 : 0), second: false };
     }
     case 'sand': return { lum: 0.42 + n(8, 4) * 0.2 + (Math.sin((y + n(4, 8) * 14) * 0.9) > 0.75 ? 0.12 : 0), second: false };
     case 'cobble': {
@@ -60,9 +61,9 @@ function dab(t: Texture, x: number, y: number): Dab {
       const b = course(x, y, s[0]!, s[1]!, t.pattern === 'brick' ? 0 : 0);
       const flag = t.pattern === 'flag' ? { ...b, u: mod(x, 32), v: mod(y, 24), edge: Math.min(mod(x, 32), mod(y, 24)), id: hash(Math.floor(x / 32), Math.floor(y / 24), 31) } : b;
       if (flag.edge < 1) return { lum: 0.08 + grain * 0.06, second: false };
-      const chip = noise(x / 5, y / 4, 14, 1 << 20) > 0.86;
+      const chip = noise(x / 5, y / 4, 14, 1 << 20) > 0.93;
       const lit = flag.v < 2 ? 0.2 : flag.v > s[1]! - 2 ? -0.13 : 0;
-      return { lum: 0.36 + flag.id * 0.16 + lit + (flag.u < 2 ? 0.06 : 0) - (chip ? 0.18 : 0) + (grain - 0.5) * 0.07, second: t.accent !== '' && flag.id > 0.84 };
+      return { lum: 0.42 + flag.id * 0.09 + lit + (flag.u < 2 ? 0.06 : 0) - (chip ? 0.18 : 0) + (grain - 0.5) * 0.07, second: t.accent !== '' && flag.id > 0.93 };
     }
     case 'planks': case 'timber': {
       const across = t.pattern === 'planks';
@@ -134,6 +135,18 @@ export class Textures {
 /** Ground that others creep over, softest last. A pattern not here keeps its straight edge. */
 const SOFT = ['mud', 'earth', 'sand', 'cobble', 'grass'];
 
+/** How strongly each softer ground near a pixel reaches it, softest last: 1 in the middle of its tile, 0.5 at an edge. */
+function around(grid: Grid, tex: Textures, tx: number, ty: number, X: number, Y: number, soft: number): [string, number][] {
+  const h = grid.ground(tx, ty), wet = grid.tile(tx, ty).water, fx = (X + 0.5) / TILE_W - 0.5, fy = (Y + 0.5) / TILE_H - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
+  const near: { rank: number; top: string; k: number }[] = [];
+  for (const [x, y, k] of [[x0, y0, (1 - u) * (1 - v)], [x0 + 1, y0, u * (1 - v)], [x0, y0 + 1, (1 - u) * v], [x0 + 1, y0 + 1, u * v]] as const) {
+    const t = grid.tile(x, y), rank = t.water ? -1 : SOFT.indexOf(tex.pattern(t.top));
+    if (rank > soft && grid.tileId(x, y) !== '' && Math.abs(grid.ground(x, y) - h) <= (wet ? 1 : 0)) near.push({ rank, top: t.top, k });
+  }
+  if (near.length === 0) return [];
+  return [...new Set(near.map((n) => n.rank))].sort((a, b) => a - b).map((r) => [near.find((n) => n.rank === r)!.top, near.reduce((sum, n) => sum + (n.rank >= r ? n.k : 0), 0)]);
+}
+
 /** The whole top of a map. Water is left clear, for the moving water beneath. */
 export function bakeTop(grid: Grid, tex: Textures, p: Palette): Image {
   const out = image(grid.width * TILE_W, grid.height * TILE_H);
@@ -149,15 +162,28 @@ export function bakeTop(grid: Grid, tex: Textures, p: Palette): Image {
     if (roof) { while (grid.tileId(tx, ty - above - 1) === grid.tileId(tx, ty)) above++; while (grid.tileId(tx, ty + below + 1) === grid.tileId(tx, ty)) below++; }
     for (let j = 0; j < TILE_H; j++) for (let i = 0; i < TILE_W; i++) {
       const X = tx * TILE_W + i, Y = ty * TILE_H + j;
-      let id = here.top, shade = 0;
+      let id = here.top, shade = 0, rim = 0;
       if (soft >= 0 || here.water) {
-        const wx = X + (noise(X / 7, Y / 6, 81) - 0.5) * 15, wy = Y + (noise(X / 7, Y / 6, 82) - 0.5) * 13;
-        const nx = Math.floor(wx / TILE_W), ny = Math.floor(wy / TILE_H), t = grid.tile(nx, ny);
-        const rank = SOFT.indexOf(tex.pattern(t.top));
-        if ((nx !== tx || ny !== ty) && rank >= 0 && (rank > soft || (here.water && !t.water)) && Math.abs(grid.ground(nx, ny) - h) <= (here.water || t.water ? 1 : 0)) { id = t.top; }
+        // Each kind of ground is a field that falls off between tiles. The softest one still strong here wins, which
+        // rounds every corner; close to its limit it gets a dark rim.
+        const wob = (noise(X / 6, Y / 5, 81) - 0.5) * 0.2, found = around(grid, tex, tx, ty, X, Y, soft);
+        for (const [top, k] of found) {
+          const over = k + wob - (here.water ? 0.4 : 0.5);
+          if (over > 0) { id = top; rim = !here.water && over < 0.085 ? -0.2 : 0; } else if (!here.water && over > -0.05) rim = -0.12;
+        }
       }
-      if (here.water && id === here.top) continue;
-      if (here.water) shade -= 0.1;
+      if (here.water && id === here.top) {
+        // The bank: earth under the ground to the north, a thin lip elsewhere, then foam.
+        const land = (dx: number, dy: number): boolean => { const x = X + dx, y = Y + dy, w = (noise(x / 6, y / 5, 81) - 0.5) * 0.2; return around(grid, tex, tx, ty, x, y, -1).some(([, k]) => k + w > 0.4); };
+        let drop = 0;
+        for (let k = 1; k <= 11 && drop === 0; k++) if (land(0, -k)) drop = k;
+        const lip = drop > 0 ? drop : land(-2, 0) || land(2, 0) || land(0, 2) ? 9 : land(-3, 0) || land(3, 0) || land(0, 3) ? 11 : 0;
+        if (lip === 0) continue;
+        const c = lip > 10 ? p.ramp('water-2')[4]! : lip > 9 ? mix(p.ramp('earth')[0]!, line, 0.6) : p.ramp('earth')[Math.max(0, Math.min(3, Math.round(2.6 - lip * 0.22 + (hash(X >> 1, Y >> 2, 91) - 0.5) * 1.6)))]!;
+        out.data.set([c[0], c[1], c[2], 255], (Y * out.width + X) * 4);
+        continue;
+      }
+      shade += rim;
       // Walls and ledges shade the ground at their feet; a drop shows as a lit lip.
       const rise = (dx: number, dy: number): number => (grid.tileId(tx + dx, ty + dy) === '' ? 0 : grid.ground(tx + dx, ty + dy) - h);
       const fade = (d: number, r: number): number => (r > 0 ? Math.max(0, 1 - d / Math.min(12, 4 + r * 2)) * 0.26 : 0);
@@ -183,7 +209,7 @@ export function facesOf(grid: Grid): Face[] {
   const out: Face[] = [];
   for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) {
     if (grid.tileId(x, y) === '') continue;
-    const high = grid.ground(x, y);
+    const high = grid.ground(x, y) - (grid.tile(x, y).water ? 1 : 0);
     const south = grid.inside(x, y + 1) && grid.tileId(x, y + 1) !== '';
     const low = south ? grid.ground(x, y + 1) - (grid.tile(x, y + 1).water ? 1 : 0) : Math.min(high, 0) - 3;
     if (high > low) out.push({ x, y, low, high, tile: grid.tileId(x, y) });

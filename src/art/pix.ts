@@ -64,6 +64,9 @@ export class Palette {
   }
 }
 
+/** The alpha that marks a pixel as shining by itself. */
+export const GLOW = 250;
+
 /** Where light comes from in every drawing: up, left and toward the viewer. */
 const LIGHT = [-0.46, -0.66, 0.6] as const;
 
@@ -164,7 +167,8 @@ export class Pix {
         c = glows[n] ? undefined : mix(line, ramps[n]![0]!, 0.35);
       }
       if (c === undefined) continue;
-      data[i * 4] = c[0]; data[i * 4 + 1] = c[1]; data[i * 4 + 2] = c[2]; data[i * 4 + 3] = alpha(x, y);
+      data[i * 4] = c[0]; data[i * 4 + 1] = c[1]; data[i * 4 + 2] = c[2]; // Light that shines by itself: the stage draws this alpha unlit.
+      data[i * 4 + 3] = m !== 0 && glows[m] ? GLOW : alpha(x, y);
     }
     return { width: w, height: h, data };
   }

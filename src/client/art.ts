@@ -5,6 +5,7 @@ import { type Content } from 'display-engine/content';
 import { LookKind, PropKind, StyleKind } from '../sim/kinds.ts';
 import { type Image, Palette } from '../art/pix.ts';
 import { portraitOf, sheetOf } from '../art/people.ts';
+import { FRAME, frameImage, iconImage, type IconShape } from '../art/icons.ts';
 import { propImage } from '../art/props.ts';
 import { Textures } from '../art/ground.ts';
 
@@ -51,15 +52,19 @@ export class Art {
   sheet(look: string): Image { const l = this.content.get(LookKind, look); return this.#make(`sheet/${look}`, l.sheet, () => sheetOf(l, this.palette)); }
   portrait(look: string): Image { const l = this.content.get(LookKind, look); return this.#make(`portrait/${look}`, l.portrait, () => portraitOf(l, this.palette)); }
   prop(prop: string, seed = 0): Image { const p = this.content.get(PropKind, prop); return this.#make(`prop/${prop}/${seed}`, p.image, () => propImage(p, this.palette, seed)); }
-  /** A portrait as an address an <img> can show. */
-  portraitUrl(look: string): string {
-    let url = this.#urls.get(look);
+  #url(key: string, make: () => Image): string {
+    let url = this.#urls.get(key);
     if (url === undefined) {
-      const i = this.portrait(look), c = document.createElement('canvas');
+      const i = make(), c = document.createElement('canvas');
       c.width = i.width; c.height = i.height;
       c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(i.data), i.width, i.height), 0, 0);
-      this.#urls.set(look, (url = c.toDataURL()));
+      this.#urls.set(key, (url = c.toDataURL()));
     }
     return url;
   }
+  /** Pictures as addresses an <img> or a style can show. */
+  portraitUrl(look: string): string { return this.#url(`portrait/${look}`, () => this.portrait(look)); }
+  iconUrl(shape: IconShape, color = ''): string { return this.#url(`icon/${shape}/${color}`, () => iconImage(shape, color, this.palette)); }
+  /** The frame of a panel, or none for a plain style. */
+  frame(): { url: string; size: number } | undefined { return this.palette.style.frame === 'plain' ? undefined : { url: this.#url('frame', () => frameImage(this.palette)), size: FRAME }; }
 }

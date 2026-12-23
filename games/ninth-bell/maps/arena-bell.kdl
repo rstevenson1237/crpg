@@ -1,4 +1,4 @@
-map "arena-bell" name="The Ninth Bell" indoor=#true arena=#true {
+map "arena-bell" name="The Ninth Bell" indoor=#true arena=#true mood="#98a0c4" {
     key "f" "flagstone-dark"
     key "#" "crypt-wall"
     key "P" "pillar"

@@ -40,6 +40,13 @@ function texture(i: Image, repeat = false): DataTexture {
   return t;
 }
 
+/** A lit picture, in which pixels marked as glowing keep their own brightness. */
+function litPicture(map: DataTexture): MeshLambertMaterial {
+  const m = new MeshLambertMaterial({ map, alphaTest: 0.5, side: 2 });
+  m.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', 'if (texelGlow > 0.97 && texelGlow < 0.99) outgoingLight = max(outgoingLight, diffuseColor.rgb);\n#include <opaque_fragment>').replace('#include <map_fragment>', '#include <map_fragment>\nfloat texelGlow = texture2D(map, vMapUv).a;'); };
+  return m;
+}
+
 class Quads {
   readonly pos: number[] = []; readonly uv: number[] = []; readonly nor: number[] = []; readonly index: number[] = [];
   /** Corners in the order top left, top right, bottom right, bottom left; `u v` are the picture's left, top, right, bottom. */
@@ -122,16 +129,16 @@ export class Stage {
     this.#sun.shadow.normalBias = 0.05;
     this.#post = new ShaderMaterial({
       depthTest: false, depthWrite: false, toneMapped: false,
-      uniforms: { map: { value: null }, size: { value: [1, 1] }, screen: { value: [1, 1] }, levels: { value: 32 }, dither: { value: 1 }, vignette: { value: 0.3 },
+      uniforms: { map: { value: null }, size: { value: [1, 1] }, screen: { value: [1, 1] }, zoom: { value: 1 }, levels: { value: 32 }, dither: { value: 1 }, vignette: { value: 0.3 },
         haze: { value: new Color() }, hazePower: { value: 0 }, fade: { value: 0 }, wipe: { value: 0 } },
       vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `
-        uniform sampler2D map; uniform vec2 size, screen; uniform float levels, dither, vignette, hazePower, fade, wipe; uniform vec3 haze; varying vec2 at;
+        uniform sampler2D map; uniform vec2 size, screen; uniform float zoom, levels, dither, vignette, hazePower, fade, wipe; uniform vec3 haze; varying vec2 at;
         float bayer(vec2 p) { p = mod(floor(p), 4.0); vec2 a = mod(p, 2.0), b = floor(p / 2.0); float x = a.x + b.x * 0.0; 
           float m = (a.x == a.y ? (a.x == 0.0 ? 0.0 : 1.0) : (a.x == 1.0 ? 2.0 : 3.0)); float n = (b.x == b.y ? (b.x == 0.0 ? 0.0 : 1.0) : (b.x == 1.0 ? 2.0 : 3.0)); return (m * 4.0 + n + 0.5) / 16.0; }
         vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
         void main() {
-          vec2 p = floor(at * screen / floor(screen.y / size.y + 0.001)); vec2 uv = (p + 0.5) / size;
+          vec2 p = floor(at * screen / zoom); vec2 uv = (p + 0.5) / size;
           vec3 c = texture2D(map, uv).rgb;
           c = mix(c, haze, hazePower * smoothstep(0.35, 1.05, uv.y));
           vec2 d = (uv - 0.5) * vec2(1.0, 0.92); c *= 1.0 - vignette * smoothstep(0.28, 0.78, length(d) * 1.25);
@@ -277,13 +284,15 @@ export class Stage {
       upright(q, x + 0.5 + nudge, h(x, y), y + 0.5, img.width, img.height, PROP_BASE, [0, 0, 1, 1]);
       this.#lamp(this.#lamps, prop, x, h(x, y), y, false);
     }
-    for (const [key, q] of stand) add(q, new MeshLambertMaterial({ map: this.#cache.get(key)!, alphaTest: 0.5, side: 2 }), true);
+    for (const [key, q] of stand) add(q, litPicture(this.#cache.get(key)!), true);
 
     const indoor = grid.record.indoor;
     this.#ambient.color.set(indoor ? s.indoor : s.ambient);
     this.#ambient.intensity = indoor ? s.indoorPower : s.ambientPower;
     this.#sun.color.set(s.sun);
     this.#sun.intensity = indoor ? 0.35 : s.sunPower;
+    const mood = new Color(grid.record.mood);
+    this.#ambient.color.multiply(mood); this.#sun.color.multiply(mood);
     this.#sun.castShadow = !indoor;
     this.#scene.background = grid.record.arena || indoor ? new Color(s.outline).multiplyScalar(0.35) : new Color(s.shadow).multiplyScalar(0.3);
   }
@@ -309,7 +318,7 @@ export class Stage {
       if (this.#art.content.get(PropKind, p.prop).shape === 'none') return;
       const img = this.#art.prop(p.prop), q = new Quads();
       upright(q, p.x + 0.5, p.y, p.z + (p.back ? 0.02 : 0.5), img.width, img.height, PROP_BASE, [0, 0, 1, 1]);
-      const m = new Mesh(q.geometry(), new MeshLambertMaterial({ map: this.#tex(`prop/${p.prop}/0`, () => img), alphaTest: 0.5, side: 2 }));
+      const m = new Mesh(q.geometry(), litPicture(this.#tex(`prop/${p.prop}/0`, () => img)));
       m.castShadow = !p.back;
       this.#things.add(m); this.#props.set(String(i), m);
       this.#lamp(this.#thingLamps, p.prop, p.x, p.y, p.z, p.back);
@@ -335,7 +344,7 @@ export class Stage {
         const fine = Math.max(1, Math.round(cell.h / 56 / 1.8)), w = cell.w / fine, h = cell.h / fine, base = cell.base / fine;
         const q = new Quads();
         upright(q, 0, 0, 0, w, h, base, [0, 0, 1, 1]);
-        const mesh = new Mesh(q.geometry(), new MeshLambertMaterial({ map: this.#tex(`sheet/${p.look}`, () => sheet), alphaTest: 0.5, side: 2 }));
+        const mesh = new Mesh(q.geometry(), litPicture(this.#tex(`sheet/${p.look}`, () => sheet)));
         mesh.castShadow = true;
         const wide = Math.min(1.6, w / 48);
         const shadow = new Mesh(new PlaneGeometry(0.8 * wide, 0.5 * wide), new MeshBasicMaterial({ map: this.#tex('shadow', () => roundImage(26, 12, 3)), color: 0, transparent: true, opacity: 0.55, depthWrite: false }));
@@ -374,7 +383,7 @@ export class Stage {
       const make = (color: number, order: number): Mesh => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color, depthTest: false, transparent: true })); m.renderOrder = order; this.#world.add(m); return m; };
       a.bar = [make(0x0a0a12, 30), make(0xffffff, 31)];
     }
-    const [back, fill] = a.bar, W = 20, high = y + Math.min(a.h - a.base, a.h * 0.86) / PZ + 1 / PZ, w = Math.max(1, Math.round((W - 2) * p.hp));
+    const [back, fill] = a.bar, W = 20, high = y + Math.min(a.h - a.base, a.h * 0.88) / PZ + 2 / PZ, w = Math.max(1, Math.round((W - 2) * p.hp));
     back.visible = fill.visible = true;
     back.scale.set(W / PX, 4 / PZ, 1); back.position.set(x, high, z);
     fill.scale.set(w / PX, 2 / PZ, 1); fill.position.set(x - (W - 2 - w) / 2 / PX, high, z);
@@ -427,7 +436,7 @@ export class Stage {
     let cx = x, cz = z - y;
     if (!free) {
       cx = g.width <= hw * 2 ? g.width / 2 : Math.max(hw, Math.min(g.width - hw, cx));
-      cz = g.height <= hh * 2 ? g.height / 2 - 0.6 : Math.max(hh - 1, Math.min(g.height - hh, cz));
+      cz = g.height <= hh * 2 ? g.height / 2 - 0.6 : Math.max(hh - Math.max(0, ...Array.from({ length: g.width }, (_, i) => g.ground(i, 0))) / 2, Math.min(g.height - hh, cz));
     }
     this.#cx = Math.round(cx * PX) / PX; this.#cz = Math.round(cz * PZ) / PZ;
   }
@@ -492,7 +501,7 @@ export class Stage {
     r.render(this.#scene, this.#camera);
     r.setRenderTarget(null);
     const u = this.#post.uniforms;
-    u['fade']!.value = this.fade; u['wipe']!.value = this.wipe; u['screen']!.value = [r.domElement.width, r.domElement.height];
+    u['zoom']!.value = this.scale; u['fade']!.value = this.fade; u['wipe']!.value = this.wipe; u['screen']!.value = [r.domElement.width, r.domElement.height];
     r.render(this.#postScene, this.#postCamera);
     r.setRenderTarget(was); r.autoClear = auto;
   }

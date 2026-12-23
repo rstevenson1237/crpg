@@ -18,13 +18,14 @@ import { game } from './sim/game.ts';
 import { BattleKind, CampaignKind, MapKind, StyleKind } from './sim/kinds.ts';
 import { SEED } from './headless.ts';
 import { Field, Fight, Hold, modeOf, Script, Story } from './sim/state.ts';
+import { currentUnit } from './sim/fight.ts';
 import { Art } from './client/art.ts';
 import { Stage } from './client/stage.ts';
 import { View } from './client/view.ts';
 import { Hud } from './client/hud.ts';
 import { Walker } from './client/walker.ts';
 
-interface TestHook { ready: boolean; error?: string; warnings: string[]; engine?: Engine; hud?: Hud; stage?: Stage; view?: View; step?(ticks: number): void; frame?(dt: number): void }
+interface TestHook { ready: boolean; error?: string; warnings: string[]; engine?: Engine; ui?: typeof ui; hud?: Hud; stage?: Stage; view?: View; step?(ticks: number): void; frame?(dt: number): void; hudMode?(): string; where?(): string; unit?(): string; turns?(): number }
 const hook: TestHook = { ready: false, warnings: [] };
 (globalThis as { __rpg?: TestHook }).__rpg = hook;
 
@@ -57,7 +58,10 @@ const play: ClientPlugin = {
       text: (id, extra) => ui.text(id, extra), setting: (id) => ui.settings.number(id), cue: (id) => { audio.play(id); },
       leave: () => ui.menu(), reload: () => { void saves.loadGame('auto').then(() => ui.resume()); }, canReload: () => saves.has('auto'),
     });
-    Object.assign(hook, { hud, stage, view });
+    Object.assign(hook, {
+      hud, stage, view, hudMode: () => modeOf(engine.world), where: () => { const f = engine.world.resource(Field); return `${f.map} ${f.x},${f.y}`; },
+      unit: () => { const u = currentUnit(engine.world); return u === undefined ? '' : `${u.id} ${u.x},${u.y}`; }, turns: () => engine.world.resource(Fight).rounds,
+    });
     hud.dress();
     const restyle = (): void => { art = paint(); painted = engine.content.data; stage.restyle(art); hud.dress(); };
     const stopSettings = ui.settings.onChange((id) => { if (id === 'style') restyle(); });
@@ -73,7 +77,7 @@ const play: ClientPlugin = {
         time += dt; if (dt > 0) lastDt = dt;
         const world = engine.world, playing = ui.state === 'play';
         view.title = ui.state !== 'play' && ui.state !== 'pause';
-        const stick = input.axis2('move'), x = (input.pressed('right') ? 1 : 0) - (input.pressed('left') ? 1 : 0) || (Math.abs(stick.x) > 0.5 ? Math.sign(stick.x) : 0), y = (input.pressed('down') ? 1 : 0) - (input.pressed('up') ? 1 : 0) || (Math.abs(stick.y) > 0.5 ? -Math.sign(stick.y) : 0);
+        const on = (a: string): number => (input.pressed(a) || input.justPressed(a) ? 1 : 0), stick = input.axis2('move'), x = on('right') - on('left') || (Math.abs(stick.x) > 0.5 ? Math.sign(stick.x) : 0), y = on('down') - on('up') || (Math.abs(stick.y) > 0.5 ? -Math.sign(stick.y) : 0);
         const typing = document.activeElement instanceof HTMLInputElement;
         const step = repeat.read(time, playing && !typing ? x : 0, playing && !typing ? y : 0);
         let want = '';
@@ -98,6 +102,7 @@ const play: ClientPlugin = {
         const world = engine.world, on = ui.state === 'play' || ui.state === 'pause';
         hud.show(on);
         if (on) hud.frame(dt, unit(), ui.state === 'play');
+        if (ui.state === 'menu' && !saves.has('auto')) for (const b of root.querySelectorAll<HTMLButtonElement>('.de-ui button')) if (b.textContent === ui.text('main-continue') && !b.hidden) { b.hidden = true; b.style.display = 'none'; (b.nextElementSibling as HTMLElement | null)?.focus(); }
         const script = world.resource(Script), fight = world.resource(Fight), story = world.resource(Story);
         if (heard > world.tick) heard = world.tick;
         for (const c of script.cues) if (c.tick > heard && on) audio.play(c.id);
@@ -122,7 +127,7 @@ async function start(): Promise<void> {
     canvas: document.querySelector<HTMLElement>('#view')!, content: compiled, plugins: [scenePlugin, game, saves, input, ui, audio, play],
     seed: SEED, loop: manual ? 'manual' : 'auto', assetBase: `${import.meta.env.BASE_URL}assets/`, warn: (m) => { hook.warnings.push(m); console.warn(m); },
   });
-  hook.engine = engine;
+  hook.engine = engine; hook.ui = ui;
   document.title = ui.text('game-title');
   const style = params.get('style');
   if (style !== null && engine.content.has(StyleKind, style)) ui.settings.set('style', style);

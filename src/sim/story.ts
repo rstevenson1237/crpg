@@ -1,7 +1,7 @@
 // What is true in the story, and the scripts that change it. `holds` reads a `when`, `run` does one `do`, and
 // `runScripts` works through the stack of scripts a step at a time, waiting where a step has to be watched.
 
-import { type World } from 'display-engine/core';
+import { type DataOf, type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, SceneKind, STATS, TalkKind,
   WordKind, type Stat, type Step } from './kinds.ts';
@@ -140,9 +140,10 @@ export function wear(world: World, id: string, item: string): void {
 }
 
 export function useOn(world: World, item: string, m: Member): boolean {
+  if (carried(world, item) === 0) return false;
   const it = contentIn(world).get(ItemKind, item);
   const max = statsOf(contentIn(world), m.id, m).hp;
-  if (it.kind !== 'use' || it.heal === 0 || carried(world, item) === 0 || m.hp >= max || (m.hp <= 0 && !it.revive)) return false;
+  if (it.kind !== 'use' || it.heal === 0 || m.hp >= max || (m.hp <= 0 && !it.revive)) return false;
   m.hp = Math.min(max, m.hp + it.heal);
   carry(world, item, -1);
   return true;
@@ -288,6 +289,9 @@ export function runScripts(world: World): void {
 
 // --- Conversations --------------------------------------------------------------------------------------------------
 
+/** The one campaign a game has. */
+export const campaignOf = (world: World): Readonly<DataOf<typeof CampaignKind.schema>> => { const c = contentIn(world); return c.get(CampaignKind, c.ids(CampaignKind)[0]!); };
+
 export function startTalk(world: World, id: string, thing: string): void {
   const content = contentIn(world);
   const record = content.get(TalkKind, id);
@@ -378,7 +382,7 @@ export function ask(world: World, typed: string): void {
     if (!talk.asked.includes(`${talk.id}/${word}`)) talk.asked.push(`${talk.id}/${word}`);
   }
   if (topic !== undefined) { learnWord(world, word); goNode(world, topic.node); return; }
-  showLine(world, record.who, record.unknown || '…');
+  showLine(world, record.who, record.unknown || campaignOf(world).unknown);
 }
 
 /** Starts a new game: the campaign's first map, party and scene. */

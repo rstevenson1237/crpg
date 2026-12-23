@@ -30,6 +30,9 @@ cue "turn" bus="interface" volume=0.28 { synth wave="triangle" pitch=660 decay=0
 cue "blip" bus="interface" volume=0.1 voices=2 { synth wave="square" pitch=420 decay=0.03 cutoff=1800 }
 cue "word" bus="interface" volume=0.35 { synth wave="sine" pitch=880 decay=0.2; synth wave="sine" pitch=1175 delay=0.08 decay=0.35 }
 cue "gain" bus="interface" volume=0.35 { synth wave="triangle" pitch=587 decay=0.12; synth wave="triangle" pitch=880 delay=0.08 decay=0.25 }
+cue "ui-move" bus="interface" volume=0.14 { synth wave="triangle" pitch=520 decay=0.04 }
+cue "ui-accept" bus="interface" volume=0.22 { synth wave="triangle" pitch=660 decay=0.06; synth wave="triangle" pitch=990 delay=0.04 decay=0.09 }
+cue "ui-back" bus="interface" volume=0.2 { synth wave="triangle" pitch=520 decay=0.06; synth wave="triangle" pitch=390 delay=0.04 decay=0.09 }
 cue "bump" bus="interface" volume=0.2 { synth wave="square" pitch=110 decay=0.06 cutoff=600 }
 cue "victory" bus="interface" volume=0.7 sound="s-victory"
 cue "defeat" bus="interface" volume=0.6 { synth wave="triangle" pitch=294 slide=-60 decay=0.7; synth wave="triangle" pitch=196 delay=0.35 slide=-60 decay=1.2 }

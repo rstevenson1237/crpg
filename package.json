@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "The Ninth Bell: a browser game on display-engine.",
+  "description": "A classic CRPG engine whose games are written in KDL, and The Ninth Bell, its first.",
   "engines": {
     "node": ">=22.18"
   },
@@ -17,13 +17,19 @@
     "content:build": "display-engine content build",
     "art:sync": "display-engine art sync && display-engine content build",
     "audio:review": "display-engine audio review",
-    "feedback": "display-engine feedback"
+    "feedback": "display-engine feedback",
+    "lint:game": "node tools/lint-cli.ts",
+    "playtest": "node tools/playtest.ts",
+    "new-game": "node tools/new-game.ts",
+    "art:contact": "node tools/contact.ts",
+    "art:intake": "node tools/intake.ts",
+    "shots": "node tools/shoot.ts",
+    "try": "node tools/try.ts"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "5.3.1",
     "@fontsource/jersey-15": "5.3.1",
     "@fontsource/pixelify-sans": "5.3.1",
-    "@fontsource/silkscreen": "5.3.1",
     "@fontsource/vt323": "5.3.1",
     "display-engine": "https://github.com/rstevenson1237/display_engine/releases/download/v0.2.0/display-engine-0.2.0.tgz",
     "three": "0.187.0"

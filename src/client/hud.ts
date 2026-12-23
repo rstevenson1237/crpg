@@ -3,8 +3,9 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, MapKind, QuestKind, STATS, StatusKind, WordKind } from '../sim/kinds.ts';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, STATS, StatusKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
+import { iconOf, type IconShape } from '../art/icons.ts';
 import { Act, Ask, Choose, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, modeOf, Script, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canWear, choicesNow, holds, statsOf } from '../sim/story.ts';
 import { facingThing, walking } from '../sim/field.ts';
@@ -50,6 +51,7 @@ export class Hud {
   readonly #over = el('overlay');
   readonly #keys = new Map<HTMLElement, string>();
   #serial = -1;
+  #unit = 0;
   #letters: HTMLElement[] = [];
   #shown = 0;
   #news = 0;
@@ -91,7 +93,9 @@ export class Hud {
 
   dress(): void {
     const s = this.#h.art().palette.style, hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
-    const vars = { '--panel': hex(s.panel), '--edge': hex(s.panelEdge), '--line': hex(s.outline), '--text': hex(s.text), '--muted': hex(s.muted), '--accent': hex(s.accent), '--font': `"${s.font}"`, '--title': `"${s.titleFont}"`, '--fs': String(s.fontScale) };
+    const frame = this.#h.art().frame();
+    const vars = { '--panel': hex(s.panel), '--panel-low': hex(s.panelLow), '--frame': frame === undefined ? 'none' : `url(${frame.url})`, '--edge': hex(s.panelEdge), '--line': hex(s.outline), '--text': hex(s.text), '--muted': hex(s.muted), '--accent': hex(s.accent), '--font': `"${s.font}"`, '--title': `"${s.titleFont}"`, '--fs': String(s.fontScale) };
+    for (const e of [this.#root, this.#h.root]) e.classList.toggle('framed', frame !== undefined);
     for (const [k, v] of Object.entries(vars)) this.#root.style.setProperty(k, v);
     const ui = this.#h.root.querySelector<HTMLElement>('.de-ui') ?? this.#h.root;
     for (const [k, v] of Object.entries({ ...vars, '--ui-panel': vars['--panel'], '--ui-background': hex(s.outline), '--ui-text': vars['--text'], '--ui-muted': vars['--muted'], '--ui-accent': vars['--accent'], '--ui-accent-text': hex(s.outline), '--ui-focus': vars['--accent'], '--ui-font': `${vars['--font']}, monospace` })) ui.style.setProperty(k, v);
@@ -128,7 +132,12 @@ export class Hud {
   }
   #name(id: string): string { const c = this.#h.content(); return c.has(CharacterKind, id) ? c.get(CharacterKind, id).name : ''; }
   #rich(s: string): string { const c = this.#h.content(); return rich(s, (w) => (c.has(WordKind, w) ? c.get(WordKind, w).name : w)); }
-  #face(character: string): string { const c = this.#h.content(), look = c.get(CharacterKind, character).look; return look === '' ? '' : `<img class="face" alt="" src="${this.#h.art().portraitUrl(look)}">`; }
+  #face(character: string): string { const c = this.#h.content(), look = c.get(CharacterKind, character).look; return look === '' ? '' : `<img class="face${['person', 'drowned'].includes(c.get(LookKind, look).body) ? '' : ' beast'}" alt="" src="${this.#h.art().portraitUrl(look)}">`; }
+
+  #icon(shape: IconShape, color = ''): string { return `<img class="icon" alt="" src="${this.#h.art().iconUrl(shape, color)}">`; }
+  #itemIcon(id: string): string { const it = this.#h.content().get(ItemKind, id); return this.#icon(iconOf(it), it.iconColor); }
+  /** A rounded bar with its worth beside it. */
+  #bar(kind: string, now: number, most: number): string { return `<div class="bar ${kind} ${kind === 'hp' && now < most * 0.35 ? 'low' : ''}"><i style="width:${(100 * Math.max(0, now)) / Math.max(1, most)}%"></i></div>`; }
 
   // --- Moving through menus -----------------------------------------------------------------------------------------
 
@@ -191,7 +200,7 @@ export class Hud {
     const h = this.#h, world = h.world(), mode = modeOf(world);
     if (world.tick < this.#tick) this.reset();
     this.#tick = world.tick;
-    this.#root.style.setProperty('--u', `${unit}px`);
+    if (unit !== this.#unit) { this.#unit = unit; for (const e of [this.#root, this.#h.root]) e.style.setProperty('--u', `${unit}px`); }
     this.#root.classList.toggle('still', h.setting('reduced-motion') === 1);
     this.#root.classList.toggle('asking', mode === 'talk');
     this.#lineBox(world, mode, dt);
@@ -419,8 +428,8 @@ export class Hud {
   #unitBox(world: World, u: Unit, cls: string): HTMLElement {
     const c = this.#h.content(), who = c.get(CharacterKind, u.character), s = fightStats(world, u);
     const tags = u.statuses.map((x) => { const st = c.get(StatusKind, x.id); return `<span style="color:#${st.color.replace('#', '')}" title="${escape(st.about)}">${escape(st.name)}</span>`; }).join('');
-    return el(`unit box ${cls} ${u.foe ? 'foe' : ''}`, `${this.#face(u.character)}<div><h3>${escape(who.name)}</h3><div class="bar ${u.hp < s.hp * 0.35 ? 'low' : ''}"><i style="width:${(100 * u.hp) / s.hp}%"></i></div>`
-      + `<small>${u.hp} / ${s.hp}</small> <span class="pips">${'◆'.repeat(Math.max(0, u.focus))}${'◇'.repeat(Math.max(0, s.focus - u.focus))}</span><div class="tags">${tags}</div></div>`);
+    return el(`unit box ${cls} ${u.foe ? 'foe' : ''}`, `${this.#face(u.character)}<div><h3>${escape(who.name)}</h3><div class="meter"><small>${escape(this.#h.text('short-hp'))}</small>${this.#bar('hp', u.hp, s.hp)}<small>${u.hp}/${s.hp}</small></div>`
+      + `${s.focus > 0 ? `<div class="meter"><small>${escape(this.#h.text('short-focus'))}</small>${this.#bar('focus', u.focus, s.focus)}<small>${u.focus}/${s.focus}</small></div>` : ''}<div class="tags">${tags}</div></div>`);
   }
 
   #fightBox(world: World, mode: string): void {
@@ -468,26 +477,27 @@ export class Hud {
     tip.hidden = true;
     const story = world.resource(Story);
     if (this.#mode === 'menu') {
+      const held = story.party.find((m) => m.id === u.character)?.weapon ?? '', weapon = held === '' ? 'sword' : iconOf(content.get(ItemKind, held));
       const cmd = el('cmd box'), acted = u.acted ? h.text('fight-acted') : '';
       const add = (b: HTMLElement, html: string): void => { hintFor(html)(b); cmd.append(b); };
-      if (u.moved && !u.acted) add(this.#button(text('fight-undo'), () => h.send(FightBack, {}), { key: 'move' }), '');
-      else add(this.#button(text('fight-move'), () => this.#to('move'), { off: u.moved ? h.text('fight-moved') : '', key: 'move' }), u.moved ? text('fight-moved') : text('fight-pick-tile'));
+      if (u.moved && !u.acted) add(this.#button(`<span>${this.#icon('boot')}${text('fight-undo')}</span>`, () => h.send(FightBack, {}), { key: 'move' }), '');
+      else add(this.#button(`<span>${this.#icon('boot')}${text('fight-move')}</span>`, () => this.#to('move'), { off: u.moved ? h.text('fight-moved') : '', key: 'move' }), u.moved ? text('fight-moved') : text('fight-pick-tile'));
       cmd.append(document.createElement('hr'));
       for (const id of unitAbilities(world, u)) {
         const a = content.get(AbilityKind, id), why = whyNot(world, u, id), partner = a.partner === null ? '' : this.#name(a.partner);
         const targets = why === '' && acted === '' && targetsFrom(world, id, u).some((p) => struck(world, u, id, p.x, p.y).length > 0);
         const off = acted || (why === 'focus' ? h.text('fight-focus', { n: a.cost }) : why === 'partner' ? h.text('fight-need-partner', { name: partner }) : why === 'bond' ? h.text('fight-need-bond', { name: partner }) : targets ? '' : h.text('fight-no-target'));
-        add(this.#button(`${escape(a.name)}${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)}${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
+        add(this.#button(`<span>${this.#icon(a.kind === 'strike' ? weapon : a.kind === 'spell' ? 'gem' : a.kind === 'mend' ? 'potion' : 'shield', a.kind === 'spell' && a.fx === 'fire' ? 'cloth-red' : a.kind === 'mend' ? 'cloth-green' : '')}${escape(a.name)}</span>${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)}${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
       }
       cmd.append(document.createElement('hr'));
       const items = story.bag.filter((x) => content.get(ItemKind, x.item).kind === 'use');
-      add(this.#button(text('fight-item'), () => this.#to('item'), { off: acted || (items.length === 0 ? h.text('fight-nothing') : ''), key: 'item' }), acted || items.length === 0 ? escape(acted || h.text('fight-nothing')) : '');
-      add(this.#button(text('fight-speak'), () => this.#to('speak'), { off: acted || (story.words.length === 0 ? h.text('fight-nothing') : ''), key: 'speak' }), escape(acted));
-      add(this.#button(text('fight-wait'), () => this.#to('face'), { key: 'wait' }), '');
+      add(this.#button(`<span>${this.#icon('bag')}${text('fight-item')}</span>`, () => this.#to('item'), { off: acted || (items.length === 0 ? h.text('fight-nothing') : ''), key: 'item' }), acted || items.length === 0 ? escape(acted || h.text('fight-nothing')) : '');
+      add(this.#button(`<span>${this.#icon('speech')}${text('fight-speak')}</span>`, () => this.#to('speak'), { off: acted || (story.words.length === 0 ? h.text('fight-nothing') : ''), key: 'speak' }), escape(acted));
+      add(this.#button(`<span>${this.#icon('glass')}${text('fight-wait')}</span>`, () => this.#to('face'), { key: 'wait' }), '');
       out.push(cmd);
     } else if (this.#mode === 'item' || this.#mode === 'speak') {
       const cmd = el('cmd box');
-      if (this.#mode === 'item') for (const x of story.bag) { const it = content.get(ItemKind, x.item); if (it.kind !== 'use') continue; const b = this.#button(`${escape(it.name)}<i>×${x.n}</i>`, () => { this.#item = x.item; this.#to('throw'); }); hintFor(escape(it.about))(b); cmd.append(b); }
+      if (this.#mode === 'item') for (const x of story.bag) { const it = content.get(ItemKind, x.item); if (it.kind !== 'use') continue; const b = this.#button(`<span>${this.#itemIcon(x.item)}${escape(it.name)}</span><i>×${x.n}</i>`, () => { this.#item = x.item; this.#to('throw'); }); hintFor(escape(it.about))(b); cmd.append(b); }
       else for (const w of story.words) { const b = this.#button(`${escape(content.get(WordKind, w).name)}`, () => { h.send(FightSpeak, { word: w }); this.#mode = 'menu'; }, { cls: world.resource(Fight).spoken.includes(w) ? 'muted' : '' }); hintFor(escape(content.get(WordKind, w).about))(b); cmd.append(b); }
       cmd.append(document.createElement('hr'), this.#button(text('fight-back'), () => this.#to('menu')));
       out.push(cmd);
@@ -549,17 +559,17 @@ export class Hud {
         const c = content.get(CharacterKind, m.id), s = statsOf(content, m.id, m), worn = (id: string): string => (id === '' ? `<span class="muted">${text('slot-none')}</span>` : escape(content.get(ItemKind, id).name));
         cards.append(el('card', `${this.#face(m.id)}<div><h3>${escape(c.name)}</h3><small>${escape(c.title)}</small>`
           + (c.bonds.length > 0 ? `<div><span class="hearts">${'♥'.repeat(m.bond)}${'♡'.repeat(Math.max(0, c.bonds.length - m.bond))}</span> <small>${escape(c.bonds[m.bond - 1] ?? '')}</small></div>` : '')
-          + `<div class="bar ${m.hp < s.hp * 0.35 ? 'low' : ''}"><i style="width:${(100 * m.hp) / s.hp}%"></i></div><div class="stats">${STATS.map((k) => `<span>${text(`stat-${k}`)} ${k === 'hp' ? `${m.hp}/${s.hp}` : s[k]}</span>`).join('')}</div>`
-          + `<div>${worn(m.weapon)} · ${worn(m.armour)} · ${worn(m.charm)}</div><small>${abilitiesOf(content, m.id, m).map((a) => escape(content.get(AbilityKind, a).name)).join(', ')}</small><p><small>${escape(c.about)}</small></p></div>`));
+          + `${this.#bar('hp', m.hp, s.hp)}<div class="stats">${STATS.map((k) => `<span>${text(`stat-${k}`)} ${k === 'hp' ? `${m.hp}/${s.hp}` : s[k]}</span>`).join('')}</div>`
+          + `<div class="worn">${[m.weapon, m.armour, m.charm].map((id) => `<span>${id === '' ? '<i class="slot"></i>' : this.#itemIcon(id)}${worn(id)}</span>`).join('')}</div><small>${abilitiesOf(content, m.id, m).map((a) => escape(content.get(AbilityKind, a).name)).join(', ')}</small><p><small>${escape(c.about)}</small></p></div>`));
       }
       return [cards];
     }
     if (tab === 'bag') {
       if (story.bag.length === 0) return empty();
       const two = el('two'), list = el('list'), side = el('side'), picked = story.bag.some((b) => b.item === this.#pick) ? this.#pick : story.bag[0]!.item;
-      for (const b of story.bag) list.append(this.#button(`${escape(content.get(ItemKind, b.item).name)} <small>×${b.n}</small>`, () => { this.#pick = b.item; }, { cls: picked === b.item ? 'on' : '', key: `item-${b.item}` }));
+      for (const b of story.bag) list.append(this.#button(`${this.#itemIcon(b.item)}${escape(content.get(ItemKind, b.item).name)} <small>×${b.n}</small>`, () => { this.#pick = b.item; }, { cls: picked === b.item ? 'on' : '', key: `item-${b.item}` }));
       const it = content.get(ItemKind, picked), plus = STATS.filter((k) => it.stats[k] !== 0).map((k) => `${text(`stat-${k}`)} ${it.stats[k] > 0 ? '+' : ''}${it.stats[k]}`).join(', ');
-      side.append(el('entry', `<h3>${escape(it.name)}</h3><p>${this.#rich(it.about)}</p><small>${plus}</small>`));
+      side.append(el('entry', `<h3>${this.#itemIcon(picked)}${escape(it.name)}</h3><p>${this.#rich(it.about)}</p><small>${plus}</small>`));
       for (const m of story.party) {
         const name = this.#name(m.id);
         if (it.kind === 'use' && it.heal > 0) side.append(this.#button(`${text('book-use', { name })} <small>${m.hp}/${statsOf(content, m.id, m).hp}</small>`, () => h.send(UseItem, { item: picked, member: m.id }), { off: m.hp >= statsOf(content, m.id, m).hp ? ' ' : '', key: `on-${m.id}` }));

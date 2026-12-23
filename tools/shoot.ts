@@ -36,24 +36,24 @@ bot.settle(); thorough(bot);
 const shots = [...found].filter(([n]) => only === undefined || only.split(',').includes(n));
 console.log([...at].map(([n, t]) => `${n}@${t}`).join(' '));
 
-const { chromium } = createRequire(import.meta.url)('playwright') as typeof import('playwright');
+const { chromium } = createRequire(import.meta.url)('playwright') as { chromium: any };
 const server = await createServer({ root: ROOT, server: { port: 5199 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   await Promise.all((styles.length > 0 ? styles : ['lanternfall']).map(async (style) => {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 2 });
-    page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GPU stall')) console.log(`[${style}] ${m.text().slice(0, 400)}`); });
-    page.on('pageerror', (e) => console.log(`[${style}] ${e.message}`));
+    page.on('console', (m: any) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GPU stall')) console.log(`[${style}] ${m.text().slice(0, 400)}`); });
+    page.on('pageerror', (e: Error) => console.log(`[${style}] ${e.message}`));
     await page.goto(`http://localhost:5199/?loop=manual&save=0&style=${style}`);
     await page.waitForFunction(() => { const h = (globalThis as any).__rpg; return h?.ready || h?.error; }, undefined, { timeout: 60000 });
     const error = await page.evaluate(() => (globalThis as any).__rpg.error); if (error) throw new Error(error);
     await page.evaluate(() => (globalThis as any).__rpg.step(0));
     if (only === undefined || only.includes('title')) await page.screenshot({ path: `${out}/${style}-title.png` });
-    await page.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent === 'New game')!.click(); });
+    await page.getByRole('button', { name: 'New game' }).click();
     await page.waitForFunction(() => { (globalThis as any).__rpg.step(1); return !document.querySelector<HTMLElement>('.rpg')!.hidden; }, undefined, { timeout: 15000, polling: 100 });
     for (const [name, snap] of shots) {
-      await page.evaluate(async (s) => { const e = (globalThis as any).__rpg.engine; await e.restore(s); e.paused = true; }, snap as any);
+      await page.evaluate(async (s: any) => { const e = (globalThis as any).__rpg.engine; await e.restore(s); e.paused = true; }, snap as any);
       // A few frames without ticks: the wipe ends, the camera arrives, portraits load.
       for (let i = 0; i < 3; i++) { await page.evaluate(() => { const h = (globalThis as any).__rpg; for (let n = 0; n < 4; n++) h.frame(0.2); }); await page.waitForTimeout(60); }
       await page.screenshot({ path: `${out}/${style}-${name}.png` });

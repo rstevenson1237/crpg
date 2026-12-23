@@ -1,4 +1,4 @@
-map "undercroft" name="The Undercroft" music="crypt" indoor=#true arrive="undercroft-arrive" {
+map "undercroft" name="The Undercroft" music="crypt" indoor=#true arrive="undercroft-arrive" mood="#8c98c0" {
     key "f" "flagstone-dark"
     key "#" "crypt-wall"
     key "~" "water"

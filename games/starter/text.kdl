@@ -1,0 +1,5 @@
+// Interface words this game changes. The rest come from content/text/en.kdl.
+language "en" {
+    text "game-title" "The Miller's Problem"
+    text "game-tagline" "A very small adventure."
+}

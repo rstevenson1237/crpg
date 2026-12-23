@@ -6,7 +6,7 @@ import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CharacterKind, ItemKind, STATS, StatusKind, WordKind, type Stat } from './kinds.ts';
 import { DIRS, gridOf, OPPOSITE, toward, type Point } from './map.ts';
 import { contentIn, Field, Fight, Script, Story, type Unit } from './state.ts';
-import { abilitiesOf, carried, carry, cue, holds, memberOf, runScript, setFlag, showLine, statsOf } from './story.ts';
+import { abilitiesOf, campaignOf, carried, carry, cue, holds, memberOf, runScript, setFlag, showLine, statsOf } from './story.ts';
 
 const STEP = 10;
 export const ACT_TICKS = 46;
@@ -246,8 +246,9 @@ export function addStatus(world: World, t: Unit, id: string): void {
 }
 
 export function act(world: World, u: Unit, id: string, x: number, y: number): boolean {
-  const content = contentIn(world), f = world.resource(Fight), a = abilityOf(content, id), grid = battleGrid(world);
+  const content = contentIn(world), f = world.resource(Fight), grid = battleGrid(world);
   if (u.acted || !unitAbilities(world, u).includes(id) || whyNot(world, u, id) !== '') return false;
+  const a = abilityOf(content, id);
   if (!targetsFrom(world, id, u).some((p) => p.x === x && p.y === y)) return false;
   const hit = struck(world, u, id, x, y);
   if (hit.length === 0) return false;
@@ -297,9 +298,10 @@ function shove(world: World, grid: ReturnType<typeof gridOf>, t: Unit, dir: stri
 }
 
 export function throwItem(world: World, u: Unit, item: string, x: number, y: number): boolean {
+  if (u.acted || carried(world, item) === 0) return false;
   const it = contentIn(world).get(ItemKind, item), f = world.resource(Fight);
   const t = f.units.find((o) => o.x === x && o.y === y && !o.foe && (o.down ? it.revive : true));
-  if (u.acted || it.kind !== 'use' || carried(world, item) === 0 || t === undefined || distance(u, t) > 2) return false;
+  if (it.kind !== 'use' || t === undefined || distance(u, t) > 2) return false;
   const max = fightStats(world, t);
   carry(world, item, -1);
   if (t.down) { t.down = false; t.ct = 0; }
@@ -326,7 +328,7 @@ export function speak(world: World, u: Unit, word: string): boolean {
   cue(world, 'speak');
   const at = b.pleas.findIndex((p) => p.word === word && holds(world, p.when));
   const plea = b.pleas[at];
-  if (plea === undefined || f.spoken.includes(word)) { showLine(world, '', b.silence || 'The word hangs in the air, and nothing answers.'); return true; }
+  if (plea === undefined || f.spoken.includes(word)) { showLine(world, '', b.silence || campaignOf(world).silence); return true; }
   f.spoken.push(word);
   setFlag(world, `spoke:${f.id}/${word}`);
   for (const t of f.units.filter((x) => x.foe && !x.down && (plea.foe === '' || x.id === plea.foe))) {

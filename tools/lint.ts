@@ -118,7 +118,7 @@ export function lint(content: Content): Finding[] {
     if (k.opens.length > 0 && k.opens.at(-1)!.when !== '') warn(where, 'the last `open` has a condition, so there may be nothing to say');
     k.topics.forEach((x) => { goes(where, x.node); condition(where, x.when); });
     if (new Set(nodes).size !== nodes.length) error(where, 'two nodes have the same name');
-    if (k.nodes.some((n) => n.ask) && k.unknown === '') warn(where, 'it can be asked about words and has no `unknown` answer');
+    if (campaign.unknown === '' && (k.nodes.some((n) => n.ask) && k.unknown === '')) warn(where, 'it can be asked about words and has no `unknown` answer');
     if (k.topics.length > 0 && !k.nodes.some((n) => n.ask)) error(where, 'it has topics, and no node with ask=#true to ask from');
     for (const n of k.nodes) {
       const at = `${where}, node "${n.id}"`;

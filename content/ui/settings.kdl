@@ -1,6 +1,8 @@
 // Settings. Only changed values are saved. Each option of "style" is the id of a style record in content/styles/ or in
 // the game's own folder: add yours here to let the player choose it.
-setting "style" type="choice" choice="lanternfall" text="setting-style" {
+setting "style" type="choice" choice="auto" text="setting-style" {
+    option "auto" text="style-auto"
+    option "crown-crystal" text="style-crown-crystal"
     option "lanternfall" text="style-lanternfall"
     option "painted-vale" text="style-painted-vale"
     option "ashen-codex" text="style-ashen-codex"

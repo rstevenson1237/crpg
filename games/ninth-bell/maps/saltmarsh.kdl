@@ -1,4 +1,4 @@
-map "saltmarsh" name="The Saltmarsh" music="marsh" arrive="marsh-arrive" {
+map "saltmarsh" name="The Saltmarsh" music="marsh" arrive="marsh-arrive" mood="#9cb0d8" {
     key "~" "water"
     key "b" "bog"
     key "m" "mud"

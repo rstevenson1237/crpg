@@ -2,7 +2,7 @@
 
 // The company.
 look "ines" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" eyes="#2e5c48" outfit="armour" color="cloth-blue" accent="cloth-gold" legs="leather" cape="cloth-blue" weapon="sword" shield=#true
-look "pell" build="slim" skin="skin-3" hair="hair-black" hair-style="curly" eyes="#4a3020" glasses=#true outfit="robe" color="cloth-violet" accent="cloth-gold" hat="wide" weapon="staff"
+look "pell" build="slim" skin="skin-3" hair="hair-black" hair-style="curly" eyes="#4a3020" glasses=#true outfit="robe" color="cloth-violet" accent="cloth-gold" hat="pointed" cape="cloth-violet" weapon="staff"
 look "tobin" build="small" skin="skin-1" hair="hair-blond" hair-style="shaggy" eyes="#3c6c94" outfit="coat" color="cloth-green" accent="leather" legs="wood-dark" weapon="dagger"
 look "oda" build="broad" skin="skin-3" hair="hair-grey" hair-style="bun" eyes="#3a2c28" outfit="robe" color="cloth-white" accent="cloth-red" hat="veil" hat-color="cloth-white" weapon="lantern"
 

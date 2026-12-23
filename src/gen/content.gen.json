@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "d353fb59fa9e05da",
+  "hash": "e6d0f529d9766732",
   "kinds": {
     "ability": {
       "bite": {
@@ -840,11 +840,13 @@
           "pell"
         ],
         "partyMax": 4,
+        "silence": "The word hangs in the air, and nothing answers.",
         "startMap": "merrow",
         "startSpot": "start",
-        "style": "lanternfall",
+        "style": "crown-crystal",
         "tagline": "Eight bells to walk by. One you should not answer.",
-        "title": "The Ninth Bell"
+        "title": "The Ninth Bell",
+        "unknown": "They only shrug."
       }
     },
     "character": {
@@ -1725,6 +1727,81 @@
         "voices": 4,
         "volume": 0.28
       },
+      "ui-accept": {
+        "bus": "interface",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "decay": 0.06,
+            "pitch": 660,
+            "wave": "triangle"
+          },
+          {
+            "decay": 0.09,
+            "delay": 0.04,
+            "pitch": 990,
+            "wave": "triangle"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 4,
+        "volume": 0.22
+      },
+      "ui-back": {
+        "bus": "interface",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "decay": 0.06,
+            "pitch": 520,
+            "wave": "triangle"
+          },
+          {
+            "decay": 0.09,
+            "delay": 0.04,
+            "pitch": 390,
+            "wave": "triangle"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 4,
+        "volume": 0.2
+      },
+      "ui-move": {
+        "bus": "interface",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "decay": 0.04,
+            "pitch": 520,
+            "wave": "triangle"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 4,
+        "volume": 0.14
+      },
       "victory": {
         "bus": "interface",
         "caption": "",
@@ -1954,6 +2031,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "weapon",
         "name": "Ash Staff",
         "price": 0,
@@ -1968,6 +2047,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "sword",
+        "iconColor": "bell",
         "kind": "weapon",
         "name": "Bell-Bronze Sword",
         "price": 30,
@@ -1982,6 +2063,8 @@
         "cures": true,
         "focus": 0,
         "heal": 8,
+        "icon": "bowl",
+        "iconColor": "",
         "kind": "use",
         "name": "Maud's Broth",
         "price": 6,
@@ -2003,6 +2086,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "bell",
+        "iconColor": "brick",
         "kind": "charm",
         "name": "Clay Bell",
         "price": 20,
@@ -2018,6 +2103,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "scroll",
+        "iconColor": "",
         "kind": "key",
         "name": "The Gate Order",
         "price": 0,
@@ -2039,6 +2126,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "coat",
+        "iconColor": "cloth-white",
         "kind": "armour",
         "name": "Keeper's Habit",
         "price": 0,
@@ -2053,6 +2142,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "weapon",
         "name": "Mace of the Hours",
         "price": 0,
@@ -2068,6 +2159,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "key",
         "name": "Ferryman's Key",
         "price": 0,
@@ -2089,6 +2182,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "weapon",
         "name": "Keeper's Mace",
         "price": 0,
@@ -2103,6 +2198,8 @@
         "cures": false,
         "focus": 5,
         "heal": 0,
+        "icon": "potion",
+        "iconColor": "lamp",
         "kind": "use",
         "name": "Blessed Lamp Oil",
         "price": 12,
@@ -2124,6 +2221,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "weapon",
         "name": "Pick and Knife",
         "price": 0,
@@ -2138,6 +2237,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "armour",
         "name": "Road Mail",
         "price": 0,
@@ -2152,6 +2253,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "coat",
+        "iconColor": "cloth-green",
         "kind": "armour",
         "name": "Patched Coat",
         "price": 0,
@@ -2166,6 +2269,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "scroll",
+        "iconColor": "",
         "kind": "key",
         "name": "Stolen Page",
         "price": 0,
@@ -2187,6 +2292,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "armour",
         "name": "Lost Warden's Mail",
         "price": 0,
@@ -2202,6 +2309,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "armour",
         "name": "Scholar's Coat",
         "price": 0,
@@ -2216,6 +2325,8 @@
         "cures": false,
         "focus": 0,
         "heal": 14,
+        "icon": "potion",
+        "iconColor": "cloth-green",
         "kind": "use",
         "name": "Reed Tonic",
         "price": 10,
@@ -2237,6 +2348,8 @@
         "cures": false,
         "focus": 0,
         "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
         "kind": "weapon",
         "name": "Warden's Blade",
         "price": 0,
@@ -2251,6 +2364,8 @@
         "cures": false,
         "focus": 0,
         "heal": 12,
+        "icon": "stone",
+        "iconColor": "",
         "kind": "use",
         "name": "Warm Stone",
         "price": 30,
@@ -2506,13 +2621,13 @@
         "beard": false,
         "body": "person",
         "build": "slim",
-        "cape": "",
+        "cape": "cloth-violet",
         "color": "cloth-violet",
         "eyes": "#4a3020",
         "glasses": true,
         "hair": "hair-black",
         "hairStyle": "curly",
-        "hat": "wide",
+        "hat": "pointed",
         "hatColor": "",
         "legs": "leather",
         "outfit": "robe",
@@ -2727,6 +2842,7 @@
             "line": "00000000000000000"
           }
         ],
+        "mood": 10002628,
         "music": "",
         "name": "The Ninth Bell",
         "rows": [
@@ -2884,6 +3000,7 @@
             "line": "000000000000000"
           }
         ],
+        "mood": 10002628,
         "music": "",
         "name": "The Drowned Hall",
         "rows": [
@@ -3040,6 +3157,7 @@
             "line": "000000000000000"
           }
         ],
+        "mood": 10268888,
         "music": "",
         "name": "Causeway",
         "rows": [
@@ -3133,6 +3251,7 @@
           }
         ],
         "lifts": [],
+        "mood": 16777215,
         "music": "chapel",
         "name": "Chapel of the Eight Hours",
         "rows": [
@@ -3327,6 +3446,7 @@
           }
         ],
         "lifts": [],
+        "mood": 16777215,
         "music": "town",
         "name": "The Last Lantern",
         "rows": [
@@ -3549,7 +3669,7 @@
           },
           {
             "char": "=",
-            "tile": "earth"
+            "tile": "road"
           },
           {
             "char": "K",
@@ -3677,77 +3797,78 @@
             "line": "000000000000000000000000000000000000"
           }
         ],
+        "mood": 16770248,
         "music": "town",
         "name": "Merrow",
         "rows": [
           {
-            "line": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+            "line": "PTPPTTPPTPPTTPPTPPTTPPTPPTTPPTPPTTPP"
           },
           {
-            "line": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+            "line": "PPTTPPTPPTTPPTPPTTPPTPPTTPPTPPTTPPTP"
           },
           {
             "line": "TT.P.....P..P.........P............."
           },
           {
-            "line": "TT....P.......KKKKKKK..fffffff...P.."
+            "line": "PP....P.......KKKKKKK..fffffff...P.."
           },
           {
-            "line": "TT............KKKKKKK..f.....f......"
+            "line": "TP............KKKKKKK..f.....f......"
           },
           {
-            "line": "T.......P...,.KKKKKKK..f.g.g.f..P..."
+            "line": "P.......P...,.KKKKKKK..f.g.g.f..P..."
           },
           {
-            "line": "TT..P.........KKKKKKK.,......f......"
+            "line": "TP..P.........KKKKKKK.,......f......"
           },
           {
-            "line": "TT.............zc2cz...f.g.n.f....P."
+            "line": "PT.............zc2cz...f.g.n.f....P."
           },
           {
-            "line": "TT.T......T..b.lc8cl.b.f.....f......"
+            "line": "PP.T......T..b.lc8cl.b.f.....f......"
           },
           {
-            "line": "T....,..........ccc..............T.."
+            "line": "T....,..........ccc..............P.."
           },
           {
-            "line": "TT.......T..,...ccc.,...,..........."
+            "line": "PP.......T..,...ccc.,...,..........."
           },
           {
-            "line": "TT,.HHHHHHHb...lcdc.l..........j..~~"
+            "line": "TP,.HHHHHHHb...lcdc.l..........j..~~"
           },
           {
-            "line": "TT.bHHHHHHH.ccccccccccscBBBBBB~~~~~~"
+            "line": "PT.bHHHHHHH.ccccccccccscBBBBBB~~~~~~"
           },
           {
-            "line": "TT..HHHHHHH.ccocccccccccBBBBBB~~~~~~"
+            "line": "TP..HHHHHHH.ccocccccccccBBBBBB~~~~~~"
           },
           {
-            "line": "T...HHHHHHH.ccccccccacccBBBBBB.~~~~~"
+            "line": "P...HHHHHHH.ccccccccacccBBBBBB.~~~~~"
           },
           {
-            "line": "TT...z.3cycctckccccc0cccBBBBBB.~~~~~"
+            "line": "PP...z.3cycctckccccc0cccBBBBBB.~~~~~"
           },
           {
             "line": "TT......9ccccccccccccccccyc4c..~~~~~"
           },
           {
-            "line": "TTT.b......lccccccccccccceccc..~~~~~"
+            "line": "PPT.b......lccccccccccccceccc..~~~~~"
           },
           {
             "line": "T..........b....cccv...lt......~~~~~"
           },
           {
-            "line": "TT.,.SSSSS......ccc..,..b...wuwwwiw~"
+            "line": "PT.,.SSSSS......ccc..,..b...wuwwwiw~"
           },
           {
-            "line": "TT...SSSSS...,..ccc=========wwwwwww~"
+            "line": "TP...SSSSS...,..ccc=========wwwwwww~"
           },
           {
-            "line": "TT...SSSSS......ccc......,.....~~~~~"
+            "line": "PT...SSSSS......ccc......,.....~~~~~"
           },
           {
-            "line": "TT.T...5ccmcccccc1c........,.r~~~~x~"
+            "line": "PP.T...5ccmcccccc1c........,.r~~~~x~"
           },
           {
             "line": ".............b.lcccl.b....b.r.~~~~~~"
@@ -3762,7 +3883,7 @@
             "line": ".....T......,...===...,...T.r.~~~~~~"
           },
           {
-            "line": "..T......T......===.....T..r..~~~~~~"
+            "line": "..P......P......===.....T..r..~~~~~~"
           },
           {
             "line": "............T...666.........r.~~~~~~"
@@ -3803,7 +3924,7 @@
           {
             "char": "6",
             "name": "marsh-road",
-            "on": "earth"
+            "on": "road"
           },
           {
             "char": "7",
@@ -4239,6 +4360,7 @@
             "line": "000000000000000000000000000000000000000000"
           }
         ],
+        "mood": 10268888,
         "music": "marsh",
         "name": "The Saltmarsh",
         "rows": [
@@ -4594,6 +4716,7 @@
           }
         ],
         "lifts": [],
+        "mood": 9214144,
         "music": "crypt",
         "name": "The Undercroft",
         "rows": [
@@ -6465,11 +6588,19 @@
       "style": {
         "actions": [],
         "bus": "",
-        "choice": "lanternfall",
+        "choice": "auto",
         "effect": "none",
         "max": 1,
         "min": 0,
         "options": [
+          {
+            "id": "auto",
+            "text": "style-auto"
+          },
+          {
+            "id": "crown-crystal",
+            "text": "style-crown-crystal"
+          },
           {
             "id": "lanternfall",
             "text": "style-lanternfall"
@@ -7068,6 +7199,7 @@
         "dither": 1.6,
         "font": "Alegreya Sans",
         "fontScale": 0.86,
+        "frame": "plain",
         "haze": 11838596,
         "hazePower": 0.18,
         "highlight": 16773320,
@@ -7083,6 +7215,7 @@
         "outline": 1840146,
         "panel": 2366488,
         "panelEdge": 10519636,
+        "panelLow": 1844280,
         "saturation": 0.8,
         "shadow": 2891816,
         "shadowPull": 0.36,
@@ -7096,6 +7229,228 @@
         "text": 15787208,
         "titleFont": "Alegreya Sans",
         "vignette": 0.5
+      },
+      "crown-crystal": {
+        "about": "Classic high fantasy by daylight. Green country, sandy roads, bright water; silver-framed blue menus.",
+        "accent": 16303681,
+        "ambient": 12110058,
+        "ambientPower": 1.75,
+        "colors": [
+          {
+            "name": "grass",
+            "value": 7312448
+          },
+          {
+            "name": "grass-2",
+            "value": 8627784
+          },
+          {
+            "name": "earth",
+            "value": 9069632
+          },
+          {
+            "name": "mud",
+            "value": 6969920
+          },
+          {
+            "name": "sand",
+            "value": 13149288
+          },
+          {
+            "name": "stone",
+            "value": 9079428
+          },
+          {
+            "name": "stone-dark",
+            "value": 6447708
+          },
+          {
+            "name": "stone-pale",
+            "value": 11249312
+          },
+          {
+            "name": "brick",
+            "value": 11036744
+          },
+          {
+            "name": "wood",
+            "value": 10316344
+          },
+          {
+            "name": "wood-dark",
+            "value": 6175782
+          },
+          {
+            "name": "plaster",
+            "value": 14469280
+          },
+          {
+            "name": "roof",
+            "value": 12598316
+          },
+          {
+            "name": "roof-2",
+            "value": 3105960
+          },
+          {
+            "name": "water",
+            "value": 2389168
+          },
+          {
+            "name": "water-2",
+            "value": 8177896
+          },
+          {
+            "name": "foliage",
+            "value": 3041852
+          },
+          {
+            "name": "foliage-2",
+            "value": 5016122
+          },
+          {
+            "name": "reed",
+            "value": 10787404
+          },
+          {
+            "name": "metal",
+            "value": 11055292
+          },
+          {
+            "name": "gold",
+            "value": 15775804
+          },
+          {
+            "name": "bell",
+            "value": 7117964
+          },
+          {
+            "name": "cloth-red",
+            "value": 12331046
+          },
+          {
+            "name": "cloth-blue",
+            "value": 2388140
+          },
+          {
+            "name": "cloth-green",
+            "value": 4164172
+          },
+          {
+            "name": "cloth-gold",
+            "value": 14721080
+          },
+          {
+            "name": "cloth-white",
+            "value": 15788248
+          },
+          {
+            "name": "cloth-black",
+            "value": 3684156
+          },
+          {
+            "name": "cloth-violet",
+            "value": 7097500
+          },
+          {
+            "name": "leather",
+            "value": 8409132
+          },
+          {
+            "name": "skin-1",
+            "value": 16043172
+          },
+          {
+            "name": "skin-2",
+            "value": 14459516
+          },
+          {
+            "name": "skin-3",
+            "value": 10118212
+          },
+          {
+            "name": "skin-dead",
+            "value": 8298650
+          },
+          {
+            "name": "hair-brown",
+            "value": 7094308
+          },
+          {
+            "name": "hair-black",
+            "value": 3025464
+          },
+          {
+            "name": "hair-red",
+            "value": 11030572
+          },
+          {
+            "name": "hair-blond",
+            "value": 14200928
+          },
+          {
+            "name": "hair-grey",
+            "value": 9211032
+          },
+          {
+            "name": "hair-white",
+            "value": 14474468
+          },
+          {
+            "name": "lamp",
+            "value": 16353062
+          },
+          {
+            "name": "ghost",
+            "value": 8186096
+          },
+          {
+            "name": "flower",
+            "value": 14704764
+          },
+          {
+            "name": "slime",
+            "value": 6060620
+          },
+          {
+            "name": "shell",
+            "value": 12085320
+          }
+        ],
+        "contrast": 0.95,
+        "dither": 0.5,
+        "font": "Jersey 15",
+        "fontScale": 1,
+        "frame": "filigree",
+        "haze": 11061472,
+        "hazePower": 0.05,
+        "highlight": 16773304,
+        "highlightPull": 0.22,
+        "indoor": 13680816,
+        "indoorPower": 1.9,
+        "lampPower": 0.55,
+        "levels": 40,
+        "moteCount": 8,
+        "motes": 16774336,
+        "muted": 11845340,
+        "name": "Crown and Crystal",
+        "outline": 1710630,
+        "panel": 3428492,
+        "panelEdge": 10922932,
+        "panelLow": 1909064,
+        "saturation": 1.08,
+        "shadow": 1516348,
+        "shadowPull": 0.34,
+        "sun": 16772300,
+        "sunFrom": [
+          -0.55,
+          1,
+          0.5
+        ],
+        "sunPower": 2.1,
+        "text": 16777215,
+        "titleFont": "Pixelify Sans",
+        "vignette": 0.16
       },
       "lanternfall": {
         "about": "Dusk that never quite ends. Teal shadow, amber windows, long lamplight on wet stone.",
@@ -7288,6 +7643,7 @@
         "dither": 1,
         "font": "VT323",
         "fontScale": 1,
+        "frame": "plain",
         "haze": 2640488,
         "hazePower": 0.25,
         "highlight": 16769188,
@@ -7303,6 +7659,7 @@
         "outline": 1315880,
         "panel": 1317940,
         "panelEdge": 13147216,
+        "panelLow": 1844280,
         "saturation": 1.05,
         "shadow": 1450060,
         "shadowPull": 0.42,
@@ -7508,6 +7865,7 @@
         "dither": 0.6,
         "font": "Pixelify Sans",
         "fontScale": 0.84,
+        "frame": "plain",
         "haze": 10540272,
         "hazePower": 0.08,
         "highlight": 16776144,
@@ -7523,6 +7881,7 @@
         "outline": 2892872,
         "panel": 2375804,
         "panelEdge": 16312496,
+        "panelLow": 1844280,
         "saturation": 1.12,
         "shadow": 3423372,
         "shadowPull": 0.3,
@@ -9701,8 +10060,8 @@
         "pattern": "ashlar"
       },
       "bog": {
-        "accent": "reed",
-        "color": "foliage",
+        "accent": "foliage",
+        "color": "foliage-2",
         "image": "",
         "pattern": "grass"
       },
@@ -9719,7 +10078,7 @@
         "pattern": "carpet"
       },
       "cobble": {
-        "accent": "mud",
+        "accent": "stone-dark",
         "color": "stone",
         "image": "",
         "pattern": "cobble"
@@ -9783,6 +10142,12 @@
         "color": "plaster",
         "image": "",
         "pattern": "plaster"
+      },
+      "road": {
+        "accent": "",
+        "color": "sand",
+        "image": "",
+        "pattern": "earth"
       },
       "roof-red": {
         "accent": "brick",
@@ -10094,6 +10459,15 @@
         "prop": "reeds",
         "side": "mud",
         "top": "mud",
+        "walk": true,
+        "water": false
+      },
+      "road": {
+        "cost": 1,
+        "height": 0,
+        "prop": "",
+        "side": "earth",
+        "top": "road",
         "walk": true,
         "water": false
       },
@@ -10550,6 +10924,8 @@
       "setting-scale": "Interface size",
       "setting-style": "Art style",
       "setting-text-speed": "Text speed",
+      "short-focus": "FP",
+      "short-hp": "HP",
       "slot-armour": "Armour",
       "slot-charm": "Charm",
       "slot-none": "None",
@@ -10563,6 +10939,8 @@
       "stat-speed": "Speed",
       "stat-wit": "Wit",
       "style-ashen-codex": "Ashen Codex",
+      "style-auto": "The game's own",
+      "style-crown-crystal": "Crown and Crystal",
       "style-lanternfall": "Lanternfall",
       "style-painted-vale": "Painted Vale",
       "talk-ask": "Ask about",

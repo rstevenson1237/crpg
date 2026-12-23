@@ -1,0 +1,55 @@
+// The main art direction, taken from the approved theme board (docs/art/theme-board.jpg): its swatches are the colours
+// here. Every colour in the game comes from this record: change one and everything painted with it changes.
+
+style "crown-crystal" name="Crown and Crystal" about="Classic high fantasy by daylight. Green country, sandy roads, bright water; silver-framed blue menus." \
+    shadow="#17233c" highlight="#fff0b8" shadow-pull=0.34 highlight-pull=0.22 outline="#1a1a26" contrast=0.95 saturation=1.08 \
+       ambient="#b8c8ea" ambient-power=1.75 sun="#ffeccc" sun-power=2.1 indoor="#d0c0b0" indoor-power=1.9 lamp-power=0.55 \
+       haze="#a8c8e0" haze-power=0.05 vignette=0.16 dither=0.5 levels=40 motes="#fff4c0" mote-count=8 \
+       panel="#34508c" panel-low="#1d2148" frame="filigree" panel-edge="#a6abb4" text="#ffffff" muted="#b4bedc" accent="#f8c641" font="Jersey 15" title-font="Pixelify Sans" font-scale=1.0 {
+    sun-from -0.55 1.0 0.5
+    color "grass" "#6f9440"
+    color "grass-2" "#83a648"
+    color "earth" "#8a6440"
+    color "mud" "#6a5a40"
+    color "sand" "#c8a468"
+    color "stone" "#8a8a84"
+    color "stone-dark" "#62625c"
+    color "stone-pale" "#aba6a0"
+    color "brick" "#a86848"
+    color "wood" "#9d6a38"
+    color "wood-dark" "#5e3c26"
+    color "plaster" "#dcc8a0"
+    color "roof" "#c03c2c"
+    color "roof-2" "#2f64a8"
+    color "water" "#2474b0"
+    color "water-2" "#7cc8e8"
+    color "foliage" "#2e6a3c"
+    color "foliage-2" "#4c8a3a"
+    color "reed" "#a49a4c"
+    color "metal" "#a8b0bc"
+    color "gold" "#f0b83c"
+    color "bell" "#6c9c8c"
+    color "cloth-red" "#bc2826"
+    color "cloth-blue" "#2470ac"
+    color "cloth-green" "#3f8a4c"
+    color "cloth-gold" "#e0a038"
+    color "cloth-white" "#f0e8d8"
+    color "cloth-black" "#38373c"
+    color "cloth-violet" "#6c4c9c"
+    color "leather" "#80502c"
+    color "skin-1" "#f4cca4"
+    color "skin-2" "#dca27c"
+    color "skin-3" "#9a6444"
+    color "skin-dead" "#7ea09a"
+    color "hair-brown" "#6c4024"
+    color "hair-black" "#2e2a38"
+    color "hair-red" "#a8502c"
+    color "hair-blond" "#d8b060"
+    color "hair-grey" "#8c8c98"
+    color "hair-white" "#dcdce4"
+    color "lamp" "#f98726"
+    color "ghost" "#7ce8f0"
+    color "flower" "#e0607c"
+    color "slime" "#5c7a4c"
+    color "shell" "#b86848"
+}

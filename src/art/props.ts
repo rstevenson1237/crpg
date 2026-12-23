@@ -52,8 +52,15 @@ function draw(p: Pix, t: Prop, cx: number, f: number, seed: number): void {
       for (let i = 0; i < 8; i++) p.dot(cx - 2 + (i % 4), f - 3 - i * 3, a || 'wood-dark', 0.12);
       leaves(p, cx, f - 50, 31, 28, c || 'foliage', 'foliage-2', seed + 3); break;
     case 'pine':
-      p.tube(cx, f - 12, f, 3, 4, a || 'wood-dark');
-      for (let i = 0; i < 5; i++) { p.layer = 8 - i; const y = f - 10 - i * 14, w = 23 - i * 4; for (let j = 0; j < 20; j++) { const half = w * (j / 19) ** 0.8; for (let x = -half; x <= half; x++) p.dot(cx + x, y - 19 + j + ((Math.abs(Math.round(x)) + i) % 4 === 0 ? 1 : 0), c || 'foliage', 0.62 - (x / w) * 0.26 - j * 0.018 - (hash(Math.round(x), j, i) > 0.82 ? 0.18 : 0)); } }
+      p.tube(cx, f - 10, f, 3, 4, a || 'wood-dark');
+      // Rows of leafy scales on a tall drop, each lit from the upper left.
+      for (let i = 0; i < 11; i++) {
+        const y = f - 14 - i * 6.2, half = 19.5 * Math.sin(Math.min(1, (i + 2.2) / 4.4) * Math.PI / 2) * Math.sqrt(1 - (i / 11.4) ** 2), n = Math.max(1, Math.round(half / 3.4));
+        for (let j = 0; j <= n; j++) {
+          const x = n === 0 ? 0 : -half + (2 * half * j) / n + (i % 2 ? 1.2 : -1.2) * (1 - i / 11), u = x / 20;
+          p.layer = 2 + (10 - i); p.oval(cx + x, y - (hash(i, j, seed) > 0.5 ? 1 : 0), 4, 5, hash(j, i, seed + 2) > 0.78 ? 'foliage-2' : c || 'foliage', -0.05 - u * 0.24 + (i - 5) * 0.012);
+        }
+      }
       break;
     case 'deadtree':
       p.tube(cx, f - 38, f, 3, 5.6, c || 'wood-dark', 0, 2);

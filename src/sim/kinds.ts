@@ -52,6 +52,8 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   ending: { a: 'ending', b: '', says: 'Ends the game with an ending.' },
 };
 
+export const ICONS = ['sword', 'dagger', 'staff', 'spear', 'mace', 'hammer', 'bow', 'shield', 'mail', 'coat', 'ring', 'charm', 'bell', 'potion', 'bowl', 'stone', 'gem', 'key', 'scroll', 'book', 'boot', 'speech', 'bag', 'glass'] as const;
+
 export const STATS = ['hp', 'focus', 'might', 'wit', 'guard', 'speed', 'move', 'jump'] as const;
 export type Stat = (typeof STATS)[number];
 const stats = () => t.struct({
@@ -66,6 +68,8 @@ export const CampaignKind = defineKind('campaign', {
   party: t.list(t.ref('character')), partyMax: t.int(4), gold: t.int(0), opening: t.ref('scene'),
   /** The look the game starts in. The player may change it in Settings. */
   style: t.ref('style'),
+  /** Said when a spoken word does nothing in battle, and when somebody has no answer of their own. */
+  silence: t.str(), unknown: t.str(),
   bag: t.list(t.struct({ item: t.ref('item'), n: t.int(1) }, { args: ['item', 'n'] }), { each: 'carry' }),
 });
 
@@ -103,6 +107,8 @@ export const PropKind = defineKind('prop', {
  */
 export const MapKind = defineKind('map', {
   name: t.str(), music: t.ref('music'), sky: t.str(), indoor: t.bool(false), arena: t.bool(false),
+  /** Multiplies the light: the time of day, or the feel of the place. */
+  mood: t.color('#ffffff'),
   keys: t.list(t.struct({ char: t.str(), tile: t.ref('tile') }, { args: ['char', 'tile'] }), { each: 'key' }),
   spots: t.list(t.struct({ char: t.str(), name: t.str(), on: t.ref('tile') }, { args: ['char', 'name', 'on'] }), { each: 'spot' }),
   rows: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'row' }),
@@ -120,14 +126,14 @@ export const MapKind = defineKind('map', {
 
 /** How somebody is drawn, on the map and as a portrait. Colours are names from the style, or #rrggbb. */
 export const LookKind = defineKind('look', {
-  body: t.oneOf('person', 'drowned', 'warden', 'leech', 'crab', 'wisp', 'hound'),
+  body: t.oneOf('person', 'drowned', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat'),
   build: t.oneOf('slim', 'broad', 'small', 'old'),
   skin: t.str('skin-2'), hair: t.str('hair-brown'), eyes: t.str('#2a3448'),
   hairStyle: t.oneOf('short', 'long', 'bun', 'bald', 'shaggy', 'braid', 'ponytail', 'curly'),
   beard: t.bool(false), glasses: t.bool(false),
   outfit: t.oneOf('tunic', 'coat', 'robe', 'armour', 'dress', 'rags'),
   color: t.str('cloth-blue'), accent: t.str('cloth-gold'), legs: t.str('leather'),
-  hat: t.oneOf('none', 'hood', 'wide', 'cap', 'helm', 'circlet', 'veil'), hatColor: t.str(),
+  hat: t.oneOf('none', 'hood', 'wide', 'cap', 'helm', 'circlet', 'veil', 'pointed'), hatColor: t.str(),
   cape: t.str(), weapon: t.oneOf('none', 'sword', 'staff', 'dagger', 'mace', 'spear', 'lantern', 'bow', 'hammer'), shield: t.bool(false),
   scale: t.num(1),
   /** Image files in public/assets, in place of the painter: `npm run art:intake` makes them. */
@@ -163,6 +169,8 @@ export const StatusKind = defineKind('status', {
 export const ItemKind = defineKind('item', {
   name: t.str(), about: t.str(), kind: t.oneOf('use', 'weapon', 'armour', 'charm', 'key'), type: t.str(), price: t.int(0),
   heal: t.int(0), focus: t.int(0), cures: t.bool(false), revive: t.bool(false), stats: stats(),
+  /** A drawing from src/art/icons.ts; `auto` goes by the kind and type. */
+  icon: t.oneOf('auto', ...ICONS), iconColor: t.str(),
 });
 
 // --- Talk, words and quests -----------------------------------------------------------------------------------------
@@ -223,7 +231,8 @@ export const StyleKind = defineKind('style', {
   ambient: t.color('#8090c0'), ambientPower: t.num(1), sun: t.color('#fff0d0'), sunPower: t.num(1.6), sunFrom: t.vec3(-0.5, 1, 0.6),
   indoor: t.color('#5a5070'), indoorPower: t.num(1), lampPower: t.num(1),
   haze: t.color('#203040'), hazePower: t.num(0), vignette: t.num(0.3), dither: t.num(1), levels: t.int(32), motes: t.color('#ffe0a0'), moteCount: t.int(0),
-  panel: t.color('#1c2438'), panelEdge: t.color('#c8a860'), text: t.color('#f4ecd8'), muted: t.color('#a8a8b8'), accent: t.color('#ffcf6a'),
+  /** The panels: a colour at the top falling to one at the bottom, and a frame round them. */
+  panel: t.color('#1c2438'), panelLow: t.color('#1c2438'), frame: t.oneOf('plain', 'filigree'), panelEdge: t.color('#c8a860'), text: t.color('#f4ecd8'), muted: t.color('#a8a8b8'), accent: t.color('#ffcf6a'),
   font: t.str('VT323'), titleFont: t.str('Jersey 15'), fontScale: t.num(1),
 });
 

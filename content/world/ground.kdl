@@ -3,11 +3,12 @@
 
 texture "grass" "grass" "grass" "grass-2"
 texture "meadow" "grass" "grass-2" "foliage-2"
-texture "bog" "grass" "foliage" "reed"
+texture "bog" "grass" "foliage-2" "foliage"
 texture "earth" "earth" "earth"
+texture "road" "earth" "sand"
 texture "mud" "mud" "mud" "water"
 texture "sand" "sand" "sand"
-texture "cobble" "cobble" "stone" "mud"
+texture "cobble" "cobble" "stone" "stone-dark"
 texture "cobble-pale" "cobble" "stone-pale" "stone"
 texture "brick" "brick" "brick" "stone"
 texture "ashlar" "ashlar" "stone" "stone-pale"
@@ -28,6 +29,7 @@ tile "grass" top="grass" side="earth"
 tile "meadow" top="meadow" side="earth"
 tile "bog" top="bog" side="mud" cost=2
 tile "earth" top="earth" side="earth"
+tile "road" top="road" side="earth"
 tile "mud" top="mud" side="mud" cost=2
 tile "sand" top="sand" side="earth"
 tile "cobble" top="cobble" side="ashlar"

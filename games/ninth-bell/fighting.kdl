@@ -50,12 +50,12 @@ character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" { stats h
 character "warden" name="The Bell-Warden" look="warden" big=#true { stats hp=90 focus=9 might=9 wit=8 guard=4 speed=9 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
 
 // --- Things to carry
-item "tonic" name="Reed Tonic" about="Bitter, green and warming. Restores 14 health." kind="use" heal=14 price=10
-item "broth" name="Maud's Broth" about="Restores 8 health and clears whatever ails you." kind="use" heal=8 cures=#true price=6
-item "warm-stone" name="Warm Stone" about="Still holds somebody's prayer. Gets a fallen friend up with 12 health." kind="use" heal=12 revive=#true price=30
-item "lamp-oil" name="Blessed Lamp Oil" about="Restores 5 focus." kind="use" focus=5 price=12
+item "tonic" name="Reed Tonic" about="Bitter, green and warming. Restores 14 health." kind="use" heal=14 price=10 icon="potion" icon-color="cloth-green"
+item "broth" name="Maud's Broth" about="Restores 8 health and clears whatever ails you." kind="use" heal=8 cures=#true price=6 icon="bowl"
+item "warm-stone" name="Warm Stone" about="Still holds somebody's prayer. Gets a fallen friend up with 12 health." kind="use" heal=12 revive=#true price=30 icon="stone"
+item "lamp-oil" name="Blessed Lamp Oil" about="Restores 5 focus." kind="use" focus=5 price=12 icon="potion" icon-color="lamp"
 item "warden-blade" name="Warden's Blade" about="Issue steel. Eleven notches on the guard." kind="weapon" type="sword" { stats might=2 }
-item "bell-bronze-sword" name="Bell-Bronze Sword" about="Brannoch cast it from a cracked handbell. It hums near the marsh." kind="weapon" type="sword" price=30 { stats might=4 }
+item "bell-bronze-sword" name="Bell-Bronze Sword" about="Brannoch cast it from a cracked handbell. It hums near the marsh." kind="weapon" type="sword" price=30 icon="sword" icon-color="bell" { stats might=4 }
 item "ash-staff" name="Ash Staff" about="Annotated along its length in very small writing." kind="weapon" type="staff" { stats wit=1 }
 item "lockpicks-edge" name="Pick and Knife" about="One tool, two trades." kind="weapon" type="dagger" { stats might=1 }
 item "keepers-mace" name="Keeper's Mace" about="For snuffing candles. Officially." kind="weapon" type="mace" { stats might=1 }
@@ -63,12 +63,12 @@ item "hour-mace" name="Mace of the Hours" about="Eight flanges, and the stump of
 item "mail" name="Road Mail" about="Mended more often than washed." kind="armour" type="heavy" { stats guard=1 }
 item "roadwarden-mail" name="Lost Warden's Mail" about="From a strongbox in the marsh. Another warden came this way, and got this far." kind="armour" type="heavy" { stats guard=3 hp=4 }
 item "scholars-coat" name="Scholar's Coat" about="All pockets." kind="armour" type="light" { stats hp=2 }
-item "patched-coat" name="Patched Coat" about="No two buttons match, and every one was somebody else's." kind="armour" type="light" { stats guard=1 }
-item "habit" name="Keeper's Habit" about="Smells of lamp smoke." kind="armour" type="light" { stats hp=2 }
-item "clay-bell" name="Clay Bell" about="A causeway charm, fingerprints still in it. The wearer thinks a little faster." kind="charm" price=20 { stats speed=1 focus=2 }
+item "patched-coat" name="Patched Coat" about="No two buttons match, and every one was somebody else's." kind="armour" type="light" icon="coat" icon-color="cloth-green" { stats guard=1 }
+item "habit" name="Keeper's Habit" about="Smells of lamp smoke." kind="armour" type="light" icon="coat" icon-color="cloth-white" { stats hp=2 }
+item "clay-bell" name="Clay Bell" about="A causeway charm, fingerprints still in it. The wearer thinks a little faster." kind="charm" price=20 icon="bell" icon-color="brick" { stats speed=1 focus=2 }
 item "iron-key" name="Ferryman's Key" about="Green with age. Cut for a big, plain, old lock." kind="key"
-item "register-page" name="Stolen Page" about="From the parish register. *Corin Ashby, ringer, aged sixteen. Drowned in the great storm, the gate being shut.* A second hand has struck it through." kind="key"
-item "gate-order" name="The Gate Order" about="*The marsh gate to stay shut whoever may call. Let the ringer ring. By my hand, E. Halloran, Reeve.* The present Reeve's father." kind="key"
+item "register-page" name="Stolen Page" about="From the parish register. *Corin Ashby, ringer, aged sixteen. Drowned in the great storm, the gate being shut.* A second hand has struck it through." kind="key" icon="scroll"
+item "gate-order" name="The Gate Order" about="*The marsh gate to stay shut whoever may call. Let the ringer ring. By my hand, E. Halloran, Reeve.* The present Reeve's father." kind="key" icon="scroll"
 
 // --- The battles
 battle "marsh-leeches" name="Something Under the Boards" map="arena-marsh" music="battle" goal="Defeat every foe" silence="The marsh does not know that word." win="after-leeches" {

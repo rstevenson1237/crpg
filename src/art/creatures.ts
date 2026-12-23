@@ -37,6 +37,20 @@ export function creature(l: Look, row: 'down' | 'up' | 'side', frame: number, k 
       if (!up) for (const s of side ? [1] : [-1, 1]) p.oval(cx + s * 3 * k, y, 1.5 * k, 2.3 * k, '#102030', -0.3);
       break;
     }
+    case 'slime': {
+      const squash = step * 1.4 + (attack ? -3 : 0), y = foot - (8 - squash) * k;
+      p.oval(cx, y, (13 + squash) * k, (10 - squash) * k, c, 0.05, (_x, Y) => Y < foot); p.oval(cx, foot - 3 * k, (14 + squash) * k, 3.6 * k, c, -0.08);
+      p.oval(cx - 5 * k, y - 4 * k, 3 * k, 1.8 * k, 'cloth-white', 0.4);
+      if (!up) for (const s of side ? [2, 7] : [-3.4, 3.4]) { p.oval(cx + s * k, y + 1 * k, 1.5 * k, 2.2 * k, '#101828', -0.2); p.dot(cx + s * k - 1, y, 'cloth-white', 1); }
+      break;
+    }
+    case 'bat': {
+      const y = foot - (22 + step * 2) * k, flap = step === 0 ? -6 : step * 7;
+      for (const s of [-1, 1]) for (let i = 0; i < 17; i++) { p.layer = 1; const top = y + (flap * i) / 14 - Math.sin((i / 16) * Math.PI) * 5, deep = 9 - i * 0.35 - ((i % 6) < 2 ? 3 : 0); for (let j = 0; j < deep * k; j++) p.dot(cx + s * (4 + i) * k, top + j, i % 6 === 0 || j < 2 ? c : a, i % 6 === 0 || j < 2 ? 0.5 : 0.4 - j * 0.02); }
+      p.layer = 3; p.oval(cx, y + 2 * k, 5 * k, 7 * k, c, 0); for (const s of [-1, 1]) p.line(cx + s * 3 * k, y - 4 * k, cx + s * 4 * k, y - 9 * k, c, 0.4, 2);
+      if (!up) { for (const s of side ? [1] : [-1, 1]) p.oval(cx + s * 2.2 * k, y - 1 * k, 1.2 * k, 1.2 * k, '!cloth-red', 0.4); for (const s of [-1, 1]) p.line(cx + s * k, y + 3 * k, cx + s * k, y + 5 * k, 'cloth-white', 0.95); }
+      break;
+    }
     case 'hound': {
       const y = foot - 12 * k, s = side ? 1 : 0;
       if (side) for (const [x, d] of [[-8, step], [-5, -step], [6, -step], [9, step]] as const) { p.layer = 1; p.tube(cx + x * k, y + 2, foot - 1, 2, 1.4, c, -0.1, d * 3); }

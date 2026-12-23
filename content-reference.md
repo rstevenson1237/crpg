@@ -626,6 +626,8 @@ Written `campaign "<id>"`.
 | `gold` | a whole number | 0 | config | property |
 | `opening` | the id of a scene | "" | config | property |
 | `style` | the id of a style | "" | config | property |
+| `silence` | text | "" | config | property |
+| `unknown` | text | "" | config | property |
 | `bag` | a list of a child node | (empty) | config | one `carry` child node per item |
 | `carry › item` | the id of a item | "" | config | property, or argument 1 |
 | `carry › n` | a whole number | 1 | config | property, or argument 2 |
@@ -691,6 +693,7 @@ Written `map "<id>"`.
 | `sky` | text | "" | config | property |
 | `indoor` | #true or #false | #false | config | property |
 | `arena` | #true or #false | #false | config | property |
+| `mood` | a colour written "#rrggbb" | "#ffffff" | config | property |
 | `keys` | a list of a child node | (empty) | config | one `key` child node per item |
 | `key › char` | text | "" | config | property, or argument 1 |
 | `key › tile` | the id of a tile | "" | config | property, or argument 2 |
@@ -732,7 +735,7 @@ Written `look "<id>"`.
 
 | Name | Type | Default | Kind | Written as |
 |---|---|---|---|---|
-| `body` | one of "person", "drowned", "warden", "leech", "crab", "wisp", "hound" | "person" | config | property |
+| `body` | one of "person", "drowned", "warden", "leech", "crab", "wisp", "hound", "slime", "bat" | "person" | config | property |
 | `build` | one of "slim", "broad", "small", "old" | "slim" | config | property |
 | `skin` | text | "skin-2" | config | property |
 | `hair` | text | "hair-brown" | config | property |
@@ -744,7 +747,7 @@ Written `look "<id>"`.
 | `color` | text | "cloth-blue" | config | property |
 | `accent` | text | "cloth-gold" | config | property |
 | `legs` | text | "leather" | config | property |
-| `hat` | one of "none", "hood", "wide", "cap", "helm", "circlet", "veil" | "none" | config | property |
+| `hat` | one of "none", "hood", "wide", "cap", "helm", "circlet", "veil", "pointed" | "none" | config | property |
 | `hat-color` | text | "" | config | property |
 | `cape` | text | "" | config | property |
 | `weapon` | one of "none", "sword", "staff", "dagger", "mace", "spear", "lantern", "bow", "hammer" | "none" | config | property |
@@ -866,6 +869,8 @@ Written `item "<id>"`.
 | `stats › speed` | a whole number | 0 | config | property |
 | `stats › move` | a whole number | 0 | config | property |
 | `stats › jump` | a whole number | 0 | config | property |
+| `icon` | one of "auto", "sword", "dagger", "staff", "spear", "mace", "hammer", "bow", "shield", "mail", "coat", "ring", "charm", "bell", "potion", "bowl", "stone", "gem", "key", "scroll", "book", "boot", "speech", "bag", "glass" | "auto" | config | property |
+| `icon-color` | text | "" | config | property |
 
 ### `word`
 
@@ -1009,6 +1014,8 @@ Written `style "<id>"`.
 | `motes` | a colour written "#rrggbb" | "#ffe0a0" | config | property |
 | `mote-count` | a whole number | 0 | config | property |
 | `panel` | a colour written "#rrggbb" | "#1c2438" | config | property |
+| `panel-low` | a colour written "#rrggbb" | "#1c2438" | config | property |
+| `frame` | one of "plain", "filigree" | "plain" | config | property |
 | `panel-edge` | a colour written "#rrggbb" | "#c8a860" | config | property |
 | `text` | a colour written "#rrggbb" | "#f4ecd8" | config | property |
 | `muted` | a colour written "#rrggbb" | "#a8a8b8" | config | property |
