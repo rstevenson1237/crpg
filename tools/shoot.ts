@@ -23,7 +23,7 @@ const at = new Map<string, number>(), tick = sim.tick.bind(sim);
     tick(1);
     const mode = modeOf(world), f = world.resource(Fight), line = world.resource(Script).line, map = bot.where().split(' ')[0]!, talk = world.resource(Talk);
     const mark = (name: string, when: boolean): void => { if (when && !found.has(name)) { found.set(name, sim.snapshot()); at.set(name, world.tick); } };
-    mark('town-line', line?.who === 'guard'); mark('talk', mode === 'talk' && talk.id === 'fisher' && talk.asked.length > 0);
+    mark('shop', mode === 'shop'); mark('town-line', line?.who === 'guard'); mark('talk', mode === 'talk' && talk.id === 'fisher' && talk.asked.length > 0);
     mark('town', mode === 'field' && map === 'merrow' && world.tick > 1500); mark('inn', line?.who === 'maud' && map === 'inn'); mark('chapel', line?.who === 'oda');
     mark('marsh', mode === 'field' && map === 'saltmarsh' && world.tick > (at.get('chapel') ?? 1e9)); mark('camp', line?.who === 'tobin' && talk.id === 'camp');
     mark('fight', f.id === 'marsh-leeches' && f.phase === 'command' && f.rounds > 3); mark('fight-fx', f.id === 'marsh-leeches' && f.fx.some((x) => x.kind === 'fire' && world.tick - x.tick === 18));

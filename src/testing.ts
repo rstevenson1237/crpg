@@ -9,7 +9,8 @@ export function checkReplay(content: Content, records: ReturnType<Sim['recording
   const sim = newSim(content);
   if (save === undefined) loadLevel(sim.world, 'stage'); else sim.restore(JSON.parse(JSON.stringify(save)) as typeof save);
   const from = sim.world.tick;
-  sim.replay(records.filter((r) => (r as unknown as [number])[0] > from));
+  // A command is stamped with the tick about to run, so one stamped with this tick is still to come.
+  sim.replay(records.filter((r) => (r as unknown as [number])[0] >= from));
   sim.tick(until - from);
   return sim.hash();
 }

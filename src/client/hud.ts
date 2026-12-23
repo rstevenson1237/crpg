@@ -3,13 +3,13 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, STATS, StatusKind, WordKind } from '../sim/kinds.ts';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, ShopKind, STATS, StatusKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
 import { iconOf, type IconShape } from '../art/icons.ts';
-import { Act, Ask, Choose, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, modeOf, Script, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
-import { abilitiesOf, asking, canWear, choicesNow, holds, statsOf } from '../sim/story.ts';
+import { Act, Ask, Buy, Choose, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
+import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
 import { facingThing, walking } from '../sim/field.ts';
-import { currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
+import { catcher, currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
 import { gridOf } from '../sim/map.ts';
 import { type Mark, type Stage } from './stage.ts';
 import { type Art } from './art.ts';
@@ -27,6 +27,7 @@ export interface HudHost {
   cue(id: string): void;
   /** Back to the title, and to the last save. */
   leave(): void;
+  pause(): void;
   reload(): void;
   canReload(): boolean;
 }
@@ -182,6 +183,11 @@ export class Hud {
         else if (k.cancel && asking(this.#h.world())) this.#h.send(Farewell, {});
         else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
         return;
+      case 'shop':
+        if (k.accept) this.#focused()?.click();
+        else if (k.cancel) { this.#h.send(LeaveShop, {}); this.#h.cue('ui-back'); }
+        else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
+        return;
       case 'field': if (k.book) { this.book = 'party'; this.#pick = ''; this.#h.cue('ui-accept'); } return;
       case 'battle': this.#fightKeys(k); return;
       default:
@@ -272,8 +278,14 @@ export class Hud {
     });
   }
 
+  /** What a mouse or a finger needs that a key would do. */
   #cornerBox(mode: string): void {
-    this.#fill(this.#corner, mode === 'field' ? 'on' : '', () => (mode !== 'field' ? undefined : [this.#button(escape(this.#h.text('book-party')), () => { this.book = 'party'; this.#pick = ''; })]));
+    const on = mode === 'field' || mode === 'battle' || mode === 'talk' || mode === 'line';
+    this.#corner.classList.toggle('low', mode === 'battle');
+    this.#fill(this.#corner, on ? (mode === 'field' ? 'both' : 'menu') : '', () => (!on ? undefined : [
+      ...(mode === 'field' ? [this.#button(escape(this.#h.text('book-party')), () => { this.book = 'party'; this.#pick = ''; })] : []),
+      this.#button(escape(this.#h.text('menu-open')), () => this.#h.pause()),
+    ]));
   }
 
   #hintBox(world: World, mode: string): void {
@@ -339,7 +351,7 @@ export class Hud {
     this.#cursor = { x: u.x, y: u.y };
     if (mode === 'move') this.#tiles = reach(world, u).filter((r) => r.x !== u.x || r.y !== u.y);
     else if (mode === 'aim') this.#tiles = targetsFrom(world, this.#ability, u);
-    else if (mode === 'throw') { const it = this.#h.content().get(ItemKind, this.#item); this.#tiles = world.resource(Fight).units.filter((t) => !t.foe && distance(t, u) <= 2 && (!t.down || it.revive)).map((t) => ({ x: t.x, y: t.y })); }
+    else if (mode === 'throw') { this.#tiles = world.resource(Fight).units.filter((t) => distance(t, u) <= rulesOf(this.#h.content()).throwReach && catcher(world, this.#item, t.x, t.y) === t).map((t) => ({ x: t.x, y: t.y })); }
     else this.#tiles = [];
     if (mode === 'aim' || mode === 'throw') {
       // Starts on whoever it would do the most to.
@@ -381,7 +393,7 @@ export class Hud {
         else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
         return;
       case 'face': {
-        if (k.cancel) { this.#to('menu'); return; }
+        if (k.cancel) { if (!(u.moved && u.acted)) this.#to('menu'); return; }
         if (k.x !== 0 || k.y !== 0) this.#end(k.x > 0 ? 'right' : k.x < 0 ? 'left' : k.y > 0 ? 'down' : 'up'); else if (k.accept) this.#end(u.facing);
         return;
       }
@@ -437,6 +449,8 @@ export class Hud {
     const turn = u === undefined ? '' : `${f.rounds}`;
     if (turn !== this.#turn) { this.#turn = turn; this.#mode = 'menu'; }
     if (f.id === '') { this.#fill(this.#fight, '', () => undefined); return; }
+    // With the move and the action spent, the way to face is all that is left.
+    if (u !== undefined && u.moved && u.acted && this.#mode === 'menu') this.#to('face');
     if (this.#hover !== undefined && this.#tiles.some((t) => t.x === this.#hover!.x && t.y === this.#hover!.y) && ['move', 'aim', 'throw'].includes(this.#mode) && this.#moved()) this.#cursor = { ...this.#hover };
     const over = this.#hover === undefined ? undefined : f.units.find((x) => !x.down && x.x === this.#hover!.x && x.y === this.#hover!.y);
     const about = this.#mode === 'aim' && u !== undefined ? struck(world, u, this.#ability, this.#cursor.x, this.#cursor.y)[0] : over;
@@ -453,7 +467,7 @@ export class Hud {
       if (active !== undefined && !active.down) out.push(this.#unitBox(world, active, ''));
       if (about !== undefined && about !== active) out.push(this.#unitBox(world, about, 'other'));
       if (f.phase === 'won') out.push(el('banner box', escape(h.text('fight-won'))));
-      if (f.phase === 'lost') {
+      if (f.phase === 'lost' && b.lose === '') {
         const o = el('over', `<h1>${escape(h.text('fight-lost'))}</h1>`);
         o.append(this.#button(escape(h.text('fight-retry')), () => h.send(FightRetry, {})));
         if (h.canReload()) o.append(this.#button(escape(h.text('fight-load')), () => h.reload()));
@@ -463,8 +477,10 @@ export class Hud {
       return out;
     });
     if (changed && u !== undefined) {
-      const again = this.#fight.querySelector<HTMLElement>(`button[data-key="${CSS.escape(focus || (u.moved ? 'cut' : 'move'))}"]`);
-      if (again !== null && again.getAttribute('aria-disabled') !== 'true') again.focus({ preventScroll: true });
+      // After a move, the first thing that can be done from here, or the end of the turn. Never the way back.
+      const can = (sel: string): HTMLElement | null => this.#fight.querySelector<HTMLElement>(`.cmd button${sel}:not([aria-disabled="true"])`);
+      const next = this.#mode !== 'menu' ? null : u.moved && !u.acted ? can('[data-act]') ?? can('[data-key="wait"]') : u.acted ? can('[data-key="move"]') ?? can('[data-key="wait"]') : can('[data-key="move"]');
+      (this.#mode === 'face' ? can(`[data-key="${u.facing}"]`) : (focus === '' ? null : can(`[data-key="${CSS.escape(focus)}"]`)) ?? next)?.focus({ preventScroll: true });
     }
   }
   #lastHover = '';
@@ -489,6 +505,7 @@ export class Hud {
         const off = acted || (why === 'focus' ? h.text('fight-focus', { n: a.cost }) : why === 'partner' ? h.text('fight-need-partner', { name: partner }) : why === 'bond' ? h.text('fight-need-bond', { name: partner }) : targets ? '' : h.text('fight-no-target'));
         add(this.#button(`<span>${this.#icon(a.kind === 'strike' ? weapon : a.kind === 'spell' ? 'gem' : a.kind === 'mend' ? 'potion' : 'shield', a.kind === 'spell' && a.fx === 'fire' ? 'cloth-red' : a.kind === 'mend' ? 'cloth-green' : '')}${escape(a.name)}</span>${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)}${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
       }
+      for (const b of cmd.querySelectorAll<HTMLElement>('button')) if (b.dataset['key'] !== 'move') b.dataset['act'] = '1';
       cmd.append(document.createElement('hr'));
       const items = story.bag.filter((x) => content.get(ItemKind, x.item).kind === 'use');
       add(this.#button(`<span>${this.#icon('bag')}${text('fight-item')}</span>`, () => this.#to('item'), { off: acted || (items.length === 0 ? h.text('fight-nothing') : ''), key: 'item' }), acted || items.length === 0 ? escape(acted || h.text('fight-nothing')) : '');
@@ -505,8 +522,8 @@ export class Hud {
       tip.hidden = false;
       tip.innerHTML = this.#mode === 'move' ? text('fight-pick-tile') : this.#mode === 'face' ? text('fight-face') : this.#mode === 'throw' ? escape(content.get(ItemKind, this.#item).name) : this.#aim(world, u);
       const cmd = el('cmd box');
-      if (this.#mode === 'face') for (const d of ['up', 'left', 'right', 'down']) cmd.append(this.#button({ up: '▲', left: '◀', right: '▶', down: '▼' }[d]!, () => this.#end(d)));
-      cmd.append(this.#button(text('fight-back'), () => this.#to('menu')));
+      if (this.#mode === 'face') for (const d of ['up', 'left', 'right', 'down']) cmd.append(this.#button({ up: '▲', left: '◀', right: '▶', down: '▼' }[d]!, () => this.#end(d), { key: d }));
+      if (this.#mode !== 'face' || !(u.moved && u.acted)) cmd.append(this.#button(text('fight-back'), () => this.#to('menu')));
       out.push(cmd);
     }
     out.push(tip);
@@ -522,7 +539,7 @@ export class Hud {
       const p = forecast(world, u, this.#ability, t), who = escape(this.#name(t.character)), status = a.status === null ? '' : escape(h.content().get(StatusKind, a.status).name);
       if (a.kind === 'mend') return `<div>${who} <span class="big">${text('fight-heals', { n: p.amount })}</span></div>`;
       if (a.kind === 'aid') return `<div>${who} <span class="big">${status}</span></div>`;
-      const notes = [hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character) }), status, p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
+      const notes = [hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
       return `<div>${who} <span class="big">${text('fight-damage', { n: p.amount })}</span> ${text('fight-chance', { n: Math.round(p.chance * 100) })}${notes.length > 0 ? ` <small>${notes.join(' · ')}</small>` : ''}</div>`;
     }).join('');
   }
@@ -533,6 +550,7 @@ export class Hud {
     const story = world.resource(Story), h = this.#h;
     if (mode === 'ending') { this.#ending(world); return; }
     this.#page = 0;
+    if (mode === 'shop') { this.#shop(world); return; }
     if (mode !== 'field') this.book = undefined;
     const key = this.book === undefined ? '' : `${this.book}/${this.#pick}/${JSON.stringify([story.party, story.bag, story.gold, story.words.length, story.quests])}`;
     const was = (this.#over.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] : undefined) ?? '';
@@ -550,17 +568,66 @@ export class Hud {
     if (changed && this.book !== undefined) (this.#over.querySelector<HTMLElement>(`button[data-key="${CSS.escape(was)}"]`) ?? this.#over.querySelector<HTMLElement>(`button[data-key="tab-${this.book}"]`))?.focus({ preventScroll: true });
   }
 
+  /** What wearing an item would change for somebody: "+2 Might", or "" for nothing. */
+  #change(world: World, member: string, item: string): string {
+    const c = this.#h.content(), it = c.get(ItemKind, item), m = world.resource(Story).party.find((x) => x.id === member);
+    if (m === undefined || (it.kind !== 'weapon' && it.kind !== 'armour' && it.kind !== 'charm')) return '';
+    const worn = m[it.kind], now = worn === '' ? undefined : c.get(ItemKind, worn).stats;
+    return STATS.map((k) => ({ k, n: it.stats[k] - (now?.[k] ?? 0) })).filter((x) => x.n !== 0).map((x) => `<span class="${x.n > 0 ? 'up' : 'down'}">${x.n > 0 ? '+' : ''}${x.n} ${escape(this.#h.text(`stat-${x.k}`))}</span>`).join(' ');
+  }
+  #itemAbout(id: string): string {
+    const it = this.#h.content().get(ItemKind, id), plus = STATS.filter((k) => it.stats[k] !== 0).map((k) => `${escape(this.#h.text(`stat-${k}`))} ${it.stats[k] > 0 ? '+' : ''}${it.stats[k]}`).join(', ');
+    return `<h3>${this.#itemIcon(id)}${escape(it.name)}</h3><p>${this.#rich(it.about)}</p><small>${plus}</small>`;
+  }
+
+  #selling = false;
+  #shop(world: World): void {
+    const h = this.#h, content = h.content(), story = world.resource(Story), id = world.resource(Shop).id, shop = content.get(ShopKind, id), text = (t: string, x?: Record<string, string | number>): string => escape(h.text(t, x));
+    const goods = this.#selling ? story.bag.map((b) => ({ item: b.item, price: worth(world, id, b.item) })).filter((x) => x.price > 0) : wares(world, id);
+    const was = (this.#over.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] : undefined) ?? '';
+    const picked = goods.some((g) => g.item === this.#pick) ? this.#pick : goods[0]?.item ?? '';
+    const changed = this.#fill(this.#over, `shop/${id}/${this.#selling}/${picked}/${story.gold}/${JSON.stringify([goods, story.bag, story.party.map((m) => [m.weapon, m.armour, m.charm])])}`, () => {
+      const box = el('book box shop'), tabs = el('tabs'), two = el('two'), list = el('list'), side = el('side');
+      const tab = (selling: boolean, label: string): void => { tabs.append(this.#button(text(label), () => { this.#selling = selling; this.#pick = ''; }, { cls: this.#selling === selling ? 'on' : '', key: label })); };
+      tab(false, 'shop-buy'); if (shop.buys) tab(true, 'shop-sell');
+      tabs.append(el('gold', text('book-gold', { n: story.gold }), 'span'), this.#button(text('shop-leave'), () => h.send(LeaveShop, {})));
+      if (goods.length === 0) list.append(el('muted', text('book-empty')));
+      for (const g of goods) {
+        const poor = !this.#selling && story.gold < g.price;
+        const b = this.#button(`<span>${this.#itemIcon(g.item)}${escape(content.get(ItemKind, g.item).name)}${carried(world, g.item) > 0 ? ` <small>×${carried(world, g.item)}</small>` : ''}</span><i>${g.price}</i>`, () => { if (this.#pick !== g.item) { this.#pick = g.item; return; } h.send(this.#selling ? Sell : Buy, { item: g.item }); h.cue('gain'); }, { cls: `${picked === g.item ? 'on' : ''} ${poor ? 'poor' : ''}`, key: `ware-${g.item}` });
+        b.addEventListener('focus', () => { this.#pick = g.item; });
+        list.append(b);
+      }
+      if (picked !== '') {
+        const price = goods.find((g) => g.item === picked)!.price;
+        side.append(el('entry', this.#itemAbout(picked)));
+        if (!this.#selling) for (const m of story.party) if (canWear(content, m.id, picked)) side.append(el('', `<small>${escape(this.#name(m.id))}</small> ${this.#change(world, m.id, picked) || `<small>${text('shop-same')}</small>`}`));
+        side.append(this.#button(text(this.#selling ? 'shop-sell-for' : 'shop-buy-for', { n: price }), () => { h.send(this.#selling ? Sell : Buy, { item: picked }); h.cue('gain'); }, { off: !this.#selling && story.gold < price ? h.text('shop-poor') : '', key: 'deal' }));
+        if (!this.#selling && story.gold < price) side.append(el('muted', text('shop-poor')));
+      }
+      two.append(list, side);
+      box.append(tabs, el('entry', `<h3>${escape(shop.name)}</h3><small>${this.#rich(shop.say)}</small>`), two);
+      return [el('shade'), box];
+    });
+    if (changed) (this.#over.querySelector<HTMLElement>(`button[data-key="${CSS.escape(was)}"]`) ?? this.#over.querySelector<HTMLElement>('.list button'))?.focus({ preventScroll: true });
+  }
+
   #bookPage(world: World, tab: Tab): HTMLElement[] {
     const h = this.#h, content = h.content(), story = world.resource(Story), text = (id: string, x?: Record<string, string | number>): string => escape(h.text(id, x));
     const empty = (): HTMLElement[] => [el('muted', text('book-empty'))];
     if (tab === 'party') {
       const cards = el('cards');
-      for (const m of story.party) {
+      const most = content.get(CampaignKind, content.ids(CampaignKind)[0]!).partyMax;
+      for (const [place, m] of story.party.entries()) {
         const c = content.get(CharacterKind, m.id), s = statsOf(content, m.id, m), worn = (id: string): string => (id === '' ? `<span class="muted">${text('slot-none')}</span>` : escape(content.get(ItemKind, id).name));
-        cards.append(el('card', `${this.#face(m.id)}<div><h3>${escape(c.name)}</h3><small>${escape(c.title)}</small>`
-          + (c.bonds.length > 0 ? `<div><span class="hearts">${'♥'.repeat(m.bond)}${'♡'.repeat(Math.max(0, c.bonds.length - m.bond))}</span> <small>${escape(c.bonds[m.bond - 1] ?? '')}</small></div>` : '')
+        const card = el('card', `${this.#face(m.id)}<div><h3>${escape(c.name)}</h3><small>${escape(c.title)}</small>`
+          + (c.bonds.length > 0 ? `<div><span class="hearts">${'♥'.repeat(m.bond)}${'♡'.repeat(Math.max(0, c.bonds.length - m.bond))}</span> <small>${escape(c.bonds[m.bond - 1] ?? '')}${m.bond > 0 ? `. ${text(`bond-${Math.min(3, m.bond)}`)}` : ''}</small></div>` : '')
           + `${this.#bar('hp', m.hp, s.hp)}<div class="stats">${STATS.map((k) => `<span>${text(`stat-${k}`)} ${k === 'hp' ? `${m.hp}/${s.hp}` : s[k]}</span>`).join('')}</div>`
-          + `<div class="worn">${[m.weapon, m.armour, m.charm].map((id) => `<span>${id === '' ? '<i class="slot"></i>' : this.#itemIcon(id)}${worn(id)}</span>`).join('')}</div><small>${abilitiesOf(content, m.id, m).map((a) => escape(content.get(AbilityKind, a).name)).join(', ')}</small><p><small>${escape(c.about)}</small></p></div>`));
+          + `<div class="worn">${[m.weapon, m.armour, m.charm].map((id) => `<span>${id === '' ? '<i class="slot"></i>' : this.#itemIcon(id)}${worn(id)}</span>`).join('')}</div><small>${abilitiesOf(content, m.id, m).map((a) => escape(content.get(AbilityKind, a).name)).join(', ')}</small><p><small>${escape(c.about)}</small></p></div>`), side = card.lastElementChild!;
+        if (place >= most) side.append(el('muted', text('book-waits')));
+        if (story.party.length > most && place > 1) side.append(this.#button(text('book-forward'), () => h.send(Forward, { member: m.id }), { key: `fwd-${m.id}` }));
+        if (place > 0 && c.talk !== null) side.append(this.#button(text('book-talk', { name: c.name }), () => { this.book = undefined; h.send(Converse, { member: m.id }); }, { key: `talk-${m.id}` }));
+        cards.append(card);
       }
       return [cards];
     }
@@ -568,12 +635,12 @@ export class Hud {
       if (story.bag.length === 0) return empty();
       const two = el('two'), list = el('list'), side = el('side'), picked = story.bag.some((b) => b.item === this.#pick) ? this.#pick : story.bag[0]!.item;
       for (const b of story.bag) list.append(this.#button(`${this.#itemIcon(b.item)}${escape(content.get(ItemKind, b.item).name)} <small>×${b.n}</small>`, () => { this.#pick = b.item; }, { cls: picked === b.item ? 'on' : '', key: `item-${b.item}` }));
-      const it = content.get(ItemKind, picked), plus = STATS.filter((k) => it.stats[k] !== 0).map((k) => `${text(`stat-${k}`)} ${it.stats[k] > 0 ? '+' : ''}${it.stats[k]}`).join(', ');
-      side.append(el('entry', `<h3>${this.#itemIcon(picked)}${escape(it.name)}</h3><p>${this.#rich(it.about)}</p><small>${plus}</small>`));
+      const it = content.get(ItemKind, picked);
+      side.append(el('entry', this.#itemAbout(picked)));
       for (const m of story.party) {
         const name = this.#name(m.id);
         if (it.kind === 'use' && it.heal > 0) side.append(this.#button(`${text('book-use', { name })} <small>${m.hp}/${statsOf(content, m.id, m).hp}</small>`, () => h.send(UseItem, { item: picked, member: m.id }), { off: m.hp >= statsOf(content, m.id, m).hp ? ' ' : '', key: `on-${m.id}` }));
-        else if (canWear(content, m.id, picked)) side.append(this.#button(text('book-wear', { name }), () => h.send(Equip, { item: picked, member: m.id }), { key: `on-${m.id}` }));
+        else if (canWear(content, m.id, picked)) side.append(this.#button(`${text('book-wear', { name })} <small>${this.#change(world, m.id, picked)}</small>`, () => h.send(Equip, { item: picked, member: m.id }), { key: `on-${m.id}` }));
       }
       two.append(list, side);
       return [two];

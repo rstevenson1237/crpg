@@ -24,7 +24,8 @@
     "art:contact": "node tools/contact.ts",
     "art:intake": "node tools/intake.ts",
     "shots": "node tools/shoot.ts",
-    "try": "node tools/try.ts"
+    "try": "node tools/try.ts",
+    "balance": "node tools/balance.ts"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "5.3.1",

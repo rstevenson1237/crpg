@@ -23,6 +23,8 @@ ending "named" title="The Hour of Corin Ashby" {
 ending "silenced" title="Eight Hours" {
     page "One blow, and the bell cracked from lip to crown. It sounded, once, exactly like a boy calling out."
     page "The nine came home before dawn. The town rang eight bells and barred the gate, and slept."
+    page "The Reeve had got as far as the second line of his father's order. Nobody asked him for the rest. He burned it, and slept worse." when="reeve-will-read"
+    page "Ines carried the old Reeve's order out of Merrow in her coat. She has never decided what to do with it." when="item:gate-order !reeve-will-read"
     page "Maud asked where the ringer was. Ines had been ready for almost any other question." when="asked:maud/corin"
     page "Oda put out her lantern on the chapel step and left it there. She did not say goodbye." when="party:oda"
     page "*It was the safe thing,* Tobin said, a mile down the road. It did not sound like praise." when="party:tobin"

@@ -802,6 +802,7 @@ Written `character "<id>"`.
 | `charm` | the id of a item or #null | #null | config | property |
 | `bonds` | a list of text | (empty) | config | child node |
 | `big` | #true or #false | #false | config | property |
+| `talk` | the id of a talk or #null | #null | config | property |
 
 ### `ability`
 
@@ -922,6 +923,22 @@ Written `talk "<id>"`.
 | `node › ask` | #true or #false | #false | config | property |
 | `node › to` | text | "" | config | property |
 
+### `shop`
+
+Written `shop "<id>"`.
+
+| Name | Type | Default | Kind | Written as |
+|---|---|---|---|---|
+| `name` | text | "" | config | property |
+| `who` | the id of a character | "" | config | property |
+| `say` | text | "" | config | property |
+| `buys` | #true or #false | #true | config | property |
+| `sells` | a list of a child node | (empty) | config | one `sell` child node per item |
+| `sell › item` | the id of a item | "" | config | property, or argument 1 |
+| `sell › price` | a whole number | 0 | config | property |
+| `sell › once` | #true or #false | #false | config | property |
+| `sell › when` | text | "" | config | property |
+
 ### `quest`
 
 Written `quest "<id>"`.
@@ -933,6 +950,36 @@ Written `quest "<id>"`.
 | `stage › id` | text | "" | config | property, or argument 1 |
 | `stage › text` | text | "" | config | property, or argument 2 |
 | `stage › done` | #true or #false | #false | config | property |
+
+### `rules`
+
+Written `rules "<id>"`.
+
+| Name | Type | Default | Kind | Written as |
+|---|---|---|---|---|
+| `side-blow` | a number | 1.2 | config | property |
+| `back-blow` | a number | 1.5 | config | property |
+| `front-chance` | a number | 0.88 | config | property |
+| `side-chance` | a number | 0.95 | config | property |
+| `back-chance` | a number | 1 | config | property |
+| `speed-chance` | a number | 0.01 | config | property |
+| `height-blow` | a number | 0.1 | config | property |
+| `height-most` | a number | 0.3 | config | property |
+| `assist-bond` | a whole number | 1 | config | property |
+| `assist-power` | a whole number | 3 | config | property |
+| `assist-share` | a number | 0.7 | config | property |
+| `assist-top-bond` | a whole number | 3 | config | property |
+| `assist-top-share` | a number | 1 | config | property |
+| `duet-reach` | a whole number | 2 | config | property |
+| `throw-reach` | a whole number | 2 | config | property |
+| `push-wall` | a whole number | 3 | config | property |
+| `push-water` | a whole number | 8 | config | property |
+| `fall-from` | a whole number | 2 | config | property |
+| `push-fall` | a whole number | 3 | config | property |
+| `ready-one` | a whole number | 15 | config | property |
+| `ready-none` | a whole number | 30 | config | property |
+| `focus-back` | a whole number | 1 | config | property |
+| `sell-share` | a number | 0.5 | config | property |
 
 ### `scene`
 
@@ -963,8 +1010,18 @@ Written `battle "<id>"`.
 | `foe › character` | the id of a character | "" | config | property, or argument 2 |
 | `foe › at` | text | "" | config | property, or argument 3 |
 | `foe › when` | text | "" | config | property |
+| `foe › later` | #true or #false | #false | config | property |
 | `before` | the id of a scene | "" | config | property |
 | `win` | the id of a scene | "" | config | property |
+| `lose` | the id of a scene | "" | config | property |
+| `beats` | a list of a child node | (empty) | config | one `beat` child node per item |
+| `beat › when` | text | "" | config | property, or argument 1 |
+| `beat › steps` | a list of a child node | (empty) | config | one `do` child node per item |
+| `do › verb` | text | "" | config | property, or argument 1 |
+| `do › a` | text | "" | config | property, or argument 2 |
+| `do › b` | text | "" | config | property, or argument 3 |
+| `do › n` | a number | 1 | config | property |
+| `do › when` | text | "" | config | property |
 | `pleas` | a list of a child node | (empty) | config | one `plea` child node per item |
 | `plea › word` | the id of a word | "" | config | property, or argument 1 |
 | `plea › text` | text | "" | config | property |

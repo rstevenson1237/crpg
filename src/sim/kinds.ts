@@ -19,7 +19,7 @@ const steps = () => t.list(step, { each: 'do' });
 
 /** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
 export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
-| 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | '';
+| 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'foe' | '';
 
 export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
   say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
@@ -49,6 +49,9 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   cue: { a: 'cue', b: '', says: 'Plays a sound.' },
   music: { a: 'music', b: '', says: 'Changes the music until the next map.' },
   camp: { a: '', b: '', says: 'Recovers the party and marks a rest.' },
+  hurt: { a: 'who', b: '', says: 'A party member, or "party", loses n health, but never the last of it.' },
+  shop: { a: 'shop', b: '', says: 'Opens a shop. The script goes on when the party leaves it.' },
+  summon: { a: 'foe', b: '', says: 'In a battle: a foe marked later=#true arrives.' },
   ending: { a: 'ending', b: '', says: 'Ends the game with an ending.' },
 };
 
@@ -150,6 +153,8 @@ export const CharacterKind = defineKind('character', {
   abilities: t.list(t.ref('ability')), weapon: t.maybe(t.ref('item')), armour: t.maybe(t.ref('item')), charm: t.maybe(t.ref('item')),
   /** What each level of bond is called, from 1. */
   bonds: t.list(t.str()), big: t.bool(false),
+  /** What they say when the party talks to them from the book, once they have joined. */
+  talk: t.maybe(t.ref('talk')),
 });
 
 export const AbilityKind = defineKind('ability', {
@@ -198,6 +203,12 @@ export const TalkKind = defineKind('talk', {
   }, { args: ['id'] }), { each: 'node' }),
 });
 
+/** Somewhere to buy and sell. `price` is the item's own unless the shop says otherwise; `once` sells it one time. */
+export const ShopKind = defineKind('shop', {
+  name: t.str(), who: t.ref('character'), say: t.str(), buys: t.bool(true),
+  sells: t.list(t.struct({ item: t.ref('item'), price: t.int(0), once: t.bool(false), when: t.str() }, { args: ['item'] }), { each: 'sell' }),
+});
+
 export const QuestKind = defineKind('quest', {
   name: t.str(), stages: t.list(t.struct({ id: t.str(), text: t.str(), done: t.bool(false) }, { args: ['id', 'text'] }), { each: 'stage' }),
 });
@@ -210,13 +221,36 @@ export const BattleKind = defineKind('battle', {
   name: t.str(), map: t.ref('map'), music: t.ref('music'), goal: t.str(),
   /** The foe whose fall wins it, or empty for all of them. */
   target: t.str(),
-  foes: t.list(t.struct({ id: t.str(), character: t.ref('character'), at: t.str(), when: t.str() }, { args: ['id', 'character', 'at'] }), { each: 'foe' }),
-  before: t.ref('scene'), win: t.ref('scene'),
+  foes: t.list(t.struct({ id: t.str(), character: t.ref('character'), at: t.str(), when: t.str(), later: t.bool(false) }, { args: ['id', 'character', 'at'] }), { each: 'foe' }),
+  /** `lose` makes a defeat part of the story: the scene runs and the game goes on. Without it, the player may try again. */
+  before: t.ref('scene'), win: t.ref('scene'), lose: t.ref('scene'),
+  /** Things that happen once, between turns, when their `when` first holds: `when="hp:warden<50"`, `when="turn>=12"`. */
+  beats: t.list(t.struct({ when: t.str(), steps: steps() }, { args: ['when'] }), { each: 'beat' }),
   /** What a word does when somebody speaks it in this battle. */
   pleas: t.list(t.struct({
     word: t.ref('word'), text: t.str(), foe: t.str(), status: t.maybe(t.ref('status')), hurt: t.int(0), when: t.str(), steps: steps(),
   }, { args: ['word'] }), { each: 'plea' }),
   silence: t.str(),
+});
+
+/** The numbers battles and shops are reckoned with. One record, "rules": a game may replace it whole. */
+export const RulesKind = defineKind('rules', {
+  /** What a blow is multiplied by, and how likely it is to land, by where the target is looking. */
+  sideBlow: t.num(1.2), backBlow: t.num(1.5), frontChance: t.num(0.88), sideChance: t.num(0.95), backChance: t.num(1),
+  /** Each point of speed the target has over the attacker takes this much off the chance. */
+  speedChance: t.num(0.01),
+  /** A step of height adds this share of the damage, up to the most. */
+  heightBlow: t.num(0.1), heightMost: t.num(0.3),
+  /** A friend beside the target joins in from this bond, with this power and share of a full blow, and more at the top bond. */
+  assistBond: t.int(1), assistPower: t.int(3), assistShare: t.num(0.7), assistTopBond: t.int(3), assistTopShare: t.num(1),
+  duetReach: t.int(2), throwReach: t.int(2),
+  /** Being pushed: against something, into water, and off a drop of `fallFrom` steps or more, for each step. */
+  pushWall: t.int(3), pushWater: t.int(8), fallFrom: t.int(2), pushFall: t.int(3),
+  /** How ready somebody is again, out of 100, after doing only one thing with a turn, or nothing. */
+  readyOne: t.int(15), readyNone: t.int(30),
+  focusBack: t.int(1),
+  /** The share of an item's price a shop gives for it. */
+  sellShare: t.num(0.5),
 });
 
 // --- Looks of the whole game ----------------------------------------------------------------------------------------
@@ -239,4 +273,4 @@ export const StyleKind = defineKind('style', {
 });
 
 export const RPG_KINDS = [CampaignKind, EndingKind, TextureKind, TileKind, PropKind, MapKind, LookKind, ClassKind, CharacterKind,
-  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, QuestKind, SceneKind, BattleKind, StyleKind];
+  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind];

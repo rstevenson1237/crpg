@@ -14,7 +14,7 @@ npm test                # the game played in Node, and its state hash repeats
 npm run content:check   # every KDL file, and the generated files are current
 ```
 
-After changing maps, talk or battles, also run `npm run playtest`. After changing the page, run `npm run try` and look at
+After changing maps, talk or battles, also run `npm run playtest`, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
 `npm run shots` (both need `NODE_PATH=$(npm root -g)` where Playwright is installed globally).
 
 `npm run dev` serves the game with content reload: save a `.kdl` file and the running game takes it. Let the checks

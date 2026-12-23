@@ -50,6 +50,19 @@ function free(world: World, x: number, y: number, from: { x: number; y: number }
 }
 const gotGrid = (world: World) => gridOf(contentIn(world), world.resource(Field).map);
 
+/** Keeps the people and things in step with the map, so one that is added, moved or taken out while the game runs follows. */
+export function followMap(world: World): void {
+  const f = world.resource(Field);
+  if (f.map === '') return;
+  const want = gotGrid(world).things;
+  if (f.things.length === want.length && want.every((p, i) => { const w = f.things[i]!; return w.id === p.id && w.homeX === p.x && w.homeY === p.y; })) return;
+  f.things = want.map((p) => {
+    const now = f.things.find((w) => w.id === p.id);
+    return now !== undefined && now.homeX === p.x && now.homeY === p.y ? now
+      : { id: p.id, path: [], homeX: p.x, homeY: p.y, x: p.x, y: p.y, fromX: p.x, fromY: p.y, since: -999, facing: p.def.facing };
+  });
+}
+
 /** Runs a thing: its conversation, or its script. */
 function use(world: World, p: Placed): void {
   if (spent(world, p)) return;

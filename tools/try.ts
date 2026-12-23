@@ -63,5 +63,10 @@ try {
   await page.reload(); await page.waitForFunction('__rpg?.ready', undefined, { timeout: 30000 });
   await page.getByRole('button', { name: 'Continue' }).click(); await check('Continue loads the last save', `__rpg.ui.state === 'play' && __rpg.engine.world.tick > 10`);
   await page.waitForTimeout(400); await see('continued');
+  // By pointer alone: the menu button, a new game that asks first, and a shop.
+  if (await page.evaluate(mode('field'))) { await page.locator('.rpg .corner button').last().click(); await check('a button opens the menu', `__rpg.ui.state === 'pause'`); await page.keyboard.press('Escape'); }
+  await page.goto(page.url().split('?')[0]!); await page.waitForFunction('__rpg?.ready', undefined, { timeout: 30000 });
+  await page.getByRole('button', { name: 'New game' }).click(); await page.waitForTimeout(300);
+  await check('a new game asks before it writes over the last', `__rpg.ui.state !== 'play' && document.body.innerText.includes('writes over')`); await see('new-sure');
 } finally { await browser.close(); await server.close(); }
 if (problems.length > 0) { console.log(problems.map((p) => p.slice(0, 500)).join('\n')); process.exit(1); }

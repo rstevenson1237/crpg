@@ -14,7 +14,7 @@ export function thorough(b: Bot): Bot {
   b.go('chest').go('out');
   b.go('reeve').ask('register').choose('No. But');
   b.go('chapel-door').go('register').go('oda').ask('corin').go('out');
-  b.go('smith').choose('Show me').choose('Bell-Bronze').choose('Nothing').bye();
+  b.go('smith').choose('Show me').buy('bell-bronze-sword').leaveShop().bye();
   equip(b, 'ines', 'bell-bronze-sword');
   b.go('marsh-road');
   b.words = ['corin', 'let-me-in', 'gate'];
@@ -33,7 +33,7 @@ export function alone(b: Bot): Bot {
   b.settle();
   b.go('fisher').choose('Fair winds').go('fisher').ask('storm').bye();
   b.go('inn-door').go('maud').ask('let me in').choose('Broth').bye().go('out');
-  b.go('smith').choose('Show me').choose('Bell-Bronze').choose('Nothing').bye();
+  b.go('smith').choose('Show me').buy('bell-bronze-sword').leaveShop().bye();
   equip(b, 'ines', 'bell-bronze-sword');
   b.go('marsh-road');
   b.words = ['corin', 'let-me-in', 'gate'];

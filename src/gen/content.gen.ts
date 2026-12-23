@@ -315,6 +315,11 @@ export const RenderSettings = {
 } as const;
 export type RenderSettingsId = keyof typeof RenderSettings;
 
+export const Rules = {
+  "rules": "rules",
+} as const;
+export type RulesId = keyof typeof Rules;
+
 export const Scenes = {
   "after-crabs": "after-crabs",
   "after-hall": "after-hall",
@@ -343,14 +348,18 @@ export const Scenes = {
   "pull-lever": "pull-lever",
   "undercroft-arrive": "undercroft-arrive",
   "warden-before": "warden-before",
+  "warden-half": "warden-half",
 } as const;
 export type SceneId = keyof typeof Scenes;
 
 export const Screens = {
   "controls": "controls",
+  "load": "load",
   "loading": "loading",
   "main": "main",
+  "new-sure": "new-sure",
   "pause": "pause",
+  "save": "save",
   "settings": "settings",
 } as const;
 export type ScreenId = keyof typeof Screens;
@@ -365,6 +374,11 @@ export const Settings = {
   "text-speed": "text-speed",
 } as const;
 export type SettingId = keyof typeof Settings;
+
+export const Shops = {
+  "smith": "smith",
+} as const;
+export type ShopId = keyof typeof Shops;
 
 export const Sounds = {
   "s-bell": "s-bell",
@@ -419,6 +433,9 @@ export const Talks = {
   "smith": "smith",
   "tobin": "tobin",
   "wick": "wick",
+  "with-oda": "with-oda",
+  "with-pell": "with-pell",
+  "with-tobin": "with-tobin",
 } as const;
 export type TalkId = keyof typeof Talks;
 
@@ -509,13 +526,17 @@ export const Words = {
   "blank-stone": "blank-stone",
   "causeway": "causeway",
   "corin": "corin",
+  "crabs": "crabs",
   "gate": "gate",
+  "hallam": "hallam",
   "harrow-ford": "harrow-ford",
   "let-me-in": "let-me-in",
   "ninth-bell": "ninth-bell",
   "register": "register",
+  "ringer": "ringer",
   "road-wardens": "road-wardens",
   "storm": "storm",
+  "tinker": "tinker",
 } as const;
 export type WordId = keyof typeof Words;
 
@@ -525,15 +546,21 @@ export const Texts = {
   "action-move": "action-move",
   "action-party": "action-party",
   "action-pause": "action-pause",
+  "bond-1": "bond-1",
+  "bond-2": "bond-2",
+  "bond-3": "bond-3",
   "book-bag": "book-bag",
   "book-bond": "book-bond",
   "book-close": "book-close",
   "book-done": "book-done",
   "book-empty": "book-empty",
+  "book-forward": "book-forward",
   "book-gold": "book-gold",
   "book-journal": "book-journal",
   "book-party": "book-party",
+  "book-talk": "book-talk",
   "book-use": "book-use",
+  "book-waits": "book-waits",
   "book-wear": "book-wear",
   "book-words": "book-words",
   "common-back": "common-back",
@@ -568,6 +595,9 @@ export const Texts = {
   "fight-order": "fight-order",
   "fight-pick-target": "fight-pick-target",
   "fight-pick-tile": "fight-pick-tile",
+  "fight-push-fall": "fight-push-fall",
+  "fight-push-wall": "fight-push-wall",
+  "fight-push-water": "fight-push-water",
   "fight-retry": "fight-retry",
   "fight-side": "fight-side",
   "fight-speak": "fight-speak",
@@ -585,6 +615,9 @@ export const Texts = {
   "main-load": "main-load",
   "main-new": "main-new",
   "main-settings": "main-settings",
+  "menu-open": "menu-open",
+  "new-sure": "new-sure",
+  "new-sure-yes": "new-sure-yes",
   "news-bond": "news-bond",
   "news-gold": "news-gold",
   "news-item": "news-item",
@@ -605,9 +638,20 @@ export const Texts = {
   "setting-scale": "setting-scale",
   "setting-style": "setting-style",
   "setting-text-speed": "setting-text-speed",
+  "shop-buy": "shop-buy",
+  "shop-buy-for": "shop-buy-for",
+  "shop-leave": "shop-leave",
+  "shop-poor": "shop-poor",
+  "shop-same": "shop-same",
+  "shop-sell": "shop-sell",
+  "shop-sell-for": "shop-sell-for",
   "short-focus": "short-focus",
   "short-hp": "short-hp",
+  "slot-1": "slot-1",
+  "slot-2": "slot-2",
+  "slot-3": "slot-3",
   "slot-armour": "slot-armour",
+  "slot-auto": "slot-auto",
   "slot-charm": "slot-charm",
   "slot-none": "slot-none",
   "slot-weapon": "slot-weapon",

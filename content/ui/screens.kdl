@@ -7,14 +7,32 @@ screen "main" title="game-title" {
     item "label" text="game-tagline"
     item "button" text="main-continue" do="load" target="auto"
     item "button" text="main-new" do="event" target="new-game"
-    item "button" text="main-load" do="load" target="slot"
+    item "button" text="main-load" do="open" target="load"
     item "button" text="main-settings" do="open" target="settings"
     item "button" text="main-controls" do="open" target="controls"
 }
+screen "new-sure" title="main-new" {
+    item "label" text="new-sure"
+    item "button" text="common-back" do="back"
+    item "button" text="new-sure-yes" do="event" target="new-game-sure"
+}
+screen "save" title="pause-save" {
+    item "button" text="slot-1" do="save" target="slot-1"
+    item "button" text="slot-2" do="save" target="slot-2"
+    item "button" text="slot-3" do="save" target="slot-3"
+    item "button" text="common-back" do="back"
+}
+screen "load" title="main-load" {
+    item "button" text="slot-auto" do="load" target="auto"
+    item "button" text="slot-1" do="load" target="slot-1"
+    item "button" text="slot-2" do="load" target="slot-2"
+    item "button" text="slot-3" do="load" target="slot-3"
+    item "button" text="common-back" do="back"
+}
 screen "pause" title="pause-title" {
     item "button" text="pause-resume" do="resume"
-    item "button" text="pause-save" do="save" target="slot"
-    item "button" text="main-load" do="load" target="slot"
+    item "button" text="pause-save" do="open" target="save"
+    item "button" text="main-load" do="open" target="load"
     item "button" text="main-settings" do="open" target="settings"
     item "button" text="main-controls" do="open" target="controls"
     item "button" text="pause-quit" do="menu"

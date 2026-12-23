@@ -6,6 +6,7 @@ talk "crypt-door" unknown="The stone listens. Nothing." {
     topic "let-me-in" "letmein"
     topic "gate" "gate"
     topic "ninth-bell" "bell"
+    topic "ringer" "ringer"
     node "door" ask=#true {
         say "*WHO RANG YOU HOME?*"
         choice "Step back." "end"
@@ -13,6 +14,7 @@ talk "crypt-door" unknown="The stone listens. Nothing." {
     node "letmein" { say "From the other side, very quietly, somebody says it back." }
     node "gate" { say "Water runs down the letters, as if the stone were sweating. That was *what*. It is asking *who*." }
     node "bell" { say "A hum in the rock, almost pleased. Closer. But a bell does not ring itself." }
+    node "ringer" { say "The stone waits. It knows what he *did*. It is asking what he was *called*." }
     node "opens" to="end" { say "You say it. You say it properly, the way you would call somebody in for supper." ; do "scene" "crypt-opens" }
 }
 

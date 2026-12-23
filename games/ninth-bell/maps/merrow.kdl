@@ -123,7 +123,7 @@ map "merrow" name="Merrow" music="town" arrive="merrow-arrive" mood="#ffe4c8" {
     // Things to look at.
     thing "graves" prop="grave" { do "narrate" "Salt has eaten the letters. Somebody keeps the grass short." }
     thing "blank-grave" prop="grave-blank" {
-        do "narrate" "A clean stone with nothing cut on it. Eight small bells are carved round the edge, and a ninth is chiselled away."
+        do "narrate" "[blank-stone|A clean stone with nothing cut on it.] Eight small bells are carved round the edge, and a ninth is chiselled away."
         do "narrate" "Fresh reeds have been laid here. [register|The parish register] would say who it is for."
         do "quest" "bell" "name"
     }

@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { type Content } from 'display-engine/content';
 import { CueKind, MusicKind } from 'display-engine/audio';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, STATS,
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, ShopKind, STATS,
   StyleKind, TalkKind, TextureKind, TileKind, VERBS, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
 import { DIRS, gridOf, type Point } from '../src/sim/map.ts';
 import { CONDITION_PREFIXES } from '../src/sim/story.ts';
@@ -28,21 +28,22 @@ export function lint(content: Content): Finding[] {
   const maps = content.ids(MapKind), ids = {
     item: content.ids(ItemKind), word: content.ids(WordKind), quest: content.ids(QuestKind), character: content.ids(CharacterKind), battle: content.ids(BattleKind),
     map: maps, talk: content.ids(TalkKind), scene: content.ids(SceneKind), cue: content.ids(CueKind), music: content.ids(MusicKind),
-    ability: content.ids(AbilityKind), ending: content.ids(EndingKind),
+    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
   };
   const spotsOf = (map: string): string[] => [...gridOf(content, map).spots.keys()];
   const allSpots = maps.flatMap(spotsOf), allThings = maps.flatMap((m) => content.get(MapKind, m).things.map((x) => x.id));
 
+  const taught = new Set<string>(), joiners = new Set(campaign.party), usedShops = new Set<string>();
   const set = new Set<string>(['camped']), read = new Map<string, string>(), usedScenes = new Set<string>([campaign.opening]), usedTalks = new Set<string>(), usedBattles = new Set<string>(), usedMaps = new Set<string>([campaign.startMap]);
   const condition = (where: string, when: string): void => {
     for (const raw of when.split(/[\s|]+/).filter((x) => x !== '')) {
       const part = raw.replace(/^!/, ''), m = /^(.*?)(>=|<|=)(.+)$/.exec(part), name = m?.[1] ?? part, colon = name.indexOf(':'), kind = name.slice(0, Math.max(0, colon)), id = name.slice(colon + 1);
-      if (name === 'gold' && m !== null) continue;
+      if ((name === 'gold' || name === 'turn') && m !== null) continue;
       if ((CONDITION_PREFIXES as readonly string[]).includes(kind)) {
-        const all = kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : ids.character;
-        need(`${where}, when="${when}"`, kind === 'party' || kind === 'bond' ? 'character' : kind, id, all);
+        const all = kind === 'hp' ? ids.foe : kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : ids.character;
+        need(`${where}, when="${when}"`, kind === 'hp' ? 'foe' : kind === 'party' || kind === 'bond' ? 'character' : kind, id, all);
         if (kind === 'quest' && m !== null && ids.quest.includes(id)) need(`${where}, when="${when}"`, `stage of quest "${id}"`, m[3]!, content.get(QuestKind, id).stages.map((s) => s.id));
-      } else if (kind === 'won') need(where, 'battle', id, ids.battle);
+      } else if (kind === 'won' || kind === 'lost') need(where, 'battle', id, ids.battle);
       else if (kind === 'met') need(where, 'talk', id, ids.talk);
       else if (kind === 'been') need(where, 'map', id, maps);
       else if (kind === 'done') { const [map = '', thing = ''] = id.split('/'); if (!maps.includes(map) || !content.get(MapKind, map).things.some((x) => x.id === thing.split('#')[0])) error(where, `no map has a thing at "${id}"`); }
@@ -51,7 +52,7 @@ export function lint(content: Content): Finding[] {
     }
   };
   const words = (where: string, text: string): void => {
-    for (const m of text.matchAll(/\[([^\]|]+)(?:\|[^\]]*)?\]/g)) need(where, 'word', m[1]!, ids.word);
+    for (const m of text.matchAll(/\[([^\]|]+)(?:\|[^\]]*)?\]/g)) { need(where, 'word', m[1]!, ids.word); taught.add(m[1]!); }
     if (/\[[^\]]*$/.test(text)) error(where, `a "[" is never closed: "${text}"`);
   };
   const arg = (where: string, kind: ArgKind, value: string, step: Step, map: string): void => {
@@ -67,6 +68,7 @@ export function lint(content: Content): Finding[] {
       case 'stat': need(where, 'stat', value, STATS); break;
       default:
         need(where, kind, value, ids[kind]);
+        if (step.verb === 'learn') taught.add(value); if (step.verb === 'join') joiners.add(value); if (kind === 'shop') usedShops.add(value);
         if (kind === 'scene') usedScenes.add(value); if (kind === 'talk') usedTalks.add(value); if (kind === 'battle') usedBattles.add(value); if (kind === 'map') usedMaps.add(value);
     }
   };
@@ -131,9 +133,30 @@ export function lint(content: Content): Finding[] {
     for (const n of nodes) if (!went.has(n)) warn(`${where}, node "${n}"`, 'nothing leads here');
   }
 
+  // A word somebody could answer, and nobody ever says.
+  const answered = new Map<string, string>();
+  for (const id of ids.talk) {
+    const k = content.get(TalkKind, id);
+    for (const x of k.topics) answered.set(x.word, id);
+    if (!k.nodes.some((n) => n.ask)) continue;
+    for (const n of k.nodes) for (const s of n.says) if (s.who === '' || s.who === k.who) for (const m of s.text.matchAll(/\[([^\]|]+)/g)) if (ids.word.includes(m[1]!) && !k.topics.some((x) => x.word === m[1])) warn(`talk "${id}", node "${n.id}"`, `it teaches "${m[1]}", and then has nothing to say about it. Give it a topic`);
+  }
+  for (const id of ids.word) {
+    if (!taught.has(id)) warn(`word "${id}"`, `nothing teaches it: put [${id}] in a line, or do "learn"${answered.has(id) ? `. Talk "${answered.get(id)}" has an answer nobody will think to ask for` : ''}`);
+    else if (!answered.has(id) && !ids.battle.some((b) => content.get(BattleKind, b).pleas.some((p) => p.word === id))) warn(`word "${id}"`, 'nobody has anything to say about it');
+  }
+  for (const id of ids.character) { const k = content.get(CharacterKind, id).talk; if (k !== null) usedTalks.add(k); }
+  if (joiners.size > campaign.partyMax) warn('campaign', `${joiners.size} people can join and party-max is ${campaign.partyMax}, so some will wait at the back`);
+  for (const id of ids.shop) {
+    const s = content.get(ShopKind, id), where = `shop "${id}"`;
+    if (!usedShops.has(id)) warn(where, 'nothing opens it: do "shop"');
+    for (const x of s.sells) { condition(where, x.when); if (x.price === 0 && content.get(ItemKind, x.item).price === 0) error(where, `"${x.item}" has no price here or on the item`); }
+  }
+
   for (const id of ids.battle) {
     const b = content.get(BattleKind, id), where = `battle "${id}"`, spots = spotsOf(b.map);
-    if (b.before !== '') usedScenes.add(b.before); if (b.win !== '') usedScenes.add(b.win);
+    if (b.before !== '') usedScenes.add(b.before); if (b.win !== '') usedScenes.add(b.win); if (b.lose !== '') usedScenes.add(b.lose);
+    b.beats.forEach((x, i) => { if (x.when === '') error(where, `beat ${i + 1} needs a when`); condition(where, x.when); steps(`${where}, beat ${i + 1}`, x.steps); });
     if (b.foes.length === 0) error(where, 'it has no foes');
     if (b.foes.every((f) => f.when !== '')) error(where, 'every foe has a condition, so there may be nobody to fight');
     b.foes.forEach((f) => { need(where, `spot of map "${b.map}"`, f.at, spots); condition(where, f.when); if (content.get(CharacterKind, f.character).stats.hp <= 0 && content.get(CharacterKind, f.character).class === null) error(where, `"${f.character}" has no health`); });

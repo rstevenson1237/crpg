@@ -12,7 +12,7 @@ scene "opening" {
     do "say" "ines" "I can count, Pell."
     do "say" "pell" "You don't understand. There's a pamphlet. Every place with a [ninth-bell|ninth bell] has the same story. They ring it and somebody walks."
     do "face" "party" "down"
-    do "say" "guard" "Gate's shut! Nobody out till morning! Hallam, come away from there. *Hallam.* Oh, not again."
+    do "say" "guard" "Gate's shut! Nobody out till morning! [hallam|Hallam], come away from there. *Hallam.* Oh, not again."
     do "wait" n=0.5
     do "say" "ines" "What happened?"
     do "say" "guard" "Over the wall. In his nightshirt. That's nine, now. Nine nights and nine of them."
@@ -102,6 +102,7 @@ scene "dart-trap" {
     do "set" "trap-bond" when="party:tobin"
     do "cue" "blade" when="!party:tobin"
     do "narrate" "A flagstone sinks. Rust-red darts snap out of the wall; most of them break on Ines's shield. Most." when="!party:tobin"
+    do "hurt" "pell" n=6 when="!party:tobin"
     do "say" "pell" "Ow. *Ow.* I would pay a thief. I would pay a thief *today*." when="!party:tobin"
 }
 scene "find-page" {
@@ -125,6 +126,7 @@ scene "pull-lever" {
     do "set" "gate-up"
     do "quest" "bell" "warden"
     do "narrate" "Chains howl in the wall. Somewhere north, forty years of rust lets go."
+    do "say" "pell" "Whatever's at the end of that chain, I'd like us to be rested first. And wearing everything we own."
 }
 
 scene "meet-warden" {
@@ -135,6 +137,15 @@ scene "meet-warden" {
     do "say" "ines" "We heard you. We came." when="!told-harrow"
     do "say" "corin" "Nobody comes. The gate's shut. I'll ring *louder*."
     do "battle" "warden"
+}
+scene "warden-half" {
+    do "shake" n=0.8
+    do "cue" "toll"
+    do "say" "warden" "Ring LOUDER. Somebody will come. If I ring it LOUD enough, somebody will have to COME."
+    do "narrate" "The water at the edges of the hall stands up, and has hands." when="party:tobin party:oda"
+    do "summon" "right"
+    do "say" "pell" "He isn't fighting us. He's *calling for help.*" when="!party:oda"
+    do "say" "oda" "He is not fighting us. Listen to him. He is calling for *help*." when="party:oda"
 }
 scene "warden-before" {
     do "say" "pell" "Say his *name*, Ines. Under all that there's still a boy. He'll hear it if you *say* it." when="word:corin"

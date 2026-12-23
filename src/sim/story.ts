@@ -3,23 +3,24 @@
 
 import { type DataOf, type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, SceneKind, STATS, TalkKind,
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
   WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, pathTo, toward } from './map.ts';
-import { contentIn, Field, Fight, Script, Story, Talk, type Member } from './state.ts';
-import { startFight } from './fight.ts';
+import { contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
+import { fightStats, startFight, summon } from './fight.ts';
 
 export const TICKS = 60;
 
 // --- Conditions -----------------------------------------------------------------------------------------------------
 
 /** The prefixes `when` knows. Anything else before a colon is part of a flag's name. */
-export const CONDITION_PREFIXES = ['word', 'item', 'party', 'class', 'bond', 'quest'] as const;
+export const CONDITION_PREFIXES = ['word', 'item', 'party', 'class', 'bond', 'quest', 'hp'] as const;
 
 /**
  * True when every part of `when` holds. Parts are split by spaces; `a|b` is either; `!a` is not. A part is a flag, or
- * `word:x`, `item:x`, `party:x`, `class:x`, `bond:x>=2`, `quest:x=stage`, `gold>=10`. The game sets flags of its own:
- * `won:<battle>`, `met:<talk>`, `done:<map>/<thing>`, `asked:<talk>/<word>` and `been:<map>`.
+ * `word:x`, `item:x`, `party:x`, `class:x`, `bond:x>=2`, `quest:x=stage`, `gold>=10`. In a battle, `hp:foe<50` is a foe's health
+ * out of 100 and `turn>=12` counts turns taken. The game sets flags of its own:
+ * `won:<battle>`, `lost:<battle>`, `met:<talk>`, `done:<map>/<thing>`, `asked:<talk>/<word>` and `been:<map>`.
  */
 export function holds(world: World, when: string): boolean {
   if (when === '') return true;
@@ -32,6 +33,7 @@ function one(world: World, part: string): boolean {
   const [name, op, value] = compare === null ? [part, '', ''] : [compare[1]!, compare[2]!, compare[3]!];
   const test = (n: number): boolean => (op === '>=' ? n >= Number(value) : op === '<' ? n < Number(value) : op === '=' ? n === Number(value) : n > 0);
   if (name === 'gold') return test(s.gold);
+  if (name === 'turn') return test(world.resource(Fight).rounds);
   const colon = name.indexOf(':');
   const id = name.slice(colon + 1);
   switch (colon < 0 ? '' : name.slice(0, colon)) {
@@ -40,6 +42,7 @@ function one(world: World, part: string): boolean {
     case 'party': return s.party.some((m) => m.id === id);
     case 'class': return s.party.some((m) => contentIn(world).get(CharacterKind, m.id).class === id);
     case 'bond': return test(memberOf(world, id)?.bond ?? 0);
+    case 'hp': { const u = world.resource(Fight).units.find((x) => x.id === id); return u !== undefined && test((100 * u.hp) / Math.max(1, fightStats(world, u).hp)); }
     case 'quest': { const stage = s.quests.find((q) => q.id === id)?.stage; return op === '=' ? stage === value : stage !== undefined; }
     default: return s.flags.includes(part);
   }
@@ -159,6 +162,7 @@ export function stepsOf(content: Content, src: string): readonly Step[] {
     case 'thing': return content.get(MapKind, a).things.find((x) => x.id === b.split('#')[0])?.steps ?? [];
     case 'node': return content.get(TalkKind, a).nodes.find((n) => n.id === b)?.steps ?? [];
     case 'choice': return content.get(TalkKind, a).nodes.find((n) => n.id === b)?.choices[Number(c)]?.steps ?? [];
+    case 'beat': return content.get(BattleKind, a).beats[Number(b)]?.steps ?? [];
     case 'plea': return content.get(BattleKind, a).pleas[Number(b)]?.steps ?? [];
     default: return [];
   }
@@ -191,7 +195,7 @@ export function arrive(world: World, map: string, spot: string): void {
   const facing = f.facing;
   Object.assign(f, { map, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing, arrived: false, partyPath: [] });
   f.trail = world.resource(Story).party.slice(1).map(() => ({ x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing }));
-  f.things = grid.things.map((p) => ({ id: p.id, path: [], x: p.x, y: p.y, fromX: p.x, fromY: p.y, since: -999, facing: p.def.facing }));
+  f.things = grid.things.map((p) => ({ id: p.id, path: [], homeX: p.x, homeY: p.y, x: p.x, y: p.y, fromX: p.x, fromY: p.y, since: -999, facing: p.def.facing }));
   world.resource(Script).music = '';
 }
 
@@ -233,6 +237,9 @@ function run(world: World, step: Step): boolean {
     case 'teach': { const m = memberOf(world, a); if (m !== undefined && !m.learned.includes(b) && content.has(AbilityKind, b)) { m.learned.push(b); news(world, 'teach', b); } return true; }
     case 'grow': { const m = memberOf(world, a); if (m !== undefined) { m.grown.push({ stat: b, n }); if (b === 'hp') m.hp += n; news(world, 'grow', `${a}/${b}`, n); } return true; }
     case 'heal': case 'camp': rest(world); if (step.verb === 'camp') setFlag(world, 'camped'); return true;
+    case 'hurt': for (const m of s.party) if (a === 'party' || m.id === a) m.hp = Math.max(1, m.hp - n); return true;
+    case 'shop': world.resource(Shop).id = a; return false;
+    case 'summon': summon(world, a); return true;
     case 'battle': startFight(world, a); return false;
     case 'go': arrive(world, a, b); return true;
     case 'talk': startTalk(world, a, ''); return false;
@@ -264,7 +271,7 @@ export function cue(world: World, id: string): void {
 
 const blocked = (world: World): boolean => {
   const f = world.resource(Field), s = world.resource(Script);
-  return s.line !== null || world.tick < s.waitUntil || (world.resource(Fight).id !== '' && s.stack.length <= world.resource(Fight).depth) || f.partyPath.length > 0
+  return s.line !== null || world.resource(Shop).id !== '' || world.tick < s.waitUntil || (world.resource(Fight).id !== '' && s.stack.length <= world.resource(Fight).depth) || f.partyPath.length > 0
     || f.things.some((x) => x.path.length > 0) || world.resource(Story).ending !== '';
 };
 
@@ -285,6 +292,42 @@ export function runScripts(world: World): void {
     run(world, step);
   }
   throw new Error(`a script never stops: ${s.stack.map((x) => x.src).join(' > ')}`);
+}
+
+// --- Shops ----------------------------------------------------------------------------------------------------------
+
+export const rulesOf = (content: Content) => content.get(RulesKind, 'rules');
+
+/** What a shop has now, with its price. */
+export function wares(world: World, shop: string): { item: string; price: number }[] {
+  const content = contentIn(world);
+  return content.get(ShopKind, shop).sells.filter((x) => holds(world, x.when) && !(x.once && world.resource(Story).flags.includes(`bought:${shop}/${x.item}`)))
+    .map((x) => ({ item: x.item, price: x.price || content.get(ItemKind, x.item).price }));
+}
+/** What a shop gives for an item, or 0 when it will not take it. */
+export function worth(world: World, shop: string, item: string): number {
+  const content = contentIn(world), it = content.get(ItemKind, item);
+  return !content.get(ShopKind, shop).buys || it.kind === 'key' ? 0 : Math.floor(it.price * rulesOf(content).sellShare);
+}
+export function buy(world: World, item: string): void {
+  const s = world.resource(Story), shop = world.resource(Shop).id, ware = wares(world, shop).find((x) => x.item === item);
+  if (ware === undefined || s.gold < ware.price) return;
+  s.gold -= ware.price;
+  carry(world, item, 1);
+  setFlag(world, `bought:${shop}/${item}`);
+}
+export function sell(world: World, item: string): void {
+  if (carried(world, item) === 0) return;
+  const gold = worth(world, world.resource(Shop).id, item);
+  if (gold === 0) return;
+  carry(world, item, -1);
+  world.resource(Story).gold += gold;
+}
+
+/** Moves a member one place up the order. The leader stays the leader. */
+export function forward(world: World, id: string): void {
+  const p = world.resource(Story).party, i = p.findIndex((m) => m.id === id);
+  if (i > 1) { const [m] = p.splice(i, 1); p.splice(i - 1, 0, m!); }
 }
 
 // --- Conversations --------------------------------------------------------------------------------------------------
@@ -396,7 +439,8 @@ export function newGame(world: World): void {
     party: c.party.map((m) => makeMember(content, m)) });
   Object.assign(world.resource(Script), { stack: [], waitUntil: 0, fade: 0, fadeFrom: 0, fadeAt: -999, shakeUntil: 0, cues: [], music: '', line: null, serial: 0 });
   Object.assign(world.resource(Talk), { id: '', thing: '', node: '', said: 0, hub: '', phase: 'say', depth: 0, asked: [] });
-  Object.assign(world.resource(Fight), { id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
+  world.resource(Shop).id = '';
+  Object.assign(world.resource(Fight), { beats: [], bag: [], id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
   const f = world.resource(Field);
   Object.assign(f, { facing: 'up', heldDir: '', steps: 0 });
   arrive(world, c.startMap, c.startSpot);

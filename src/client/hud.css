@@ -121,4 +121,25 @@
 .de-ui .de-panel { max-height: 94%; overflow-y: auto; box-sizing: border-box; }
 .de-ui .de-panel { border: 3px solid var(--edge, #c89c50); outline: 3px solid var(--line, #141428); }
 .de-ui h1 { font-family: var(--title, inherit); }
-@media (max-width: 720px) { .rpg .cards { grid-template-columns: 1fr; } .rpg .tip { bottom: auto; top: 26%; left: 15%; right: 15%; } .rpg .talk .choices { max-width: 60%; } }
+.rpg .corner.low { top: calc(var(--u) * 40); }
+.rpg .up { color: #8ce08c; } .rpg .down { color: #f08a7c; }
+.rpg .shop .list button { display: flex; justify-content: space-between; } .rpg .shop .list button i { font-style: normal; color: var(--accent); } .rpg .shop .poor { opacity: 0.6; }
+.rpg .shop .two { flex: 1; min-height: 0; }
+
+/* Fingers are wider than pointers. */
+@media (pointer: coarse) { .rpg button { min-height: 34px; } }
+@media (max-width: 720px) { .rpg .cards { grid-template-columns: 1fr; } }
+/* Held upright: the picture above, everything to press below it. */
+@media (max-aspect-ratio: 1/1) {
+  .rpg .talk { flex-direction: column; align-items: stretch; bottom: calc(var(--u) * 104); }
+  .rpg .talk .choices, .rpg .talk .ask { max-width: none; width: 100%; box-sizing: border-box; flex: none; }
+  .rpg .talk .ask { order: 1; } .rpg .talk .choices { order: 2; } .rpg .chips { max-height: 24vh; }
+  .rpg .line .face { width: calc(var(--u) * 54); height: calc(var(--u) * 54); } .rpg .line .name, .rpg.framed .line .name { left: calc(var(--u) * 62); }
+  .rpg .cmd { left: calc(var(--u) * 4); right: calc(var(--u) * 4); bottom: calc(var(--u) * 4); width: auto; display: grid; grid-template-columns: 1fr 1fr; max-height: 36vh; } .rpg .cmd hr { display: none; }
+  .rpg .unit { left: calc(var(--u) * 4); top: calc(var(--u) * 58); bottom: auto; width: calc(var(--u) * 88); } .rpg .unit .face { display: none; }
+  .rpg .unit.other { left: auto; right: calc(var(--u) * 4); }
+  .rpg .tip { left: calc(var(--u) * 4); right: calc(var(--u) * 4); top: auto; bottom: calc(var(--u) * 86); }
+  .rpg .order span { width: calc(var(--u) * 18); height: calc(var(--u) * 18); } .rpg .order span:first-child { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
+  .rpg .goal { top: calc(var(--u) * 34); } .rpg .corner.low { top: calc(var(--u) * 34); }
+  .rpg .tabs { flex-wrap: wrap; } .rpg .tabs .gold { margin-left: 0; order: 1; } .rpg .two { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
+}

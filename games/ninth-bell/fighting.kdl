@@ -2,7 +2,7 @@
 
 // --- The company
 ability "cut" name="Cut" about="A plain, honest blow." kind="strike" power=4 cue="blade" fx="slash"
-ability "shield-bash" name="Shield Bash" about="Knocks a foe back a tile. Into water, off ledges, away from Pell." kind="strike" power=1 cost=1 push=1 cue="smash" fx="smash"
+ability "shield-bash" name="Shield Bash" about="Knocks a foe back a tile. Into water, off ledges, away from Pell. Water hurts most." kind="strike" power=1 cost=1 push=1 cue="smash" fx="smash"
 ability "hold-the-line" name="Hold the Line" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" cue="ward" fx="ward"
 ability "staff-rap" name="Staff Rap" about="Undignified, but free." kind="strike" power=3 cue="smash" fx="smash"
 ability "ember" name="Ember" about="A thrown coal of light. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 cue="fire" fx="fire"
@@ -47,7 +47,7 @@ character "crab" name="Bell Crab" look="crab" { stats hp=24 focus=3 might=7 wit=
 character "wisp" name="Marsh Wisp" look="wisp" { stats hp=14 focus=6 might=1 wit=6 guard=0 speed=10 move=4 jump=4; abilities "cold-fire" }
 character "drowned" name="Drowned Walker" look="drowned" { stats hp=24 focus=3 might=6 wit=1 guard=2 speed=6 move=3 jump=1; abilities "grasp" "drag-under" }
 character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" { stats hp=26 focus=6 might=6 wit=4 guard=2 speed=7 move=3 jump=1; abilities "grasp" "handbell" }
-character "warden" name="The Bell-Warden" look="warden" big=#true { stats hp=90 focus=9 might=9 wit=8 guard=4 speed=9 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
+character "warden" name="The Bell-Warden" look="warden" big=#true { stats hp=84 focus=9 might=8 wit=7 guard=4 speed=8 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
 
 // --- Things to carry
 item "tonic" name="Reed Tonic" about="Bitter, green and warming. Restores 14 health." kind="use" heal=14 price=10 icon="potion" icon-color="cloth-green"
@@ -94,7 +94,8 @@ battle "undercroft-hall" name="The Ones Who Walked Out" map="arena-hall" music="
 battle "warden" name="The Ninth Bell" map="arena-bell" music="boss" goal="Bring down the Bell-Warden" target="warden" before="warden-before" win="after-warden" silence="The bell rolls over the word and drowns it. That is not what he is waiting to hear." {
     foe "warden" "warden" "warden"
     foe "left" "drowned" "left" when="party:tobin|party:oda"
-    foe "right" "drowned-ringer" "right" when="party:tobin|party:oda"
+    foe "right" "drowned-ringer" "right" when="party:tobin party:oda" later=#true
+    beat "hp:warden<55" { do "scene" "warden-half" }
     plea "corin" foe="warden" status="remembered" text="...Who said that? Who *said* that? Nobody says that. They cut it out." { do "shake" n=0.5 }
     plea "gate" foe="warden" status="listening" hurt=8 text="It was shut. I rang and I rang and it was SHUT."
     plea "let-me-in" foe="warden" status="listening" text="Yes. Yes. That's what I said. That's all I said."

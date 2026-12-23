@@ -56,7 +56,7 @@ const play: ClientPlugin = {
     const hud = new Hud({
       root, stage, world: () => engine.world, content: () => engine.content, send: (type, data, options) => engine.sim.send(type, data, options), art: () => art,
       text: (id, extra) => ui.text(id, extra), setting: (id) => ui.settings.number(id), cue: (id) => { audio.play(id); },
-      leave: () => ui.menu(), reload: () => { void saves.loadGame('auto').then(() => ui.resume()); }, canReload: () => saves.has('auto'),
+      leave: () => ui.menu(), pause: () => ui.pause(), reload: () => { void saves.loadGame('auto').then(() => ui.resume()); }, canReload: () => saves.has('auto'),
     });
     Object.assign(hook, {
       hud, stage, view, hudMode: () => modeOf(engine.world), where: () => { const f = engine.world.resource(Field); return `${f.map} ${f.x},${f.y}`; },
@@ -67,7 +67,13 @@ const play: ClientPlugin = {
     const stopSettings = ui.settings.onChange((id) => { if (id === 'style') restyle(); });
     const stopLevel = engine.sim.on(LevelLoaded, () => { hud.reset(); saved = ''; });
     hook.frame = (dt) => { time += dt; lastDt = dt; engine.advance(0); hud.frame(dt, unit(), ui.state === 'play'); };
-    const unit = (): number => (stage.scale / (engine.canvas.width / Math.max(1, engine.canvas.clientWidth))) * Number(ui.settings.get('interface-scale'));
+    // One dot of the interface: the picture's own dot, or a share of the width on a screen held upright.
+    const unit = (): number => {
+      const { clientWidth: wide, clientHeight: high } = engine.canvas;
+      return (wide < high ? wide / 190 : stage.scale / (engine.canvas.width / Math.max(1, wide))) * Number(ui.settings.get('interface-scale'));
+    };
+    /** Changes whenever there is something worth keeping: a place, a word, a thing found, a thing done. */
+    const progress = (): string => { const s = engine.world.resource(Story); return JSON.stringify([engine.world.resource(Field).map, s.flags.length, s.words.length, s.quests, s.gold, s.bag, s.party.map((m) => [m.id, m.bond, m.weapon, m.armour, m.charm])]); };
     let time = 0, held = '', heard = -1, music = '', saved = '', lastDt = 0, clicked: { x: number; y: number } | undefined;
     const onClick = (e: PointerEvent): void => { if (e.target === engine.canvas && e.button === 0) { const r = engine.canvas.getBoundingClientRect(); clicked = { x: e.clientX - r.left, y: e.clientY - r.top }; } };
     addEventListener('pointerdown', onClick);
@@ -110,11 +116,11 @@ const play: ClientPlugin = {
         const track = ui.state === 'menu' ? (engine.content.ids(MusicKind).includes('title') ? 'title' : '') : !on ? '' : fight.id !== '' ? engine.content.get(BattleKind, fight.id).music
           : script.music || (story.ending !== '' || world.resource(Field).map === '' ? '' : engine.content.get(MapKind, world.resource(Field).map).music);
         if (track !== music) { music = track; audio.music(track === '' ? null : track); }
-        // Saves by itself on arriving somewhere and after each battle, never in the middle of something.
-        const key = `${world.resource(Field).map}/${story.flags.filter((f) => f.startsWith('won:')).length}/${story.party.length}`;
+        // Saves by itself whenever something has changed and the party is free to walk, never in the middle of something.
+        const key = progress();
         if (ui.state === 'play' && modeOf(world) === 'field' && key !== saved && params.get('save') !== '0') { saved = key; try { saves.saveGame('auto', engine.content.get(MapKind, world.resource(Field).map).name); } catch (e) { console.warn(e); } }
       },
-      restored() { hud.reset(); held = ''; walker.stop(); saved = `${engine.world.resource(Field).map}/${engine.world.resource(Story).flags.filter((f) => f.startsWith('won:')).length}/${engine.world.resource(Story).party.length}`; },
+      restored() { hud.reset(); held = ''; walker.stop(); saved = progress(); },
       dispose() { stopSettings(); stopLevel(); removeEventListener('pointerdown', onClick); },
     };
   },
@@ -131,7 +137,9 @@ async function start(): Promise<void> {
   document.title = ui.text('game-title');
   const style = params.get('style');
   if (style !== null && engine.content.has(StyleKind, style)) ui.settings.set('style', style);
-  ui.on('new-game', () => { void ui.restart(); });
+  // A new game writes over the save the last one kept by itself, so it asks first.
+  ui.on('new-game', () => { if (saves.has('auto')) ui.open('new-sure'); else void ui.restart(); });
+  ui.on('new-game-sure', () => { void ui.restart(); });
   await ui.boot();
   if (params.get('play') === '1') await ui.restart();
   hook.step = (ticks) => engine.advance(ticks);

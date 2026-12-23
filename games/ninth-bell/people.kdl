@@ -22,13 +22,13 @@ class "lantern-keeper" name="Lantern Keeper" about="Keeps people alive, and keep
 }
 
 character "ines" name="Ines Vale" title="Road warden, lately without a road" look="ines" class="road-warden" weapon="warden-blade" armour="mail" about="Sworn to see travellers home. Lost eleven of them in a single night at Harrow Ford, and has not said so to anyone."
-character "pell" name="Pell Astor" title="Scholar of small and local terrors" look="pell" class="hedge-scholar" weapon="ash-staff" armour="scholars-coat" about="Collects ghost stories the way other people collect debts. Talks when frightened. Talks a great deal." {
+character "pell" talk="with-pell" name="Pell Astor" title="Scholar of small and local terrors" look="pell" class="hedge-scholar" weapon="ash-staff" armour="scholars-coat" about="Collects ghost stories the way other people collect debts. Talks when frightened. Talks a great deal." {
     bonds "Travelling companions" "Trusted" "Sworn"
 }
-character "tobin" name="Tobin Reck" title="Tinker, thief, in the stocks" look="tobin" class="tinker" weapon="lockpicks-edge" armour="patched-coat" about="Will steal anything that is being hidden. Nothing else is worth the bother." {
+character "tobin" talk="with-tobin" name="Tobin Reck" title="Tinker, thief, in the stocks" look="tobin" class="tinker" weapon="lockpicks-edge" armour="patched-coat" about="Will steal anything that is being hidden. Nothing else is worth the bother." {
     bonds "Even, for now" "Trusted" "Sworn"
 }
-character "oda" name="Sister Oda" title="Keeper of the eighth lantern" look="oda" class="lantern-keeper" weapon="keepers-mace" armour="habit" about="Thirty years of lighting a lamp for people who were told not to look at it." {
+character "oda" talk="with-oda" name="Sister Oda" title="Keeper of the eighth lantern" look="oda" class="lantern-keeper" weapon="keepers-mace" armour="habit" about="Thirty years of lighting a lamp for people who were told not to look at it." {
     bonds "Allied" "Trusted" "Sworn"
 }
 

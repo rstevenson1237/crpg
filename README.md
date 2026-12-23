@@ -38,6 +38,7 @@ everything too.
 | `npm test` | Plays the game in Node and checks it repeats |
 | `npm run new-game -- <folder> "<Title>"` | Starts a new game as a copy of `games/starter` |
 | `npm run lint:game` | Finds story mistakes: dead ends, missing ids, things nobody can reach |
+| `npm run balance -- <battle>` | Fights one battle with every party that could turn up, many times over |
 | `npm run playtest` | A bot plays the whole game and reports how close each battle was |
 | `npm run art:contact` | Paints every person, prop and texture on one sheet for each style |
 | `npm run art:intake -- <picture.png> --look <id>` | Turns an image tool's picture into game art |

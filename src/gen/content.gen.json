@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "b3d477a1d569a143",
+  "hash": "96627fef2ac13744",
   "kinds": {
     "ability": {
       "bite": {
@@ -364,7 +364,7 @@
         "status": null
       },
       "shield-bash": {
-        "about": "Knocks a foe back a tile. Into water, off ledges, away from Pell.",
+        "about": "Knocks a foe back a tile. Into water, off ledges, away from Pell. Water hurts most.",
         "area": 0,
         "bond": 1,
         "chance": 1,
@@ -629,6 +629,7 @@
     },
     "battle": {
       "marsh-crabs": {
+        "beats": [],
         "before": "",
         "foes": [
           {
@@ -649,6 +650,7 @@
           }
         ],
         "goal": "Defeat every foe",
+        "lose": "",
         "map": "arena-marsh",
         "music": "battle",
         "name": "Bell Crabs",
@@ -658,6 +660,7 @@
         "win": "after-crabs"
       },
       "marsh-leeches": {
+        "beats": [],
         "before": "",
         "foes": [
           {
@@ -683,6 +686,7 @@
           }
         ],
         "goal": "Defeat every foe",
+        "lose": "",
         "map": "arena-marsh",
         "music": "battle",
         "name": "Something Under the Boards",
@@ -692,6 +696,7 @@
         "win": "after-leeches"
       },
       "undercroft-hall": {
+        "beats": [],
         "before": "hall-before",
         "foes": [
           {
@@ -723,6 +728,7 @@
           }
         ],
         "goal": "Break the bell's hold on every one",
+        "lose": "",
         "map": "arena-hall",
         "music": "battle",
         "name": "The Ones Who Walked Out",
@@ -743,6 +749,17 @@
         "win": "after-hall"
       },
       "warden": {
+        "beats": [
+          {
+            "steps": [
+              {
+                "a": "warden-half",
+                "verb": "scene"
+              }
+            ],
+            "when": "hp:warden<55"
+          }
+        ],
         "before": "warden-before",
         "foes": [
           {
@@ -760,10 +777,12 @@
             "at": "right",
             "character": "drowned-ringer",
             "id": "right",
-            "when": "party:tobin|party:oda"
+            "later": true,
+            "when": "party:tobin party:oda"
           }
         ],
         "goal": "Bring down the Bell-Warden",
+        "lose": "",
         "map": "arena-bell",
         "music": "boss",
         "name": "The Ninth Bell",
@@ -870,6 +889,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Ringer",
         "weapon": null
       },
@@ -896,6 +916,7 @@
           "speed": 6,
           "wit": 0
         },
+        "talk": null,
         "title": "",
         "weapon": null
       },
@@ -922,6 +943,7 @@
           "speed": 6,
           "wit": 1
         },
+        "talk": null,
         "title": "",
         "weapon": null
       },
@@ -948,6 +970,7 @@
           "speed": 7,
           "wit": 4
         },
+        "talk": null,
         "title": "",
         "weapon": null
       },
@@ -971,6 +994,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Eel fisher",
         "weapon": null
       },
@@ -994,6 +1018,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Watching the gate",
         "weapon": null
       },
@@ -1017,6 +1042,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Road warden, lately without a road",
         "weapon": "warden-blade"
       },
@@ -1043,6 +1069,7 @@
           "speed": 7,
           "wit": 0
         },
+        "talk": null,
         "title": "",
         "weapon": null
       },
@@ -1066,6 +1093,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Keeps the Last Lantern",
         "weapon": null
       },
@@ -1093,6 +1121,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": "with-oda",
         "title": "Keeper of the eighth lantern",
         "weapon": "keepers-mace"
       },
@@ -1120,6 +1149,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": "with-pell",
         "title": "Scholar of small and local terrors",
         "weapon": "ash-staff"
       },
@@ -1143,6 +1173,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Reeve of Merrow",
         "weapon": null
       },
@@ -1166,6 +1197,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Smith",
         "weapon": null
       },
@@ -1193,6 +1225,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": "with-tobin",
         "title": "Tinker, thief, in the stocks",
         "weapon": "lockpicks-edge"
       },
@@ -1213,13 +1246,14 @@
         "stats": {
           "focus": 9,
           "guard": 4,
-          "hp": 90,
+          "hp": 84,
           "jump": 2,
-          "might": 9,
+          "might": 8,
           "move": 3,
-          "speed": 9,
-          "wit": 8
+          "speed": 8,
+          "wit": 7
         },
+        "talk": null,
         "title": "",
         "weapon": null
       },
@@ -1243,6 +1277,7 @@
           "speed": 0,
           "wit": 0
         },
+        "talk": null,
         "title": "Lamplighter's apprentice",
         "weapon": null
       },
@@ -1268,6 +1303,7 @@
           "speed": 10,
           "wit": 6
         },
+        "talk": null,
         "title": "",
         "weapon": null
       }
@@ -1957,6 +1993,14 @@
           },
           {
             "text": "The nine came home before dawn. The town rang eight bells and barred the gate, and slept."
+          },
+          {
+            "text": "The Reeve had got as far as the second line of his father's order. Nobody asked him for the rest. He burned it, and slept worse.",
+            "when": "reeve-will-read"
+          },
+          {
+            "text": "Ines carried the old Reeve's order out of Merrow in her coat. She has never decided what to do with it.",
+            "when": "item:gate-order !reeve-will-read"
           },
           {
             "text": "Maud asked where the ringer was. Ines had been ready for almost any other question.",
@@ -4144,7 +4188,7 @@
             "prop": "grave-blank",
             "steps": [
               {
-                "a": "A clean stone with nothing cut on it. Eight small bells are carved round the edge, and a ninth is chiselled away.",
+                "a": "[blank-stone|A clean stone with nothing cut on it.] Eight small bells are carved round the edge, and a ninth is chiselled away.",
                 "verb": "narrate"
               },
               {
@@ -4386,16 +4430,16 @@
             "line": "~bbbb~~~~bbeebb~~~~~~~bbbbbbbbbbb########~"
           },
           {
-            "line": "~b~~~~~~~~bewwbbbbbbbbbb~~~~~~~~bfffg8gff~"
+            "line": "~b~~~~~~~~bewwbbbbbbbbbb~~~~~~~~~fffg8gff~"
           },
           {
-            "line": "~b~~~~~~~~~~wwbDbbbbbb~~~~~~~~~~~ff0f9f0f~"
+            "line": "~b~~~~~~~~~~33EDEEEEEE~~~~~~~~~~~ff0f9f0f~"
           },
           {
             "line": "~b~~~~~~~~~~wwbbbbbrb~~~~~~~~~~~~ffffffff~"
           },
           {
-            "line": "~~~L~~~~~~~b33bbbbbbbbL~~~~~~~~~~~rbbwbbb~"
+            "line": "~~~L~~~~~~~bwwbbbbbbbbL~~~~~~~~~~~rbbwbbb~"
           },
           {
             "line": "~b~~~bbbbbbbbwwwwwweaee~~~~~~~c~bDbbbwrbb~"
@@ -4462,6 +4506,11 @@
             "char": "3",
             "name": "ambush",
             "on": "boardwalk"
+          },
+          {
+            "char": "E",
+            "name": "ambush",
+            "on": "bog"
           },
           {
             "char": "4",
@@ -5594,6 +5643,33 @@
         "snapDistance": 2
       }
     },
+    "rules": {
+      "rules": {
+        "assistBond": 1,
+        "assistPower": 3,
+        "assistShare": 0.7,
+        "assistTopBond": 3,
+        "assistTopShare": 1,
+        "backBlow": 1.5,
+        "backChance": 1,
+        "duetReach": 2,
+        "fallFrom": 2,
+        "focusBack": 1,
+        "frontChance": 0.88,
+        "heightBlow": 0.1,
+        "heightMost": 0.3,
+        "pushFall": 3,
+        "pushWall": 3,
+        "pushWater": 8,
+        "readyNone": 30,
+        "readyOne": 15,
+        "sellShare": 0.5,
+        "sideBlow": 1.2,
+        "sideChance": 0.95,
+        "speedChance": 0.01,
+        "throwReach": 2
+      }
+    },
     "scene": {
       "after-crabs": {
         "steps": [
@@ -5816,6 +5892,12 @@
           {
             "a": "A flagstone sinks. Rust-red darts snap out of the wall; most of them break on Ines's shield. Most.",
             "verb": "narrate",
+            "when": "!party:tobin"
+          },
+          {
+            "a": "pell",
+            "n": 6,
+            "verb": "hurt",
             "when": "!party:tobin"
           },
           {
@@ -6248,7 +6330,7 @@
           },
           {
             "a": "guard",
-            "b": "Gate's shut! Nobody out till morning! Hallam, come away from there. *Hallam.* Oh, not again.",
+            "b": "Gate's shut! Nobody out till morning! [hallam|Hallam], come away from there. *Hallam.* Oh, not again.",
             "verb": "say"
           },
           {
@@ -6313,6 +6395,11 @@
           {
             "a": "Chains howl in the wall. Somewhere north, forty years of rust lets go.",
             "verb": "narrate"
+          },
+          {
+            "a": "pell",
+            "b": "Whatever's at the end of that chain, I'd like us to be rested first. And wearing everything we own.",
+            "verb": "say"
           }
         ]
       },
@@ -6343,6 +6430,44 @@
             "b": "Say his *name*, Ines. Under all that there's still a boy. He'll hear it if you *say* it.",
             "verb": "say",
             "when": "word:corin"
+          }
+        ]
+      },
+      "warden-half": {
+        "steps": [
+          {
+            "n": 0.8,
+            "verb": "shake"
+          },
+          {
+            "a": "toll",
+            "verb": "cue"
+          },
+          {
+            "a": "warden",
+            "b": "Ring LOUDER. Somebody will come. If I ring it LOUD enough, somebody will have to COME.",
+            "verb": "say"
+          },
+          {
+            "a": "The water at the edges of the hall stands up, and has hands.",
+            "verb": "narrate",
+            "when": "party:tobin party:oda"
+          },
+          {
+            "a": "right",
+            "verb": "summon"
+          },
+          {
+            "a": "pell",
+            "b": "He isn't fighting us. He's *calling for help.*",
+            "verb": "say",
+            "when": "!party:oda"
+          },
+          {
+            "a": "oda",
+            "b": "He is not fighting us. Listen to him. He is calling for *help*.",
+            "verb": "say",
+            "when": "party:oda"
           }
         ]
       }
@@ -6389,6 +6514,41 @@
         "layer": "menu",
         "title": "main-controls"
       },
+      "load": {
+        "items": [
+          {
+            "do": "load",
+            "target": "auto",
+            "text": "slot-auto",
+            "type": "button"
+          },
+          {
+            "do": "load",
+            "target": "slot-1",
+            "text": "slot-1",
+            "type": "button"
+          },
+          {
+            "do": "load",
+            "target": "slot-2",
+            "text": "slot-2",
+            "type": "button"
+          },
+          {
+            "do": "load",
+            "target": "slot-3",
+            "text": "slot-3",
+            "type": "button"
+          },
+          {
+            "do": "back",
+            "text": "common-back",
+            "type": "button"
+          }
+        ],
+        "layer": "menu",
+        "title": "main-load"
+      },
       "loading": {
         "items": [
           {
@@ -6418,8 +6578,8 @@
             "type": "button"
           },
           {
-            "do": "load",
-            "target": "slot",
+            "do": "open",
+            "target": "load",
             "text": "main-load",
             "type": "button"
           },
@@ -6439,6 +6599,27 @@
         "layer": "menu",
         "title": "game-title"
       },
+      "new-sure": {
+        "items": [
+          {
+            "text": "new-sure",
+            "type": "label"
+          },
+          {
+            "do": "back",
+            "text": "common-back",
+            "type": "button"
+          },
+          {
+            "do": "event",
+            "target": "new-game-sure",
+            "text": "new-sure-yes",
+            "type": "button"
+          }
+        ],
+        "layer": "menu",
+        "title": "main-new"
+      },
       "pause": {
         "items": [
           {
@@ -6447,14 +6628,14 @@
             "type": "button"
           },
           {
-            "do": "save",
-            "target": "slot",
+            "do": "open",
+            "target": "save",
             "text": "pause-save",
             "type": "button"
           },
           {
-            "do": "load",
-            "target": "slot",
+            "do": "open",
+            "target": "load",
             "text": "main-load",
             "type": "button"
           },
@@ -6478,6 +6659,35 @@
         ],
         "layer": "menu",
         "title": "pause-title"
+      },
+      "save": {
+        "items": [
+          {
+            "do": "save",
+            "target": "slot-1",
+            "text": "slot-1",
+            "type": "button"
+          },
+          {
+            "do": "save",
+            "target": "slot-2",
+            "text": "slot-2",
+            "type": "button"
+          },
+          {
+            "do": "save",
+            "target": "slot-3",
+            "text": "slot-3",
+            "type": "button"
+          },
+          {
+            "do": "back",
+            "text": "common-back",
+            "type": "button"
+          }
+        ],
+        "layer": "menu",
+        "title": "pause-save"
       },
       "settings": {
         "items": [
@@ -6631,6 +6841,30 @@
         "text": "setting-text-speed",
         "type": "range",
         "value": 2
+      }
+    },
+    "shop": {
+      "smith": {
+        "buys": true,
+        "name": "Brannoch's Anvil",
+        "say": "Bring it back in one piece.",
+        "sells": [
+          {
+            "item": "bell-bronze-sword",
+            "once": true
+          },
+          {
+            "item": "clay-bell",
+            "once": true
+          },
+          {
+            "item": "tonic"
+          },
+          {
+            "item": "lamp-oil"
+          }
+        ],
+        "who": "smith"
       }
     },
     "sound": {
@@ -8409,6 +8643,14 @@
             ]
           },
           {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "The stone waits. It knows what he *did*. It is asking what he was *called*."
+              }
+            ]
+          },
+          {
             "id": "opens",
             "says": [
               {
@@ -8445,6 +8687,10 @@
           {
             "node": "bell",
             "word": "ninth-bell"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
           }
         ],
         "unknown": "The stone listens. Nothing.",
@@ -8496,10 +8742,49 @@
             ]
           },
           {
+            "id": "crab-talk",
+            "says": [
+              {
+                "text": "They hang about where the bell's loudest. I had a bell-crab in a bucket once. It kept better time than the chapel."
+              },
+              {
+                "text": "West side of the marsh. If you see to them, I'll see to you."
+              }
+            ],
+            "steps": [
+              {
+                "a": "crabs",
+                "b": "start",
+                "verb": "quest",
+                "when": "!won:marsh-crabs"
+              }
+            ],
+            "to": "again"
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "Good baker. Heavy sleeper, you'd have thought."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "Aye, there was one. Somebody had to pull the rope. You'll notice nobody's told you what they were called."
+              },
+              {
+                "text": "Go and look at [blank-stone|the stone with nothing on it], up behind the chapel. Then ask me why I drink."
+              }
+            ]
+          },
+          {
             "id": "traps",
             "says": [
               {
-                "text": "Crabs. Big as a stool, with *bells* on. West side of the marsh, past where the boards turn. Clear them out and I'll see you right."
+                "text": "[crabs|Crabs]. Big as a stool, with *bells* on. West side of the marsh, past where the boards turn. Clear them out and I'll see you right."
               }
             ],
             "steps": [
@@ -8554,7 +8839,7 @@
             "id": "storm",
             "says": [
               {
-                "text": "Forty years back. Worst water I ever saw. Thirty people out on that road, and every one of them came in, following the bell."
+                "text": "Forty years back. Worst water I ever saw. Thirty people out on that road, and every one of them came in, following the bell. And the [ringer|one who rang it]."
               },
               {
                 "text": "Thirty. Not thirty-one."
@@ -8658,6 +8943,18 @@
           {
             "node": "register",
             "word": "register"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "crab-talk",
+            "word": "crabs"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
           }
         ],
         "unknown": "Couldn't tell you. Could tell you about eels.",
@@ -8680,6 +8977,56 @@
               },
               {
                 "text": "South road's the [causeway]. If you've any sense you won't."
+              }
+            ]
+          },
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Goodnight.",
+                "to": "end"
+              }
+            ],
+            "id": "again",
+            "says": [
+              {
+                "text": "Still standing here. Still not listening to it."
+              }
+            ]
+          },
+          {
+            "id": "causeway",
+            "says": [
+              {
+                "text": "Boards to the camp, then east to the old chapel. Don't step off them for anybody who calls you by name."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "Went past me like I was a gatepost. I had him by the sleeve, and he looked at my hand as if it was sweet of me."
+              },
+              {
+                "text": "I've still got the button."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "Nobody rings it. That's the whole *trouble* with it."
+              }
+            ]
+          },
+          {
+            "id": "tinker",
+            "says": [
+              {
+                "text": "Thirty gold for one page. I'd have thought the Reeve would be glad to have it back. He looked as if it had bitten him."
               }
             ]
           },
@@ -8719,10 +9066,20 @@
             ]
           },
           {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Not for long.",
+                "to": "end"
+              }
+            ],
             "id": "won",
             "says": [
               {
                 "text": "They came back! Hallam came back! In his *nightshirt!*"
+              },
+              {
+                "text": "He asked me for his button. But it's still ringing, isn't it. It's ringing *harder*."
               }
             ]
           }
@@ -8730,7 +9087,11 @@
         "opens": [
           {
             "node": "won",
-            "when": "won:warden"
+            "when": "won:undercroft-hall"
+          },
+          {
+            "node": "again",
+            "when": "met:guard"
           },
           {
             "node": "hello"
@@ -8740,6 +9101,22 @@
           {
             "node": "bell",
             "word": "ninth-bell"
+          },
+          {
+            "node": "causeway",
+            "word": "causeway"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "tinker",
+            "word": "tinker"
           },
           {
             "node": "gate",
@@ -8993,10 +9370,40 @@
             "id": "won",
             "says": [
               {
-                "text": "It's stopped."
+                "text": "They came in dripping, both my lodgers, and asked what day it was. I could have kissed them. I did kiss them."
               },
               {
-                "text": "Oh, it's *stopped*."
+                "text": "He's still ringing, though. If they can come home, my love... you'll *tell* him? That he can?"
+              }
+            ],
+            "steps": [
+              {
+                "a": "maud-won",
+                "verb": "set"
+              }
+            ],
+            "to": "again"
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "Eat your broth."
+              },
+              {
+                "text": "We haven't got any broth.",
+                "who": "pell"
+              },
+              {
+                "text": "Then I'll *fetch* some."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "I've known him since he was in a basket. He always did sleep with one foot out."
               }
             ]
           }
@@ -9004,7 +9411,7 @@
         "opens": [
           {
             "node": "won",
-            "when": "won:warden"
+            "when": "won:undercroft-hall !maud-won"
           },
           {
             "node": "again",
@@ -9046,6 +9453,14 @@
           {
             "node": "causeway",
             "word": "causeway"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
           }
         ],
         "unknown": "I couldn't say, my love. Eat something.",
@@ -9106,6 +9521,25 @@
               },
               {
                 "text": "Bring me a person. Bring me somebody with a name, who is out there in the dark, and I will take that lantern down."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "Yes. There must have been one. You see how it goes? You say *the ringer*, and it is a job. It is nobody."
+              },
+              {
+                "text": "Bring me the name."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "He bakes for the poor-box and tells no one. I would go for Hallam. But I would only be one more in the water."
               }
             ]
           },
@@ -9235,6 +9669,14 @@
           {
             "node": "harrow",
             "word": "harrow-ford"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
           }
         ],
         "unknown": "I keep a lamp. I am not a library.",
@@ -9246,16 +9688,6 @@
             "ask": true,
             "choices": [
               {
-                "steps": [
-                  {
-                    "n": -30,
-                    "verb": "gold"
-                  },
-                  {
-                    "a": "free-tobin",
-                    "verb": "scene"
-                  }
-                ],
                 "text": "I'll pay the tinker's fine. (30 gold)",
                 "to": "paid",
                 "when": "gold>=30 !freed-tobin quest:tobin"
@@ -9283,16 +9715,6 @@
             "ask": true,
             "choices": [
               {
-                "steps": [
-                  {
-                    "n": -30,
-                    "verb": "gold"
-                  },
-                  {
-                    "a": "free-tobin",
-                    "verb": "scene"
-                  }
-                ],
                 "text": "I'll pay the tinker's fine. (30 gold)",
                 "to": "paid",
                 "when": "gold>=30 !freed-tobin quest:tobin"
@@ -9316,7 +9738,52 @@
                 "text": "Thirty. And ten more if I see him near the chapel."
               }
             ],
+            "steps": [
+              {
+                "n": -30,
+                "verb": "gold"
+              },
+              {
+                "a": "free-tobin",
+                "verb": "scene"
+              }
+            ],
             "to": "end"
+          },
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "You will.",
+                "to": "end"
+              }
+            ],
+            "id": "promised",
+            "says": [
+              {
+                "text": "I have been practising it. I cannot get past the second line."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "There is *no ringer*. We have not had a ringer in... We have eight bells. They are rung. That is all."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "I have posted a notice."
+              },
+              {
+                "text": "He was *asleep*. He can't read it.",
+                "who": "pell"
+              }
+            ]
           },
           {
             "id": "bell",
@@ -9501,6 +9968,10 @@
         ],
         "opens": [
           {
+            "node": "promised",
+            "when": "reeve-will-read"
+          },
+          {
             "node": "order",
             "when": "item:gate-order"
           },
@@ -9546,6 +10017,23 @@
           {
             "node": "stone",
             "word": "blank-stone"
+          },
+          {
+            "node": "register",
+            "when": "!freed-tobin",
+            "word": "tinker"
+          },
+          {
+            "node": "register-after",
+            "word": "tinker"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
           }
         ],
         "unknown": "That is not a matter for visitors.",
@@ -9592,95 +10080,35 @@
             ]
           },
           {
-            "choices": [
-              {
-                "steps": [
-                  {
-                    "n": -30,
-                    "verb": "gold"
-                  },
-                  {
-                    "a": "bell-bronze-sword",
-                    "verb": "give"
-                  },
-                  {
-                    "a": "bought-sword",
-                    "verb": "set"
-                  }
-                ],
-                "text": "Bell-Bronze Sword, 30 gold.",
-                "to": "sold",
-                "when": "gold>=30 !bought-sword"
-              },
-              {
-                "steps": [
-                  {
-                    "n": -20,
-                    "verb": "gold"
-                  },
-                  {
-                    "a": "clay-bell",
-                    "verb": "give"
-                  },
-                  {
-                    "a": "bought-bell",
-                    "verb": "set"
-                  }
-                ],
-                "text": "Clay Bell charm, 20 gold.",
-                "to": "sold",
-                "when": "gold>=20 !bought-bell"
-              },
-              {
-                "steps": [
-                  {
-                    "n": -10,
-                    "verb": "gold"
-                  },
-                  {
-                    "a": "tonic",
-                    "verb": "give"
-                  }
-                ],
-                "text": "Reed Tonic, 10 gold.",
-                "to": "sold",
-                "when": "gold>=10"
-              },
-              {
-                "steps": [
-                  {
-                    "n": -12,
-                    "verb": "gold"
-                  },
-                  {
-                    "a": "lamp-oil",
-                    "verb": "give"
-                  }
-                ],
-                "text": "Blessed Lamp Oil, 12 gold.",
-                "to": "sold",
-                "when": "gold>=12"
-              },
-              {
-                "text": "Nothing, thanks.",
-                "to": "again"
-              }
-            ],
             "id": "shop",
             "says": [
               {
                 "text": "Coin on the anvil."
               }
+            ],
+            "steps": [
+              {
+                "a": "smith",
+                "verb": "shop"
+              }
+            ],
+            "to": "again"
+          },
+          {
+            "id": "tinker",
+            "says": [
+              {
+                "text": "I made those stocks for a pig."
+              }
             ]
           },
           {
-            "id": "sold",
+            "id": "ringer",
             "says": [
               {
-                "text": "Bring it back in one piece."
+                "text": "There's a roll of ringers, on brass, in the chapel porch. One line's been filed off it. Neat work. Unhappy work."
               }
-            ],
-            "to": "shop"
+            ]
           },
           {
             "id": "bell",
@@ -9694,7 +10122,7 @@
             "id": "register",
             "says": [
               {
-                "text": "The lad in the stocks had a page on him. The Reeve took one look and went the colour of tallow."
+                "text": "[tinker|The lad in the stocks] had a page on him. The Reeve took one look and went the colour of tallow."
               }
             ],
             "steps": [
@@ -9747,6 +10175,14 @@
           {
             "node": "gate",
             "word": "gate"
+          },
+          {
+            "node": "tinker",
+            "word": "tinker"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
           }
         ],
         "unknown": "I know iron. Try me on iron.",
@@ -9792,6 +10228,10 @@
               {
                 "a": "register",
                 "verb": "learn"
+              },
+              {
+                "a": "tinker",
+                "verb": "learn"
               }
             ]
           },
@@ -9815,6 +10255,14 @@
             "says": [
               {
                 "text": "Still here. It's the wood. It really holds you."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "There's always a ringer. It's the only part of the story they all leave out, had you noticed? They tell it like the bell did it."
               }
             ]
           },
@@ -9901,6 +10349,14 @@
           {
             "node": "gate",
             "word": "gate"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "why",
+            "word": "tinker"
           }
         ],
         "unknown": "Lovely question. Ask me again when I can feel my neck.",
@@ -9947,6 +10403,48 @@
             ]
           },
           {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Good. Keep it lit.",
+                "to": "end"
+              }
+            ],
+            "id": "back",
+            "says": [
+              {
+                "text": "I counted them in. Nine! I lit a lamp for every one."
+              },
+              {
+                "text": "I lit a spare. In case."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "Somebody's got to be. Bells don't ring *themselves*. I've tried asking the ones here."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "He does the bread. There wasn't any bread."
+              }
+            ]
+          },
+          {
+            "id": "tinker",
+            "says": [
+              {
+                "text": "He showed me how to do a coin behind the ear. With no hands!"
+              }
+            ]
+          },
+          {
             "id": "between",
             "says": [
               {
@@ -9987,7 +10485,7 @@
             "id": "stone",
             "says": [
               {
-                "text": "Maud puts reeds on it. She goes when it's dark so nobody'll see, but I'm up. I do the lamps."
+                "text": "Maud puts reeds on [blank-stone|the stone with no name]. She goes when it's dark so nobody'll see, but I'm up. I do the lamps."
               }
             ]
           },
@@ -10017,6 +10515,10 @@
         ],
         "opens": [
           {
+            "node": "back",
+            "when": "won:undercroft-hall"
+          },
+          {
             "node": "again",
             "when": "met:wick"
           },
@@ -10044,10 +10546,626 @@
           {
             "node": "wardens",
             "word": "road-wardens"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
+          },
+          {
+            "node": "tinker",
+            "word": "tinker"
           }
         ],
         "unknown": "I dunno. I just do the lamps.",
         "who": "wick"
+      },
+      "with-oda": {
+        "nodes": [
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Lead on.",
+                "to": "end"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "I have the lamp. You have the sword. Shall we say what we mean, while it is quiet?"
+              }
+            ]
+          },
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Take your time.",
+                "to": "end"
+              }
+            ],
+            "id": "won",
+            "says": [
+              {
+                "text": "Nine lamps lit. One to go. Do not rush me on the stairs."
+              }
+            ]
+          },
+          {
+            "id": "bell",
+            "says": [
+              {
+                "text": "I have swept under that bell-rope for thirty years. There is no ninth bell. There is a place where one *was*."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "He will want his bread put in the oven. That is what he will say. You will see."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "He has a name now. Use it. Wear it *out*."
+              }
+            ]
+          },
+          {
+            "id": "register",
+            "says": [
+              {
+                "text": "I found the stub. I thought it was mice. I wanted it to be mice."
+              }
+            ]
+          },
+          {
+            "id": "storm",
+            "says": [
+              {
+                "text": "They came to me one at a time and told me it was raining."
+              }
+            ]
+          },
+          {
+            "id": "gate",
+            "says": [
+              {
+                "text": "I have walked in and out of it ten thousand times. I never once looked at the outside."
+              }
+            ]
+          },
+          {
+            "id": "corin",
+            "says": [
+              {
+                "text": "Corin Ashby. I say it at the top of the stairs now. It is better than *whoever it is*."
+              }
+            ]
+          },
+          {
+            "id": "harrow",
+            "says": [
+              {
+                "text": "Eleven, is it? Tell me their names some night. All of them. I am good at names, now that I have started."
+              }
+            ]
+          },
+          {
+            "id": "stone",
+            "says": [
+              {
+                "text": "I shall cut it myself. I have the chisel picked out."
+              }
+            ]
+          },
+          {
+            "id": "letmein",
+            "says": [
+              {
+                "text": "It is a prayer. It is the *only* prayer, when you boil it down."
+              }
+            ]
+          },
+          {
+            "id": "causeway",
+            "says": [
+              {
+                "text": "When I was young I thought it was a road out. It is a road *in*."
+              }
+            ]
+          },
+          {
+            "id": "wardens",
+            "says": [
+              {
+                "text": "You bring them home. I leave the light on. It is nearly the same work."
+              }
+            ]
+          }
+        ],
+        "opens": [
+          {
+            "node": "won",
+            "when": "won:undercroft-hall"
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "topics": [
+          {
+            "node": "bell",
+            "word": "ninth-bell"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "register",
+            "word": "register"
+          },
+          {
+            "node": "storm",
+            "word": "storm"
+          },
+          {
+            "node": "gate",
+            "word": "gate"
+          },
+          {
+            "node": "corin",
+            "word": "corin"
+          },
+          {
+            "node": "harrow",
+            "word": "harrow-ford"
+          },
+          {
+            "node": "stone",
+            "word": "blank-stone"
+          },
+          {
+            "node": "letmein",
+            "word": "let-me-in"
+          },
+          {
+            "node": "causeway",
+            "word": "causeway"
+          },
+          {
+            "node": "wardens",
+            "word": "road-wardens"
+          }
+        ],
+        "unknown": "That is a question for someone who has slept.",
+        "who": "oda"
+      },
+      "with-pell": {
+        "nodes": [
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Carry on.",
+                "to": "end"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "Yes? I was only making a note. It wasn't about you. It was *slightly* about you."
+              }
+            ]
+          },
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "I noticed.",
+                "to": "end"
+              }
+            ],
+            "id": "camped",
+            "says": [
+              {
+                "text": "I'm here. Next to you, you'll notice."
+              }
+            ]
+          },
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "One more to go.",
+                "to": "end"
+              }
+            ],
+            "id": "won",
+            "says": [
+              {
+                "text": "Nine out of nine, Ines. I counted twice. That's a thing we did."
+              }
+            ]
+          },
+          {
+            "id": "bell",
+            "says": [
+              {
+                "text": "Every version has a ninth bell, and in every version it takes people. But a bell is a *message*. Nobody ever asks what it says."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "He wasn't frightened. That's what frightened me."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "That's the hole in the pamphlet! *The bell rang.* Passive voice. Whenever somebody uses the passive voice, look for who they're not telling you about."
+              }
+            ]
+          },
+          {
+            "id": "stone",
+            "says": [
+              {
+                "text": "You don't leave reeds for a mason's error. Somebody in this town still visits. I'd start with whoever's awake when they shouldn't be."
+              }
+            ]
+          },
+          {
+            "id": "register",
+            "says": [
+              {
+                "text": "You can cut out a page. You can't cut out everybody who's read it."
+              }
+            ]
+          },
+          {
+            "id": "gate",
+            "says": [
+              {
+                "text": "A rule with no reason given always has one. It's just that somebody's ashamed of it."
+              }
+            ]
+          },
+          {
+            "id": "storm",
+            "says": [
+              {
+                "text": "Thirty people came home. That should be the best story they've got, and they tell it like a confession."
+              }
+            ]
+          },
+          {
+            "id": "letmein",
+            "says": [
+              {
+                "text": "It's not a threat, is it. I had it down in my notes as a threat."
+              }
+            ]
+          },
+          {
+            "id": "corin",
+            "says": [
+              {
+                "text": "Sixteen. I was sixteen when I ran off to university. I got homesick and they *let me back in*."
+              }
+            ]
+          },
+          {
+            "id": "harrow",
+            "says": [
+              {
+                "text": "I'm not going to say it wasn't your fault. You'd only stop listening. I'm going to keep saying *dinner's ready* until you believe me about that, and then we'll see."
+              }
+            ]
+          },
+          {
+            "id": "wardens",
+            "says": [
+              {
+                "text": "I know there aren't many left. I know one. I'm quite pleased with that one."
+              }
+            ]
+          },
+          {
+            "id": "tinker",
+            "says": [
+              {
+                "text": "I like him. I've counted my pencils, and I like him."
+              }
+            ]
+          },
+          {
+            "id": "crabs",
+            "says": [
+              {
+                "text": "With *bells* on. Do you think they know?"
+              }
+            ]
+          },
+          {
+            "id": "causeway",
+            "says": [
+              {
+                "text": "Eight hours of dry road. I've done the sum four times and I keep getting seven."
+              }
+            ]
+          }
+        ],
+        "opens": [
+          {
+            "node": "won",
+            "when": "won:undercroft-hall"
+          },
+          {
+            "node": "camped",
+            "when": "camp-pell"
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "topics": [
+          {
+            "node": "bell",
+            "word": "ninth-bell"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "stone",
+            "word": "blank-stone"
+          },
+          {
+            "node": "register",
+            "word": "register"
+          },
+          {
+            "node": "gate",
+            "word": "gate"
+          },
+          {
+            "node": "storm",
+            "word": "storm"
+          },
+          {
+            "node": "letmein",
+            "word": "let-me-in"
+          },
+          {
+            "node": "corin",
+            "word": "corin"
+          },
+          {
+            "node": "harrow",
+            "word": "harrow-ford"
+          },
+          {
+            "node": "wardens",
+            "word": "road-wardens"
+          },
+          {
+            "node": "tinker",
+            "word": "tinker"
+          },
+          {
+            "node": "crabs",
+            "word": "crabs"
+          },
+          {
+            "node": "causeway",
+            "word": "causeway"
+          }
+        ],
+        "unknown": "I have a theory about that. I have several. None of them are any good.",
+        "who": "pell"
+      },
+      "with-tobin": {
+        "nodes": [
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "Later.",
+                "to": "end"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "Neck's coming back. Ask me things while I'm grateful."
+              }
+            ]
+          },
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "I am, sometimes.",
+                "to": "end"
+              }
+            ],
+            "id": "won",
+            "says": [
+              {
+                "text": "Did you see the baker's *face?* Nobody's ever been that pleased to see me."
+              }
+            ]
+          },
+          {
+            "id": "bell",
+            "says": [
+              {
+                "text": "You know what it sounds like to me? A fist on a door."
+              }
+            ]
+          },
+          {
+            "id": "hallam",
+            "says": [
+              {
+                "text": "Passed me a roll through the stocks, the second night. Didn't say a word. Next night he was gone."
+              }
+            ]
+          },
+          {
+            "id": "ringer",
+            "says": [
+              {
+                "text": "Everybody's got a trade until something goes wrong. Then they've got a *fault*."
+              }
+            ]
+          },
+          {
+            "id": "register",
+            "says": [
+              {
+                "text": "Best thing I ever stole. Worst price I ever got."
+              }
+            ]
+          },
+          {
+            "id": "gate",
+            "says": [
+              {
+                "text": "Somebody stood there with a bar in their hands and decided. That's all a gate is."
+              }
+            ]
+          },
+          {
+            "id": "corin",
+            "says": [
+              {
+                "text": "He had the wrong side of the door, that's all. I've had the wrong side of a few."
+              }
+            ]
+          },
+          {
+            "id": "harrow",
+            "says": [
+              {
+                "text": "Pell told me not to ask. So I'm not asking. I'm just walking a bit nearer the back than I usually do."
+              }
+            ]
+          },
+          {
+            "id": "stone",
+            "says": [
+              {
+                "text": "Cheapest lie in the world, a blank stone. You don't even have to spell it."
+              }
+            ]
+          },
+          {
+            "id": "letmein",
+            "says": [
+              {
+                "text": "I said that once. Took them till morning."
+              }
+            ]
+          },
+          {
+            "id": "tinker",
+            "says": [
+              {
+                "text": "Speaking."
+              }
+            ]
+          },
+          {
+            "id": "wardens",
+            "says": [
+              {
+                "text": "I was always told you lot were a sort of lock. You're more of a key."
+              }
+            ]
+          }
+        ],
+        "opens": [
+          {
+            "node": "won",
+            "when": "won:undercroft-hall"
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "topics": [
+          {
+            "node": "bell",
+            "word": "ninth-bell"
+          },
+          {
+            "node": "hallam",
+            "word": "hallam"
+          },
+          {
+            "node": "ringer",
+            "word": "ringer"
+          },
+          {
+            "node": "register",
+            "word": "register"
+          },
+          {
+            "node": "gate",
+            "word": "gate"
+          },
+          {
+            "node": "corin",
+            "word": "corin"
+          },
+          {
+            "node": "harrow",
+            "word": "harrow-ford"
+          },
+          {
+            "node": "stone",
+            "word": "blank-stone"
+          },
+          {
+            "node": "letmein",
+            "word": "let-me-in"
+          },
+          {
+            "node": "tinker",
+            "word": "tinker"
+          },
+          {
+            "node": "wardens",
+            "word": "road-wardens"
+          }
+        ],
+        "unknown": "Never stole one of those. Yet.",
+        "who": "tobin"
       }
     },
     "texture": {
@@ -10767,12 +11885,18 @@
         "about": "The ringer. Sixteen. He rang the causeway home through the storm, and nobody opened the gate for him.",
         "also": [
           "corin",
-          "ashby",
-          "ringer",
-          "the ringer",
-          "boy"
+          "ashby"
         ],
         "name": "Corin Ashby"
+      },
+      "crabs": {
+        "about": "Big as a stool, with bells grown into the shell. They have the west side of the marsh.",
+        "also": [
+          "crab",
+          "traps",
+          "eels"
+        ],
+        "name": "Bell Crabs"
       },
       "gate": {
         "about": "It was shut on the night of the storm. Someone was outside.",
@@ -10782,6 +11906,17 @@
           "town gate"
         ],
         "name": "The Marsh Gate"
+      },
+      "hallam": {
+        "about": "Went over the wall in his nightshirt tonight. The ninth to go.",
+        "also": [
+          "hallam",
+          "pike",
+          "sleepwalkers",
+          "the nine",
+          "nine"
+        ],
+        "name": "Hallam Pike"
       },
       "harrow-ford": {
         "about": "Where Ines lost eleven people in one night.",
@@ -10821,6 +11956,16 @@
         ],
         "name": "The Parish Register"
       },
+      "ringer": {
+        "about": "Somebody rang the causeway bells on the night of the storm. Nobody in Merrow will say who.",
+        "also": [
+          "ringer",
+          "boy",
+          "the boy",
+          "who rang"
+        ],
+        "name": "The Ringer"
+      },
       "road-wardens": {
         "about": "They see travellers home. There used to be more of them.",
         "also": [
@@ -10838,6 +11983,16 @@
           "flood"
         ],
         "name": "The Great Storm"
+      },
+      "tinker": {
+        "about": "Tobin Reck. He stole one page out of one book, and the whole town went quiet.",
+        "also": [
+          "tobin",
+          "thief",
+          "stocks",
+          "reck"
+        ],
+        "name": "The Man in the Stocks"
       }
     }
   },
@@ -10848,15 +12003,21 @@
       "action-move": "Walk, and move in menus",
       "action-party": "Party, bag and journal",
       "action-pause": "Pause",
+      "bond-1": "Joins your blows",
+      "bond-2": "Fights as one with you",
+      "bond-3": "Joins your blows with full strength",
       "book-bag": "Bag",
       "book-bond": "Bond",
       "book-close": "Close",
       "book-done": "Done",
       "book-empty": "Nothing yet.",
+      "book-forward": "Move forward",
       "book-gold": "{n} gold",
       "book-journal": "Journal",
       "book-party": "Party",
+      "book-talk": "Talk to {name}",
       "book-use": "Use on {name}",
+      "book-waits": "Waits at the back in a fight",
       "book-wear": "Give to {name}",
       "book-words": "Words",
       "common-back": "Back",
@@ -10866,7 +12027,7 @@
       "end-the-end": "The End",
       "end-title": "Back to the title",
       "fight-acted": "You have acted this turn",
-      "fight-assist": "{name} joins in",
+      "fight-assist": "{name} joins in, +{n}",
       "fight-back": "Back",
       "fight-behind": "from behind",
       "fight-chance": "{n}%",
@@ -10891,6 +12052,9 @@
       "fight-order": "Next",
       "fight-pick-target": "Choose a target",
       "fight-pick-tile": "Choose where to go",
+      "fight-push-fall": "over the edge, +{n}",
+      "fight-push-wall": "into a wall, +{n}",
+      "fight-push-water": "into the water, +{n}",
       "fight-retry": "Try again",
       "fight-side": "from the side",
       "fight-speak": "Speak a word",
@@ -10908,6 +12072,9 @@
       "main-load": "Load save",
       "main-new": "New game",
       "main-settings": "Settings",
+      "menu-open": "Menu",
+      "new-sure": "This writes over the game that was kept for you. Your own saves stay.",
+      "new-sure-yes": "Start again",
       "news-bond": "{name}: {bond}",
       "news-gold": "{n} gold",
       "news-item": "{name} ×{n}",
@@ -10928,9 +12095,20 @@
       "setting-scale": "Interface size",
       "setting-style": "Art style",
       "setting-text-speed": "Text speed",
+      "shop-buy": "Buy",
+      "shop-buy-for": "Buy for {n} gold",
+      "shop-leave": "Leave",
+      "shop-poor": "Not enough gold",
+      "shop-same": "no change",
+      "shop-sell": "Sell",
+      "shop-sell-for": "Sell for {n} gold",
       "short-focus": "FP",
       "short-hp": "HP",
+      "slot-1": "Page one",
+      "slot-2": "Page two",
+      "slot-3": "Page three",
       "slot-armour": "Armour",
+      "slot-auto": "Kept for you",
       "slot-charm": "Charm",
       "slot-none": "None",
       "slot-weapon": "Weapon",

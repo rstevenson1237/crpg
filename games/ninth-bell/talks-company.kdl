@@ -1,0 +1,98 @@
+// Talking with your own people, anywhere, from the Party page. Ask them about any word.
+
+talk "with-pell" who="pell" unknown="I have a theory about that. I have several. None of them are any good." {
+    open "won" when="won:undercroft-hall"
+    open "camped" when="camp-pell"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "hallam" "hallam"
+    topic "ringer" "ringer"
+    topic "blank-stone" "stone"
+    topic "register" "register"
+    topic "gate" "gate"
+    topic "storm" "storm"
+    topic "let-me-in" "letmein"
+    topic "corin" "corin"
+    topic "harrow-ford" "harrow"
+    topic "road-wardens" "wardens"
+    topic "tinker" "tinker"
+    topic "crabs" "crabs"
+    topic "causeway" "causeway"
+    node "hello" ask=#true { say "Yes? I was only making a note. It wasn't about you. It was *slightly* about you."; choice "Carry on." "end" }
+    node "camped" ask=#true { say "I'm here. Next to you, you'll notice."; choice "I noticed." "end" }
+    node "won" ask=#true { say "Nine out of nine, Ines. I counted twice. That's a thing we did."; choice "One more to go." "end" }
+    node "bell" { say "Every version has a ninth bell, and in every version it takes people. But a bell is a *message*. Nobody ever asks what it says." }
+    node "hallam" { say "He wasn't frightened. That's what frightened me." }
+    node "ringer" { say "That's the hole in the pamphlet! *The bell rang.* Passive voice. Whenever somebody uses the passive voice, look for who they're not telling you about." }
+    node "stone" { say "You don't leave reeds for a mason's error. Somebody in this town still visits. I'd start with whoever's awake when they shouldn't be." }
+    node "register" { say "You can cut out a page. You can't cut out everybody who's read it." }
+    node "gate" { say "A rule with no reason given always has one. It's just that somebody's ashamed of it." }
+    node "storm" { say "Thirty people came home. That should be the best story they've got, and they tell it like a confession." }
+    node "letmein" { say "It's not a threat, is it. I had it down in my notes as a threat." }
+    node "corin" { say "Sixteen. I was sixteen when I ran off to university. I got homesick and they *let me back in*." }
+    node "harrow" { say "I'm not going to say it wasn't your fault. You'd only stop listening. I'm going to keep saying *dinner's ready* until you believe me about that, and then we'll see." }
+    node "wardens" { say "I know there aren't many left. I know one. I'm quite pleased with that one." }
+    node "tinker" { say "I like him. I've counted my pencils, and I like him." }
+    node "crabs" { say "With *bells* on. Do you think they know?" }
+    node "causeway" { say "Eight hours of dry road. I've done the sum four times and I keep getting seven." }
+}
+
+talk "with-tobin" who="tobin" unknown="Never stole one of those. Yet." {
+    open "won" when="won:undercroft-hall"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "hallam" "hallam"
+    topic "ringer" "ringer"
+    topic "register" "register"
+    topic "gate" "gate"
+    topic "corin" "corin"
+    topic "harrow-ford" "harrow"
+    topic "blank-stone" "stone"
+    topic "let-me-in" "letmein"
+    topic "tinker" "tinker"
+    topic "road-wardens" "wardens"
+    node "hello" ask=#true { say "Neck's coming back. Ask me things while I'm grateful."; choice "Later." "end" }
+    node "won" ask=#true { say "Did you see the baker's *face?* Nobody's ever been that pleased to see me."; choice "I am, sometimes." "end" }
+    node "bell" { say "You know what it sounds like to me? A fist on a door." }
+    node "hallam" { say "Passed me a roll through the stocks, the second night. Didn't say a word. Next night he was gone." }
+    node "ringer" { say "Everybody's got a trade until something goes wrong. Then they've got a *fault*." }
+    node "register" { say "Best thing I ever stole. Worst price I ever got." }
+    node "gate" { say "Somebody stood there with a bar in their hands and decided. That's all a gate is." }
+    node "corin" { say "He had the wrong side of the door, that's all. I've had the wrong side of a few." }
+    node "harrow" { say "Pell told me not to ask. So I'm not asking. I'm just walking a bit nearer the back than I usually do." }
+    node "stone" { say "Cheapest lie in the world, a blank stone. You don't even have to spell it." }
+    node "letmein" { say "I said that once. Took them till morning." }
+    node "tinker" { say "Speaking." }
+    node "wardens" { say "I was always told you lot were a sort of lock. You're more of a key." }
+}
+
+talk "with-oda" who="oda" unknown="That is a question for someone who has slept." {
+    open "won" when="won:undercroft-hall"
+    open "hello"
+    topic "ninth-bell" "bell"
+    topic "hallam" "hallam"
+    topic "ringer" "ringer"
+    topic "register" "register"
+    topic "storm" "storm"
+    topic "gate" "gate"
+    topic "corin" "corin"
+    topic "harrow-ford" "harrow"
+    topic "blank-stone" "stone"
+    topic "let-me-in" "letmein"
+    topic "causeway" "causeway"
+    topic "road-wardens" "wardens"
+    node "hello" ask=#true { say "I have the lamp. You have the sword. Shall we say what we mean, while it is quiet?"; choice "Lead on." "end" }
+    node "won" ask=#true { say "Nine lamps lit. One to go. Do not rush me on the stairs."; choice "Take your time." "end" }
+    node "bell" { say "I have swept under that bell-rope for thirty years. There is no ninth bell. There is a place where one *was*." }
+    node "hallam" { say "He will want his bread put in the oven. That is what he will say. You will see." }
+    node "ringer" { say "He has a name now. Use it. Wear it *out*." }
+    node "register" { say "I found the stub. I thought it was mice. I wanted it to be mice." }
+    node "storm" { say "They came to me one at a time and told me it was raining." }
+    node "gate" { say "I have walked in and out of it ten thousand times. I never once looked at the outside." }
+    node "corin" { say "Corin Ashby. I say it at the top of the stairs now. It is better than *whoever it is*." }
+    node "harrow" { say "Eleven, is it? Tell me their names some night. All of them. I am good at names, now that I have started." }
+    node "stone" { say "I shall cut it myself. I have the chisel picked out." }
+    node "letmein" { say "It is a prayer. It is the *only* prayer, when you boil it down." }
+    node "causeway" { say "When I was young I thought it was a road out. It is a road *in*." }
+    node "wardens" { say "You bring them home. I leave the light on. It is nearly the same work." }
+}

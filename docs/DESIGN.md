@@ -42,8 +42,8 @@ every game.
 
 ## Built, and not yet
 
-The slice has: one town, a marsh, an undercroft, four companions, four battles, ten words, two endings, saves, keyboard,
-mouse and gamepad.
+The slice has: one town, a marsh, an undercroft, four companions, four battles, fourteen words, two endings, a shop, talk with
+companions anywhere, battles with scripted turns, saves, keyboard, mouse, touch and gamepad.
 
-Not yet: experience and levels beyond what scripts grant, shops as a screen (a smith sells by conversation), an overworld map,
+Not yet: experience and levels beyond what scripts grant, an overworld map,
 random encounters, foes larger than one tile, spoken lines, and an editor other than your text editor.

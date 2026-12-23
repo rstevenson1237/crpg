@@ -7,7 +7,11 @@ word "register" "The Parish Register" about="Names everyone Merrow ever buried. 
 word "gate" "The Marsh Gate" about="It was shut on the night of the storm. Someone was outside." { also "gate" "shut gate" "town gate" }
 word "blank-stone" "The Blank Stone" about="A grave with no name, and a ninth bell chiselled off it. Someone lays reeds there." { also "grave" "stone" "gravestone" "blank grave" }
 word "let-me-in" "Let Me In" about="What the sleepwalkers say, in a voice that is not theirs." { also "let me in" "open" "open the gate" }
-word "corin" "Corin Ashby" about="The ringer. Sixteen. He rang the causeway home through the storm, and nobody opened the gate for him." { also "corin" "ashby" "ringer" "the ringer" "boy" }
+word "corin" "Corin Ashby" about="The ringer. Sixteen. He rang the causeway home through the storm, and nobody opened the gate for him." { also "corin" "ashby" }
+word "ringer" "The Ringer" about="Somebody rang the causeway bells on the night of the storm. Nobody in Merrow will say who." { also "ringer" "boy" "the boy" "who rang" }
+word "hallam" "Hallam Pike" about="Went over the wall in his nightshirt tonight. The ninth to go." { also "hallam" "pike" "sleepwalkers" "the nine" "nine" }
+word "tinker" "The Man in the Stocks" about="Tobin Reck. He stole one page out of one book, and the whole town went quiet." { also "tobin" "thief" "stocks" "reck" }
+word "crabs" "Bell Crabs" about="Big as a stool, with bells grown into the shell. They have the west side of the marsh." { also "crab" "traps" "eels" }
 word "road-wardens" "Road Wardens" about="They see travellers home. There used to be more of them." { also "warden" "wardens" "ines" }
 word "harrow-ford" "Harrow Ford" about="Where Ines lost eleven people in one night." { also "harrow" "ford" "eleven" }
 

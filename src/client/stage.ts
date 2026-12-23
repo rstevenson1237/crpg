@@ -22,6 +22,8 @@ const STRETCH = PZ / (PX * Math.SQRT1_2);
 const LAMPS = 8;
 /** Lines the picture aims to have. The real number is near it, so that pixels are whole. */
 const LINES = 270;
+/** The fewest tiles across, for a screen held upright. */
+const TILES_ACROSS = 8;
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 export interface ActorPose {
@@ -188,7 +190,7 @@ export class Stage {
 
   #resize(): void {
     const w = this.#renderer.domElement.width, h = this.#renderer.domElement.height;
-    this.scale = Math.max(1, Math.round(h / LINES));
+    this.scale = Math.max(1, Math.min(Math.round(h / LINES), Math.floor(w / (TILES_ACROSS * PX))));
     const width = Math.ceil(w / this.scale / 2) * 2, height = Math.ceil(h / this.scale / 2) * 2;
     if (this.#target !== undefined && width === this.width && height === this.height) return;
     this.width = width; this.height = height;

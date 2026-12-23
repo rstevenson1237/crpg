@@ -97,6 +97,19 @@ talk "fisher" who="fisher" unknown="Couldn't tell you. Could tell you about eels
 - The first `open` whose `when` holds is where the talk begins. `"end"` closes it. `to` goes on to another node.
 - A choice whose `when` fails is not shown.
 - `*word*` in any text is emphasis.
+- A choice's own `do` lines run **before** the node it leads to. To have somebody speak first, put the `do` lines in that node.
+- A companion with `talk="with-pell"` on their `character` can be talked to anywhere, from the Party page.
+
+## Shops
+
+```kdl
+shop "smith" name="Brannoch's Anvil" who="smith" say="Bring it back in one piece." {
+    sell "bell-bronze-sword" once=#true
+    sell "tonic" price=8 when="met:maud"
+}
+```
+
+`do "shop" "smith"` opens it, from a talk node, a choice or a thing. The price is the item's own unless the shop gives one.
 
 ## Conditions
 
@@ -112,7 +125,8 @@ talk "fisher" who="fisher" unknown="Couldn't tell you. Could tell you about eels
 | `bond:pell>=2` | the bond is that strong |
 | `quest:crabs`, `quest:crabs=done` | the quest has begun, or is at that stage |
 | `met:fisher`, `asked:maud/corin` | that talk has happened, or that word was asked in it |
-| `won:warden`, `been:saltmarsh` | the battle is won, the map was visited |
+| `won:warden`, `lost:warden`, `been:saltmarsh` | the battle is won or lost, the map was visited |
+| `hp:warden<50`, `turn>=12` | in a battle: a foe's health out of 100, and turns taken so far |
 
 ## Scripts
 
@@ -147,6 +161,9 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "cue" "<cue>"` | Plays a sound. |
 | `do "music" "<music>"` | Changes the music until the next map. |
 | `do "camp"` | Recovers the party and marks a rest. |
+| `do "hurt" "<who>"` | A party member, or "party", loses n health, but never the last of it. |
+| `do "shop" "<shop>"` | Opens a shop. The script goes on when the party leaves it. |
+| `do "summon" "<foe>"` | In a battle: a foe marked later=#true arrives. |
 | `do "ending" "<ending>"` | Ends the game with an ending. |
 
 Where a line says a number, `n` is it: `do "give" "tonic" n=2`, `do "gold" n=-30`.
@@ -157,7 +174,9 @@ Where a line says a number, `n` is it: `do "give" "tonic" n=2`, `do "gold" n=-30
 battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-pond" {
     foe "a" "slime" "north"
     foe "b" "bat" "far" when="party:oda"
-    plea "corin" foe="warden" status="remembered" text="The bell stops, for a moment." 
+    plea "corin" foe="warden" status="remembered" text="The bell stops, for a moment."
+    foe "c" "slime" "east" later=#true
+    beat "hp:a<50" { do "summon" "c"; do "narrate" "The pond is not finished." }
 }
 ```
 
@@ -167,7 +186,11 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
   off a ledge if the arena has them.
 - An ability with `partner` and `bond` is a **duet**: that companion must be within two tiles, and trust the hero enough.
 - `plea` says what a **word** does when somebody speaks it aloud in this battle. `target` names the one foe whose fall wins.
-- Try your numbers without playing: `npm run playtest` has a bot play the whole game and prints turns, retries and health left.
+- A `beat` happens once, between turns, when its condition first holds. `later=#true` keeps a foe back until `do "summon"`.
+- `lose="<scene>"` makes a defeat part of the story. Without it the player may try again, rested and with the bag as it was.
+- What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.
+- Try your numbers without playing. `npm run balance -- <battle>` fights one battle with every party that could turn up, and
+  `npm run playtest` has a bot play The Ninth Bell from start to end.
 
 ## Looks and styles
 

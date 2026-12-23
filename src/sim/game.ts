@@ -3,11 +3,11 @@
 
 import { defineSystem, type Plugin, type World } from 'display-engine/core';
 import { LevelLoaded } from 'display-engine/content';
-import { RPG_KINDS } from './kinds.ts';
-import { Act, Ask, Choose, COMMANDS, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak,
-  FightWait, Hold, modeOf, RESOURCES, Script, Story, UseItem } from './state.ts';
-import { ask, asking, choose, closeTalk, newGame, runScripts, useOn, wear } from './story.ts';
-import { interact, walkField, walkPaths } from './field.ts';
+import { CharacterKind, RPG_KINDS } from './kinds.ts';
+import { Act, Ask, Buy, Choose, COMMANDS, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak,
+  FightWait, Forward, Hold, LeaveShop, modeOf, RESOURCES, Script, Sell, Shop, Story, UseItem } from './state.ts';
+import { ask, asking, buy, choose, closeTalk, forward, newGame, runScripts, sell, startTalk, useOn, wear } from './story.ts';
+import { followMap, interact, walkField, walkPaths } from './field.ts';
 import { act, currentUnit, endTurn, fightTick, moveBack, moveUnit, retryFight, speak, throwItem } from './fight.ts';
 
 function obey(world: World): void {
@@ -24,6 +24,16 @@ function obey(world: World): void {
     const party = world.resource(Story).party;
     for (const c of world.commands(UseItem)) { const m = party.find((x) => x.id === c.data.member); if (m !== undefined) useOn(world, c.data.item, m); }
     for (const c of world.commands(Equip)) wear(world, c.data.member, c.data.item);
+    for (const c of world.commands(Forward)) forward(world, c.data.member);
+    for (const c of world.commands(Converse)) {
+      const talk = party.some((m) => m.id === c.data.member) ? contentIn(world).get(CharacterKind, c.data.member).talk : null;
+      if (talk !== null && modeOf(world) === 'field') startTalk(world, talk, '');
+    }
+  }
+  if (modeOf(world) === 'shop') {
+    for (const c of world.commands(Buy)) buy(world, c.data.item);
+    for (const c of world.commands(Sell)) sell(world, c.data.item);
+    for (const _ of world.commands(LeaveShop)) world.resource(Shop).id = '';
   }
   if (modeOf(world) !== 'battle') return;
   for (const _ of world.commands(FightRetry)) retryFight(world);
@@ -42,6 +52,7 @@ export const rpgSystem = defineSystem({
   run(world) {
     // Loading the stage is how the page says "new game". A loaded save never raises this.
     if (world.events(LevelLoaded).length > 0 || !world.resource(Story).begun) newGame(world);
+    followMap(world);
     obey(world);
     walkPaths(world);
     runScripts(world);
