@@ -1006,6 +1006,7 @@ Written `style "<id>"`.
 | `indoor` | a colour written "#rrggbb" | "#5a5070" | config | property |
 | `indoor-power` | a number | 1 | config | property |
 | `lamp-power` | a number | 1 | config | property |
+| `mood` | a number | 1 | config | property |
 | `haze` | a colour written "#rrggbb" | "#203040" | config | property |
 | `haze-power` | a number | 0 | config | property |
 | `vignette` | a number | 0.3 | config | property |

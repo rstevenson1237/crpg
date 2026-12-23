@@ -1,6 +1,7 @@
 // Finds the mistakes a schema cannot see: a script that names a flag nobody sets, a line nobody can reach, a chest
 // walled into a corner. `npm run lint:game` runs it, and so does `npm test`.
 
+import { existsSync } from 'node:fs';
 import { type Content } from 'display-engine/content';
 import { CueKind, MusicKind } from 'display-engine/audio';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, STATS,
@@ -159,6 +160,11 @@ export function lint(content: Content): Finding[] {
   for (const id of ids.talk) if (!usedTalks.has(id)) warn(`talk "${id}"`, 'nobody has it');
   for (const id of ids.battle) if (!usedBattles.has(id)) warn(`battle "${id}"`, 'nothing starts it');
   for (const id of maps) if (!usedMaps.has(id) && !content.get(MapKind, id).arena) warn(`map "${id}"`, 'nothing leads to it');
+  // Pictures brought in with art:intake.
+  const file = (where: string, name: string): void => { if (name !== '' && !existsSync(new URL(`../public/assets/${name}`, import.meta.url))) error(where, `public/assets/${name} does not exist. Make it with npm run art:intake, or take the field out`); };
+  for (const id of content.ids(LookKind)) { const l = content.get(LookKind, id); file(`look "${id}"`, l.sheet); file(`look "${id}"`, l.portrait); }
+  for (const id of content.ids(PropKind)) file(`prop "${id}"`, content.get(PropKind, id).image);
+  for (const id of content.ids(TextureKind)) file(`texture "${id}"`, content.get(TextureKind, id).image);
   return out;
 }
 

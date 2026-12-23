@@ -1,12 +1,14 @@
 // The content linter on every game, and the art tools on pictures like the ones an image tool gives back.
 import { describe, expect, it } from 'vitest';
 import { GAMES } from '../content.config.ts';
-import { LookKind, PropKind, StyleKind } from '../src/sim/kinds.ts';
+import { readFileSync } from 'node:fs';
+import { CONDITION_PREFIXES } from '../src/sim/story.ts';
+import { LookKind, PropKind, StyleKind, VERBS } from '../src/sim/kinds.ts';
 import { Palette, image, type Image } from '../src/art/pix.ts';
 import { CELL, sheetOf } from '../src/art/people.ts';
 import { propImage } from '../src/art/props.ts';
 import { lint } from './lint.ts';
-import { loadGame } from './load.ts';
+import { loadGame, ROOT } from './load.ts';
 import { decodePng, encodePng, enlarge } from './png.ts';
 import { intake } from './intake.ts';
 
@@ -23,6 +25,12 @@ function asDrawn(img: Image, k: number, back: [number, number, number]): Image {
   return big;
 }
 const same = (a: Image, b: Image): number => { let hit = 0, all = 0; for (let i = 3; i < a.data.length; i += 4) { if (a.data[i]! > 0 || b.data[i]! > 0) { all++; if (a.data[i]! > 0 && b.data[i]! > 0) hit++; } } return hit / all; };
+
+describe('the guide', () => {
+  const guide = readFileSync(`${ROOT}docs/MAKING-A-GAME.md`, 'utf8');
+  it('lists every script verb', () => { expect(Object.keys(VERBS).filter((v) => !guide.includes(`do "${v}"`))).toEqual([]); });
+  it('lists every kind of condition', () => { expect(CONDITION_PREFIXES.filter((p) => !guide.includes(`\`${p}:`))).toEqual([]); });
+});
 
 describe('art intake', () => {
   it('reads back the PNG files it writes', () => {

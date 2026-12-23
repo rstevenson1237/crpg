@@ -118,10 +118,16 @@ export function intake(source: Image, kind: IntakeKind, options: { palette?: Pal
 
 interface Entry { source: string; kind: IntakeKind; id: string; style: string; free?: boolean; background?: string; height?: number }
 
-function run(e: Entry): string {
+function known(e: Entry): void {
   const content = loadGame();
   const record = { look: LookKind, portrait: LookKind, prop: PropKind, texture: TextureKind }[e.kind], name = e.kind === 'portrait' ? 'look' : e.kind;
   if (!(content.ids(record) as string[]).includes(e.id)) throw new Error(`there is no ${name} "${e.id}" in this game. Add its record first`);
+  if (!(content.ids(StyleKind) as string[]).includes(e.style)) throw new Error(`there is no style "${e.style}". The styles are: ${content.ids(StyleKind).join(', ')}`);
+}
+
+function run(e: Entry): string {
+  known(e);
+  const content = loadGame(), name = e.kind === 'portrait' ? 'look' : e.kind;
   const pal = new Palette(content.get(StyleKind, e.style));
   const now = e.kind === 'prop' ? propImage(content.get(PropKind, e.id), pal) : undefined, high = e.height ?? now?.height ?? 44;
   const out = intake(decodePng(readFileSync(ROOT + e.source)), e.kind, { palette: e.free ? undefined : pal, background: e.background === undefined ? undefined : rgb(Number.parseInt(e.background.slice(1), 16)), size: [now?.width ?? 40, high] });
@@ -141,6 +147,7 @@ if (process.argv[1]?.endsWith('intake.ts')) {
       const id = value(kind)!, content = loadGame(), source = `art/source/${kind}-${id}.png`, background = value('background'), height = value('height');
       if (background !== undefined && !/^#[0-9a-f]{6}$/i.test(background)) throw new Error('--background is a colour such as #ff00ff');
       const e: Entry = { source, kind, id, style: value('style') ?? content.get(CampaignKind, content.ids(CampaignKind)[0]!).style, ...(value('colors') === 'free' ? { free: true } : {}), ...(background === undefined ? {} : { background }), ...(height === undefined ? {} : { height: Number(height) }) };
+      known(e);
       decodePng(readFileSync(file)); // says what is wrong before anything is written
       mkdirSync(`${ROOT}art/source`, { recursive: true });
       if (basename(file) !== basename(source) || !existsSync(ROOT + source)) copyFileSync(file, ROOT + source);

@@ -1,0 +1,189 @@
+# Making a game
+
+A game is a folder of KDL files in `games/`. The engine knows nothing about bells or marshes: everything about
+The Ninth Bell is in `games/ninth-bell/`, and you can change it or start another beside it. No code is needed.
+
+## Start in two commands
+
+```bash
+npm run new-game -- my-game "My Game"
+```
+
+```bash
+GAME=my-game npm run dev
+```
+
+Open the address it prints. Save any `.kdl` file and the running game takes the change. When something seems wrong:
+
+```bash
+npm run lint:game -- my-game
+```
+
+It names the file's record and what is wrong: a word nobody can learn, a talk node nobody reaches, a chest walled into a
+corner, an id with a letter missing ("Did you mean ...?").
+
+## Which file holds what
+
+| You want to change | Look in |
+|---|---|
+| The title, first map, first party, endings | `campaign.kdl` |
+| Heroes, townsfolk, classes | `people.kdl` |
+| How somebody looks | `looks.kdl` |
+| Abilities, statuses, foes, items, battles | `fighting.kdl` |
+| Conversations | `talks-*.kdl` |
+| Words to ask about, quests | `words.kdl` |
+| Cut scenes | `scenes.kdl` |
+| Places | `maps/` |
+| Colours, light and menu frames | `content/styles/` (shared by every game) |
+| Tiles, textures and props | `content/world/` (shared) |
+| Interface words, keys, menus | `content/text/`, `content/input.kdl`, `content/ui/` (shared) |
+
+File names are only for you: any record may be in any `.kdl` file of the game. A record in your game with the same kind and
+id as a shared one **replaces** it, so a game can have its own `texture "grass"` or its own `style`. Every record and field is listed in
+[content-reference.md](../content-reference.md).
+
+## Places
+
+A map is drawn in text. Each `key` says which tile a letter is, and each `spot` is a tile with a name, where things stand and
+paths lead.
+
+```kdl
+map "meadow" name="Millbrook" {
+    key "." "grass"
+    key "=" "road"
+    key "H" "house"
+    spot "1" "start" on="road"
+    spot "m" "miller" on="road"
+    row "..HHH.."
+    row "...m..."
+    row "1======"
+
+    thing "miller" look="miller" talk="miller"
+}
+```
+
+- `lift` rows, one digit for each tile, raise the ground. Height matters in battles.
+- A `thing` stands on the spot with its own name, or on `at="..."`. Give it a `look` (a person) or a `prop` (an object), then a
+  `talk`, a script of `do` lines, or `to="<map>" spot="<spot>"` to lead somewhere.
+- `step=#true` runs it when the party walks onto it. `once=#true` runs it one time, and `after="chest-open"` is what it looks like then.
+- Several tiles with the same spot letter make several things, or a wide doorway.
+- `mood="#9cb0d8"` tints the light. `indoor=#true` uses indoor light.
+- `arena=#true` marks a map for battles. It needs a `party` spot with one tile for each member the party may have.
+
+## Conversations and words
+
+Two things drive talk: **choices**, a tree the author writes, and **words**, which the player collects and may ask anybody about.
+
+```kdl
+word "storm" "The Great Storm" about="Forty years ago." { also "flood" }
+
+talk "fisher" who="fisher" unknown="Couldn't tell you. Could tell you about eels." {
+    open "again" when="met:fisher"
+    open "hello"
+    topic "storm" "storm"
+    node "hello" ask=#true {
+        say "You'll be asking about [storm|that night]. They all do."
+        choice "What's wrong with your traps?" "traps" when="!quest:crabs"
+        choice "Fair winds." "end"
+    }
+    node "again" ask=#true { say "Still here." ; choice "Fair winds." "end" }
+    node "storm" to="again" { say "Thirty people out on that road." ; say who="ines" "And all came home?" }
+    node "traps" to="again" { say "Crabs." ; do "quest" "crabs" "start" }
+}
+```
+
+- `[storm|that night]` in any line shows "that night" lit up, and the party learns the word.
+- `ask=#true` lets the player ask at that node. `topic` sends a word to a node; `unknown` answers everything else.
+- The first `open` whose `when` holds is where the talk begins. `"end"` closes it. `to` goes on to another node.
+- A choice whose `when` fails is not shown.
+- `*word*` in any text is emphasis.
+
+## Conditions
+
+`when` is a list of things that must all be true. `!` means not, and `|` means or: `when="party:oda !won:warden"`.
+
+| Write | True when |
+|---|---|
+| `any-name` | a script did `do "set" "any-name"` |
+| `word:storm` | the party knows the word |
+| `item:rope`, `item:tonic>=2` | it is in the bag |
+| `gold>=30` | there is that much gold |
+| `party:oda`, `class:tinker` | that person, or somebody of that class, is in the party |
+| `bond:pell>=2` | the bond is that strong |
+| `quest:crabs`, `quest:crabs=done` | the quest has begun, or is at that stage |
+| `met:fisher`, `asked:maud/corin` | that talk has happened, or that word was asked in it |
+| `won:warden`, `been:saltmarsh` | the battle is won, the map was visited |
+
+## Scripts
+
+Things, scenes, talk nodes, choices and battle words all hold `do` lines, which run in order. Each may have a `when`.
+
+| Line | What it does |
+|---|---|
+| `do "say" "<who>" "<text>"` | A character speaks. Who is a character, or a thing on this map. |
+| `do "narrate" "<text>"` | The narrator speaks. |
+| `do "set" "<flag>"` | Sets a flag. |
+| `do "clear" "<flag>"` | Clears a flag. |
+| `do "give" "<item>" n=1` | Adds n of an item to the bag. |
+| `do "take" "<item>" n=1` | Removes n of an item. |
+| `do "gold" n=1` | Adds n gold; n below 0 spends it. |
+| `do "learn" "<word>"` | The party learns a word it can ask about. |
+| `do "quest" "<quest>" "<stage>"` | Moves a quest to a stage. |
+| `do "join" "<character>"` | A character joins the party. |
+| `do "leave" "<character>"` | A character leaves the party. |
+| `do "bond" "<character>" n=1` | Raises a companion's bond by n. |
+| `do "teach" "<character>" "<ability>"` | A character learns an ability. |
+| `do "grow" "<character>" "<stat>" n=1` | Raises a stat by n for good. |
+| `do "heal"` | The whole party recovers. |
+| `do "battle" "<battle>"` | Starts a battle. The script goes on after it is won. |
+| `do "go" "<map>" "<spot>"` | Moves the party to a spot on a map. |
+| `do "talk" "<talk>"` | Opens a conversation. |
+| `do "scene" "<scene>"` | Runs a scene, then goes on. |
+| `do "walk" "<who>" "<spot>"` | A thing, or "party", walks to a spot. |
+| `do "face" "<who>" "<facing>"` | A thing, or "party", turns. |
+| `do "wait" n=1` | Waits n seconds. |
+| `do "fade" n=1` | Fades to black (n=1) or back (n=0). |
+| `do "shake" n=1` | Shakes the view for n seconds. |
+| `do "cue" "<cue>"` | Plays a sound. |
+| `do "music" "<music>"` | Changes the music until the next map. |
+| `do "camp"` | Recovers the party and marks a rest. |
+| `do "ending" "<ending>"` | Ends the game with an ending. |
+
+Where a line says a number, `n` is it: `do "give" "tonic" n=2`, `do "gold" n=-30`.
+
+## Battles
+
+```kdl
+battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-pond" {
+    foe "a" "slime" "north"
+    foe "b" "bat" "far" when="party:oda"
+    plea "corin" foe="warden" status="remembered" text="The bell stops, for a moment." 
+}
+```
+
+- Everybody acts in order of speed: move, then one action, then choose which way to face.
+- Blows from the side do 1.2 times, and from behind 1.5 times, the damage. Higher ground helps. The forecast on screen is exact.
+- An ability's `kind` is `strike` (might against guard), `spell` (wit), `mend` or `aid`. `push` knocks a foe back, into water or
+  off a ledge if the arena has them.
+- An ability with `partner` and `bond` is a **duet**: that companion must be within two tiles, and trust the hero enough.
+- `plea` says what a **word** does when somebody speaks it aloud in this battle. `target` names the one foe whose fall wins.
+- Try your numbers without playing: `npm run playtest` has a bot play the whole game and prints turns, retries and health left.
+
+## Looks and styles
+
+A person is a list of choices, and the game paints the map sprite, the battle poses and the portrait from it:
+
+```kdl
+look "ines" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" outfit="armour" color="cloth-blue" accent="cloth-gold" cape="cloth-blue" weapon="sword" shield=#true
+```
+
+Colours are names from the style, or `#rrggbb`. Because every colour comes from one `style` record, copying
+`content/styles/crown-crystal.kdl` and changing its values gives the whole game a new look. To see everything at once, run
+`npm run art:contact` and open `docs/art/contact/`.
+
+To use drawn art instead of painted art, see [ART-PROMPT.md](ART-PROMPT.md).
+
+## Sound
+
+Every sound and tune is written in KDL too, as chords and patterns: see `games/ninth-bell/audio.kdl` and
+`content/world/sounds.kdl`. `npm run dev` serves a page at `/listen/` that plays them all.

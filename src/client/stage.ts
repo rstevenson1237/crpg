@@ -291,7 +291,7 @@ export class Stage {
     this.#ambient.intensity = indoor ? s.indoorPower : s.ambientPower;
     this.#sun.color.set(s.sun);
     this.#sun.intensity = indoor ? 0.35 : s.sunPower;
-    const mood = new Color(grid.record.mood);
+    const mood = new Color('#ffffff').lerp(new Color(grid.record.mood), this.#art.palette.style.mood);
     this.#ambient.color.multiply(mood); this.#sun.color.multiply(mood);
     this.#sun.castShadow = !indoor;
     this.#scene.background = grid.record.arena || indoor ? new Color(s.outline).multiplyScalar(0.35) : new Color(s.shadow).multiplyScalar(0.3);

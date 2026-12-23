@@ -230,6 +230,8 @@ export const StyleKind = defineKind('style', {
   outline: t.color('#1a1420'), contrast: t.num(1), saturation: t.num(1),
   ambient: t.color('#8090c0'), ambientPower: t.num(1), sun: t.color('#fff0d0'), sunPower: t.num(1.6), sunFrom: t.vec3(-0.5, 1, 0.6),
   indoor: t.color('#5a5070'), indoorPower: t.num(1), lampPower: t.num(1),
+  /** How strongly a map's `mood` tints the light: 0 not at all, 1 fully. A look that is dark already wants less. */
+  mood: t.num(1),
   haze: t.color('#203040'), hazePower: t.num(0), vignette: t.num(0.3), dither: t.num(1), levels: t.int(32), motes: t.color('#ffe0a0'), moteCount: t.int(0),
   /** The panels: a colour at the top falling to one at the bottom, and a frame round them. */
   panel: t.color('#1c2438'), panelLow: t.color('#1c2438'), frame: t.oneOf('plain', 'filigree'), panelEdge: t.color('#c8a860'), text: t.color('#f4ecd8'), muted: t.color('#a8a8b8'), accent: t.color('#ffcf6a'),

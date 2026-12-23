@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "e6d0f529d9766732",
+  "hash": "b3d477a1d569a143",
   "kinds": {
     "ability": {
       "bite": {
@@ -7012,7 +7012,7 @@
         "about": "Ink, ochre and old vellum. A grave, war-worn chronicle read by candle.",
         "accent": 14988380,
         "ambient": 10523776,
-        "ambientPower": 1.6,
+        "ambientPower": 2.5,
         "colors": [
           {
             "name": "grass",
@@ -7208,6 +7208,7 @@
         "indoorPower": 1.6,
         "lampPower": 1.2,
         "levels": 20,
+        "mood": 0.3,
         "moteCount": 16,
         "motes": 15786176,
         "muted": 11838604,
@@ -7225,7 +7226,7 @@
           0.8,
           0.35
         ],
-        "sunPower": 1.7,
+        "sunPower": 2.3,
         "text": 15787208,
         "titleFont": "Alegreya Sans",
         "vignette": 0.5
@@ -7430,6 +7431,7 @@
         "indoorPower": 1.9,
         "lampPower": 0.55,
         "levels": 40,
+        "mood": 1,
         "moteCount": 8,
         "motes": 16774336,
         "muted": 11845340,
@@ -7456,7 +7458,7 @@
         "about": "Dusk that never quite ends. Teal shadow, amber windows, long lamplight on wet stone.",
         "accent": 16762980,
         "ambient": 6322360,
-        "ambientPower": 1.5,
+        "ambientPower": 2.5,
         "colors": [
           {
             "name": "grass",
@@ -7652,6 +7654,7 @@
         "indoorPower": 1.7,
         "lampPower": 1.3,
         "levels": 32,
+        "mood": 0.3,
         "moteCount": 26,
         "motes": 16765056,
         "muted": 10793160,
@@ -7669,7 +7672,7 @@
           0.75,
           0.5
         ],
-        "sunPower": 1.5,
+        "sunPower": 2.1,
         "text": 16313552,
         "titleFont": "Jersey 15",
         "vignette": 0.45
@@ -7874,6 +7877,7 @@
         "indoorPower": 2.2,
         "lampPower": 0.55,
         "levels": 32,
+        "mood": 1,
         "moteCount": 10,
         "motes": 16777215,
         "muted": 12637432,

@@ -2,7 +2,7 @@
 
 style "ashen-codex" name="Ashen Codex" about="Ink, ochre and old vellum. A grave, war-worn chronicle read by candle." \
     shadow="#2c2028" highlight="#fff0c8" shadow-pull=0.36 highlight-pull=0.34 outline="#1c1412" contrast=1.1 saturation=0.8 \
-       ambient="#a09480" ambient-power=1.6 sun="#ffe4b0" sun-power=1.7 indoor="#7c6858" indoor-power=1.6 lamp-power=1.2 \
+       ambient="#a09480" ambient-power=2.5 sun="#ffe4b0" sun-power=2.3 indoor="#7c6858" indoor-power=1.6 lamp-power=1.2 mood=0.3 \
        haze="#b4a484" haze-power=0.18 vignette=0.5 dither=1.6 levels=20 motes="#f0e0c0" mote-count=16 \
        panel="#241c18" panel-edge="#a08454" text="#f0e4c8" muted="#b4a48c" accent="#e4b45c" font="Alegreya Sans" title-font="Alegreya Sans" font-scale=0.86 {
     sun-from -0.8 0.8 0.35
