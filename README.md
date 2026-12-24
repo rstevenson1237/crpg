@@ -62,4 +62,4 @@ Add `?debug=1` to the address for the frame budget and the replay panel.
 ## Publishing
 
 `.github/workflows/deploy.yml` publishes the game from `main` to GitHub Pages once Settings > Pages > Source is set to
-"GitHub Actions". `.github/workflows/ci.yml` runs the checks on every push and pull request.
+"GitHub Actions". The Ninth Bell is at the site's address, and The Hollow King is under it at `hollow-king/`. `.github/workflows/ci.yml` runs the checks on every push and pull request.

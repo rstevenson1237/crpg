@@ -1,0 +1,101 @@
+map "oakhollow" name="Oakhollow" music="town" mood="#fff0dc" {
+    key "." "grass"
+    key "," "flowers"
+    key "T" "tree"
+    key "P" "pine"
+    key "b" "bush"
+    key "c" "cobble"
+    key "=" "road"
+    key "H" "house"
+    key "B" "house-brick"
+    key "S" "house-slate"
+    key "W" "town-wall"
+    spot "1" "north-gate" on="road"
+    spot "2" "from-north" on="road"
+    spot "3" "south-gate" on="road"
+    spot "4" "from-south" on="road"
+    spot "5" "chapel-path" on="road"
+    spot "6" "from-chapel" on="road"
+    spot "7" "inn-door" on="cobble"
+    spot "8" "inn-steps" on="road"
+    spot "9" "smith-door" on="cobble"
+    spot "0" "edric-door" on="cobble"
+    spot "a" "edric-cellar-door" on="cobble"
+    spot "d" "watch-door" on="cobble"
+    spot "e" "edric" on="cobble"
+    spot "m" "smith" on="cobble"
+    spot "r" "roe" on="grass"
+    spot "p" "pip" on="cobble"
+    spot "n" "captive" on="grass"
+    spot "A" "agnes" on="grass"
+    spot "N" "finn" on="grass"
+    spot "i" "halvard" on="cobble"
+    spot "j" "bryn" on="cobble"
+    spot "q" "elsbeth" on="cobble"
+    spot "u" "plinth" on="cobble"
+    spot "v" "well" on="cobble"
+    spot "w" "sign" on="grass"
+    spot "x" "start" on="cobble"
+    spot "l" "lamps" on="cobble"
+    spot "y" "windows" on="cobble"
+    spot "z" "barrels" on="cobble"
+    spot "h" "hidden" on="grass"
+    row "TTPTTPTPTTPTPPP11PPPTPPTPTTPPTPP"
+    row "PWWWWWWWWWWWWWW==WWWWWWWWWWWWWWP"
+    row "T.T............==.....b........P"
+    row "T..............2=.r............T"
+    row "T..HHHHHHH.....==.....BBBBBBB..P"
+    row "T..HHHHHHH.....==.....BBBBBBB..T"
+    row "P..HHHHHHH.....==.....BBBBBBB,.T"
+    row "P..HHHHHHH.....==,....BBBBBBB.TP"
+    row "T...y.7.y..lccccccccl..y.9.yzz.T"
+    row "P...==8====ciccccccjc=======b..T"
+    row "P..........cccccccccc.m...n....P"
+    row "T....T..T..cccccccccc..........P"
+    row "P..........ccvccccccc========6=5"
+    row "T..........ccccxccccc==========5"
+    row "T..SSSSSSS.cccccccccc.BBBBBBB..P"
+    row "T..SSSSSSS.cqceccpcuc.BBBBBBB..P"
+    row "P..SSSSSSS.lccccccccl.BBBBBBB..T"
+    row "P..SSSSSSS.....==.....BBBBBBB..P"
+    row "T....0..a.A...w==N.....y.d.y...P"
+    row "T...========================...P"
+    row "T..............4=............h.P"
+    row "T.......,....T.==......,.......P"
+    row "P..............==...b..........P"
+    row "TPTTPTPTPTPTPTP33TTPPPPTPTPPTTTP"
+
+    // Doors and roads.
+    thing "north-gate" step=#true { do "scene" "leave-north" }
+    thing "south-gate" step=#true { do "scene" "leave-south" }
+    thing "chapel-path" step=#true to="chapel-yard" spot="from-village"
+    thing "inn-door" prop="door-open" step=#true to="oakhollow-inn" spot="door"
+    thing "smith-door" prop="door" { do "narrate" "The lock is not broken. Whoever came for Nell, she let them in." when="!captives-home"; do "narrate" "Hob has fitted three new bolts." when="captives-home" }
+    thing "edric-door" prop="door" { do "narrate" "Elder Edric's house. Cass grew up here. There is a light burning in the study, though it is day." }
+    thing "edric-cellar-door" prop="door" { do "narrate" "The cellar. It has a new padlock, and Edric has never locked anything in his life." }
+    thing "watch-door" prop="door" { do "narrate" "The watch house. Cass's bunk is the unmade one." }
+
+    // People.
+    thing "edric" look="edric" talk="edric"
+    thing "smith" look="smith" talk="smith"
+    thing "roe" look="roe" talk="roe" facing="left"
+    thing "pip" look="pip" talk="pip" wander=#true
+    thing "agnes" look="agnes" talk="agnes"
+    thing "finn" look="finn" talk="finn" facing="left"
+    thing "captive" look="nell" talk="captive" when="captives-home"
+
+    // Things to look at.
+    thing "halvard" prop="statue" { do "narrate" "Sir Halvard, with the Dawnblade. *He struck the blow.* His nose has been rubbed shiny, for luck."; do "learn" "heroes" }
+    thing "bryn" prop="statue" { do "narrate" "Bryn of Stonebridge, dwarf and smith, with the Dragonshield. *He turned the fire.*"; do "learn" "heroes" }
+    thing "elsbeth" prop="statue" { do "narrate" "Saint Elsbeth, with her lantern. *She lit the way home.* Somebody has carved her looking back over her shoulder."; do "learn" "heroes" }
+    thing "plinth" prop="plinth" {
+        do "narrate" "A fourth plinth, the same as the others. There is nothing on it, and no name."
+        do "say" "cass" "I always thought they were saving it for somebody."
+    }
+    thing "well" prop="well" { do "narrate" "Deep and cold. The rope is new." }
+    thing "sign" prop="sign" { do "narrate" "OAKHOLLOW. North, the Old Keep: CLOSED. East, the chapel. South, the Greenmarch. *Home of the Three Heroes.*" }
+    thing "lamps" prop="lamp"
+    thing "windows" prop="window"
+    thing "barrels" prop="barrel"
+    thing "hidden" prop="chest" after="chest-open" once=#true { do "narrate" "The watch's emergency supply. This seems like an emergency."; do "give" "potion"; do "gold" n=12 }
+}

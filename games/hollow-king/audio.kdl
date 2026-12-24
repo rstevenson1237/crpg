@@ -1,0 +1,31 @@
+// The music, written as chords and patterns. No audio file is involved.
+
+sound-style "hollow-minor" key="D" scale="minor"
+sound-style "home-major" key="G" scale="major"
+
+tune "oakhollow" style="home-major" tempo=80 bars=8 chords="I V vi IV" level=-20 {
+    layer "pad" instrument="pad" octave=3 gain=0.45
+    layer "pluck" instrument="pluck" pattern="x.x.xx.." notes="chord" octave=4 gain=0.7 pan=-0.2
+}
+tune "graves" style="hollow-minor" tempo=60 bars=8 chords="i VI iv v" level=-21 {
+    layer "drone" instrument="drone" octave=2 gain=0.7
+    layer "bell" instrument="bell" pattern="x......." notes="scale" octave=4 gain=0.5
+}
+tune "swords" style="hollow-minor" tempo=132 bars=8 chords="i VI III VII" level=-17 {
+    layer "bass" instrument="bass" pattern="x.xxx.xx" notes="root" octave=2
+    layer "pad" instrument="pad" octave=3 gain=0.4
+    layer "lead" instrument="lead" pattern="X.x.x.x." notes="scale" octave=4 gain=0.6 pan=0.2
+    layer "drums" instrument="drum" pattern="X..xX..x" gain=0.8
+}
+tune "crown" style="hollow-minor" tempo=116 bars=8 chords="i iv VI v" level=-16 {
+    layer "drone" instrument="drone" octave=1 gain=0.6
+    layer "bass" instrument="bass" pattern="X.x.X.xx" notes="root" octave=2
+    layer "lead" instrument="lead" pattern="x.x.X..x" notes="scale" octave=4 gain=0.5
+    layer "drums" instrument="drum" pattern="X.xXX.x."
+}
+
+music "title" tune="graves" volume=0.8
+music "town" tune="oakhollow" volume=0.8
+music "crypt" tune="graves" volume=0.85
+music "battle" tune="swords" volume=0.75 fade=0.4
+music "boss" tune="crown" volume=0.85 fade=0.4

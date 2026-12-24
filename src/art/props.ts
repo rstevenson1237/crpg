@@ -10,7 +10,7 @@ export type Prop = Readonly<DataOf<typeof PropKind.schema>>;
 export const PROP_BASE = 6;
 
 const SIZES: Partial<Record<Prop['shape'], [number, number]>> = {
-  tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], boat: [76, 46],
+  tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], plinth: [40, 30], boat: [76, 46],
   stall: [72, 66], altar: [52, 50], bookcase: [38, 56], pillar: [34, 76], door: [40, 56], 'door-open': [40, 56], grate: [40, 52], hearth: [56, 60],
   lamp: [32, 64], bed: [38, 50], window: [36, 42], table: [44, 44], counter: [40, 46],
   peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62],
@@ -247,6 +247,10 @@ function draw(p: Pix, t: Prop, cx: number, f: number, seed: number): void {
       // A robed ringer, hands folded on a bell rope.
       p.layer = 3; p.tube(cx, f - 46, f - 19, 5.4, 9, stone, 0); for (const [x0, x1] of [[-3, -6], [1, 1], [4, 6]] as const) p.tintLine(cx + x0, f - 38, cx + x1, f - 19, -1.4); p.layer = 4; p.curve([cx - 6, f - 44], [cx - 8, f - 36], [cx, f - 33], 2.4, 1.8, stone, 0.06); p.curve([cx + 6, f - 44], [cx + 8, f - 36], [cx + 1, f - 33], 2.4, 1.8, stone, -0.1); p.layer = 5; p.line(cx, f - 34, cx, f - 22, stone, 0.9);
       p.layer = 6; p.oval(cx, f - 52, 4.6, 5.6, stone, -0.06); p.layer = 7; p.oval(cx, f - 53, 6.8, 7.6, stone, 0.04, (x, y) => ((x - cx) / 4) ** 2 + ((y - f + 50) / 5.4) ** 2 > 1); p.curve([cx - 6, f - 48], [cx, f - 42], [cx + 6, f - 48], 1.6, 1.6, stone, 0); for (let i = 0; i < 7; i++) p.dot(cx - 8 + ((i * 7) % 16), f - 18 - ((i * 5) % 22), 'foliage-2', 0.4); break;
+    case 'plinth':
+      // What a statue stands on, with nothing standing on it.
+      box(cx - 14, f - 11, 28, 12, stone, 5); p.tintLine(cx - 9, f - 6, cx + 8, f - 6, -2); p.layer = 2; box(cx - 11, f - 18, 22, 5, stone, 3);
+      for (const x of [-7, -2, 5]) p.dot(cx + x, f - 19 + (Math.abs(x) % 3), 'foliage-2', 0.4); break;
     case 'pillar':
       p.tube(cx, f - 60, f - 6, 8, 9, stone, 0.02); for (const x of [-6, -2, 2, 6]) p.tintLine(cx + x, f - 57, cx + x * 1.1, f - 8, -1); for (const x of [-5, -1]) p.tintLine(cx + x, f - 57, cx + x * 1.1, f - 8, 0.8);
       p.layer = 2; p.tube(cx, f - 9, f - 6, 10, 11, stone, 0.05); box(cx - 13, f - 5, 26, 6, stone, 0); p.tube(cx, f - 62, f - 58, 11, 8.6, stone, 0.04); p.layer = 3; box(cx - 13, f - 69, 26, 6, stone, 0, 0.6); p.tintLine(cx + 4, f - 40, cx + 1, f - 35, -2); p.tintLine(cx + 1, f - 35, cx + 3, f - 31, -2); break;

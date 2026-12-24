@@ -1,0 +1,151 @@
+// What happens, step by step. The verbs are listed in docs/MAKING-A-GAME.md.
+
+scene "opening" {
+    do "fade" n=1
+    do "narrate" "A hundred years ago, three heroes rode out of Oakhollow and sealed the king of the dead behind the mountains."
+    do "narrate" "They came home to a feast, three statues, and a peace that everyone supposed would last."
+    do "cue" "bell"
+    do "narrate" "Tonight somebody is hammering on Cass Harlow's door."
+    do "fade" n=0
+    do "wait" n=0.4
+    do "say" "roe" "Harlow! Up! It's Fenner's girl. Nell. Her door's wide open and the bed's still warm."
+    do "say" "cass" "That's three. Three in one [missing|week]."
+    do "say" "roe" "There's dirt all over the floor. Black, wet, smells like a cellar. Where were you?"
+    do "say" "cass" "Off watch. Asleep."
+    do "say" "roe" "So was everybody. That's the trouble with it. Elder Edric's by the statues. Talk to him, then find out what's taking my village apart."
+    do "say" "cass" "I'll bring her back, Captain. I'll bring them all back."
+    do "quest" "missing" "start"
+}
+
+scene "leave-north" {
+    do "say" "roe" "Nobody goes out this gate without a reason. Find me one." when="!followed-dead !asked:gravedigger/graves"
+    do "say" "roe" "The Old Keep? Not alone, you don't. Take the Sister with you. If it's the dead, she's worth six of us." when="followed-dead|asked:gravedigger/graves !party:maren"
+    do "walk" "party" "from-north" when="!followed-dead !asked:gravedigger/graves|!party:maren"
+    do "walk" "party" "from-north" when="!party:maren followed-dead|asked:gravedigger/graves"
+    do "go" "old-keep" "from-village" when="followed-dead|asked:gravedigger/graves party:maren"
+}
+scene "leave-south" {
+    do "say" "cass" "Not while Nell's still out there." when="!captives-home"
+    do "say" "cass" "Edric will want to hear what we saw. He knows the old stories better than anyone." when="captives-home !quest:relics=road"
+    do "walk" "party" "from-south" when="!quest:relics=road"
+    do "scene" "set-out" when="quest:relics=road"
+}
+scene "set-out" {
+    do "say" "roe" "Harlow. The watch has a whip-round for things like this. Mostly buttons. Come back, will you?"
+    do "say" "cass" "All of us. That's the promise."
+    do "say" "maren" "You do make a great many of those."
+    do "ending" "act-one"
+}
+
+scene "night-watch" {
+    do "say" "maren" "We put out the lamp, we sit behind the wall, and we do not talk. Can you manage that?"
+    do "say" "cass" "Two out of three."
+    do "fade" n=1
+    do "time" "23:00"
+    do "wait" n=0.8
+    do "fade" n=0
+    do "narrate" "Near midnight, the ground by the yew tree begins to move."
+    do "say" "cass" "Maren. The grave. It's opening."
+    do "say" "maren" "From the *inside*."
+    do "battle" "graveyard"
+    do "narrate" "Not all of them stopped to fight. A line of pale figures is climbing the north hill, in step, without a lantern."
+    do "say" "cass" "They're not wandering. They're going somewhere."
+    do "say" "maren" "The [old-keep|Old Keep]. There is nothing else up there."
+    do "set" "followed-dead"
+    do "quest" "missing" "keep"
+}
+scene "after-graveyard" {
+    do "say" "maren" "That was Walter Pike. I buried him in the spring. I held his wife's hand."
+    do "say" "cass" "It wasn't him any more."
+    do "say" "maren" "No. And I should very much like to meet whoever did that to him."
+    do "bond" "maren"
+}
+
+scene "keep-arrive" {
+    do "narrate" "The Old Keep kept the north road once. Now it keeps crows." when="!keep-seen"
+    do "say" "cass" "When I was nine, Pip's father bet me I wouldn't touch the gate." when="!keep-seen"
+    do "say" "maren" "Did you?" when="!keep-seen"
+    do "say" "cass" "I said I did." when="!keep-seen"
+    do "set" "keep-seen"
+}
+scene "gate-wakes" {
+    do "narrate" "Something in the courtyard stands up, a piece at a time, and puts its helmet on."
+    do "say" "maren" "The old garrison. They are still on duty."
+    do "battle" "keep-gate"
+}
+scene "after-keep-gate" {
+    do "say" "cass" "Cart tracks. Fresh. The dead don't need a cart."
+    do "say" "maren" "But somebody carrying sleeping people would."
+    do "grow" "cass" "might" n=1
+    do "narrate" "Cass is learning where to hit them. *(Cass: might +1)*"
+}
+
+scene "crypt-arrive" {
+    do "say" "maren" "This was a holy place. Somebody has gone to a great deal of trouble to see that it isn't." when="!crypt-seen"
+    do "say" "cass" "Listen. That's a voice." when="!crypt-seen"
+    do "set" "crypt-seen"
+    do "quest" "missing" "crypt" when="!won:crypt-ritual"
+}
+scene "hall-wakes" {
+    do "narrate" "The coffins along the hall open together, like a row of doors."
+    do "battle" "crypt-hall"
+}
+scene "after-crypt-hall" {
+    do "say" "cass" "How many people are *buried* here?"
+    do "say" "maren" "Fewer than there were."
+    do "grow" "maren" "wit" n=1
+    do "narrate" "Maren's prayers are answered a little louder. *(Maren: wit +1)*"
+}
+scene "spikes-safe" { do "narrate" "Cass jams the plate with a loose stone. The points stay where they are."; do "bond" "maren" when="bond:maren<2" }
+scene "ward-opens" {
+    do "narrate" "A sunrise is cut into the bars. Maren puts her palm on it, and says a few words that are older than the chapel."
+    do "cue" "door"
+    do "set" "ward-open"
+    do "say" "maren" "Saint Elsbeth's own seal. It lets her servants through."
+    do "say" "cass" "Then how did *he* get in?"
+    do "narrate" "Maren does not have an answer to that."
+}
+
+scene "meet-priest" {
+    do "narrate" "Candles, a black altar, and a tall figure in a white mask. Beside him a shepherd called Jory Pike gets to his feet, and has no breath in him."
+    do "say" "masked-priest" "One more, my king. One more, and the seal will open wide enough for your voice."
+    do "say" "cass" "Get away from her!"
+    do "narrate" "The mask turns. For a moment it only looks at Cass."
+    do "say" "masked-priest" "You should not have come here. Of all the people in that village. *Not you.*"
+    do "battle" "crypt-ritual"
+    do "scene" "king-speaks"
+}
+scene "after-ritual" {
+    do "narrate" "The priest goes down on one knee. Then the candles all go out together, and when Maren lights them again there is nobody there."
+}
+scene "king-speaks" {
+    do "shake" n=1
+    do "cue" "toll"
+    do "narrate" "The altar cracks from end to end. A cold comes out of it, and then a voice."
+    do "say" "lucan" "A hundred years. How good it is to hear a human voice. Even one that is shouting."
+    do "say" "cass" "Who are you?"
+    do "say" "lucan" "They call me the [hollow-king|Hollow King]. Ask your three heroes why. Ask them who holds the door."
+    do "say" "lucan" "You have cost me a night. I have had thirty-six thousand of them. *Go home, little watchman.*"
+    do "narrate" "The cold goes, all at once, as though somebody had closed a door on it."
+    do "say" "maren" "The seal on the mountain. It's breaking."
+    do "learn" "masked-priest"
+}
+scene "free-captives" {
+    do "cue" "door"
+    do "say" "captive" "Cass? Is it really you? Tom, wake up. Tom! It's the *watch*!"
+    do "say" "tom" "Marta's going to kill me."
+    do "say" "cass" "Where's Jory?"
+    do "say" "captive" "He went first. He got up again afterwards. I don't want to talk about it."
+    do "say" "maren" "I'll see to Jory. He will have a proper grave, and he will stay in it."
+    do "fade" n=1
+    do "set" "captives-home"
+    do "quest" "missing" "done"
+    do "quest" "relics" "start"
+    do "camp"
+    do "time" "08:00"
+    do "go" "oakhollow" "start"
+    do "fade" n=0
+    do "narrate" "By the time the sun is up, all of Oakhollow is in the square. Hob Fenner does not say anything. He holds his daughter, and does not let go."
+    do "say" "roe" "You did it, Harlow. You daft, brave, insubordinate... You did it."
+    do "say" "cass" "Two out of three. And whoever took them got away."
+}

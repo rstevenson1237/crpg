@@ -1,0 +1,74 @@
+map "keep-crypt" name="The Crypt" music="crypt" indoor=#true arrive="crypt-arrive" mood="#9098c0" {
+    key "#" "crypt-wall"
+    key "k" "flagstone-dark"
+    key "L" "pillar"
+    key "c" "carpet"
+    spot "1" "entry" on="flagstone-dark"
+    spot "2" "exit" on="flagstone-dark"
+    spot "3" "hall" on="flagstone-dark"
+    spot "4" "spikes" on="flagstone-dark"
+    spot "5" "tomb" on="flagstone-dark"
+    spot "6" "coffer" on="flagstone-dark"
+    spot "7" "spring" on="flagstone-dark"
+    spot "8" "mural" on="flagstone-dark"
+    spot "9" "ward" on="flagstone-dark"
+    spot "0" "ritual" on="carpet"
+    spot "a" "altar" on="carpet"
+    spot "n" "cells" on="flagstone-dark"
+    spot "P" "priest" on="flagstone-dark"
+    spot "l" "braziers" on="flagstone-dark"
+    row "############################"
+    row "########lkkkkkkkkkkl########"
+    row "########kLkkcacckkLk########"
+    row "########kkkPcccckkkk########"
+    row "########kkkkccccknkk########"
+    row "########kkkkcccckkkk########"
+    row "########kLkkc00ckkLk########"
+    row "########kkkkkkkkkkkk########"
+    row "#############99#############"
+    row "#kkkk########kk#######kkkkk#"
+    row "#k5kk###lkkkkkkkkkkl##kk8kk#"
+    row "#kkkk###kLkkkkkkkkLk##kkkkk#"
+    row "#kkkkk4kkkkkkkkkkkkkkkkkk7k#"
+    row "#kkkk###kkkkkkkkkkkkkkkkkkk#"
+    row "#kkkk###kkkkkkkkkkkk##kkkkk#"
+    row "#k6kk###kLkkkkkkkkLk##kkkkk#"
+    row "#kkkk###kkkkk33kkkkk##kkkkk#"
+    row "#############kk#############"
+    row "#############kk#############"
+    row "############lkkl############"
+    row "############kkkk############"
+    row "############kkkk############"
+    row "############k1kk############"
+    row "############kkkk############"
+    row "############k22k############"
+    row "############################"
+
+    thing "exit" step=#true to="old-keep" spot="from-crypt"
+    thing "braziers" prop="brazier"
+    thing "hall" step=#true once=#true when="!won:crypt-hall" { do "scene" "hall-wakes" }
+
+    // West: a trap, a priest's tomb and a locked coffer.
+    thing "spikes" prop="grate" step=#true trap=#true hidden=#true once=#true notice="party:maren" disarm="party:cass" disarmed="spikes-safe" { do "narrate" "The floor clicks. Then there are a great many points."; do "hurt" "party" n=7 }
+    thing "tomb" prop="altar" once=#true after="altar" { do "narrate" "A priest of Saint Elsbeth's order, buried with her mace. Maren says the words, and asks to borrow it."; do "give" "saints-mace" }
+    thing "coffer" prop="chest" after="chest-open" once=#true { do "narrate" "Grave goods. The dead are plainly not using them."; do "give" "phoenix-feather"; do "give" "keep-key"; do "gold" n=15 }
+
+    // East: a saint's spring, to rest before the end.
+    thing "spring" prop="well" { do "narrate" "A spring, and a sunrise cut in the stone above it. The water is warm. You drink, and rest, and are well again."; do "camp" }
+    thing "mural" prop="bookcase" { do "narrate" "The duty roll of the garrison. The last line says: *All four rode north at dawn.* Somebody has scratched at the word *four*." }
+
+    // North: the ritual.
+    thing "ward" prop="grate" when="!ward-open" { do "scene" "ward-opens" }
+    thing "ritual" step=#true once=#true when="!won:crypt-ritual" { do "scene" "meet-priest" }
+    thing "priest" look="masked-priest" when="!won:crypt-ritual" facing="right"
+    thing "altar" prop="altar" {
+        do "narrate" "The altar is cracked through, and colder than the floor."
+        do "narrate" "A child's ribbon is lying on it. Green silk, carefully ironed." when="!item:ribbon won:crypt-ritual"
+        do "give" "ribbon" when="!item:ribbon won:crypt-ritual"
+        do "say" "maren" "Whoever he is, he lost somebody." when="won:crypt-ritual"
+    }
+    thing "cells" prop="grate" when="!captives-home" {
+        do "narrate" "A cell, and two people asleep in it who will not wake while the candles are burning." when="!won:crypt-ritual"
+        do "scene" "free-captives" when="won:crypt-ritual"
+    }
+}

@@ -105,7 +105,7 @@ export const TileKind = defineKind('tile', {
 
 export const PropKind = defineKind('prop', {
   shape: t.oneOf('tree', 'pine', 'bush', 'reeds', 'flowers', 'lamp', 'brazier', 'barrel', 'crate', 'sign', 'grave', 'well',
-    'stocks', 'bell', 'chest', 'chest-open', 'lever', 'lever-down', 'door', 'door-open', 'statue', 'boat', 'altar', 'bed',
+    'stocks', 'bell', 'chest', 'chest-open', 'lever', 'lever-down', 'door', 'door-open', 'statue', 'plinth', 'boat', 'altar', 'bed',
     'table', 'candles', 'bookcase', 'campfire', 'stall', 'fence', 'pillar', 'grate', 'rubble', 'mark', 'deadtree', 'counter',
     'pew', 'hearth', 'window',
     // For open country, drawn smaller than life: a mountain, a clump of firs, and the places a road leads to.
@@ -175,14 +175,14 @@ export const DaylightKind = defineKind('daylight', {
 
 /** How somebody is drawn, on the map and as a portrait. Colours are names from the style, or #rrggbb. */
 export const LookKind = defineKind('look', {
-  body: t.oneOf('person', 'drowned', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat'),
+  body: t.oneOf('person', 'drowned', 'skeleton', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat'),
   build: t.oneOf('slim', 'broad', 'small', 'old'),
   skin: t.str('skin-2'), hair: t.str('hair-brown'), eyes: t.str('#2a3448'),
   hairStyle: t.oneOf('short', 'long', 'bun', 'bald', 'shaggy', 'braid', 'ponytail', 'curly'),
   beard: t.bool(false), glasses: t.bool(false),
   /** The bones of the face, in the portrait and, more faintly, on the map. */
   face: t.oneOf('oval', 'round', 'square', 'long', 'heart', 'gaunt'), nose: t.oneOf('straight', 'small', 'broad', 'hooked', 'long'),
-  gaze: t.oneOf('open', 'round', 'narrow', 'heavy'), brows: t.num(1), mark: t.oneOf('none', 'scar', 'freckles', 'mole', 'stubble', 'burn'),
+  gaze: t.oneOf('open', 'round', 'narrow', 'heavy'), brows: t.num(1), mark: t.oneOf('none', 'scar', 'freckles', 'mole', 'stubble', 'burn', 'mask'),
   /** The body, in pixels of the map sprite, over what `build` gives: taller, wider at the shoulder, heavier at the waist, bent forward. */
   tall: t.num(0), shoulders: t.num(0), girth: t.num(0), stoop: t.num(0),
   /** The set of the face in a portrait. */

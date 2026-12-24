@@ -101,7 +101,8 @@ export class Stage {
   #thingLamps: Lamp[] = [];
   readonly #actors = new Map<string, Actor>();
   #props = new Map<string, Mesh>();
-  #propKey = '';
+  /** The props drawn now. Undefined draws them again, even when there are none. */
+  #propKey: string | undefined;
   readonly #marks: Mesh<PlaneGeometry, MeshBasicMaterial>[] = [];
   readonly #fx = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
   #arrow: Mesh | undefined;
@@ -199,7 +200,7 @@ export class Stage {
     this.#world.add(this.#motes);
     const map = this.#grid?.id;
     this.#grid = undefined;
-    this.#propKey = '';
+    this.#propKey = undefined;
     if (map !== undefined) this.show(map);
   }
 
@@ -231,7 +232,7 @@ export class Stage {
     const grid = gridOf(this.#art.content, id);
     if (grid === this.#grid) return;
     this.#grid = grid;
-    this.#propKey = '';
+    this.#propKey = undefined;
     this.#world.remove(this.#map);
     this.#map.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); const m = o.material as MeshLambertMaterial; if (m.userData['own']) m.map?.dispose(); m.dispose(); } });
     this.#map = new Group();

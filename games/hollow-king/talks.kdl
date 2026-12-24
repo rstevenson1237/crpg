@@ -1,0 +1,323 @@
+// Conversations.
+
+talk "edric" who="edric" unknown="I am an old man, Cass, not a library. Ask me another." {
+    open "sent" when="quest:relics=road"
+    open "relics" when="captives-home word:hollow-king"
+    open "again" when="met:edric"
+    open "hello"
+    topic "missing" "missing"
+    topic "heroes" "heroes"
+    topic "alys" "alys"
+    topic "old-keep" "keep"
+    node "hello" ask=#true {
+        say "Cass. Child. Come here, let me look at you. You haven't slept."
+        say who="cass" "Nobody has. Nell's gone."
+        say "I heard. I have been standing here an hour, trying to think what to say to Hob, and finding that there isn't anything."
+        choice "What do you think is doing it?" "graves"
+        choice "I'll find her." "end"
+    }
+    node "again" ask=#true {
+        say "Have you eaten? You never eat when you are worried."
+        choice "What do you think is doing it?" "graves" when="!captives-home"
+        choice "I have to go." "end"
+    }
+    node "graves" to="again" {
+        say "I think it is an old evil, and a patient one. Go and see Sister Maren. Seven graves, Cass, and every one of them pushed open from beneath."
+        say who="cass" "From *beneath*?"
+        say "Be careful. Please. You are all the family I have left."
+    }
+    node "missing" to="again" { say "Jory, Tom and now Nell. All of them strong, all of them young. If I were wicked, and needed something *carried*... No. Never mind. It is an ugly thought." }
+    node "heroes" to="again" {
+        say "Halvard, Bryn and Saint Elsbeth. They went over the mountains to seal the king of the dead, and they came home."
+        say "When you were small you used to make me tell it every night. You always wanted to be Halvard."
+        say who="cass" "He had the best sword."
+    }
+    node "alys" to="again" {
+        say "..."
+        say "She would have been ten this week. I have told people I am bearing it. People like to be told that."
+        say who="cass" "I miss her too."
+        say "I know you do. If there were any way, Cass. Any way at all. You would take it, wouldn't you?"
+    }
+    node "keep" to="again" { say "The Old Keep? There is nothing up there but crows and bad stonework. I would so much rather you stayed in the village." }
+    node "relics" {
+        say "You brought them home. I could not be prouder. Now sit, and tell me all of it."
+        say who="cass" "A man in a mask, raising the dead. And a voice, under the altar. It called itself the Hollow King."
+        say "Then it is true. He is waking."
+        say who="maren" "The three heroes sealed him once. How?"
+        say "With three relics. Halvard's [relics|Dawnblade], the only steel that can hurt him. Bryn's Dragonshield, that turns his fire. And the Saint's Lantern, which shows things as they are."
+        say "The shield and the lantern went back over the mountains. But the Dawnblade came home with Halvard, and was lost in Deepdelve Mine, south of here, in the Greenmarch."
+        say who="cass" "Then that's where we're going."
+        say "Yes. Find it, Cass. Find it, and bring it here to me."
+        do "quest" "relics" "road"
+        do "gold" n=25
+        do "narrate" "He presses a purse into Cass's hand, and holds on a moment longer than he needs to."
+    }
+    topic "relics" "about-relics"
+    topic "hollow-king" "king" when="quest:relics=road"
+    node "about-relics" to="sent" { say "The Dawnblade first. The others are a long way beyond it, over the mountains, and nobody has crossed those since the heroes did." }
+    node "king" to="sent" {
+        say "He was a man once. The stories leave that out. They say he could give back anything that death had taken."
+        say who="cass" "The stories say he was a monster."
+        say "Yes. They say that too."
+    }
+    node "sent" ask=#true { say "The south road, and then Deepdelve. Bring the sword to me. I will know what to do with it."; choice "We will." "end" }
+}
+word "relics" "The Three Relics" about="The Dawnblade, the Dragonshield and the Saint's Lantern. The heroes used them to seal the Hollow King." { also "dawnblade" "dragonshield" "lantern" }
+
+talk "maren" who="maren" unknown="That is a question for a wiser woman, or a less tired one." {
+    open "again" when="met:maren"
+    open "hello"
+    topic "graves" "graves"
+    node "hello" ask=#true {
+        say "Cass. Good. Look at this, and tell me I have not lost my mind."
+        say "Seven [graves]. All of them good people, and I put every one of them in the ground myself. Look at the earth."
+        say who="cass" "It's been pushed up. From below."
+        say "I found it within the hour. I have told nobody. If the village hears that the dead are walking, there will be torches, and it will be the living who burn."
+        do "quest" "missing" "trail"
+        choice "Come with me. We'll find who's doing this." "join"
+        choice "I need to look around first." "end"
+    }
+    node "again" ask=#true {
+        say "Have you found anything? I have seven families to lie to, and I am bad at it."
+        choice "Come with me. We'll find who's doing this." "join"
+        choice "Not yet." "end"
+    }
+    node "graves" to="again" { say "It is not grave robbers. Robbers dig *down*." }
+    node "join" to="end" {
+        say "I had hoped you would ask. Wait there."
+        do "narrate" "She goes into the chapel. She comes back with the mace that hangs over the altar."
+        say who="cass" "I thought that was a decoration."
+        say "So did Father Osmund. He never cleaned it."
+        do "join" "maren"
+        do "bond" "maren"
+    }
+}
+talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
+    open "hello"
+    topic "graves" "graves"
+    topic "alys" "alys"
+    topic "heroes" "heroes"
+    topic "hollow-king" "king"
+    topic "masked-priest" "priest"
+    node "hello" ask=#true {
+        say "I am listening."
+        choice "Are you all right?" "prayers" when="bond:maren>=2"
+        choice "There's something I should tell you." "confess" when="cass-owned-up !maren-knows"
+        choice "What should we do next?" "next" when="!captives-home"
+        choice "Let's go." "end"
+    }
+    node "confess" to="hello" {
+        say who="cass" "The night Jory went, it was my watch. I slept through it. Nobody knows but Finn."
+        say "I know."
+        say who="cass" "You *know*?"
+        say "You have not slept properly since, and you have promised to save everyone you've met. I hear confessions for a living, Cass. Yours has been very loud."
+        say who="cass" "So what's my penance?"
+        say "Sleep. Eat something. And then let us go and get them back."
+        do "bond" "maren" when="bond:maren<3"
+        do "set" "maren-knows"
+    }
+    node "next" to="hello" {
+        say "Watch the graveyard after dark, from behind the yew. Or lean on Old Grim. He digs those graves, and he has not once met my eye this week." when="!followed-dead !asked:gravedigger/graves"
+        say "The Old Keep. Through the north gate, if the Captain will let us." when="followed-dead|asked:gravedigger/graves !won:crypt-ritual"
+        say "Open those cells, and take everybody home." when="won:crypt-ritual"
+    }
+    node "graves" to="hello" { say "Somebody is calling them. You cannot call the dead without a name for each one. Whoever it is *knew* them, Cass." }
+    node "alys" to="hello" { say "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it." }
+    node "heroes" to="hello" { say "Saint Elsbeth founded my order. She spent the last thirty years of her life in silence, and nobody ever learned why." }
+    node "king" to="hello" { say "'Ask them who holds the door.' I have read every page we have about the heroes. There is nothing about a door." }
+    topic "relics" "relics"
+    topic "old-keep" "keep"
+    topic "missing" "missing"
+    node "relics" to="hello" { say "A sword, a shield and a lantern. Three relics for three heroes. And four plinths in the square. I walked past them every morning for ten years, and I never once counted." }
+    node "keep" to="hello" { say "The garrison held it for nine days while the heroes rode north. They are the reason there is an Oakhollow. I say their names every midwinter. All forty." }
+    node "missing" to="hello" {
+        say "Whoever took them needed them alive. That is the thing to hold on to." when="!captives-home"
+        say "Two home, and one buried. I keep trying to be glad about the two." when="captives-home"
+    }
+    node "priest" to="hello" { say "Nell knew his voice, Cass. She as good as said so. He is somebody we say good morning to." when="nell-knows"; say "He walked through a saint's ward as if it knew him. And he did not want to hurt you. Did you notice that?" }
+    node "prayers" to="hello" {
+        say "No. Since you ask."
+        say "A month ago I stopped hearing anything when I pray. The light still comes. But it used to feel like a hand on my shoulder, and now it only feels like light."
+        say who="cass" "Does it matter, if it still works?"
+        say "It matters to me. But thank you. That was a watchman's answer, and I find I like it."
+        do "bond" "maren" when="bond:maren<3 !maren-prayers"
+        do "set" "maren-prayers"
+    }
+}
+
+talk "gravedigger" who="gravedigger" unknown="Don't know. Don't want to. I just dig." {
+    open "after" when="captives-home"
+    open "told" when="asked:gravedigger/graves"
+    open "again" when="met:gravedigger"
+    open "hello"
+    topic "graves" "graves"
+    topic "missing" "missing"
+    node "hello" ask=#true { say "Chapel's shut. Graves are shut. Everything's shut. Good morning."; choice "Good morning, Grim." "end" }
+    node "again" ask=#true { say "You again. I'm busy. This spade doesn't lean on itself."; choice "I'll leave you to it." "end" }
+    node "graves" to="told" {
+        say "Never touched 'em! Not one! They was *shut* when I..."
+        say who="cass" "When you what, Grim?"
+        say "When I was paid to go home early. Ten nights, ten gold pieces. 'Leave the gate on the latch, and don't look back.' So I didn't."
+        say who="cass" "Who paid you?"
+        say "He had a mask on, didn't he? White one. Talked nice. I did look back, the once. They was walking, Cass. All in a line, up to the [old-keep|Old Keep]."
+        do "quest" "missing" "keep"
+    }
+    topic "old-keep" "keep" when="asked:gravedigger/graves"
+    node "keep" to="told" { say "My grandad was in the garrison. He said they buried the whole forty in the crypt, standing up, so they'd be ready. I always thought that was a *joke*." }
+    node "told" ask=#true { say "I've said what I've said. Old Keep. Take the Sister. Take *everybody*."; choice "Stay indoors tonight." "end" }
+    node "missing" to="again" { say "Nice girl, that Nell. Used to bring me soup. I don't... I didn't know it'd be *people*." }
+    node "after" { say "I gave the gold to the chapel. All ten. Sister said it doesn't work like that. Then she gave me a shovel, and said Jory needed doing right." }
+}
+
+talk "innkeeper" who="innkeeper" unknown="You hear all sorts in here, but I've not heard that." {
+    open "after" when="captives-home"
+    open "again" when="met:innkeeper"
+    open "hello"
+    topic "missing" "missing"
+    topic "heroes" "song"
+    topic "alys" "alys"
+    topic "masked-priest" "priest"
+    node "hello" ask=#true {
+        say "Cass. Sit down. It's on the house. Everything's on the house, I can't seem to add up."
+        say "It's Tom's side of the bed. I keep leaving room."
+        choice "What have you got?" "again" { do "shop" "inn" }
+        choice "I'll bring him back, Marta." "end"
+    }
+    node "again" ask=#true { say "Eat something. Somebody should."; choice "What have you got?" "again" { do "shop" "inn" }; choice "Look after yourself." "end" }
+    node "after" ask=#true { say "He snores. I'd forgotten. I lay awake all night listening to it. Best night of my life."; choice "What have you got?" "after" { do "shop" "inn" }; choice "Look after yourselves." "end" }
+    node "missing" to="again" { say "Tom went out to bring in the barrels, and the barrels were still there. Whoever it was, he *knew* them. He'd have shouted for a stranger." }
+    node "song" to="again" {
+        say "The Three [heroes|Heroes]? It's on the sign. There's a song, too. Everyone knows it."
+        say "*One had the sword and one had the shield, and one had the light before. And home they came, the three, the three...* And then something about 'the one who held the door'."
+        say who="cass" "Who held the door?"
+        say "Nobody ever finishes that verse. It doesn't scan."
+    }
+    node "alys" to="again" { say "Poor little [alys|Alys]. Green ribbons, always. Edric's never been right since the winter. He sits up all night with his books. I see the light under his door." }
+    node "priest" to="again" { say "A mask? What sort of man needs a mask in a village of ninety people?" }
+}
+
+talk "captive" who="captive" unknown="I'm sorry. I'm still a bit... I'm sorry." {
+    open "again" when="met:captive"
+    open "hello"
+    topic "masked-priest" "voice"
+    topic "hollow-king" "king"
+    node "hello" ask=#true { say "Dad won't let me out of his sight. I'm not complaining."; say "Thank you, Cass. You said you'd come, and I kept telling Tom you would."; choice "Get some rest, Nell." "end" }
+    node "again" ask=#true { say "I'm all right. Really. Ask me again tomorrow."; choice "Get some rest, Nell." "end" }
+    node "voice" to="again" {
+        say "He was kind. That was the worst of it. He brought us blankets. He said he was *sorry*."
+        say "And I knew his voice. I kept thinking, I know you, I've always known..."
+        say who="cass" "Whose was it?"
+        say "Nobody's. I was frightened. I was making things up. Please don't ask me that, Cass. Please don't ask me out *here*."
+        do "set" "nell-knows"
+    }
+    node "king" to="again" { say "He talked to it all night long. He kept asking the same thing. 'And you'll keep your word? You'll give her back?'" }
+}
+talk "smith" who="smith" unknown="Not now, Cass." {
+    open "after" when="captives-home"
+    open "again" when="met:smith"
+    open "hello"
+    topic "missing" "missing"
+    node "hello" ask=#true {
+        say "I heard the latch. I thought it was the wind. I turned *over*, Cass."
+        say "Take a blade. Take what you like. I've to charge you, or the guild has my ears, but I'd give you the whole forge."
+        choice "Show me what you have." "again" { do "shop" "smith" }
+        choice "I'll find her, Hob." "end"
+    }
+    node "again" ask=#true { say "Any word?"; choice "Not yet. Show me what you have." "again" { do "shop" "smith" }; choice "Not yet." "end" }
+    node "after" ask=#true { say "Anything. Any time. For the rest of my life. You understand me?"; choice "Show me what you have." "after" { do "shop" "smith" }; choice "Just doing my job, Hob." "end" }
+    node "missing" to="again" { say "There were boot marks, in with the dirt. The dead don't wear good boots." }
+}
+talk "roe" who="roe" unknown="Do I look like I know that? Next." {
+    open "again" when="met:roe"
+    open "hello"
+    topic "missing" "missing"
+    topic "old-keep" "keep"
+    topic "graves" "graves"
+    node "hello" ask=#true { say "Three gone, and nobody on my wall saw a thing. Either they're blind, or it's coming from *inside*."; choice "Any time for a lesson?" "lesson"; choice "I'm on it." "end" }
+    node "again" ask=#true { say "Report, Harlow."; choice "Any time for a lesson?" "lesson"; choice "Nothing yet, Captain." "end" when="!captives-home"; choice "All quiet, Captain." "end" when="captives-home" }
+    node "lesson" to="again" { say "For you? There's always time to be hit with a stick."; do "train" "roe" }
+    node "missing" to="again" { say "No blood and no broken locks. They opened their doors. You don't open your door at midnight to someone you don't trust." }
+    node "keep" to="again" { say "Our old garrison. Forty men held it when the dead king marched. You'll see a statue for none of them." }
+    node "graves" to="again" { say "Walking dead. In *my* village. I'm too old for this, and I was too old for it when I was your age." }
+}
+talk "pip" who="pip" unknown="Dunno!" {
+    open "hello"
+    topic "heroes" "heroes"
+    topic "old-keep" "keep"
+    topic "missing" "missing"
+    node "hello" ask=#true { say "I'm guarding the [heroes]. In case the monsters want them."; choice "Good work, soldier." "end" }
+    node "heroes" to="hello" { say "That's Halvard and that's Bryn and that's Elsbeth. And that one's nobody. I asked Elder Edric who nobody was, and he went all quiet." }
+    node "keep" to="hello" { say "My dad says you never touched the gate." }
+    node "missing" to="hello" { say "I saw a man out of my window. In a white face. I waved, and he waved back." }
+}
+talk "agnes" who="agnes" unknown="I couldn't tell you, love. I don't get about as I did." {
+    open "again-after" when="agnes-told"
+    open "after" when="captives-home"
+    open "again" when="met:agnes"
+    open "hello"
+    topic "missing" "missing"
+    topic "graves" "graves"
+    topic "alys" "alys"
+    topic "heroes" "heroes"
+    node "hello" ask=#true {
+        say "Walter in the spring, and now my Jory. I lay two extra places, and then I put them away again."
+        say who="cass" "I'll find him, Agnes."
+        say "You said that very quickly, love. Your mother used to do that."
+        choice "I meant it." "end"
+        choice "What happened that night?" "missing"
+    }
+    node "again" ask=#true { say "Is there news? No. I can see there isn't. Sit a minute anyway."; choice "I can't stay." "end" }
+    node "missing" to="again" {
+        say "He was reading to me. There was a knock, and he said, 'It's all right, Mam, I know who it is.' And he put his book down, open, to keep the page."
+        say "It's still there. I dust round it."
+    }
+    node "graves" to="again" {
+        say "They won't let me up to the chapel yard. The Sister says the path is icy. In this weather."
+        say who="cass" "..."
+        say "I'm old, Cass. I'm not stupid. Is it Walter?"
+        say who="cass" "I don't know yet. I'll tell you when I do."
+        say "Thank you. That's more than anybody else has said."
+    }
+    node "alys" to="again" { say "I washed her, at the end, with the Sister. Edric stood at the window the whole time with his back to us. He said, 'She isn't finished.' Just that. I thought it was only grief." }
+    node "heroes" to="again" { say "My great-gran saw them come home. She said the whole village was cheering, and Halvard was crying like a child. Funny, what gets left out of a song." }
+    node "after" {
+        say "You don't have to say it. I saw you come through the gate, and I counted."
+        say who="cass" "I promised you. I'm sorry."
+        say "You looked. You went up there in the dark, and you looked. Did he... was it quick?"
+        say who="maren" "He is at peace now, Agnes. I made certain of it. Walter, too."
+        say "Then I shall finish his book, and tell him how it ends. Go on, love. Go and find the one who did it."
+        do "set" "agnes-told"
+    }
+    node "again-after" ask=#true { say "It's a silly book. There's a dragon in it. He'd have loved the ending."; choice "Take care of yourself, Agnes." "end" }
+}
+talk "finn" who="finn" unknown="Is that something I should be guarding against?" {
+    open "after" when="captives-home"
+    open "again" when="met:finn"
+    open "hello"
+    topic "missing" "missing"
+    topic "graves" "graves"
+    topic "old-keep" "keep"
+    node "hello" ask=#true {
+        say "Halt! Who goes... oh. Cass. Sorry. I've been doing that to everyone. I did it to a goat."
+        say who="cass" "Did the goat have papers?"
+        say "Don't. I was on the wall when Nell went. *I* was. I had the good lantern and everything."
+        choice "What did you see?" "missing"
+        choice "It isn't your fault, Finn." "kind"
+    }
+    node "kind" to="again" {
+        say "It's a bit my fault."
+        say who="cass" "I was asleep the night Jory was taken. I had the watch at midnight, and nobody woke me, and I haven't told the Captain."
+        say "...Oh."
+        say who="cass" "So now you know something about me. Stand up straight. You're doing fine."
+        do "set" "cass-owned-up"
+    }
+    node "again" ask=#true { say "South gate is secure! I think. Nothing's tried it."; choice "Keep it that way." "end" }
+    node "missing" to="again" { say "Nothing came over the wall. I swear it. I saw Elder Edric out for his walk, and a cat. The Elder said I looked cold, and gave me his flask. I was ever so sleepy after." }
+    node "graves" to="again" { say "I can see the chapel yard from the east end. There's a green sort of light, some nights, on the hill. I put it in the report. The Captain wrote 'moonlight' next to it." }
+    node "keep" to="again" { say "I've been told to keep people out of it. Nobody said what to do about people coming *down*." }
+    node "after" ask=#true { say "You did it! You really did it! The Captain smiled! It was *horrible*!"; choice "Mind the gate, Finn." "end" }
+}
+talk "yew" who="maren" {
+    open "hello"
+    node "hello" { say "We could wait here until dark, and see for ourselves."; choice "We wait." "end" { do "scene" "night-watch" }; choice "Not yet." "end" }
+}

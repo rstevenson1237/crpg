@@ -137,6 +137,8 @@ export function play(content: Content, seed: number, tried: Map<string, number> 
         did.pop();
         if (field.map === place) since.set(pick.key, since.get(pick.key)! + 1);
       }
+      // A trap or a scene on the way can stop a walk short, and it still has to be read to its end.
+      b.settle();
     }
     return end('long', `${most} things done`);
   } catch (e) {

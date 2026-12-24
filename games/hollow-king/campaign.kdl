@@ -1,24 +1,37 @@
-// The Hollow King. docs/MAKING-A-GAME.md explains every line.
+// The Hollow King. Its plan is in plans/hollow-king. docs/MAKING-A-GAME.md explains every line.
+// Act 1 is built. It stops at a rough ending, which the road into the Greenmarch will replace.
 
-campaign "hollow-king" title="The Hollow King" tagline="A very small adventure." start-map="meadow" start-spot="start" gold=10 opening="opening" style="crown-crystal" silence="Nothing happens." unknown="I wouldn't know." {
-    party "hero"
-    carry "apple" n=2
+campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him away. Someone is letting him out." start-map="oakhollow" start-spot="start" party-max=4 gold=20 opening="opening" clock=#true starts="06:00" style="crown-crystal" silence="The word means nothing to the dead." unknown="I don't know anything about that." {
+    party "cass"
+    title-party "cass" "maren"
+    carry "potion" n=2
 }
 
-scene "opening" {
-    do "narrate" "The road goes by a mill. The mill wheel is not turning."
-    do "quest" "mill" "start"
+ending "act-one" title="The Road to the Greenmarch" {
+    page "The gate of Oakhollow closed behind them, and for the first time in a hundred years somebody barred it from the inside."
+    page "Nell Fenner stood on the wall and waved until they were out of sight."
+    page "Somewhere north, behind the mountains, something that had once been a man turned its head to listen."
+    page "Three relics. One king. And one person in Oakhollow who had opened the way for him."
+    page "*Here ends act one.*"
 }
 
-quest "mill" name="The Miller's Problem" {
-    stage "start" "Ask the miller why the wheel has stopped."
-    stage "slimes" "Slimes have got into the millpond. Clear them out."
-    stage "done" "The wheel is turning again." done=#true
+quest "missing" name="Missing in the Night" {
+    stage "start" "Nell Fenner was taken last night, the third in a week. Ask around Oakhollow, and see Sister Maren at the chapel."
+    stage "trail" "The dead are getting up and walking. Find out where they go: watch the graveyard after dark, or get the truth out of the gravedigger."
+    stage "keep" "The trail goes north to the Old Keep. Go up with Sister Maren."
+    stage "crypt" "Somebody is raising the dead under the Old Keep. Find the missing before it is too late."
+    stage "done" "Nell and Tom are home. Jory was already gone." done=#true
+}
+quest "relics" name="The Three Relics" {
+    stage "start" "The masked priest serves the Hollow King. Ask Elder Edric what the old stories say about him."
+    stage "road" "Three relics can stop the Hollow King. The first is the Dawnblade, lost in Deepdelve Mine. Take the south road into the Greenmarch."
 }
 
-word "slimes" "Slimes" about="They like still water, and they do not like being asked to leave." { also "slime" }
-
-ending "turning" title="The Wheel Turns" {
-    page "The wheel creaked, thought about it, and went round."
-    page "The bread that evening was very good."
-}
+word "graves" "The Empty Graves" about="Seven graves in the chapel yard are open and empty. The earth was pushed up from below." { also "grave" "graveyard" "empty graves" }
+word "missing" "The Missing" about="Jory Pike the shepherd, Tom Bellows from the inn, and Nell Fenner, the smith's daughter. All taken at night, all in one week." { also "nell" "tom" "jory" "vanished" }
+word "old-keep" "The Old Keep" about="A ruin on the north hill. Children dare each other to touch the gate." { also "keep" "ruin" }
+word "heroes" "The Three Heroes" about="Halvard the knight, Bryn the smith and Saint Elsbeth. A hundred years ago they sealed the king of the dead behind the mountains." { also "hero" "halvard" "bryn" "elsbeth" "statues" }
+word "alys" "Alys" about="Elder Edric's daughter. She died last winter, of a fever, at nine years old." { also "edric's daughter" }
+word "masked-priest" "The Masked Priest" about="He raises the dead in the crypt under the Old Keep. He got away." { also "priest" "mask" }
+word "hollow-king" "The Hollow King" about="The king of the dead. The seal on him is breaking." { also "king" "dead king" }
+prop "plinth" shape="plinth" color="stone-pale"

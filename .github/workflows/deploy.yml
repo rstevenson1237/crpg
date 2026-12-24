@@ -1,6 +1,7 @@
 name: Deploy
 
-# Builds the game and publishes it to GitHub Pages at https://<owner>.github.io/<repo>/.
+# Builds the game and publishes it to GitHub Pages at https://<owner>.github.io/<repo>/, and The Hollow King under it at
+# hollow-king/.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 
 on:
@@ -34,6 +35,12 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      # Into the first build's folder, so it is served beside it. Saves are kept apart by game.
+      - name: Build The Hollow King
+        run: npm run build -- --outDir dist/hollow-king
+        env:
+          GAME: hollow-king
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/hollow-king/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
