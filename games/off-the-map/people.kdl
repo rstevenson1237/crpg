@@ -1,0 +1,47 @@
+// Who is in it, and what they can do.
+
+look "hero" hair="hair-brown" hair-style="short" outfit="armour" color="cloth-red" accent="cloth-gold" cape="cloth-red" weapon="sword" shield=#true
+look "miller" build="broad" hair="hair-grey" beard=#true outfit="tunic" color="cloth-white" accent="leather" hat="cap" hat-color="leather"
+look "slime" body="slime" color="cloth-blue"
+look "bat" body="bat" color="cloth-black" accent="cloth-violet"
+
+class "knight" name="Knight" about="Stands in front." {
+    stats hp=34 focus=6 might=8 wit=3 guard=3 speed=9 move=4 jump=2
+    abilities "slash" "second-wind"
+    wields "sword"
+}
+character "hero" name="Rowan" title="On the way to somewhere else" look="hero" class="knight" weapon="short-sword" about="Stops to help. It is a habit."
+character "miller" name="Miller" look="miller"
+character "slime" name="Slime" look="slime" { stats hp=13 might=5 guard=0 speed=5 move=3 jump=1; abilities "bounce" }
+character "bat" name="Bat" look="bat" { stats hp=9 might=4 guard=0 speed=11 move=5 jump=5; abilities "bounce" }
+
+ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash"
+ability "second-wind" name="Second Wind" about="Breathe. Restores some health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
+ability "bounce" name="Bounce" about="" kind="strike" power=3 cue="smash" fx="smash"
+
+item "apple" name="Apple" about="Restores 10 health." kind="use" heal=10 icon="stone" icon-color="cloth-red"
+item "short-sword" name="Short Sword" about="Short, and a sword." kind="weapon" type="sword" { stats might=1 }
+
+talk "miller" who="miller" {
+    open "thanks" when="won:pond"
+    open "again" when="met:miller"
+    open "hello"
+    topic "slimes" "slimes"
+    node "hello" ask=#true {
+        say "Good day to you. The wheel's stopped, if you were wondering. Everyone wonders."
+        say "It's [slimes]. In the pond. Up to the axle."
+        do "quest" "mill" "slimes"
+        choice "I'll see to it." "end"
+        choice "How many?" "slimes"
+    }
+    node "again" ask=#true { say "Still not turning."; choice "I'm on my way." "end" }
+    node "slimes" to="again" { say "Two, and a bat that thinks it is one. The pond's just east of here." }
+    node "thanks" { say "Listen to that! Go on, sit down. There'll be bread."; do "quest" "mill" "done"; do "ending" "turning" }
+}
+
+battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-pond" {
+    foe "a" "slime" "north"
+    foe "b" "slime" "east"
+    foe "c" "bat" "far"
+}
+scene "after-pond" { do "narrate" "Behind you, the wheel gives a long wooden groan. Better tell the miller." }
