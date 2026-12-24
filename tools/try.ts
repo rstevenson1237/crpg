@@ -28,6 +28,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
   page.on('console', (m: any) => { if (m.type() === 'error' || (m.type() === 'warning' && !m.text().includes('GL Driver'))) problems.push(m.text()); });
   page.on('pageerror', (e: Error) => problems.push(e.message));
+  // `--slow=6` runs the page six times slower, like a busy build machine.
+  const slow = Number(process.argv.find((a) => a.startsWith('--slow='))?.slice(7) ?? 1);
+  if (slow > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
   const see = (name: string): Promise<unknown> => page.screenshot({ path: `${ROOT}shots/try-${name}.png` });
   const check = async (what: string, test: string, ms = 8000): Promise<void> => { try { await page.waitForFunction(test, undefined, { timeout: ms }); console.log(`ok   ${what}`); } catch { problems.push(`never happened: ${what}`); console.log(`FAIL ${what}`); await see(`fail-${problems.length}`); } };
   const mode = (m: string): string => `__rpg.hudMode() === '${m}'`;
@@ -52,13 +55,15 @@ try {
   // Straight into a battle, by the hook, then by keys only.
   await page.evaluate(async (s: unknown) => { await (globalThis as any).__rpg.engine.restore(s); }, battle);
   await talkOn(mode('battle')); await check('a battle starts and is ours to command', `${mode('battle')} && !!document.querySelector('.rpg .cmd')`, 15000);
-  await page.keyboard.press('Enter'); await page.waitForTimeout(250); await see('move');
+  await page.keyboard.press('Enter'); await page.waitForFunction(`__rpg.hud.fightMode === 'move'`, undefined, { timeout: 15000 }); await page.waitForTimeout(250); await see('move');
   const at = await page.evaluate('__rpg.unit()');
   await page.keyboard.press('ArrowUp'); await page.waitForTimeout(80); await page.keyboard.press('Enter');
   await check('the unit moves', `__rpg.unit() !== '${at}'`);
-  await page.waitForTimeout(500);
-  await page.evaluate(`document.querySelector('.rpg .cmd button[data-key="speak"]').focus()`); await page.keyboard.press('Enter'); await page.waitForTimeout(150); await see('speak'); await page.keyboard.press('Backspace');
-  await page.evaluate(`document.querySelector('.rpg .cmd button[data-key="wait"]').focus()`); await page.keyboard.press('Enter'); await page.waitForTimeout(100); await page.keyboard.press('Enter');
+  // Waits for the page and not the clock: a slow computer may still be drawing the walk.
+  const fightMode = (test: string): Promise<unknown> => page.waitForFunction(`__rpg.hud.fightMode ${test}`, undefined, { timeout: 15000 });
+  const command = async (key: string): Promise<void> => { const b = page.locator(`.rpg .cmd button[data-key="${key}"]`); await b.waitFor({ timeout: 15000 }); await b.focus(); await page.keyboard.press('Enter'); await fightMode("!== 'menu'"); };
+  await command('speak'); await see('speak'); await page.keyboard.press('Backspace'); await fightMode("=== 'menu'");
+  await command('wait'); await page.waitForTimeout(100); await page.keyboard.press('Enter');
   await check('ending a turn passes it on', `__rpg.unit() !== '${at}' && __rpg.turns() > 1`);
   await page.reload(); await page.waitForFunction('__rpg?.ready', undefined, { timeout: 30000 });
   await page.getByRole('button', { name: 'Continue' }).click(); await check('Continue loads the last save', `__rpg.ui.state === 'play' && __rpg.engine.world.tick > 10`);
