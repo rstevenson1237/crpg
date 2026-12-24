@@ -6,7 +6,7 @@ import { GAMES } from '../content.config.ts';
 import { loadGame, ROOT } from './load.ts';
 import { lintStory, possible } from './story.ts';
 import { loadPlan, PLANS } from './plan-kinds.ts';
-import { readPlan } from './plan.ts';
+import { readPlan, tell } from './plan.ts';
 
 /** A copy of a game or a plan with something changed. `edit` gets its records as plain data, by kind and id. */
 function changed(content: Content, edit: (records: any) => void): Content {
@@ -65,6 +65,10 @@ describe('plans', () => {
       'to build, person "guard": they say nothing in act "chapel"',
       'to build, place "lighthouse": there is no map with this id',
     ]);
+  });
+  it('shows an idea that has no act yet', () => {
+    const out = tell(readPlan(game, changed(plan, (r) => { r.plot.idea = { title: 'Something with a boat' }; })));
+    expect(out.slice(out.indexOf('In no act yet'))[1]).toBe('  [?] Something with a boat');
   });
   it('sees a plot point that can come too early, one that can be skipped, and a circle', () => {
     expect(told((r) => { r.plot['door-answered'].after.push('oda-joins'); })).toEqual(['mistake, plot "door-answered": it can happen before "oda-joins", which the plan puts first']);

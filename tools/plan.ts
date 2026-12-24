@@ -159,8 +159,9 @@ export function tell(p: Plan): string[] {
   const out: string[] = [], size = (s: Sized, what: string): string => `${s.is}${s.plan > 0 ? ` of ${s.plan}` : ''} ${what}`, mark = { built: '[x]', 'to build': '[ ]', idea: '[?]' };
   const built = p.plots.filter((x) => x.state === 'built').length;
   out.push(`${built} of ${p.plots.length} plot points built. ${p.people.filter((x) => x.built && x.planned).length} of ${p.people.filter((x) => x.planned).length} people. ${p.places.filter((x) => x.built && x.planned).length} of ${p.places.filter((x) => x.planned).length} places. ${p.secrets.filter((x) => x.state === 'built').length} of ${p.secrets.length} secrets.`);
-  for (const a of p.acts) {
-    out.push('', `${a.title}: ${size(a.words, 'words')}, ${size(a.battles, 'battles')}, ${size(a.places, 'places')}`);
+  const loose = [...p.plots, ...p.secrets].some((x) => x.act === '') ? [{ id: '', heading: 'In no act yet' }] : [];
+  for (const a of [...p.acts.map((x) => ({ id: x.id, heading: `${x.title}: ${size(x.words, 'words')}, ${size(x.battles, 'battles')}, ${size(x.places, 'places')}` })), ...loose]) {
+    out.push('', a.heading);
     for (const x of p.plots.filter((y) => y.act === a.id)) out.push(`  ${mark[x.state]} ${x.title}${x.optional ? ' (optional)' : ''}`, ...x.ways.map((w) => `        ${mark[w.state]} ${w.name}`));
     for (const x of p.secrets.filter((y) => y.act === a.id)) out.push(`  ${mark[x.state]} Secret: ${x.id}, ${x.clues.filter((c) => c.built).length} of ${x.clues.length} clues, opens ${x.opens}`);
   }
