@@ -156,6 +156,24 @@ shop "smith" name="Brannoch's Anvil" who="smith" say="Bring it back in one piece
 
 `do "shop" "smith"` opens it, from a talk node, a choice or a thing. The price is the item's own unless the shop gives one.
 
+## Factions
+
+A faction is people who think of the party as one: a guild, a garrison, a town. Its standing goes from 0 to 100.
+
+```kdl
+faction "post" name="The Post Riders" starts=50 about="They carry things, and remember who helped." {
+    rank 0 "Unwelcome"
+    rank 40 "A stranger"
+    rank 70 "One of ours"
+    rival "smugglers" 0.5
+}
+```
+
+- `do "standing" "post" n=10` raises it, and `n=-10` lowers it. A `rival` moves the other way by its share, here half.
+- `when="standing:post>=70"` opens a choice, a door, something in a shop, or anything else with a `when`.
+- `shop "stable" faction="post"` charges friends less and others more. How much is `standing-price` in the `rules` record.
+- The Journal shows each faction once its standing has moved.
+
 ## Conditions
 
 `when` is a list of things that must all be true. `!` means not, and `|` means or: `when="party:oda !won:warden"`.
@@ -171,6 +189,7 @@ shop "smith" name="Brannoch's Anvil" who="smith" say="Bring it back in one piece
 | `quest:crabs`, `quest:crabs=done` | the quest has begun, or is at that stage |
 | `met:fisher`, `asked:maud/corin` | that talk has happened, or that word was asked in it |
 | `won:warden`, `lost:warden`, `been:saltmarsh` | the battle is won or lost, the map was visited |
+| `standing:post>=70` | that faction thinks at least that well of the party |
 | `time:night`, `hour>=18`, `day>=3` | it is that part of the day (`dawn`, `day`, `dusk`, `night`), that hour, that day |
 | `weather:rain` | that is the weather |
 | `hp:warden<50`, `turn>=12` | in a battle: a foe's health out of 100, and turns taken so far |
@@ -193,6 +212,7 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "join" "<character>"` | A character joins the party. |
 | `do "leave" "<character>"` | A character leaves the party. |
 | `do "bond" "<character>" n=1` | Raises a companion's bond by n. |
+| `do "standing" "<faction>" n=5` | Raises what a faction thinks of the party by n; n below 0 lowers it. Its rivals move the other way. |
 | `do "teach" "<character>" "<ability>"` | A character learns an ability. |
 | `do "grow" "<character>" "<stat>" n=1` | Raises a stat by n for good. |
 | `do "heal"` | The whole party recovers. |

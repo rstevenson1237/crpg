@@ -19,7 +19,7 @@ const steps = () => t.list(step, { each: 'do' });
 
 /** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
 export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
-| 'clock' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'foe' | '';
+| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'foe' | '';
 
 export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
   say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
@@ -34,6 +34,7 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   join: { a: 'character', b: '', says: 'A character joins the party.' },
   leave: { a: 'character', b: '', says: 'A character leaves the party.' },
   bond: { a: 'character', b: '', says: "Raises a companion's bond by n." },
+  standing: { a: 'faction', b: '', says: 'Raises what a faction thinks of the party by n; n below 0 lowers it. Its rivals move the other way.' },
   teach: { a: 'character', b: 'ability', says: 'A character learns an ability.' },
   grow: { a: 'character', b: 'stat', says: 'Raises a stat by n for good.' },
   heal: { a: '', b: '', says: 'The whole party recovers.' },
@@ -253,7 +254,18 @@ export const TalkKind = defineKind('talk', {
 /** Somewhere to buy and sell. `price` is the item's own unless the shop says otherwise; `once` sells it one time. */
 export const ShopKind = defineKind('shop', {
   name: t.str(), who: t.ref('character'), say: t.str(), buys: t.bool(true),
+  /** Whose shop it is: their standing moves the prices. */
+  faction: t.maybe(t.ref('faction')),
   sells: t.list(t.struct({ item: t.ref('item'), price: t.int(0), once: t.bool(false), when: t.str() }, { args: ['item'] }), { each: 'sell' }),
+});
+
+/** People who think of the party as one. Standing goes from 0 to 100. */
+export const FactionKind = defineKind('faction', {
+  name: t.str(), about: t.str(), starts: t.int(50),
+  /** What each standing is called, from the standing it begins at. */
+  ranks: t.list(t.struct({ at: t.int(0), name: t.str() }, { args: ['at', 'name'] }), { each: 'rank' }),
+  /** Who minds: they move the other way by this share. */
+  rivals: t.list(t.struct({ faction: t.ref('faction'), share: t.num(0.5) }, { args: ['faction', 'share'] }), { each: 'rival' }),
 });
 
 export const QuestKind = defineKind('quest', {
@@ -301,6 +313,8 @@ export const RulesKind = defineKind('rules', {
   focusBack: t.int(1),
   /** The share of an item's price a shop gives for it. */
   sellShare: t.num(0.5),
+  /** The most a faction's shop takes off its prices at standing 100, and puts on at 0, as a share. */
+  standingPrice: t.num(0.2),
 });
 
 // --- Looks of the whole game ----------------------------------------------------------------------------------------
@@ -323,4 +337,4 @@ export const StyleKind = defineKind('style', {
 });
 
 export const RPG_KINDS = [CampaignKind, EndingKind, TextureKind, TileKind, PropKind, MapKind, LookKind, ClassKind, CharacterKind,
-  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind, WeatherKind, DaylightKind];
+  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind, WeatherKind, DaylightKind, FactionKind];

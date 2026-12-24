@@ -965,6 +965,7 @@ Written `shop "<id>"`.
 | `who` | the id of a character | "" | config | property |
 | `say` | text | "" | config | property |
 | `buys` | #true or #false | #true | config | property |
+| `faction` | the id of a faction or #null | #null | config | property |
 | `sells` | a list of a child node | (empty) | config | one `sell` child node per item |
 | `sell › item` | the id of a item | "" | config | property, or argument 1 |
 | `sell › price` | a whole number | 0 | config | property |
@@ -1012,6 +1013,7 @@ Written `rules "<id>"`.
 | `ready-none` | a whole number | 30 | config | property |
 | `focus-back` | a whole number | 1 | config | property |
 | `sell-share` | a number | 0.5 | config | property |
+| `standing-price` | a number | 0.2 | config | property |
 
 ### `scene`
 
@@ -1151,6 +1153,22 @@ Written `daylight "<id>"`.
 | `day` | a number | 7 | config | property |
 | `dusk` | a number | 18 | config | property |
 | `night` | a number | 20 | config | property |
+
+### `faction`
+
+Written `faction "<id>"`.
+
+| Name | Type | Default | Kind | Written as |
+|---|---|---|---|---|
+| `name` | text | "" | config | property |
+| `about` | text | "" | config | property |
+| `starts` | a whole number | 50 | config | property |
+| `ranks` | a list of a child node | (empty) | config | one `rank` child node per item |
+| `rank › at` | a whole number | 0 | config | property, or argument 1 |
+| `rank › name` | text | "" | config | property, or argument 2 |
+| `rivals` | a list of a child node | (empty) | config | one `rival` child node per item |
+| `rival › faction` | the id of a faction | "" | config | property, or argument 1 |
+| `rival › share` | a number | 0.5 | config | property, or argument 2 |
 
 ## Components
 
