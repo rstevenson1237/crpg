@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "037218614370890d",
+  "hash": "769dcccaae7414f3",
   "kinds": {
     "ability": {
       "bite": {
@@ -18,6 +18,7 @@
         "name": "Bite",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -37,6 +38,7 @@
         "name": "Cold Fire",
         "partner": null,
         "power": 2,
+        "practice": [],
         "push": 0,
         "range": 3,
         "status": null
@@ -56,6 +58,7 @@
         "name": "Cut",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -75,6 +78,7 @@
         "name": "Cutpurse Feint",
         "partner": "tobin",
         "power": 9,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": "staggered"
@@ -94,6 +98,7 @@
         "name": "Drag Under",
         "partner": null,
         "power": 3,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": "slowed"
@@ -113,6 +118,7 @@
         "name": "Ember",
         "partner": null,
         "power": 3,
+        "practice": [],
         "push": 0,
         "range": 4,
         "status": null
@@ -132,6 +138,7 @@
         "name": "Flare",
         "partner": null,
         "power": 1,
+        "practice": [],
         "push": 0,
         "range": 4,
         "status": null
@@ -151,6 +158,7 @@
         "name": "Flarewall",
         "partner": "pell",
         "power": 9,
+        "practice": [],
         "push": 0,
         "range": 2,
         "status": "burning"
@@ -170,6 +178,7 @@
         "name": "Grasp",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -189,6 +198,7 @@
         "name": "Hamstring",
         "partner": null,
         "power": 1,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": "slowed"
@@ -208,6 +218,7 @@
         "name": "Handbell",
         "partner": null,
         "power": 1,
+        "practice": [],
         "push": 0,
         "range": 3,
         "status": "hollow"
@@ -227,6 +238,7 @@
         "name": "Hold the Line",
         "partner": null,
         "power": 0,
+        "practice": [],
         "push": 0,
         "range": 0,
         "status": "guarded"
@@ -246,6 +258,7 @@
         "name": "Knife",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -265,6 +278,7 @@
         "name": "Lamplight",
         "partner": null,
         "power": 0,
+        "practice": [],
         "push": 0,
         "range": 3,
         "status": "kindled"
@@ -284,6 +298,7 @@
         "name": "Latch",
         "partner": null,
         "power": 2,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": "bleeding"
@@ -303,6 +318,7 @@
         "name": "Mace",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -322,6 +338,7 @@
         "name": "Mend",
         "partner": null,
         "power": 7,
+        "practice": [],
         "push": 0,
         "range": 3,
         "status": null
@@ -341,6 +358,7 @@
         "name": "Pincer",
         "partner": null,
         "power": 5,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -360,6 +378,7 @@
         "name": "Rope Lash",
         "partner": null,
         "power": 5,
+        "practice": [],
         "push": 0,
         "range": 2,
         "status": null
@@ -379,6 +398,7 @@
         "name": "Scuttling Charge",
         "partner": null,
         "power": 2,
+        "practice": [],
         "push": 1,
         "range": 1,
         "status": null
@@ -398,6 +418,7 @@
         "name": "Shield Bash",
         "partner": null,
         "power": 1,
+        "practice": [],
         "push": 1,
         "range": 1,
         "status": null
@@ -417,6 +438,7 @@
         "name": "Staff Rap",
         "partner": null,
         "power": 3,
+        "practice": [],
         "push": 0,
         "range": 1,
         "status": null
@@ -436,6 +458,7 @@
         "name": "Thrown Knife",
         "partner": null,
         "power": 2,
+        "practice": [],
         "push": 0,
         "range": 3,
         "status": null
@@ -455,6 +478,7 @@
         "name": "The Ninth Toll",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 0,
         "range": 4,
         "status": "hollow"
@@ -474,6 +498,7 @@
         "name": "Undertow",
         "partner": null,
         "power": 4,
+        "practice": [],
         "push": 2,
         "range": 1,
         "status": null
@@ -493,6 +518,7 @@
         "name": "Vigil",
         "partner": "oda",
         "power": 9,
+        "practice": [],
         "push": 0,
         "range": 0,
         "status": null
@@ -2183,11 +2209,24 @@
     "item": {
       "ash-staff": {
         "about": "Annotated along its length in very small writing.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "weapon",
         "name": "Ash Staff",
         "price": 0,
@@ -2195,15 +2234,29 @@
         "stats": {
           "wit": 1
         },
+        "teaches": [],
         "type": "staff"
       },
       "bell-bronze-sword": {
         "about": "Brannoch cast it from a cracked handbell. It hums near the marsh.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "sword",
         "iconColor": "bell",
+        "keep": false,
         "kind": "weapon",
         "name": "Bell-Bronze Sword",
         "price": 30,
@@ -2211,15 +2264,29 @@
         "stats": {
           "might": 4
         },
+        "teaches": [],
         "type": "sword"
       },
       "broth": {
         "about": "Restores 8 health and clears whatever ails you.",
+        "classes": [],
         "cures": true,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 8,
         "icon": "bowl",
         "iconColor": "",
+        "keep": false,
         "kind": "use",
         "name": "Maud's Broth",
         "price": 6,
@@ -2234,15 +2301,29 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       },
       "clay-bell": {
         "about": "A causeway charm, fingerprints still in it. The wearer thinks a little faster.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "bell",
         "iconColor": "brick",
+        "keep": false,
         "kind": "charm",
         "name": "Clay Bell",
         "price": 20,
@@ -2251,15 +2332,29 @@
           "focus": 2,
           "speed": 1
         },
+        "teaches": [],
         "type": ""
       },
       "gate-order": {
         "about": "*The marsh gate to stay shut whoever may call. Let the ringer ring. By my hand, E. Halloran, Reeve.* The present Reeve's father.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "scroll",
         "iconColor": "",
+        "keep": false,
         "kind": "key",
         "name": "The Gate Order",
         "price": 0,
@@ -2274,15 +2369,29 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       },
       "habit": {
         "about": "Smells of lamp smoke.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "coat",
         "iconColor": "cloth-white",
+        "keep": false,
         "kind": "armour",
         "name": "Keeper's Habit",
         "price": 0,
@@ -2290,15 +2399,29 @@
         "stats": {
           "hp": 2
         },
+        "teaches": [],
         "type": "light"
       },
       "hour-mace": {
         "about": "Eight flanges, and the stump of a ninth.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "weapon",
         "name": "Mace of the Hours",
         "price": 0,
@@ -2307,15 +2430,29 @@
           "might": 4,
           "wit": 1
         },
+        "teaches": [],
         "type": "mace"
       },
       "iron-key": {
         "about": "Green with age. Cut for a big, plain, old lock.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "key",
         "name": "Ferryman's Key",
         "price": 0,
@@ -2330,15 +2467,29 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       },
       "keepers-mace": {
         "about": "For snuffing candles. Officially.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "weapon",
         "name": "Keeper's Mace",
         "price": 0,
@@ -2346,15 +2497,29 @@
         "stats": {
           "might": 1
         },
+        "teaches": [],
         "type": "mace"
       },
       "lamp-oil": {
         "about": "Restores 5 focus.",
+        "classes": [],
         "cures": false,
         "focus": 5,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "potion",
         "iconColor": "lamp",
+        "keep": false,
         "kind": "use",
         "name": "Blessed Lamp Oil",
         "price": 12,
@@ -2369,15 +2534,29 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       },
       "lockpicks-edge": {
         "about": "One tool, two trades.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "weapon",
         "name": "Pick and Knife",
         "price": 0,
@@ -2385,15 +2564,29 @@
         "stats": {
           "might": 1
         },
+        "teaches": [],
         "type": "dagger"
       },
       "mail": {
         "about": "Mended more often than washed.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "armour",
         "name": "Road Mail",
         "price": 0,
@@ -2401,15 +2594,29 @@
         "stats": {
           "guard": 1
         },
+        "teaches": [],
         "type": "heavy"
       },
       "patched-coat": {
         "about": "No two buttons match, and every one was somebody else's.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "coat",
         "iconColor": "cloth-green",
+        "keep": false,
         "kind": "armour",
         "name": "Patched Coat",
         "price": 0,
@@ -2417,15 +2624,29 @@
         "stats": {
           "guard": 1
         },
+        "teaches": [],
         "type": "light"
       },
       "register-page": {
         "about": "From the parish register. *Corin Ashby, ringer, aged sixteen. Drowned in the great storm, the gate being shut.* A second hand has struck it through.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "page",
         "iconColor": "",
+        "keep": false,
         "kind": "key",
         "name": "Stolen Page",
         "price": 0,
@@ -2440,15 +2661,29 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       },
       "roadwarden-mail": {
         "about": "From a strongbox in the marsh. Another warden came this way, and got this far.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "armour",
         "name": "Lost Warden's Mail",
         "price": 0,
@@ -2457,15 +2692,29 @@
           "guard": 3,
           "hp": 4
         },
+        "teaches": [],
         "type": "heavy"
       },
       "scholars-coat": {
         "about": "All pockets.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "armour",
         "name": "Scholar's Coat",
         "price": 0,
@@ -2473,15 +2722,29 @@
         "stats": {
           "hp": 2
         },
+        "teaches": [],
         "type": "light"
       },
       "tonic": {
         "about": "Bitter, green and warming. Restores 14 health.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 14,
         "icon": "potion",
         "iconColor": "cloth-green",
+        "keep": false,
         "kind": "use",
         "name": "Reed Tonic",
         "price": 10,
@@ -2496,15 +2759,29 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       },
       "warden-blade": {
         "about": "Issue steel. Eleven notches on the guard.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 0,
         "icon": "auto",
         "iconColor": "",
+        "keep": false,
         "kind": "weapon",
         "name": "Warden's Blade",
         "price": 0,
@@ -2512,15 +2789,29 @@
         "stats": {
           "might": 2
         },
+        "teaches": [],
         "type": "sword"
       },
       "warm-stone": {
         "about": "Still holds somebody's prayer. Gets a fallen friend up with 12 health.",
+        "classes": [],
         "cures": false,
         "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
         "heal": 12,
         "icon": "stone",
         "iconColor": "",
+        "keep": false,
         "kind": "use",
         "name": "Warm Stone",
         "price": 30,
@@ -2535,6 +2826,7 @@
           "speed": 0,
           "wit": 0
         },
+        "teaches": [],
         "type": ""
       }
     },
@@ -12506,7 +12798,9 @@
       "book-forward": "Move forward",
       "book-gold": "{n} gold",
       "book-journal": "Journal",
+      "book-learn": "Learn with {name}",
       "book-party": "Party",
+      "book-practice": "Uses, and when it next improves",
       "book-standing": "What people think of you",
       "book-talk": "Talk to {name}",
       "book-use": "Use on {name}",
@@ -12561,6 +12855,15 @@
       "hint-talk": "Talk",
       "hint-trap": "Make safe",
       "hint-use": "Open",
+      "item-grants": "While worn: {list}",
+      "item-teaches": "For good: {list}",
+      "lesson-class": "Not for them",
+      "lesson-gold": "Not enough gold",
+      "lesson-known": "Knows it",
+      "lesson-none": "Nothing to teach just now.",
+      "lesson-teach": "Teach {name}",
+      "lesson-teach-for": "Teach {name} for {n} gold",
+      "lesson-when": "Not yet",
       "load-failed": "Not loaded: {reason}",
       "main-continue": "Continue",
       "main-controls": "Controls",
@@ -12575,10 +12878,12 @@
       "news-disarmed": "Made safe",
       "news-found": "You find something",
       "news-gold": "{n} gold",
+      "news-grow": "{name}: {stat} {n}",
       "news-item": "{name} ×{n}",
       "news-join": "{name} joins you",
       "news-locked": "It is locked",
       "news-nothing": "Nothing here",
+      "news-practice": "Practice pays: {name} is better at {skill}",
       "news-quest": "Journal: {name}",
       "news-standing-down": "{name} think less of you, -{n}",
       "news-standing-up": "{name} think better of you, +{n}",

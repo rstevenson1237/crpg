@@ -1,6 +1,7 @@
 look "rowan" hair="hair-brown" hair-style="short" outfit="armour" color="cloth-red" accent="cloth-gold" cape="cloth-red" weapon="sword" shield=#true
 look "brae" build="slim" hair="hair-black" hair-style="braid" outfit="coat" color="cloth-green" accent="leather" weapon="bow"
 look "post" build="old" hair="hair-grey" hair-style="bun" outfit="dress" color="cloth-violet" glasses=#true
+look "corrie" build="old" hair="hair-grey" hair-style="shaggy" beard=#true outfit="coat" color="cloth-red" accent="leather"
 look "warden-look" build="broad" hair="hair-black" beard=#true outfit="armour" color="cloth-blue" weapon="spear"
 look "wolf" body="hound" color="hair-grey"
 look "slime" body="slime" color="cloth-green"
@@ -20,18 +21,24 @@ character "brae" name="Brae" title="Knows the woods" look="brae" class="ranger" 
     bonds "Easier company" "A friend"
 }
 character "post" name="Nan Tolley" title="Keeps the post house" look="post"
+character "corrie" name="Old Corrie" title="Rode for the post, once" look="corrie"
 character "warden" name="Warden Asker" title="Warden of Highcairn" look="warden-look"
 character "wolf" name="Wolf" look="wolf" { stats hp=13 might=6 guard=0 speed=10 move=5 jump=2; abilities "bite" }
 character "slime" name="Slime" look="slime" { stats hp=12 might=5 guard=0 speed=5 move=3 jump=1; abilities "bite" }
 
-ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash"
-ability "shot" name="Shot" about="An arrow, from a distance." kind="strike" power=4 range=4 min-range=2 climb=6 cue="blade" fx="arrow"
+ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash" { practice 8 power=1; practice 20 power=1 { teaches "wide-slash" }; }
+ability "shot" name="Shot" about="An arrow, from a distance." kind="strike" power=4 range=4 min-range=2 climb=6 cue="blade" fx="arrow" { practice 8 power=1; practice 20 range=1 }
+ability "wide-slash" name="Wide Slash" about="Everybody close by gets some." kind="strike" power=3 area=1 cost=2 cue="blade" fx="slash"
+ability "bash" name="Shield Bash" about="Sends somebody back a step, into whatever is there." kind="strike" power=3 push=1 cost=2 cue="blade" fx="smash" icon="shield"
+ability "far-shot" name="Far Shot" about="Aim. Aim again. A long way off, something regrets it." kind="strike" power=5 range=6 min-range=3 climb=8 cost=3 cue="blade" fx="arrow" icon="bow"
+ability "horn" name="Post Horn" about="One long note. Everybody near finds their feet." kind="mend" power=4 range=2 min-range=0 area=1 cost=3 cue="mend" fx="light"
 ability "second-wind" name="Second Wind" about="Breathe. Restores some health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
 ability "bite" name="Bite" about="" kind="strike" power=3 cue="bite" fx="slash"
 
 item "bread" name="Post-house Bread" about="Restores 10 health." kind="use" heal=10 price=3 icon="bowl"
 item "barrow-key" name="Barrow Key" about="Green with age. It fits one thing." kind="key" icon="key"
 item "pelt" name="Wolf Pelt" about="Warm, once it stops being a wolf. Worn as a cloak." kind="charm" price=12 icon="coat" icon-color="hair-grey" { stats guard=1 }
+item "old-manual" name="The Carrier's Manual" about="Eighty pages on lifting with the legs. It works, and your back will never forgive you." kind="use" icon="book" keep=#true { grows might=1 hp=-2 }
 
 battle "wolves" name="Wolves in the Pines" map="clearing" goal="Drive them off" gold-more=4 {
     foe "a" "wolf" "north"
@@ -61,7 +68,30 @@ shop "post-house" name="The Post House" who="post" say="Bread, and what the wolv
     sell "bread"
     sell "rider-badge" when="standing:riders>=60"
 }
-item "rider-badge" name="Rider's Badge" about="Brass, with a horn on it. People get out of the way." kind="charm" price=10 icon="charm" { stats speed=1 }
+item "rider-badge" name="Rider's Badge" about="Brass, with a horn on it. People get out of the way." kind="charm" price=10 icon="charm" { stats speed=1; grants "horn" }
+
+mentor "corrie" name="Lessons from Old Corrie" who="corrie" say="Forty years on the road. I can show you the parts that hurt less." {
+    lesson "bash" ability="bash" price=4 minutes=60 { classes "knight" }
+    lesson "far-shot" ability="far-shot" price=4 minutes=60 { classes "ranger" }
+    lesson "stance" minutes=120 when="standing:riders>=60" why="Corrie only shows this to friends of the riders." {
+        stats guard=1
+        do "say" "corrie" "There. Now they'll have to mean it."
+    }
+}
+talk "corrie" who="corrie" {
+    open "hello"
+    node "hello" {
+        say "I rode the letters before you did. Sit down, or stand up properly." when="!met:corrie"
+        say "Back again? Good. Feet apart." when="met:corrie"
+        choice "Show us something." "more" { do "train" "corrie" }
+        choice "Another time." "end"
+    }
+    node "more" {
+        say "Do it a few hundred more times. That's all there is to it."
+        choice "Show us something else." "more" { do "train" "corrie" }
+        choice "We'll practise." "end"
+    }
+}
 
 talk "post" who="post" {
     open "again" when="met:post"

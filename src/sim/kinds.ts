@@ -19,7 +19,7 @@ const steps = () => t.list(step, { each: 'do' });
 
 /** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
 export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
-| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'foe' | '';
+| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'mentor' | 'foe' | '';
 
 export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
   say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
@@ -55,6 +55,7 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   camp: { a: '', b: '', says: 'Recovers the party and marks a rest.' },
   hurt: { a: 'who', b: '', says: 'A party member, or "party", loses n health, but never the last of it.' },
   shop: { a: 'shop', b: '', says: 'Opens a shop. The script goes on when the party leaves it.' },
+  train: { a: 'mentor', b: '', says: 'Opens the lessons somebody gives. The script goes on when the party leaves them.' },
   summon: { a: 'foe', b: '', says: 'In a battle: a foe marked later=#true arrives.' },
   ending: { a: 'ending', b: '', says: 'Ends the game with an ending.' },
 };
@@ -218,6 +219,8 @@ export const AbilityKind = defineKind('ability', {
   fx: t.oneOf('slash', 'fire', 'light', 'water', 'arrow', 'shade', 'ward', 'smash'), cue: t.ref('cue'),
   /** A drawing from src/art/icons.ts for the battle menu; `auto` goes by the kind, the effect and the weapon in hand. */
   icon: t.oneOf('auto', ...ICONS),
+  /** Gets better with use. From this many uses that did something, each line adds its numbers for good; `cost=-1` makes it cheaper. */
+  practice: t.list(t.struct({ uses: t.int(1), power: t.int(0), range: t.int(0), area: t.int(0), cost: t.int(0), chance: t.num(0), push: t.int(0), teaches: t.list(t.ref('ability')) }, { args: ['uses'] }), { each: 'practice' }),
 });
 
 export const StatusKind = defineKind('status', {
@@ -230,6 +233,12 @@ export const ItemKind = defineKind('item', {
   heal: t.int(0), focus: t.int(0), cures: t.bool(false), revive: t.bool(false), stats: stats(),
   /** A drawing from src/art/icons.ts; `auto` goes by the kind and type. */
   icon: t.oneOf('auto', ...ICONS), iconColor: t.str(),
+  /** Abilities whoever wears it has, for as long as they wear it. */
+  grants: t.list(t.ref('ability')),
+  /** What it leaves somebody with for good, once each: the first time they wear it, or when they use it. */
+  teaches: t.list(t.ref('ability')), grows: stats(),
+  /** Who can learn from it, or empty for anybody. `keep` is for a book that is not used up. */
+  classes: t.list(t.ref('class')), keep: t.bool(false),
 });
 
 // --- Talk, words and quests -----------------------------------------------------------------------------------------
@@ -263,6 +272,21 @@ export const ShopKind = defineKind('shop', {
   /** Whose shop it is: their standing moves the prices. */
   faction: t.maybe(t.ref('faction')),
   sells: t.list(t.struct({ item: t.ref('item'), price: t.int(0), once: t.bool(false), when: t.str() }, { args: ['item'] }), { each: 'sell' }),
+});
+
+/** Somebody who trains the party. Each lesson is learned once by each person who can. */
+export const MentorKind = defineKind('mentor', {
+  name: t.str(), who: t.ref('character'), say: t.str(),
+  lessons: t.list(t.struct({
+    id: t.str(),
+    /** What it gives: an ability, or points on stats, or both. */
+    ability: t.maybe(t.ref('ability')), stats: stats(),
+    price: t.int(0), /** How long it takes, in a game with a clock. */ minutes: t.int(0),
+    classes: t.list(t.ref('class')),
+    /** Taught only when this holds. Until then it is not listed, or, with a `why`, listed with the reason. */
+    when: t.str(), why: t.str(),
+    steps: steps(),
+  }, { args: ['id'] }), { each: 'lesson' }),
 });
 
 /** People who think of the party as one. Standing goes from 0 to 100. */
@@ -345,4 +369,4 @@ export const StyleKind = defineKind('style', {
 });
 
 export const RPG_KINDS = [CampaignKind, EndingKind, TextureKind, TileKind, PropKind, MapKind, LookKind, ClassKind, CharacterKind,
-  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind, WeatherKind, DaylightKind, FactionKind];
+  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind, WeatherKind, DaylightKind, FactionKind, MentorKind];

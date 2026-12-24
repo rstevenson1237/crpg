@@ -41,7 +41,7 @@ describe('battle', () => {
       const u = currentUnit(w);
       if (modeOf(w) !== 'battle' || f.phase !== 'command' || u === undefined || u.foe) continue;
       // Any blow on one foe that no friend will join, since a friend's help is counted apart.
-      const can = unitAbilities(w, u).filter((a) => ['cut', 'staff-rap', 'ember'].includes(a) && whyNot(w, u, a) === '').flatMap((a) => targetsFrom(w, a, u).map((p) => ({ a, p }))).find(({ a, p }) => { const t = struck(w, u, a, p.x, p.y)[0]; return t !== undefined && forecast(w, u, a, t).helper === ''; });
+      const can = unitAbilities(w, u).filter((a) => ['cut', 'staff-rap', 'ember'].includes(a) && whyNot(w, u, a) === '').flatMap((a) => targetsFrom(w, u, a).map((p) => ({ a, p }))).find(({ a, p }) => { const t = struck(w, u, a, p.x, p.y)[0]; return t !== undefined && forecast(w, u, a, t).helper === ''; });
       const id = can?.a ?? '', at = can?.p;
       if (at !== undefined && !u.acted) {
         const t = struck(w, u, id, at.x, at.y)[0]!, before = t.hp, want = forecast(w, u, id, t);

@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { type Content } from 'display-engine/content';
 import { CueKind, MusicKind } from 'display-engine/audio';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, ShopKind, STATS, FactionKind,
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, MentorKind, PropKind, QuestKind, SceneKind, ShopKind, STATS, FactionKind,
   StyleKind, TalkKind, TextureKind, TileKind, VERBS, WeatherKind, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
 import { DIRS, gridOf, type Point } from '../src/sim/map.ts';
 import { summonedBy } from '../src/sim/fight.ts';
@@ -30,12 +30,12 @@ export function lint(content: Content): Finding[] {
   const maps = content.ids(MapKind), ids = {
     item: content.ids(ItemKind), word: content.ids(WordKind), quest: content.ids(QuestKind), character: content.ids(CharacterKind), battle: content.ids(BattleKind),
     map: maps, talk: content.ids(TalkKind), scene: content.ids(SceneKind), cue: content.ids(CueKind), music: content.ids(MusicKind),
-    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), faction: content.ids(FactionKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
+    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), mentor: content.ids(MentorKind), faction: content.ids(FactionKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
   };
   const spotsOf = (map: string): string[] => [...gridOf(content, map).spots.keys()];
   const allSpots = maps.flatMap(spotsOf), allThings = maps.flatMap((m) => content.get(MapKind, m).things.map((x) => x.id));
 
-  const taught = new Set<string>(), joiners = new Set(campaign.party), usedShops = new Set<string>();
+  const taught = new Set<string>(), joiners = new Set(campaign.party), usedShops = new Set<string>(), usedMentors = new Set<string>();
   const set = new Set<string>(['camped']), read = new Map<string, string>(), usedScenes = new Set<string>([campaign.opening]), usedTalks = new Set<string>(), usedBattles = new Set<string>(), usedMaps = new Set<string>([campaign.startMap]);
   const condition = (where: string, when: string): void => {
     for (const raw of when.split(/[\s|]+/).filter((x) => x !== '')) {
@@ -48,13 +48,14 @@ export function lint(content: Content): Finding[] {
       }
       if (kind === 'weather') { need(`${where}, when="${when}"`, 'weather', id, content.ids(WeatherKind)); continue; }
       if ((CONDITION_PREFIXES as readonly string[]).includes(kind)) {
-        const all = kind === 'hp' ? ids.foe : kind === 'standing' ? ids.faction : kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : ids.character;
-        need(`${where}, when="${when}"`, kind === 'hp' ? 'foe' : kind === 'party' || kind === 'bond' ? 'character' : kind, id, all);
+        const all = kind === 'hp' ? ids.foe : kind === 'standing' ? ids.faction : kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : kind === 'knows' ? ids.ability : ids.character;
+        need(`${where}, when="${when}"`, kind === 'hp' ? 'foe' : kind === 'party' || kind === 'bond' ? 'character' : kind === 'knows' ? 'ability' : kind, id, all);
         if (kind === 'quest' && m !== null && ids.quest.includes(id)) need(`${where}, when="${when}"`, `stage of quest "${id}"`, m[3]!, content.get(QuestKind, id).stages.map((s) => s.id));
       } else if (kind === 'won' || kind === 'lost') need(where, 'battle', id, ids.battle);
       else if (kind === 'met') need(where, 'talk', id, ids.talk);
       else if (kind === 'been') need(where, 'map', id, maps);
       else if (kind === 'done' || kind === 'found' || kind === 'open') { const [map = '', thing = ''] = id.split('/'); if (!maps.includes(map) || !content.get(MapKind, map).things.some((x) => x.id === thing.split('#')[0])) error(where, `no map has a thing at "${id}"`); }
+      else if (kind === 'taught') { const [mentor = '', lesson = ''] = id.split('/'); need(where, 'mentor', mentor, ids.mentor); if (ids.mentor.includes(mentor)) need(where, `lesson of mentor "${mentor}"`, lesson, content.get(MentorKind, mentor).lessons.map((l) => l.id)); }
       else if (kind === 'asked') { const [talk = '', word = ''] = id.split('/'); need(where, 'talk', talk, ids.talk); need(where, 'word', word, ids.word); }
       else if (kind !== 'spoke') read.set(part, where);
     }
@@ -81,7 +82,7 @@ export function lint(content: Content): Finding[] {
       case 'stat': need(where, 'stat', value, STATS); break;
       default:
         need(where, kind, value, ids[kind]);
-        if (step.verb === 'learn') taught.add(value); if (step.verb === 'join') joiners.add(value); if (kind === 'shop') usedShops.add(value);
+        if (step.verb === 'learn') taught.add(value); if (step.verb === 'join') joiners.add(value); if (kind === 'shop') usedShops.add(value); if (kind === 'mentor') usedMentors.add(value);
         if (kind === 'scene') usedScenes.add(value); if (kind === 'talk') usedTalks.add(value); if (kind === 'battle') usedBattles.add(value); if (kind === 'map') usedMaps.add(value);
     }
   };
@@ -185,6 +186,30 @@ export function lint(content: Content): Finding[] {
     const s = content.get(ShopKind, id), where = `shop "${id}"`;
     if (!usedShops.has(id)) warn(where, 'nothing opens it: do "shop"');
     for (const x of s.sells) { condition(where, x.when); if (x.price === 0 && content.get(ItemKind, x.item).price === 0) error(where, `"${x.item}" has no price here or on the item`); }
+  }
+  for (const id of ids.mentor) {
+    const m = content.get(MentorKind, id), where = `mentor "${id}"`, names = m.lessons.map((l) => l.id);
+    if (!usedMentors.has(id)) warn(where, 'nothing opens the lessons: do "train"');
+    if (names.length === 0) error(where, 'there are no lessons');
+    if (new Set(names).size !== names.length) error(where, 'two lessons have the same name');
+    for (const l of m.lessons) {
+      const at = `${where}, lesson "${l.id}"`;
+      condition(at, l.when); steps(at, l.steps);
+      if (l.ability === null && STATS.every((k) => l.stats[k] === 0)) error(at, 'it teaches nothing: give it an ability or stats');
+      if (l.why !== '' && l.when === '') warn(at, 'it has a why, and no when to explain');
+      if (l.minutes > 0 && !campaign.clock) warn(at, 'it takes minutes, and time only passes in a game with clock=#true');
+    }
+  }
+  for (const id of ids.ability) {
+    const at = `ability "${id}"`, uses = content.get(AbilityKind, id).practice.map((p) => p.uses);
+    if (uses.some((n) => n < 1)) error(at, 'practice counts from 1 use');
+    if (new Set(uses).size !== uses.length) error(at, 'two practice lines have the same number of uses');
+  }
+  for (const id of ids.item) {
+    const it = content.get(ItemKind, id), at = `item "${id}"`, learns = it.teaches.length > 0 || STATS.some((k) => it.grows[k] !== 0);
+    if (it.grants.length > 0 && (it.kind === 'use' || it.kind === 'key')) error(at, 'grants is for something worn. For something used, write teaches');
+    if (learns && it.kind === 'key') error(at, 'a key item is never used or worn, so it teaches nobody');
+    if (!learns && it.classes.length > 0) warn(at, 'classes says who learns from it, and it teaches nothing');
   }
 
   for (const id of ids.battle) {
