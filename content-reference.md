@@ -626,6 +626,8 @@ Written `campaign "<id>"`.
 | `gold` | a whole number | 0 | config | property |
 | `opening` | the id of a scene | "" | config | property |
 | `style` | the id of a style | "" | config | property |
+| `title-art` | one of "none", "bell-tower" | "none" | config | property |
+| `title-party` | a list of the id of a look | (empty) | config | child node |
 | `silence` | text | "" | config | property |
 | `unknown` | text | "" | config | property |
 | `bag` | a list of a child node | (empty) | config | one `carry` child node per item |
@@ -743,6 +745,16 @@ Written `look "<id>"`.
 | `hair-style` | one of "short", "long", "bun", "bald", "shaggy", "braid", "ponytail", "curly" | "short" | config | property |
 | `beard` | #true or #false | #false | config | property |
 | `glasses` | #true or #false | #false | config | property |
+| `face` | one of "oval", "round", "square", "long", "heart", "gaunt" | "oval" | config | property |
+| `nose` | one of "straight", "small", "broad", "hooked", "long" | "straight" | config | property |
+| `gaze` | one of "open", "round", "narrow", "heavy" | "open" | config | property |
+| `brows` | a number | 1 | config | property |
+| `mark` | one of "none", "scar", "freckles", "mole", "stubble", "burn" | "none" | config | property |
+| `tall` | a number | 0 | config | property |
+| `shoulders` | a number | 0 | config | property |
+| `girth` | a number | 0 | config | property |
+| `stoop` | a number | 0 | config | property |
+| `manner` | one of "calm", "stern", "kind", "nervous", "grin", "sad" | "calm" | config | property |
 | `outfit` | one of "tunic", "coat", "robe", "armour", "dress", "rags" | "tunic" | config | property |
 | `color` | text | "cloth-blue" | config | property |
 | `accent` | text | "cloth-gold" | config | property |

@@ -51,12 +51,16 @@
 .rpg .order span { width: calc(var(--u) * 22); height: calc(var(--u) * 22); overflow: hidden; background: color-mix(in srgb, var(--panel) 85%, #6cd078); border: var(--u) solid #6cd078; outline: var(--u) solid var(--line); }
 .rpg .order span.foe { border-color: #e0584c; background: color-mix(in srgb, var(--panel) 80%, #e0584c); }
 .rpg .order span:first-child { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
-.rpg .order img { width: 200%; margin: -18% 0 0 -50%; }
-.rpg .order img.beast { width: 124%; margin: -30% 0 0 -12%; }
+.rpg .order img { width: calc(var(--u) * 36); margin: calc(var(--u) * -8) 0 0 calc(var(--u) * -7); }
+.rpg .order span:first-child img { margin: calc(var(--u) * -5) 0 0 calc(var(--u) * -4); }
+.rpg .order img.beast { margin-top: calc(var(--u) * -8); }
+.rpg .order span:first-child img.beast { margin-top: calc(var(--u) * -5); }
 .rpg .banner { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 14); font-family: var(--title); font-size: 1.5em; color: var(--accent); white-space: nowrap; }
 .rpg .goal { position: absolute; top: calc(var(--u) * 6); right: calc(var(--u) * 6); padding: calc(var(--u) * 1) calc(var(--u) * 5); font-size: 0.9em; }
 .rpg .unit { position: absolute; left: calc(var(--u) * 6); bottom: calc(var(--u) * 6); width: calc(var(--u) * 142); box-sizing: border-box; display: flex; gap: calc(var(--u) * 5); }
-.rpg .unit .face { width: calc(var(--u) * 48); height: calc(var(--u) * 48); flex: none; margin: calc(var(--u) * -1) 0; }
+/* Faces and icons are shown at one dot to a dot, or exactly half, so that every pixel stays square. */
+.rpg .unit .face { width: calc(var(--u) * 72); height: calc(var(--u) * 58); object-fit: cover; object-position: 50% 0; flex: none; margin: calc(var(--u) * -4) calc(var(--u) * -5) calc(var(--u) * -4) calc(var(--u) * -10); }
+.rpg .unit .face.beast { object-position: 50% 100%; }
 .rpg .unit > div { flex: 1; }
 .rpg .unit h3 { font-family: var(--title); color: var(--accent); }
 .rpg .unit.other { left: auto; right: calc(var(--u) * 6); bottom: auto; top: calc(var(--u) * 24); }
@@ -83,7 +87,7 @@
 .rpg .page { flex: 1; overflow-y: auto; min-height: 0; padding-right: calc(var(--u) * 2); }
 .rpg .cards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 6); }
 .rpg .card { display: flex; gap: calc(var(--u) * 4); }
-.rpg .card .face { width: calc(var(--u) * 54); height: calc(var(--u) * 54); flex: none; background: color-mix(in srgb, var(--panel), #000 30%); border: var(--u) solid color-mix(in srgb, var(--edge) 60%, transparent); }
+.rpg .card .face { width: calc(var(--u) * 72); height: calc(var(--u) * 72); flex: none; background: color-mix(in srgb, var(--panel), #000 30%); border: var(--u) solid color-mix(in srgb, var(--edge) 60%, transparent); }
 .rpg .card h3 { font-family: var(--title); font-size: 1.15em; color: var(--accent); }
 .rpg .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 1em; font-size: 0.86em; }
 .rpg .hearts { color: #f08090; }
@@ -98,7 +102,8 @@
 .rpg.still * { animation-duration: 0.01s !important; }
 .rpg.still .toasts .box { animation: none; } .rpg.still .pop, .rpg.still .place { animation: none; }
 
-.rpg .icon, .rpg .slot { display: inline-block; width: calc(var(--u) * 14); height: calc(var(--u) * 14); vertical-align: middle; margin-right: calc(var(--u) * 3); }
+.rpg .icon, .rpg .slot { display: inline-block; width: calc(var(--u) * 20); height: calc(var(--u) * 20); vertical-align: middle; margin-right: calc(var(--u) * 3); }
+.rpg .cmd .icon { margin: calc(var(--u) * -3) calc(var(--u) * 3) calc(var(--u) * -3) 0; }
 .rpg .slot, .rpg .two .list .icon, .rpg .worn .icon { border: max(1px, calc(var(--u) * 0.7)) solid color-mix(in srgb, var(--edge) 70%, transparent); background: color-mix(in srgb, var(--panel-low), #000 35%); border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 0.7); }
 .rpg .worn { display: grid; gap: calc(var(--u) * 1); margin: calc(var(--u) * 2) 0; }
 .rpg .meter { display: flex; align-items: center; gap: calc(var(--u) * 2); white-space: nowrap; } .rpg .meter .bar { flex: 1; min-width: calc(var(--u) * 24); }
@@ -115,6 +120,13 @@
 .rpg.framed .toasts .box { padding: 0 calc(var(--u) * 2); }
 .framed .de-ui .de-panel { background: linear-gradient(var(--panel), var(--panel-low)); border: 21px solid transparent; border-image: var(--frame) 7 / 21px stretch; outline: 0; background-origin: border-box; clip-path: inset(3px); image-rendering: pixelated; }
 .framed .de-ui button, .framed .de-ui [role="slider"] { background: #10142c88; }
+
+/* The title: the picture fills the page, and the menu stands clear of the tower. */
+.title-art { position: absolute; inset: 0; background: #0c1020 50% 60% / cover no-repeat; image-rendering: pixelated; pointer-events: none; }
+.at-title .de-ui .de-layer-menu.de-open { background: none; }
+/* Upright, the tower stands in the upper half and the menu below it. */
+@media (max-aspect-ratio: 1/1) { .title-art { background-size: auto 62%; background-position: 14% 0; background-color: #14282a; } .at-title .de-ui .de-layer-menu.de-open { box-sizing: border-box; padding-top: 40vh; } .at-title .de-ui .de-panel { max-height: 58vh; } }
+@media (min-aspect-ratio: 5/4) { .at-title .de-ui .de-layer-menu.de-open { box-sizing: border-box; padding-left: 52%; padding-right: 3%; } }
 
 /* The engine's menus, dressed the same. */
 .de-ui { font-size: max(15px, calc(var(--u, 3px) * 7.6)) !important; z-index: 5; }
