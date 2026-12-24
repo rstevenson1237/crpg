@@ -13,24 +13,57 @@ export function fxStrip(kind: string, pal: Palette): Image {
 
 function paint(kind: string, f: number): Pix {
   const p = new Pix(FX, FX), c = FX / 2, k = f / (FX_FRAMES - 1);
-  const spray = (n: number, m: string, reach: number, size: number, rise = 0): void => {
-    for (let i = 0; i < n; i++) { const a = hash(i, 1) * Math.PI * 2, d = reach * (0.3 + hash(i, 2) * 0.7) * k, r = size * (1 - k) * (0.5 + hash(i, 3)); if (r > 0.4) p.oval(c + Math.cos(a) * d, c + Math.sin(a) * d * 0.8 - rise * k * hash(i, 4), r, r, m, 0.2); }
-  };
+  /** A ring lying on the ground, seen at the view's slant. */
+  const ring = (rx: number, y: number, thick: number, m: string, lum: number, gaps = 0): void => { for (let i = 0; i < 90; i++) { const a = (i / 90) * Math.PI * 2; if (gaps > 0 && i % 9 < gaps) continue; for (let t = 0; t < thick; t++) p.dot(c + Math.cos(a) * (rx - t), y + Math.sin(a) * (rx - t) * 0.45, m, lum - t * 0.16); } };
+  const star = (x: number, y: number, r: number, m = '!cloth-white'): void => { for (let i = -r; i <= r; i++) { p.dot(x + i, y, m, 0.95); p.dot(x, y + i, m, 0.95); } if (r > 1) p.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, m, 0.95); };
   switch (kind) {
     case 'slash': {
-      if (f > 4) break;
-      for (let i = 0; i <= 40; i++) { const t = i / 40; if (t > (f + 1.4) / 3 || t < (f - 1.6) / 3) continue; const a = -2.4 + t * 2.7, w = Math.sin(t * Math.PI) * 4.5; for (let j = 0; j < w; j++) p.dot(c + Math.cos(a) * (18 - j), c + Math.sin(a) * (16 - j), j < 1.5 ? '!cloth-white' : '!metal', 0.95 - j * 0.1); }
+      // One crescent that sweeps down and thins out behind, then sparks where it landed.
+      const head = [0.42, 0.86, 1, 1, 1, 1][f]!, tail = [0, 0.1, 0.36, 0.62, 0.86, 1][f]!;
+      for (let i = 0; i <= 120; i++) { const t = i / 120; if (t > head || t < tail) continue; const a = -2.7 + t * 3.1, w = Math.sin(((t - tail) / Math.max(0.01, head - tail)) ** 0.7 * Math.PI) * [5, 9, 8, 5, 2, 0][f]!; for (let j = 0; j < w; j += 0.6) p.dot(c + Math.cos(a) * (21 - j), c + Math.sin(a) * (18 - j), j < w * 0.4 ? '!cloth-white' : j < w * 0.75 ? '!water-2' : '!cloth-blue', 0.95 - j * 0.04); }
+      if (f > 0 && f < 5) for (let i = 0; i < 7; i++) { const a = 0.1 + i * 0.36 - 0.8, d = 6 + f * 3 + hash(i, 11) * 5; p.line(c + 11 + Math.cos(a) * d * 0.5, c + 6 + Math.sin(a) * d * 0.5, c + 11 + Math.cos(a) * d, c + 6 + Math.sin(a) * d, i % 2 ? '!lamp' : '!cloth-white', 0.9); }
       break;
     }
-    case 'fire':
-      for (let i = 0; i < 14; i++) { const a = hash(i, 5) * 6.3, d = 4 + 13 * k * hash(i, 6), r = (7 - 6 * k) * (0.5 + hash(i, 7) * 0.7); if (r < 0.7) continue; const y = c + 6 + Math.sin(a) * d * 0.6 - k * 16 * hash(i, 8); p.oval(c + Math.cos(a) * d, y, r, r * 1.2, i % 3 ? '!cloth-red' : '!lamp', 0.12); if (r > 2.4) p.oval(c + Math.cos(a) * d, y + 1, r * 0.55, r * 0.7, '!lamp', 0.3); }
+    case 'fire': {
+      if (f < 5) ring(8 + f * 3, c + 14, 2, f < 3 ? '!lamp' : '!cloth-red', 0.7, f);
+      const h = [10, 24, 32, 28, 18, 7][f]!, lift = [0, 0, 0, 3, 9, 16][f]!, body = [1, 1, 1, 0.8, 0.5, 0.25][f]!;
+      for (const [m, w, k2, bias] of [['!cloth-red', 6, 1, 0], ['!lamp', 4.4, 0.78, 0.04], ['!gold', 2.8, 0.55, 0.14], ['!cloth-white', 1.5, 0.32, 0.3]] as const) for (let i = 0; i < 5; i++) { const x = c + (i - 2) * 5.4 * (m === '!cloth-red' ? 1 : 0.8), tall = h * k2 * (1 - Math.abs(i - 2) * 0.2) * (0.8 + hash(i, f, 7) * 0.4), sway = (hash(i, f, 8) - 0.5) * 9, y = c + 15 - lift; if (w * body > 0.7) p.curve([x, y], [x - sway, y - tall * 0.5], [x + sway * 0.6, y - tall], w * body, 0.4, m, bias); }
+      for (let i = 0; i < 12; i++) { const x = c + (hash(i, 9) - 0.5) * 34, y = c + 12 - k * 34 * hash(i, 10) - 4; if (f > 0) { p.dot(x, y, i % 2 ? '!lamp' : '!gold', 0.8); if (i % 3 === 0) p.dot(x, y + 1, '!cloth-red', 0.6); } }
       break;
-    case 'light': for (let i = 0; i < 9; i++) { const x = c - 16 + i * 4, h = 26 * Math.sin(Math.PI * Math.min(1, k * 1.1)) * (0.4 + hash(i, 9) * 0.6); p.line(x, c + 16, x, c + 16 - h, '!lamp', 0.7); } spray(10, '!cloth-white', 20, 2.4, 14); break;
-    case 'water': for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.3, d = 5 + 15 * k; p.oval(c + Math.cos(a) * d, c + 12 + Math.sin(a) * d * 0.45 - Math.sin(k * Math.PI) * 13 * hash(i, 2), 2.6 * (1 - k * 0.7), 3.2 * (1 - k * 0.7), i % 3 ? '!water-2' : '!cloth-white', 0.1); } break;
-    case 'arrow': if (f < 5) { p.line(c - 7, c, c + 7, c, '!metal', 0.9, 2); p.line(c - 9, c - 2, c - 6, c, '!cloth-white', 0.9); } break;
-    case 'shade': for (let i = 0; i < 16; i++) { const a = i * 0.9 + k * 3, d = 18 * (1 - k * 0.7); p.oval(c + Math.cos(a) * d, c + Math.sin(a) * d * 0.7, 3.4 * (1 - k * 0.6), 3.4 * (1 - k * 0.6), i % 2 ? '!cloth-violet' : '!ghost', 0.02); } break;
-    case 'ward': for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.3, d = 9 + 9 * k; if (i % 5 < 3 + (1 - k) * 2) p.dot(c + Math.cos(a) * d, c + Math.sin(a) * d * 1.05, '!cloth-blue', 0.95); p.dot(c + Math.cos(a) * d * 0.8, c + Math.sin(a) * d * 0.84, '!cloth-white', 0.8); } break;
-    default: spray(16, '!cloth-gold', 22, 3.6); spray(8, '!cloth-white', 15, 3); if (f < 3) for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3; p.line(c + Math.cos(a) * 5, c + Math.sin(a) * 5, c + Math.cos(a) * (10 + f * 4), c + Math.sin(a) * (8 + f * 4), '!cloth-white', 0.95, 2); }
+    }
+    case 'light': {
+      // A shaft from above that opens, and motes that rise in it.
+      const w = [2, 7, 12, 10, 5, 1][f]!;
+      for (let y = 2; y < c + 16; y++) for (let x = -w; x <= w; x++) { const u = Math.abs(x) / (w + 0.5); if (u > 0.7 && (x + y + f) % 2 === 0) continue; if (u > 0.4 && f > 3 && (x + y) % 2 === 0) continue; p.dot(c + x, y, u < 0.35 ? '!cloth-white' : '!gold', u < 0.35 ? 0.95 : u < 0.7 ? 0.9 : 0.6); }
+      ring(6 + f * 3, c + 16, 2, '!gold', 0.9, f > 3 ? 4 : 0); for (let i = 0; i < 7; i++) { const x = c + (hash(i, 12) - 0.5) * 38, y = c + 16 - ((hash(i, 13) + k) % 1) * 34; star(x, y, i % 3 === 0 && f > 0 && f < 5 ? 2 : 1, i % 2 ? '!cloth-white' : '!gold'); }
+      break;
+    }
+    case 'water': {
+      const h = [6, 17, 24, 19, 9, 0][f]!; ring(8 + f * 2.6, c + 15, 2, '!water-2', 0.7, f > 3 ? 3 : 0); if (f > 1) ring(3 + f * 2.2, c + 15, 1, '!cloth-white', 0.9, 4);
+      for (let i = 0; i < 7; i++) { const u = (i - 3) / 3, x = c + u * (5 + f * 1.5), tall = h * (1 - Math.abs(u) * 0.45) * (0.8 + hash(i, 14) * 0.35); if (tall < 3) continue; p.curve([x, c + 15], [x + u * 2, c + 15 - tall * 0.8], [x + u * (5 + f * 1.4), c + 15 - tall], 2.8, 0.8, '!water', 0.18); p.curve([x, c + 14], [x + u * 2, c + 14 - tall * 0.7], [x + u * (4 + f), c + 15 - tall], 1.4, 0.5, '!water-2', 0.24); p.dot(x + u * (5 + f * 1.4), c + 14 - tall, '!cloth-white', 0.95); }
+      for (let i = 0; i < 14; i++) { const u = (hash(i, 15) - 0.5) * 2, t = Math.min(1, k * 1.15), y = c + 14 - Math.sin(t * Math.PI) * (12 + hash(i, 16) * 18); if (f > 0 && f < 5) { p.dot(c + u * (6 + t * 17), y, '!water-2', 0.8); p.dot(c + u * (6 + t * 17), y + 1, i % 2 ? '!cloth-white' : '!water-2', 0.7); } }
+      break;
+    }
+    case 'arrow': if (f < 5) { p.line(c - 10, c, c + 6, c, '!wood', 0.7); for (let i = 0; i < 4; i++) p.line(c + 6 + i, c - 2 + Math.ceil(i / 1.5), c + 6 + i, c + 2 - Math.ceil(i / 1.5), '!metal', 0.95); for (const s of [-1, 1]) { p.line(c - 12, c + s * 3, c - 8, c, '!cloth-white', 0.9); p.line(c - 10, c + s * 3, c - 6, c, '!cloth-red', 0.6); } for (let i = 0; i < 3; i++) p.line(c - 22 + i * 2, c - 4 + i * 4, c - 15 + i, c - 4 + i * 4, '!cloth-white', 0.7); } break;
+    case 'shade': {
+      // Smoke drawn inward to a point, which closes like an eye.
+      const pull = [1, 0.84, 0.62, 0.42, 0.22, 0.08][f]!;
+      for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + k * 2.4, r = 21 * pull; p.curve([c + Math.cos(a) * r, c + Math.sin(a) * r * 0.8], [c + Math.cos(a + 0.9) * r * 0.8, c + Math.sin(a + 0.9) * r * 0.66], [c + Math.cos(a + 1.9) * r * 0.3, c + Math.sin(a + 1.9) * r * 0.26], 0.6, 3.6 * (0.4 + pull * 0.6), i % 2 ? '!cloth-violet' : '!cloth-black', 0.02); if (f < 5) p.dot(c + Math.cos(a) * r, c + Math.sin(a) * r * 0.8, '!ghost', 0.9); }
+      const open = [0, 2, 5, 7, 4, 0][f]!; if (open > 0) { p.oval(c, c, 9, open, '!cloth-black', -0.3); p.oval(c, c, 4, Math.min(4, open * 0.8), '!ghost', 0.16); p.oval(c, c, 1, Math.min(3, open * 0.6), '!cloth-black', -0.4); } else if (f === 5) star(c, c, 3, '!ghost');
+      break;
+    }
+    case 'ward': {
+      // A shield of light: it draws itself, holds, and goes out from the edges.
+      const r = [9, 14, 17, 18, 19, 20][f]!, fine = f > 3;
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const w = y < 1 ? r * 0.82 : r * 0.82 * Math.sqrt(Math.max(0, 1 - ((y - 1) / r) ** 2)), top = -r * 0.8 + Math.abs(x) * -0.12; if (Math.abs(x) > w || y < top) continue; const edge = Math.abs(x) > w - 2 || y < top + 2 || (y > 1 && Math.abs(x) > w - 3); if (fine && (x + y) % 2 === 0) continue; if (f === 5 && y % 2 === 0) continue; if (edge) p.dot(c + x, c + y, '!cloth-white', 0.9); else if (Math.abs(x) < 1.5 || (y > -5 && y < -2)) p.dot(c + x, c + y, '!water-2', 0.8); else if ((x + y * 2 + 60) % 3 === 0) p.dot(c + x, c + y, '!cloth-blue', 0.8); }
+      if (f > 0 && f < 5) for (const [x, y] of [[-15, -12], [14, -8], [-12, 10], [13, 12]] as const) star(c + x, c + y, f % 2 ? 2 : 1); break;
+    }
+    default: {
+      // A blow: a jagged burst, a ring of dust, and chips thrown clear.
+      const r = [9, 17, 20, 13, 6, 0][f]!; if (f > 0) ring(8 + f * 3, c + 12, 2, f < 4 ? '!cloth-white' : '!sand', 0.7, f);
+      if (r > 0) for (const [m, scale] of [['!cloth-red', 1], ['!gold', 0.78], ['!cloth-white', 0.5]] as const) { const pts: [number, number][] = []; for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + f * 0.13, d = r * scale * (i % 2 ? 0.42 : 0.8 + hash(i, f, 17) * 0.35); pts.push([c + Math.cos(a) * d, c + Math.sin(a) * d * 0.9]); } p.poly(pts, m, 0.75); }
+      if (f > 0) for (let i = 0; i < 9; i++) { const a = hash(i, 18) * Math.PI * 2, d = 8 + k * 16 * (0.6 + hash(i, 19) * 0.5), y = c + Math.sin(a) * d * 0.8 + k * k * 10; p.rect(Math.round(c + Math.cos(a) * d), Math.round(y), i % 3 ? 2 : 3, 2, i % 2 ? '!sand' : '!stone', i % 2 ? 0.7 : 0.5); }
+    }
   }
   return p;
 }

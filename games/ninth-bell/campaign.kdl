@@ -1,7 +1,8 @@
 // The Ninth Bell: a short campaign, and a worked example of everything a campaign can hold.
 
-campaign "ninth-bell" title="The Ninth Bell" tagline="Eight bells to walk by. One you should not answer." start-map="merrow" start-spot="start" party-max=4 gold=35 opening="opening" style="crown-crystal" silence="The word hangs in the air, and nothing answers." unknown="They only shrug." {
+campaign "ninth-bell" title="The Ninth Bell" tagline="Eight bells to walk by. One you should not answer." start-map="merrow" start-spot="start" party-max=4 gold=35 opening="opening" style="crown-crystal" title-art="bell-tower" silence="The word hangs in the air, and nothing answers." unknown="They only shrug." {
     party "ines" "pell"
+    title-party "ines" "pell" "tobin" "oda"
     carry "tonic" n=2
 }
 
