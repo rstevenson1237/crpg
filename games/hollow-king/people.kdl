@@ -1,47 +1,53 @@
-// Who is in it, and what they can do.
+// Who is who: the party, and everyone who speaks.
 
-look "hero" hair="hair-brown" hair-style="short" outfit="armour" color="cloth-red" accent="cloth-gold" cape="cloth-red" weapon="sword" shield=#true
-look "miller" build="broad" hair="hair-grey" beard=#true outfit="tunic" color="cloth-white" accent="leather" hat="cap" hat-color="leather"
-look "slime" body="slime" color="cloth-blue"
-look "bat" body="bat" color="cloth-black" accent="cloth-violet"
-
-class "knight" name="Knight" about="Stands in front." {
-    stats hp=34 focus=6 might=8 wit=3 guard=3 speed=9 move=4 jump=2
-    abilities "slash" "second-wind"
-    wields "sword"
+class "fighter" name="Fighter" about="Sword and shield. Stands in front, and stays there." {
+    stats hp=34 focus=6 might=7 wit=2 guard=4 speed=9 move=4 jump=2
+    abilities "slash" "shield-bash" "second-wind"
+    wields "sword" "heavy"
 }
-character "hero" name="Rowan" title="On the way to somewhere else" look="hero" class="knight" weapon="short-sword" about="Stops to help. It is a habit."
-character "miller" name="Miller" look="miller"
-character "slime" name="Slime" look="slime" { stats hp=13 might=5 guard=0 speed=5 move=3 jump=1; abilities "bounce" }
-character "bat" name="Bat" look="bat" { stats hp=9 might=4 guard=0 speed=11 move=5 jump=5; abilities "bounce" }
-
-ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash"
-ability "second-wind" name="Second Wind" about="Breathe. Restores some health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
-ability "bounce" name="Bounce" about="" kind="strike" power=3 cue="smash" fx="smash"
-
-item "apple" name="Apple" about="Restores 10 health." kind="use" heal=10 icon="stone" icon-color="cloth-red"
-item "short-sword" name="Short Sword" about="Short, and a sword." kind="weapon" type="sword" { stats might=1 }
-
-talk "miller" who="miller" {
-    open "thanks" when="won:pond"
-    open "again" when="met:miller"
-    open "hello"
-    topic "slimes" "slimes"
-    node "hello" ask=#true {
-        say "Good day to you. The wheel's stopped, if you were wondering. Everyone wonders."
-        say "It's [slimes]. In the pond. Up to the axle."
-        do "quest" "mill" "slimes"
-        choice "I'll see to it." "end"
-        choice "How many?" "slimes"
-    }
-    node "again" ask=#true { say "Still not turning."; choice "I'm on my way." "end" }
-    node "slimes" to="again" { say "Two, and a bat that thinks it is one. The pond's just east of here." }
-    node "thanks" { say "Listen to that! Go on, sit down. There'll be bread."; do "quest" "mill" "done"; do "ending" "turning" }
+class "cleric" name="Cleric" about="Heals the living, and burns the dead." {
+    stats hp=27 focus=10 might=5 wit=6 guard=3 speed=7 move=3 jump=1
+    abilities "mace" "heal" "holy-light"
+    wields "mace" "light"
 }
 
-battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-pond" {
-    foe "a" "slime" "north"
-    foe "b" "slime" "east"
-    foe "c" "bat" "far"
+character "cass" name="Cass Harlow" title="Of the village watch" look="cass" class="fighter" weapon="watch-sword" armour="watch-mail" about="Raised by Elder Edric after the winter fever took both parents. Would walk into a dragon's mouth for this village, and has promised as much, out loud, in the inn."
+character "maren" talk="with-maren" name="Sister Maren" title="Cleric of the Dawn" look="maren" class="cleric" weapon="chapel-mace" armour="vestments" about="Keeps the chapel, the graveyard and most of the village's secrets. Gentle, until somebody disturbs her dead." {
+    bonds "Allies" "Friends" "Sworn"
 }
-scene "after-pond" { do "narrate" "Behind you, the wheel gives a long wooden groan. Better tell the miller." }
+
+character "edric" name="Elder Edric" title="Elder of Oakhollow" look="edric"
+character "roe" name="Captain Roe" title="Captain of the watch" look="roe"
+character "innkeeper" name="Marta Bellows" title="Keeps The Three Heroes" look="innkeeper"
+character "smith" name="Hob Fenner" title="Smith" look="smith"
+character "gravedigger" name="Old Grim" title="Gravedigger" look="gravedigger"
+character "pip" name="Pip" title="Seven and a half" look="pip"
+character "captive" name="Nell Fenner" title="The smith's daughter" look="nell"
+character "agnes" name="Agnes Pike" title="Walter's widow, Jory's mother" look="agnes"
+character "finn" name="Finn" title="Youngest of the watch" look="finn"
+character "tom" name="Tom Bellows" title="The innkeeper's husband" look="tom"
+character "lucan" name="The Hollow King" title="King of the dead" look="lucan"
+
+// The party.
+look "cass" face="heart" nose="straight" gaze="open" mark="scar" tall=1 shoulders=0.8 manner="stern" build="slim" skin="skin-2" hair="hair-brown" hair-style="braid" eyes="#3a6a4c" outfit="armour" color="cloth-red" accent="cloth-gold" legs="leather" cape="cloth-red" weapon="sword" shield=#true
+look "maren" face="round" nose="small" gaze="heavy" mark="mole" tall=1 girth=1 manner="kind" build="broad" skin="skin-3" hair="hair-black" hair-style="bun" eyes="#4a3424" outfit="robe" color="cloth-white" accent="cloth-gold" hat="hood" hat-color="cloth-white" cape="cloth-gold" weapon="mace"
+
+// Oakhollow.
+look "edric" face="long" nose="straight" gaze="heavy" tall=2 girth=-0.6 stoop=2 manner="kind" build="old" skin="skin-2" hair="hair-white" hair-style="long" beard=#true eyes="#5a7088" outfit="robe" color="cloth-green" accent="cloth-gold" weapon="staff"
+look "roe" face="square" nose="broad" gaze="narrow" mark="stubble" brows=1.4 shoulders=1.5 manner="stern" build="broad" skin="skin-3" hair="hair-grey" hair-style="short" outfit="armour" color="cloth-red" accent="stone" cape="cloth-black" weapon="spear"
+look "innkeeper" face="round" nose="small" gaze="open" girth=2 manner="sad" build="broad" skin="skin-1" hair="hair-red" hair-style="curly" outfit="dress" color="cloth-green" accent="cloth-white"
+look "smith" face="square" nose="broad" mark="burn" brows=1.5 tall=2 shoulders=2 manner="sad" build="broad" skin="skin-2" hair="hair-black" hair-style="bald" beard=#true outfit="tunic" color="leather" accent="cloth-white" weapon="hammer"
+look "gravedigger" face="gaunt" nose="hooked" gaze="narrow" brows=1.6 stoop=3 girth=-1 manner="nervous" build="old" skin="skin-1" hair="hair-grey" hair-style="shaggy" outfit="coat" color="cloth-black" accent="mud" hat="wide" hat-color="cloth-black"
+look "pip" face="round" nose="small" gaze="round" tall=-3 shoulders=-0.6 manner="grin" build="small" skin="skin-2" hair="hair-blond" hair-style="shaggy" outfit="tunic" color="cloth-blue" accent="leather"
+look "nell" face="oval" nose="small" gaze="round" mark="freckles" tall=-1 manner="nervous" build="slim" skin="skin-2" hair="hair-black" hair-style="ponytail" outfit="dress" color="cloth-blue" accent="cloth-white"
+look "agnes" face="long" nose="straight" gaze="heavy" stoop=2 girth=-0.4 manner="sad" build="old" skin="skin-2" hair="hair-grey" hair-style="bun" outfit="dress" color="cloth-black" accent="cloth-white"
+look "finn" face="oval" nose="small" gaze="round" mark="freckles" tall=1 shoulders=-0.4 manner="nervous" build="slim" skin="skin-2" hair="hair-red" hair-style="short" outfit="armour" color="cloth-red" accent="stone" weapon="spear"
+look "tom" face="round" nose="broad" mark="stubble" girth=2 manner="nervous" build="broad" skin="skin-1" hair="hair-brown" hair-style="short" outfit="tunic" color="cloth-white" accent="leather"
+
+// The dead, and those who raise them.
+look "skeleton" face="gaunt" nose="small" tall=1 girth=-2 body="drowned" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="rags" color="stone-dark" accent="#8c8468" weapon="sword"
+look "bone-archer" face="gaunt" nose="small" tall=1 girth=-2 body="drowned" build="slim" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="rags" color="cloth-violet" accent="#8c8468" weapon="bow"
+look "bone-guard" face="gaunt" nose="small" tall=2 shoulders=1.5 body="drowned" build="broad" skin="#cfc6a4" hair="hair-grey" hair-style="bald" outfit="armour" color="stone-dark" accent="gold" hat="helm" weapon="mace" shield=#true
+look "grave-hound" body="hound" color="#b8b096"
+look "masked-priest" face="long" gaze="narrow" tall=2 girth=-0.6 manner="stern" build="slim" skin="#e6e0d0" hair="hair-white" hair-style="bald" eyes="#c03030" outfit="robe" color="cloth-black" accent="cloth-red" hat="hood" hat-color="cloth-black" cape="cloth-red" weapon="staff"
+look "lucan" face="gaunt" nose="straight" gaze="narrow" tall=3 shoulders=1.5 body="drowned" skin="skin-dead" hair="hair-white" hair-style="long" eyes="#60d0ff" outfit="armour" color="cloth-black" accent="gold" hat="circlet" hat-color="gold" cape="cloth-black" weapon="sword"

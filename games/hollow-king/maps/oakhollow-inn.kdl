@@ -1,0 +1,36 @@
+map "oakhollow-inn" name="The Three Heroes" music="town" indoor=#true {
+    key "#" "inner-wall"
+    key "p" "planks"
+    key "n" "counter"
+    key "t" "table"
+    key " " "inner-wall"
+    spot "1" "door" on="planks"
+    spot "d" "out" on="planks"
+    spot "m" "innkeeper" on="planks"
+    spot "T" "tom" on="planks"
+    spot "h" "hearth" on="planks"
+    spot "o" "barrels" on="planks"
+    spot "b" "beds" on="planks"
+    spot "k" "books" on="planks"
+    spot "l" "candles" on="planks"
+    row "###############"
+    row "#ophpppkp#pbpp#"
+    row "#pppTpppp#pppp#"
+    row "#pppppmpp#pppp#"
+    row "#ppppnnnnppppp#"
+    row "#pppppppppptpp#"
+    row "#pptpppppppppp#"
+    row "#ppppppppptppp#"
+    row "#lpppppppppppp#"
+    row "######1########"
+    row "      d        "
+
+    thing "out" step=#true to="oakhollow" spot="inn-steps"
+    thing "innkeeper" look="innkeeper" talk="innkeeper"
+    thing "tom" look="tom" when="captives-home" { do "say" "tom" "I'm not to lift anything, go anywhere, or answer the door. I've never been so happy." }
+    thing "hearth" prop="hearth" { do "narrate" "Over the fire hangs a painting of three heroes riding home. The painter has left a gap between the second and the third." }
+    thing "beds" prop="bed" { do "fade" n=1; do "camp"; do "time" "07:00"; do "wait" n=0.6; do "fade" n=0; do "narrate" "You sleep until morning, and wake up mended." }
+    thing "books" prop="bookcase" { do "narrate" "*The Ride of the Three Heroes*, much borrowed. The page about the way home has been cut out, very neatly, with a sharp knife." }
+    thing "barrels" prop="barrel"
+    thing "candles" prop="candles"
+}

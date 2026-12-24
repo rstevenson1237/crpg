@@ -1,0 +1,87 @@
+// Everything battles are made of: what people can do, what they carry and what they face.
+
+// --- The party
+ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash" { practice 12 power=1; practice 30 power=1 }
+ability "shield-bash" icon="shield" name="Shield Bash" about="Knocks a foe back a tile, off a ledge or into whatever is there." kind="strike" power=2 cost=1 push=1 cue="smash" fx="smash"
+ability "second-wind" name="Second Wind" about="Grit your teeth. Restores some of your own health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
+ability "guard-stance" name="Guard Stance" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" cue="ward" fx="ward"
+ability "mace" name="Mace" about="Blessed iron. Bones do not like it." kind="strike" power=4 cue="smash" fx="smash" { practice 12 power=1 }
+ability "heal" name="Heal" about="Restores a friend within three tiles." kind="mend" power=7 range=3 min-range=0 cost=3 climb=9 cue="mend" fx="light" { practice 10 power=1; practice 25 cost=-1 }
+ability "holy-light" name="Holy Light" about="Dawn, in the palm of a hand. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 cue="fire" fx="light" { practice 12 power=1 }
+ability "dawn-strike" name="Dawn Strike" about="With Maren. She lights the blade, and Cass brings it down." kind="strike" power=9 cost=3 partner="maren" bond=2 status="burning" cue="duet" fx="light"
+
+// --- What faces them
+ability "rusty-blade" name="Rusty Blade" about="" kind="strike" power=3 cue="blade" fx="slash"
+ability "bone-arrow" name="Bone Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 cue="blade" fx="arrow"
+ability "crush" name="Crushing Blow" about="" kind="strike" power=4 cost=2 push=1 cue="smash" fx="smash"
+ability "maul" name="Maul" about="" kind="strike" power=3 cue="bite" fx="slash"
+ability "soul-bolt" name="Soul Bolt" about="" kind="spell" power=2 range=4 climb=9 cue="toll" fx="shade"
+ability "grave-chill" name="Grave Chill" about="" kind="spell" power=1 range=3 area=1 cost=4 climb=9 status="chilled" cue="toll" fx="shade"
+
+status "guarded" name="Guarded" about="Takes less from blows." turns=2 good=#true guard=3 color="#a0c8f0"
+status "burning" name="Burning" about="Loses health each turn." turns=2 hurt=3 color="#ffc060"
+status "chilled" name="Chilled" about="Acts later, moves less." turns=2 speed=-3 move=-1 color="#80a0d0"
+status "shaken" name="Shaken" about="Loses a turn." turns=1 stun=#true color="#f0e080"
+
+character "skeleton" name="Skeleton" look="skeleton" { stats hp=17 focus=0 might=5 wit=0 guard=1 speed=7 move=3 jump=1; abilities "rusty-blade" }
+character "bone-archer" name="Bone Archer" look="bone-archer" { stats hp=13 focus=0 might=5 wit=0 guard=0 speed=9 move=3 jump=1; abilities "bone-arrow" "rusty-blade" }
+character "bone-guard" name="Bone Guard" look="bone-guard" { stats hp=26 focus=4 might=6 wit=0 guard=3 speed=5 move=3 jump=1; abilities "rusty-blade" "crush" }
+character "grave-hound" name="Grave Hound" look="grave-hound" { stats hp=14 focus=0 might=5 wit=0 guard=0 speed=11 move=5 jump=2; abilities "maul" }
+character "masked-priest" name="The Masked Priest" look="masked-priest" { stats hp=50 focus=12 might=4 wit=6 guard=2 speed=8 move=3 jump=1; abilities "soul-bolt" "grave-chill" }
+
+// --- Things to carry
+item "potion" name="Healing Potion" about="Red, and tastes of cherries and iron. Restores 14 health." kind="use" heal=14 price=8 icon="potion" icon-color="cloth-red"
+item "stew" name="Marta's Stew" about="Restores 8 health." kind="use" heal=8 price=3 icon="bowl"
+item "holy-water" name="Holy Water" about="Restores 5 focus." kind="use" focus=5 price=10 icon="potion" icon-color="cloth-blue"
+item "phoenix-feather" name="Phoenix Feather" about="Still warm. Gets a fallen friend up with 12 health." kind="use" heal=12 revive=#true price=30 icon="flame"
+item "watch-sword" name="Watch Sword" about="Standard issue, and sharper than it looks." kind="weapon" type="sword" { stats might=1 }
+item "steel-sword" name="Fenner Steel" about="Hob's best work. He made it for somebody braver than himself." kind="weapon" type="sword" price=30 { stats might=3 }
+item "chapel-mace" name="Chapel Mace" about="Hangs over the altar. It is not a decoration." kind="weapon" type="mace" { stats might=1 }
+item "saints-mace" name="Mace of the Dawn" about="Buried with a priest of Saint Elsbeth's order. It warms in Maren's hand." kind="weapon" type="mace" { stats might=2 wit=2 }
+item "watch-mail" name="Watch Mail" about="Fits, more or less." kind="armour" type="heavy" { stats guard=1 }
+item "knights-mail" name="Knight's Mail" about="From the last garrison of the Old Keep. The crest is a rising sun." kind="armour" type="heavy" { stats guard=2 hp=4 }
+item "vestments" name="Dawn Vestments" about="White and gold, with mud to the knee." kind="armour" type="light" { stats hp=2 }
+item "silver-ring" name="Silver Ring" about="The dead do not like silver." kind="charm" price=18 icon="ring" { stats guard=1 focus=1 }
+item "keep-key" name="Garrison Key" about="Iron, and stamped with a rising sun. It must open something in the Old Keep." kind="key" icon="key"
+item "ribbon" name="Child's Ribbon" about="Green silk, carefully ironed. It was lying on the altar in the crypt." kind="key" icon="page"
+
+shop "smith" name="Fenner's Forge" who="smith" say="Take what you need. Just bring her back." {
+    sell "steel-sword" once=#true
+    sell "silver-ring" once=#true
+}
+shop "inn" name="The Three Heroes" who="innkeeper" say="Potions, stew, and no questions about the bill." {
+    sell "potion"
+    sell "stew"
+    sell "holy-water"
+}
+mentor "roe" name="Lessons from Captain Roe" who="roe" say="Feet apart. Again." {
+    lesson "guard-stance" ability="guard-stance" price=10 minutes=60 { classes "fighter" }
+}
+
+// --- The battles
+battle "graveyard" name="The Dead Get Up" map="arena-yard" music="battle" goal="Defeat every foe" win="after-graveyard" gold=5 gold-more=4 {
+    foe "a" "skeleton" "left"
+    foe "b" "skeleton" "right"
+    foe "c" "skeleton" "back"
+}
+battle "keep-gate" name="The Garrison" map="arena-keep" music="battle" goal="Defeat every foe" win="after-keep-gate" gold=8 gold-more=6 {
+    foe "a" "skeleton" "left"
+    foe "b" "bone-archer" "back"
+    foe "c" "skeleton" "right"
+    foe "d" "grave-hound" "side"
+}
+battle "crypt-hall" name="Bones in the Hall" map="arena-crypt" music="battle" goal="Defeat every foe" win="after-crypt-hall" gold=8 gold-more=8 {
+    foe "a" "bone-guard" "left"
+    foe "b" "skeleton" "right"
+    foe "c" "bone-archer" "back"
+    foe "d" "grave-hound" "side"
+    loot "potion" chance=0.5
+}
+battle "crypt-ritual" name="The Masked Priest" map="arena-ritual" music="boss" goal="Bring down the Masked Priest" target="priest" win="after-ritual" silence="The mask does not move." {
+    foe "priest" "masked-priest" "back"
+    foe "a" "skeleton" "left"
+    foe "b" "skeleton" "right" later=#true
+    beat "hp:priest<60" { do "say" "masked-priest" "Rise. *Rise!* He is waiting!"; do "summon" "b" }
+    plea "alys" foe="priest" status="shaken" hurt=4 text="The staff stops in the air. Behind the mask, somebody draws a breath as if they had been struck."
+    plea "missing" foe="priest" status="shaken" text="They will come back. They all come back. That is what he promised."
+}

@@ -1,5 +1,4 @@
-// Interface words this game changes. The rest come from content/text/en.kdl.
 language "en" {
     text "game-title" "The Hollow King"
-    text "game-tagline" "A very small adventure."
+    text "game-tagline" "Three heroes sealed him away. Someone is letting him out."
 }

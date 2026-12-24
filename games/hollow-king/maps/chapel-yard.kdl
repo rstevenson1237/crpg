@@ -1,0 +1,53 @@
+map "chapel-yard" name="Chapel of the Dawn" music="town" mood="#dfe6f0" {
+    key "." "grass"
+    key "T" "tree"
+    key "P" "pine"
+    key "b" "bush"
+    key "=" "road"
+    key "K" "chapel-wall"
+    key "f" "fence"
+    spot "1" "village-path" on="road"
+    spot "2" "from-village" on="road"
+    spot "3" "chapel-door" on="road"
+    spot "m" "maren" on="grass"
+    spot "G" "gravedigger" on="grass"
+    spot "w" "yew" on="grass"
+    spot "o" "open-graves" on="grass"
+    spot "q" "old-graves" on="grass"
+    spot "a" "alys-grave" on="grass"
+    spot "h" "hidden" on="grass"
+    spot "l" "lamps" on="grass"
+    row "PPPPPPPPTTTPPTPPPPTPPTPPPP"
+    row "P.....T..b...............P"
+    row "P........KKKKKKKK........T"
+    row "P........KKKKKKKK.h......T"
+    row "P...P....KKKKKKKK........T"
+    row "P........KKKKKKKK........T"
+    row "P...........3=...........P"
+    row "P..........l==...........P"
+    row "P...........==..ffffffff.T"
+    row "P...........==.........f.T"
+    row "1=2===========m..o.o.oaf.T"
+    row "1=============.........f.P"
+    row "P.................o.q.qf.P"
+    row "P.............w........f.T"
+    row "P....T...........q..G..f.P"
+    row "P...............ffffffff.P"
+    row "P........................P"
+    row "PPTPPTPTPPPPTPTTPPPPPPPPPT"
+
+    thing "village-path" step=#true to="oakhollow" spot="from-chapel"
+    thing "chapel-door" prop="door" { do "narrate" "The Chapel of the Dawn. The doors face east, and are never locked." }
+    thing "maren" look="maren" talk="maren" when="!party:maren" facing="right"
+    thing "gravedigger" look="gravedigger" talk="gravedigger"
+    thing "open-graves" prop="rubble" { do "narrate" "The [graves|grave] is open, and empty. The coffin lid is broken *outward*." }
+    thing "old-graves" prop="grave" { do "narrate" "This one is quiet. It is hard not to stand and listen, all the same." }
+    thing "alys-grave" prop="grave-blank" { do "narrate" "[alys|ALYS], daughter of Edric. Nine winters."; do "narrate" "The earth has been turned over and put back, so carefully that you would not see it unless you were looking." }
+    thing "yew" prop="deadtree" {
+        do "narrate" "An old dead yew, with a low wall behind it. You could see every grave from here, and not be seen." when="!party:maren|followed-dead"
+        do "narrate" "It would be a long, cold night to spend alone." when="!party:maren"
+        do "talk" "yew" when="party:maren !followed-dead"
+    }
+    thing "lamps" prop="lamp"
+    thing "hidden" prop="chest" after="chest-open" once=#true { do "narrate" "The poor box. Maren has pinned a note to it: *Cass, if you are robbing this, you must need it.*"; do "give" "holy-water"; do "give" "potion" }
+}
