@@ -1,6 +1,6 @@
-// Off the Map. docs/MAKING-A-GAME.md explains every line.
+// The Hollow King. docs/MAKING-A-GAME.md explains every line.
 
-campaign "off-the-map" title="Off the Map" tagline="A very small adventure." start-map="meadow" start-spot="start" gold=10 opening="opening" style="crown-crystal" silence="Nothing happens." unknown="I wouldn't know." {
+campaign "hollow-king" title="The Hollow King" tagline="A very small adventure." start-map="meadow" start-spot="start" gold=10 opening="opening" style="crown-crystal" silence="Nothing happens." unknown="I wouldn't know." {
     party "hero"
     carry "apple" n=2
 }
