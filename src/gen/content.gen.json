@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "a7bc087e7b2666f9",
+  "hash": "27443a3c3f8cebaf",
   "kinds": {
     "ability": {
       "bite": {
@@ -5588,6 +5588,15 @@
         "shape": "chest-open",
         "solid": true
       },
+      "citadel": {
+        "accent": "",
+        "color": "stone-pale",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "citadel",
+        "solid": true
+      },
       "counter": {
         "accent": "",
         "color": "",
@@ -5678,6 +5687,24 @@
         "shape": "grave",
         "solid": true
       },
+      "grove": {
+        "accent": "",
+        "color": "",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "grove",
+        "solid": false
+      },
+      "hamlet": {
+        "accent": "",
+        "color": "",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "hamlet",
+        "solid": true
+      },
       "hearth": {
         "accent": "",
         "color": "",
@@ -5732,6 +5759,15 @@
         "shape": "none",
         "solid": false
       },
+      "peak": {
+        "accent": "",
+        "color": "stone",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "peak",
+        "solid": true
+      },
       "pew": {
         "accent": "",
         "color": "",
@@ -5775,6 +5811,15 @@
         "light": "",
         "lightSize": 4,
         "shape": "rubble",
+        "solid": true
+      },
+      "shrine": {
+        "accent": "",
+        "color": "stone-pale",
+        "image": "",
+        "light": "lamp",
+        "lightSize": 3,
+        "shape": "shrine",
         "solid": true
       },
       "sign": {
@@ -11567,6 +11612,12 @@
         "image": "",
         "pattern": "mud"
       },
+      "pine-floor": {
+        "accent": "foliage-2",
+        "color": "foliage",
+        "image": "",
+        "pattern": "grass"
+      },
       "planks": {
         "accent": "wood",
         "color": "wood",
@@ -11608,6 +11659,12 @@
         "color": "sand",
         "image": "",
         "pattern": "sand"
+      },
+      "scree": {
+        "accent": "stone",
+        "color": "stone-dark",
+        "image": "",
+        "pattern": "earth"
       },
       "timber": {
         "accent": "wood",
@@ -11841,6 +11898,15 @@
         "walk": true,
         "water": false
       },
+      "mountain": {
+        "cost": 1,
+        "height": 0,
+        "prop": "peak",
+        "side": "earth",
+        "top": "scree",
+        "walk": false,
+        "water": false
+      },
       "mud": {
         "cost": 2,
         "height": 0,
@@ -11874,6 +11940,15 @@
         "prop": "pine",
         "side": "earth",
         "top": "grass",
+        "walk": true,
+        "water": false
+      },
+      "pine-floor": {
+        "cost": 2,
+        "height": 0,
+        "prop": "grove",
+        "side": "earth",
+        "top": "pine-floor",
         "walk": true,
         "water": false
       },
@@ -11947,6 +12022,15 @@
         "side": "timber",
         "top": "planks",
         "walk": true,
+        "water": false
+      },
+      "town-ground": {
+        "cost": 1,
+        "height": 0,
+        "prop": "",
+        "side": "earth",
+        "top": "grass",
+        "walk": false,
         "water": false
       },
       "town-wall": {

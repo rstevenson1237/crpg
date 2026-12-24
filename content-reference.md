@@ -678,7 +678,7 @@ Written `prop "<id>"`.
 
 | Name | Type | Default | Kind | Written as |
 |---|---|---|---|---|
-| `shape` | one of "tree", "pine", "bush", "reeds", "flowers", "lamp", "brazier", "barrel", "crate", "sign", "grave", "well", "stocks", "bell", "chest", "chest-open", "lever", "lever-down", "door", "door-open", "statue", "boat", "altar", "bed", "table", "candles", "bookcase", "campfire", "stall", "fence", "pillar", "grate", "rubble", "mark", "deadtree", "counter", "pew", "hearth", "window", "none" | "tree" | config | property |
+| `shape` | one of "tree", "pine", "bush", "reeds", "flowers", "lamp", "brazier", "barrel", "crate", "sign", "grave", "well", "stocks", "bell", "chest", "chest-open", "lever", "lever-down", "door", "door-open", "statue", "boat", "altar", "bed", "table", "candles", "bookcase", "campfire", "stall", "fence", "pillar", "grate", "rubble", "mark", "deadtree", "counter", "pew", "hearth", "window", "peak", "grove", "hamlet", "citadel", "shrine", "none" | "tree" | config | property |
 | `color` | text | "" | config | property |
 | `accent` | text | "" | config | property |
 | `image` | text | "" | config | property |

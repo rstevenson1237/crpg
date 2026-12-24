@@ -25,12 +25,6 @@ ending "delivered" title="Delivered" {
     page "You kept to the road the whole way. Sensible people are never sung about." when="!won:wolves"
 }
 
-texture "rock" "cobble" "stone-dark" "stone"
-texture "pine-floor" "grass" "foliage" "foliage-2"
-prop "small-pine" shape="pine" solid=#false
-tile "mountain" top="rock" side="rock" height=3 walk=#false
-tile "pine-floor" top="pine-floor" side="earth" prop="small-pine" cost=2
-
 language "en" {
     text "game-title" "The Long Road Up"
     text "game-tagline" "One letter. Two towns. A great many pine trees."
