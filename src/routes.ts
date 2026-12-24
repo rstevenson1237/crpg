@@ -46,4 +46,7 @@ export function alone(b: Bot): Bot {
   return b.go('warden').choose('All thirty').choose('Nobody needs');
 }
 
+/** The routes written for each game. A game without any is still played by `tools/explore.ts`. */
+export const ROUTES: Readonly<Record<string, Readonly<Record<string, (b: Bot) => Bot>>>> = { 'ninth-bell': { thorough, alone } };
+
 function equip(b: Bot, member: string, item: string): void { b.sim.send(Equip, { member, item }); b.sim.tick(1); }

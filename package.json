@@ -20,6 +20,7 @@
     "feedback": "display-engine feedback",
     "lint:game": "node tools/lint-cli.ts",
     "playtest": "node tools/playtest.ts",
+    "plan": "node tools/plan.ts",
     "new-game": "node tools/new-game.ts",
     "art:contact": "node tools/contact.ts",
     "art:intake": "node tools/intake.ts",

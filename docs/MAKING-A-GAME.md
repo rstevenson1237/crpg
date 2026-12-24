@@ -20,7 +20,10 @@ npm run lint:game -- my-game
 ```
 
 It names the file's record and what is wrong: a word nobody can learn, a talk node nobody reaches, a chest walled into a
-corner, an id with a letter missing ("Did you mean ...?").
+corner, an id with a letter missing ("Did you mean ...?"). It also follows the whole story, and says when an ending, a quest, a map or an
+item can never be reached, such as a key that is behind the door it opens.
+
+For a game longer than an evening, write its plan first: [PLANNING-A-GAME.md](PLANNING-A-GAME.md).
 
 ## Which file holds what
 
@@ -312,8 +315,10 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
 - `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.
   Without it the player may try again, rested and with the bag as it was.
 - What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.
-- Try your numbers without playing. `npm run balance -- <battle>` fights one battle with every party that could turn up, and
-  `npm run playtest` has a bot play The Ninth Bell from start to end.
+- Try your numbers without playing. `npm run balance -- <battle> 24 my-game` fights one battle with every party that could turn up by
+  then: once with what they start in, and once with the best that can be had before it. A real party is somewhere between.
+- `npm run playtest -- my-game` plays the whole game many times over with no plan, and shows how hard each battle was for the parties that
+  really came to it. It also says where a play got stuck: see [Playing it](PLANNING-A-GAME.md#playing-it).
 
 ## Looks and styles
 

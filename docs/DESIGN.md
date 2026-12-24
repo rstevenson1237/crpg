@@ -29,12 +29,13 @@ The joints between them are the point of the slice:
 
 ```
 games/<name>/*.kdl   a game: its places, people, talk, battles and story
+plans/<name>/*.kdl   its plan: acts, plot, people, places and secrets. Only the tools read it
 content/             shared: tiles, props, sounds, styles, menus, keys, interface words
         |
 src/sim/             the rules, in fixed ticks. Runs the same in Node and the browser
 src/art/             paints every picture from a look, a prop or a texture, and a style
 src/client/          the page: draws the world, shows the menus, turns input into commands
-tools/               linter, playtest bot, screenshots, art intake, new game
+tools/               linter, story checker, plan, playtest, balance, screenshots, art intake, new game
 ```
 
 `src/sim/kinds.ts` is the whole vocabulary of a game. Adding a field or a verb there, and its meaning in `src/sim/`, gives it to
