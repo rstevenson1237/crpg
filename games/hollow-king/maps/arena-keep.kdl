@@ -1,4 +1,4 @@
-map "arena-keep" name="The Courtyard" mood="#a8b4d0" arena=#true {
+map "arena-keep" name="The Courtyard" mood="#f0f4ff" arena=#true {
     key "W" "town-wall"
     key "R" "rubble"
     key "k" "flagstone-dark"

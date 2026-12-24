@@ -30,9 +30,9 @@ map "chapel-yard" name="Chapel of the Dawn" music="town" mood="#dfe6f0" {
     row "1=2===========m..o.o.oaf.T"
     row "1=============.........f.P"
     row "P.................o.q.qf.P"
-    row "P.............w........f.T"
+    row "P......................f.T"
     row "P....T...........q..G..f.P"
-    row "P...............ffffffff.P"
+    row "P.............w.ffffffff.P"
     row "P........................P"
     row "PPTPPTPTPPPPTPTTPPPPPPPPPT"
 

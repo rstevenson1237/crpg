@@ -83,7 +83,7 @@ talk "maren" who="maren" unknown="That is a question for a wiser woman, or a les
         choice "Not yet." "end"
     }
     node "graves" to="again" { say "It is not grave robbers. Robbers dig *down*." }
-    node "join" {
+    node "join" to="end" {
         say "I had hoped you would ask. Wait there."
         do "narrate" "She goes into the chapel. She comes back with the mace that hangs over the altar."
         say who="cass" "I thought that was a decoration."
@@ -154,7 +154,7 @@ talk "gravedigger" who="gravedigger" unknown="Don't know. Don't want to. I just 
     topic "missing" "missing"
     node "hello" ask=#true { say "Chapel's shut. Graves are shut. Everything's shut. Good morning."; choice "Good morning, Grim." "end" }
     node "again" ask=#true { say "You again. I'm busy. This spade doesn't lean on itself."; choice "I'll leave you to it." "end" }
-    node "graves" {
+    node "graves" to="told" {
         say "Never touched 'em! Not one! They was *shut* when I..."
         say who="cass" "When you what, Grim?"
         say "When I was paid to go home early. Ten nights, ten gold pieces. 'Leave the gate on the latch, and don't look back.' So I didn't."

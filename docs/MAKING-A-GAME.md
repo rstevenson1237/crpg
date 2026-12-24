@@ -330,7 +330,7 @@ look "ines" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" out
 
 To make someone look like nobody else, give them bones and a body of their own. `face` is `oval`, `round`, `square`, `long`, `heart`
 or `gaunt`; `nose` is `straight`, `small`, `broad`, `hooked` or `long`; `gaze` is `open`, `round`, `narrow` or `heavy`; `brows=1.5`
-thickens the brows; and `mark` is `scar`, `freckles`, `mole`, `stubble` or `burn`. `tall`, `shoulders`, `girth` and `stoop` change
+thickens the brows; and `mark` is `scar`, `freckles`, `mole`, `stubble`, `burn` or `mask`. `tall`, `shoulders`, `girth` and `stoop` change
 the body by that many pixels of the map picture: keep them between -3 and 3. For example, `face="square" nose="hooked" girth=3`.
 
 `manner` sets the face in the portrait: `calm`, `stern`, `kind`, `nervous`, `grin` or `sad`. In a campaign, `title-art="bell-tower"`

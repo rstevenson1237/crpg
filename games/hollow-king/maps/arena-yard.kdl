@@ -1,4 +1,4 @@
-map "arena-yard" name="Among the Graves" mood="#8c9cc8" arena=#true {
+map "arena-yard" name="Among the Graves" mood="#f0f4ff" arena=#true {
     key "." "grass"
     key "P" "pine"
     key "b" "bush"

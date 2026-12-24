@@ -34,4 +34,4 @@ word "heroes" "The Three Heroes" about="Halvard the knight, Bryn the smith and S
 word "alys" "Alys" about="Elder Edric's daughter. She died last winter, of a fever, at nine years old." { also "edric's daughter" }
 word "masked-priest" "The Masked Priest" about="He raises the dead in the crypt under the Old Keep. He got away." { also "priest" "mask" }
 word "hollow-king" "The Hollow King" about="The king of the dead. The seal on him is breaking." { also "king" "dead king" }
-prop "plinth" shape="altar" color="stone-pale"
+prop "plinth" shape="plinth" color="stone-pale"

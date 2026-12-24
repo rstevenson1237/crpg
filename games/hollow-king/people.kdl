@@ -30,7 +30,7 @@ character "lucan" name="The Hollow King" title="King of the dead" look="lucan"
 
 // The party.
 look "cass" face="heart" nose="straight" gaze="open" mark="scar" tall=1 shoulders=0.8 manner="stern" build="slim" skin="skin-2" hair="hair-brown" hair-style="braid" eyes="#3a6a4c" outfit="armour" color="cloth-red" accent="cloth-gold" legs="leather" cape="cloth-red" weapon="sword" shield=#true
-look "maren" face="round" nose="small" gaze="heavy" mark="mole" tall=1 girth=1 manner="kind" build="broad" skin="skin-3" hair="hair-black" hair-style="bun" eyes="#4a3424" outfit="robe" color="cloth-white" accent="cloth-gold" hat="hood" hat-color="cloth-white" cape="cloth-gold" weapon="mace"
+look "maren" face="round" nose="small" gaze="heavy" mark="mole" tall=1 girth=1 manner="kind" build="broad" skin="skin-3" hair="hair-black" hair-style="bun" eyes="#4a3424" outfit="robe" color="cloth-white" accent="cloth-gold" cape="cloth-gold" weapon="mace"
 
 // Oakhollow.
 look "edric" face="long" nose="straight" gaze="heavy" tall=2 girth=-0.6 stoop=2 manner="kind" build="old" skin="skin-2" hair="hair-white" hair-style="long" beard=#true eyes="#5a7088" outfit="robe" color="cloth-green" accent="cloth-gold" weapon="staff"
@@ -45,9 +45,9 @@ look "finn" face="oval" nose="small" gaze="round" mark="freckles" tall=1 shoulde
 look "tom" face="round" nose="broad" mark="stubble" girth=2 manner="nervous" build="broad" skin="skin-1" hair="hair-brown" hair-style="short" outfit="tunic" color="cloth-white" accent="leather"
 
 // The dead, and those who raise them.
-look "skeleton" face="gaunt" nose="small" tall=1 girth=-2 body="drowned" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="rags" color="stone-dark" accent="#8c8468" weapon="sword"
-look "bone-archer" face="gaunt" nose="small" tall=1 girth=-2 body="drowned" build="slim" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="rags" color="cloth-violet" accent="#8c8468" weapon="bow"
-look "bone-guard" face="gaunt" nose="small" tall=2 shoulders=1.5 body="drowned" build="broad" skin="#cfc6a4" hair="hair-grey" hair-style="bald" outfit="armour" color="stone-dark" accent="gold" hat="helm" weapon="mace" shield=#true
+look "skeleton" face="gaunt" nose="small" tall=1 girth=-2 body="skeleton" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="rags" legs="#c9c0a0" color="stone-dark" accent="#8c8468" weapon="sword"
+look "bone-archer" face="gaunt" nose="small" tall=1 girth=-2 body="skeleton" build="slim" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="rags" legs="#c9c0a0" color="cloth-violet" accent="#8c8468" weapon="bow"
+look "bone-guard" face="gaunt" nose="small" tall=2 shoulders=1.5 body="skeleton" build="broad" skin="#cfc6a4" hair="hair-grey" hair-style="bald" outfit="armour" color="stone-dark" accent="gold" hat="helm" weapon="mace" shield=#true
 look "grave-hound" body="hound" color="#b8b096"
-look "masked-priest" face="long" gaze="narrow" tall=2 girth=-0.6 manner="stern" build="slim" skin="#e6e0d0" hair="hair-white" hair-style="bald" eyes="#c03030" outfit="robe" color="cloth-black" accent="cloth-red" hat="hood" hat-color="cloth-black" cape="cloth-red" weapon="staff"
+look "masked-priest" face="long" mark="mask" gaze="narrow" tall=2 girth=-0.6 manner="stern" build="slim" skin="#e6e0d0" hair="hair-white" hair-style="bald" eyes="#c03030" outfit="robe" color="cloth-black" accent="cloth-red" hat="hood" hat-color="cloth-black" cape="cloth-red" weapon="staff"
 look "lucan" face="gaunt" nose="straight" gaze="narrow" tall=3 shoulders=1.5 body="drowned" skin="skin-dead" hair="hair-white" hair-style="long" eyes="#60d0ff" outfit="armour" color="cloth-black" accent="gold" hat="circlet" hat-color="gold" cape="cloth-black" weapon="sword"

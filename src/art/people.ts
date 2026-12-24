@@ -21,7 +21,7 @@ export const cellOf = (sheet: Image): { w: number; h: number; base: number } => 
 };
 
 export function sheetOf(look: Look, p: Palette): Image {
-  const human = look.body === 'person' || look.body === 'drowned', k = human ? 1 : look.scale;
+  const human = HUMAN.has(look.body), k = human ? 1 : look.scale;
   const cw = Math.round((CELL.w * k) / 2) * 2, ch = Math.round((CELL.h * k) / 4) * 4;
   const out = image(cw * FRAMES.length, ch * ROWS.length);
   ROWS.forEach((row, r) => FRAMES.forEach((_, f) => {
@@ -32,6 +32,11 @@ export function sheetOf(look: Look, p: Palette): Image {
   return out;
 }
 
+/** The bodies built as people are. */
+const HUMAN: ReadonlySet<string> = new Set(['person', 'drowned', 'skeleton']);
+/** The dead walk with their arms held out, and light where their eyes were. */
+const DEAD: ReadonlySet<string> = new Set(['drowned', 'skeleton']);
+
 const HAIRY = (l: Look): boolean => l.hairStyle !== 'bald';
 type Spot = readonly [number, number];
 
@@ -40,7 +45,7 @@ interface Pose { cx: number; hip: number; chest: number; head: number; lean: num
 
 function person(l: Look, row: Row, frame: number): Pix {
   const p = new Pix(CELL.w, CELL.h), foot = CELL.foot - 1;
-  const drowned = l.body === 'drowned', side = row === 'side', up = row === 'up';
+  const drowned = DEAD.has(l.body), side = row === 'side', up = row === 'up';
   const wide = l.build === 'broad' ? 1.2 : l.build === 'slim' ? -0.5 : l.build === 'small' ? -0.8 : 0, drop = (l.build === 'small' ? 6 : l.build === 'old' ? 2 : 0) - l.tall;
   const step = frame === 1 ? 1 : frame === 2 ? -1 : 0, ready = frame === 3, attack = frame === 4, hurt = frame === 5;
   const robe = l.outfit === 'robe' || l.outfit === 'dress', armour = l.outfit === 'armour';
@@ -153,6 +158,7 @@ function body(p: Pix, l: Look, o: Pose, foot: number): void {
   }
   if (!rags && !robe) { p.tintLine(top - 2, hip - 4, top - 4, hip - 2, -1); p.tintLine(top + 3, hip - 5, top + 4, hip - 3, -1); }
   if (rags) { for (let i = 0; i < 8; i++) p.tint(cx - 5 + ((i * 7) % 11), chest + 2 + ((i * 5) % 15), -1.4); for (let i = 0; i < 6; i++) p.dot(cx - 5 + ((i * 5) % 11), chest + 1 + ((i * 4) % 9), 'foliage-2', 0.3); p.oval(top + 2, chest + 5, 1.6, 2, l.skin, -0.1); }
+  if (l.body === 'skeleton' && rags && !up) { p.layer = 10; p.rect(top - 4 + front, chest + 1, 8, 9, '#141018', 0.2); for (let i = 0; i < 4; i++) p.line(top - 4 + front, chest + 2 + i * 2, top + 3 + front, chest + 2 + i * 2, l.skin, 0.8 - i * 0.12); p.line(top + front, chest + 1, top + front, chest + 10, l.skin, 0.6); }
   if (!up) switch (l.outfit) {
     case 'coat':
       for (let y = chest + 1; y <= hem; y++) { const k = (y - chest) / (hem - chest), w = 1.2 + k * 1.6; for (let x = Math.ceil(front - w); x <= front + w; x++) p.dot(top * (1 - k) + cx * k + x, y, y > hip ? l.legs : trim, x < front ? 0.55 : 0.4); p.tint(top * (1 - k) + cx * k + front - w - 1, y, 1); p.tint(top * (1 - k) + cx * k + front + w + 1, y, -1); }
@@ -171,15 +177,35 @@ function body(p: Pix, l: Look, o: Pose, foot: number): void {
   if (l.outfit !== 'dress' && !rags) { p.layer = 12; for (let y = hip - 2; y < hip; y++) for (let x = Math.ceil(-waist); x <= waist; x++) p.dot(cx + x, y, 'leather', y === hip - 2 ? 0.5 : 0.3); if (!up) { p.rect(cx - 1 + front, hip - 2, 2, 2, 'gold', 0.8); if (!robe) { p.layer = 13; p.oval(cx - (side ? 2 : 4), hip + 1.6, 2, 2.2, 'leather', 0); } } }
 }
 
+/** Bare bone: deep sockets with a light in them, a hole for a nose, and too many teeth. */
+function skull(p: Pix, l: Look, { side, up, hurt }: Pose, x: number, y: number): void {
+  if (up) { p.tintLine(x - 1, y - 5, x + 1, y - 2, -1.4); return; }
+  const ey = y + 1, dark = '#141018';
+  const socket = (ex: number): void => { p.rect(ex - 1, ey - 2, 3, 4, dark, 0.2); if (!hurt) p.rect(ex, ey - 1, 1, 2, '!ghost', 0.85); };
+  if (side) { socket(x + 3); p.rect(x + 6, ey + 2, 1, 2, dark, 0.2); }
+  else { socket(x - 3); socket(x + 3); p.rect(x, ey + 2, 1, 2, dark, 0.2); }
+  for (let i = side ? 0 : -3; i <= (side ? 5 : 3); i++) p.dot(x + i, y + 6, (i & 1) !== 0 ? dark : l.skin, (i & 1) !== 0 ? 0.2 : 0.95);
+}
+
+/** A blank white mask, with two slits to look out of. */
+function mask(p: Pix, { side, up }: Pose, x: number, y: number): void {
+  if (up) return;
+  const ey = y + 1, dark = '#141018';
+  p.layer = 22; p.oval(x + (side ? 2.4 : 0), y + 1, side ? 4.6 : 6, 7, 'cloth-white', 0.24);
+  for (const k of side ? [1] : [-1, 1]) { const ex = side ? x + 4 : x + k * 3; p.line(ex - 1, ey + (k < 0 ? 0 : 1), ex + 1, ey + (k < 0 ? 1 : 0), dark, 0.2); p.dot(ex, ey + 1, dark, 0.2); p.dot(ex, ey + 3, 'cloth-red', 0.5); p.dot(ex, ey + 4, 'cloth-red', 0.4); }
+}
+
 function head(p: Pix, l: Look, o: Pose): void {
-  const x = o.cx + o.lean, y = o.head + (l.build === 'old' ? 1 : 0), { side, up } = o, s = l.skin, drowned = l.body === 'drowned';
+  const x = o.cx + o.lean, y = o.head + (l.build === 'old' ? 1 : 0), { side, up } = o, s = l.skin, drowned = DEAD.has(l.body);
   p.layer = 17; p.rect(x - 2, y + 4, side ? 4 : 5, 4, s, 0.3);
   p.layer = 21;
   // The jaw: how wide, and how far down.
   const [jw, jh] = ({ oval: [5, 0], round: [5.9, -0.4], square: [6, 0.4], long: [4.8, 1], heart: [4.2, 0], gaunt: [4.4, 1] } as const)[l.face];
   if (side) { p.oval(x, y - 0.4, 6.2, 6.4, s, 0.02); p.oval(x + 1.6, y + 3 + jh * 0.6, jw - 0.8, 3.4, s, 0); if (l.nose === 'hooked' || l.nose === 'long') { p.dot(x + 7, y + 3, s, 0.6); p.dot(x + 8, y + 3, s, 0.6); } p.dot(x + 7, y + 2, s, 0.7); p.dot(x + 6, y + 3, s, 0.5); }
   else { p.oval(x, y - 0.6, 6.4, 6.2, s, 0.05); p.oval(x, y + 2.4 + jh * 0.6, jw, 4.2 + jh * 0.4, s, 0.05); }
-  if (!up) {
+  if (l.body === 'skeleton') skull(p, l, o, x, y);
+  else if (l.mark === 'mask') mask(p, o, x, y);
+  else if (!up) {
     const ey = y + 1, dark = '#241a24';
     const eye = (ex: number, inner: number): void => {
       if (o.hurt) { p.line(ex, ey + 1, ex + inner, ey + 1, dark, 0.3); p.dot(ex + inner, ey, dark, 0.3); return; }
@@ -309,11 +335,11 @@ const BONES: Readonly<Record<Look['face'], Bones>> = {
 
 export function portraitOf(l: Look, pal: Palette): Image {
   const p = new Pix(PORTRAIT, PORTRAIT);
-  if (l.body !== 'person' && l.body !== 'drowned') return creature(l, 'down', 0, 1.45, p).finish(pal);
-  const b: Bust = { cx: 35, fx: 37.5, y: (l.build === 'old' ? 35 : l.build === 'small' ? 37 : 33) + (l.hat === 'pointed' || l.hat === 'wide' ? 3 : 0) - Math.round(l.tall * 0.5) + Math.round(l.stoop * 0.6), bones: BONES[l.face], wide: (l.build === 'broad' ? 3 : l.build === 'slim' ? -2 : l.build === 'small' ? -3 : 0) + l.shoulders * 2 + l.girth * 0.8, drowned: l.body === 'drowned' };
+  if (!HUMAN.has(l.body)) return creature(l, 'down', 0, 1.45, p).finish(pal);
+  const b: Bust = { cx: 35, fx: 37.5, y: (l.build === 'old' ? 35 : l.build === 'small' ? 37 : 33) + (l.hat === 'pointed' || l.hat === 'wide' ? 3 : 0) - Math.round(l.tall * 0.5) + Math.round(l.stoop * 0.6), bones: BONES[l.face], wide: (l.build === 'broad' ? 3 : l.build === 'slim' ? -2 : l.build === 'small' ? -3 : 0) + l.shoulders * 2 + l.girth * 0.8, drowned: DEAD.has(l.body) };
   behindBust(p, l, b);
   clothes(p, l, b);
-  face(p, l, b);
+  if (l.body === 'skeleton') bareSkull(p, l, b); else if (l.mark === 'mask') blankMask(p, l, b); else face(p, l, b);
   if (HAIRY(l)) fringe(p, l, b);
   portraitHat(p, l, b);
   return p.finish(pal);
@@ -355,6 +381,40 @@ function clothes(p: Pix, l: Look, { cx, y, wide }: Bust): void {
     default: collar(t, 1.5); p.tintLine(cx + 1, 68, cx + 1, 71, -2); for (const k of [-1, 1]) p.line(cx + 1, 66, cx + 1 + k * 3, 71, 'leather', 0.4);
   }
   if (l.cape !== '' && l.outfit === 'armour') { p.layer = 20; p.oval(cx - 14, 61, 2.6, 2.6, 'gold', 0.1); }
+}
+
+/** The portrait of bare bone. */
+function bareSkull(p: Pix, l: Look, { cx, fx, y }: Bust): void {
+  const s = l.skin, dark = '#141018', ey = y + 2;
+  // The jaw hangs behind the teeth, and the dome sits over both.
+  p.layer = 24; p.oval(cx + 0.6, y + 14, 8.6, 8.4, s, -0.14);
+  p.layer = 25; p.oval(cx, y - 4, 16, 14.6, s, 0.08); p.oval(cx + 0.6, y + 5, 12.6, 8.4, s, 0.02);
+  // The cheek bones, with the hollow under them.
+  p.layer = 26; p.curve([fx - 13, ey + 6], [fx - 9, ey + 8.6], [fx - 5, ey + 7], 1.9, 1.4, s, 0.14); p.curve([fx + 11, ey + 6], [fx + 8, ey + 8.4], [fx + 5, ey + 7], 1.7, 1.3, s, 0);
+  p.layer = 27;
+  for (const [ex, rx] of [[fx - 6.6, 5], [fx + 5.8, 4.4]] as const) { p.oval(ex, ey + 1, rx, 5, dark, -0.2); p.oval(ex + 0.5, ey + 1.4, 1.9, 1.9, '!ghost', 0.3); p.dot(ex, ey + 1, '!cloth-white', 0.95); }
+  p.poly([[fx - 0.6, ey + 5], [fx + 1.6, ey + 10], [fx - 2.6, ey + 10]], dark, 0.2);
+  // Teeth, in two rows that do not quite meet.
+  p.rect(fx - 7, y + 14, 14, 7, s, 0.9); p.line(fx - 7, y + 17, fx + 6, y + 17, dark, 0.2);
+  for (let i = -7; i <= 7; i += 2) p.line(fx + i, y + 14, fx + i, y + 20, dark, 0.3);
+  // A crack, from whatever it was that killed them.
+  p.line(cx - 9, y - 15, cx - 6, y - 11, dark, 0.3); p.line(cx - 6, y - 11, cx - 8, y - 7, dark, 0.3); p.tintLine(cx - 5, y - 11, cx - 3, y - 9, -1.4);
+}
+
+/** The portrait of a blank white mask: slits for eyes, a painted tear under each, and no mouth. */
+function blankMask(p: Pix, l: Look, { cx, fx, y }: Bust): void {
+  const dark = '#141018', ey = y + 2, m = 'cloth-white';
+  p.layer = 24; p.oval(cx, y + 2, 15.4, 18, l.skin, -0.3);
+  p.layer = 25; p.oval(cx + 0.6, y - 1, 14.6, 16.4, m, 0.16); p.oval(cx + 1.4, y + 9, 10.6, 13, m, 0.12);
+  p.layer = 26;
+  for (const k of [-1, 1]) {
+    const ex = fx + (k < 0 ? -6.6 : 6);
+    p.poly([[ex - 5, ey + (k < 0 ? -2 : 2.4)], [ex + 5, ey + (k < 0 ? 2.4 : -2)], [ex + 3.4, ey + 3.6], [ex - 3.4, ey + 3.6]], dark, 0.2);
+    p.dot(ex, ey + 2, `!${l.eyes}`, 0.9); p.dot(ex + 1, ey + 2, `!${l.eyes}`, 0.7);
+    p.line(ex, ey + 6, ex, ey + 13, 'cloth-red', 0.5); p.dot(ex, ey + 14, 'cloth-red', 0.4);
+    p.tintLine(ex - 4, ey - 6, ex + 4, ey - 6, -0.8);
+  }
+  p.tintLine(fx + 1, ey + 3, fx + 2, ey + 9, -1); p.tintLine(fx - 1, ey + 4, fx - 1, ey + 8, 1); p.tintLine(fx - 2, ey + 16, fx + 2, ey + 16, -0.8);
 }
 
 function face(p: Pix, l: Look, b: Bust): void {
