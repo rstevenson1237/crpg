@@ -1,0 +1,83 @@
+// The plan of The Ninth Bell. `npm run plan` compares it with the game. docs/PLANNING-A-GAME.md explains every record.
+// It holds the whole story, so read it after playing.
+
+act "town" n=1 title="Who is ringing?" words=2500 battles=0 places=3 about="Ask a town that will not answer, until it lets a name slip."
+act "marsh" n=2 title="The causeway" words=1000 battles=2 places=1 about="Cross the marsh with whoever came along, and find out who they are by the fire."
+act "chapel" n=3 title="The Ninth Bell" words=700 battles=2 places=1 about="Free the nine, open the way north, and answer the one who is ringing."
+
+// --- What happens
+
+plot "ninth-rung" title="A ninth bell rings, and Hallam walks" act="town" done-when="quest:bell"
+plot "something-hidden" title="The town turns out to be hiding something" act="town" done-when="word:storm|word:gate|word:blank-stone|word:corin" {
+    after "ninth-rung"
+    way "Look" about="The grave, the register and the tide tables each have a hole in them."
+    way "Talk" about="Old Sorrel, Wick and Maud each let a little out."
+}
+plot "name-learned" title="Ines learns who rang the bell" act="town" done-when="word:corin" {
+    after "something-hidden"
+    way "Wait for Maud" when="asked:maud/corin"
+    way "Free the man with the page" when="item:register-page"
+}
+plot "tobin-freed" title="Tobin is let out of the stocks" act="town" done-when="party:tobin" optional=#true {
+    after "ninth-rung"
+    way "Pay the fine" when="gold>=30"
+    way "Ask what was on the page" when="asked:reeve/register"
+    way "Say the name" when="asked:reeve/corin"
+}
+plot "oda-joins" title="Oda takes her lantern down" act="town" done-when="party:oda" optional=#true { after "name-learned" }
+plot "onto-the-marsh" title="The party sets out over the causeway" act="marsh" done-when="been:saltmarsh" { after "something-hidden" }
+plot "leeches" title="Something under the boards" act="marsh" done-when="won:marsh-leeches" { after "onto-the-marsh" }
+plot "crabs" title="Old Sorrel gets the eels back" act="marsh" done-when="quest:crabs=done" optional=#true { after "onto-the-marsh" }
+plot "harrow-ford" title="Ines says what happened at Harrow Ford" act="marsh" done-when="told-harrow" optional=#true { after "onto-the-marsh" }
+plot "door-answered" title="The chapel door hears the name" act="chapel" done-when="crypt-open" { after "name-learned" "onto-the-marsh" }
+plot "nine-freed" title="The nine who walked out wake up" act="chapel" done-when="won:undercroft-hall" { after "door-answered" }
+plot "order-found" title="The old Reeve's order comes to light" act="chapel" done-when="item:gate-order" optional=#true { after "door-answered" }
+plot "way-north" title="The gate goes up" act="chapel" done-when="gate-up" {
+    after "nine-freed"
+    way "Tobin opens the grate" when="party:tobin"
+    way "The ferryman's key" when="item:iron-key"
+}
+plot "warden-met" title="The ringer is answered" act="chapel" done-when="won:warden" { after "way-north" }
+
+// --- Who is in it
+
+person "ines" wants="To see everyone home, this time." hides="Eleven people died behind her at Harrow Ford." voice="Short and dry. Says less when it matters more." { acts "town" "marsh" "chapel" }
+person "pell" wants="The true version of the story." hides="Being frightened, badly." voice="Runs on. Corrects themselves halfway." { acts "town" "marsh" "chapel" }
+person "tobin" wants="Whatever is being hidden." hides="He was left outside a gate when he was four." voice="Easy, quick, a joke in front of every true thing." { acts "town" "marsh" "chapel" }
+person "oda" wants="A name to pray for." hides="She found the stub of the page, and wanted it to be mice." voice="Full sentences. No contractions." { acts "town" "marsh" "chapel" }
+person "maud" wants="To be asked, by somebody who will wait." hides="Corin was her brother, and she had hold of the bar." voice="Warm, and changes the subject." { acts "town" }
+person "reeve" wants="For the conversation to stop." hides="His father signed the order, and he heard the knocking." voice="Official, until it cracks." { acts "town" }
+person "fisher" wants="The eels back." hides="Twenty years old that night, with two good arms, and did nothing." voice="Slow, sideways, sea-dry." { acts "town" }
+person "wick" wants="Nobody left out in the dark." voice="A child's questions, which are the right ones." { acts "town" }
+person "smith" wants="To mend things." voice="Blunt. Notices workmanship." { acts "town" }
+person "guard" wants="Not to be asked." voice="Nervous, and talks through it." { acts "town" }
+person "corin" wants="To know that they all got in." voice="Sixteen, tired, polite." { acts "chapel" }
+
+// --- Where it happens
+
+place "merrow" act="town" about="Lit windows, and nobody at them." { leads "inn" "chapel" "saltmarsh" }
+place "inn" act="town" about="Maud, broth, and forty years of tide tables." { leads "merrow" }
+place "chapel" act="town" about="Oda, the eighth bell, and a register with a page gone." { leads "merrow" }
+place "saltmarsh" act="marsh" about="One safe road, and what waits beside it." { leads "merrow" "undercroft" }
+place "undercroft" act="chapel" about="Under the drowned chapel: the nine, the order, and the bell." { leads "saltmarsh" }
+
+// --- What the player works out
+
+secret "the-ringer" truth="Corin Ashby, sixteen, rang everybody home in the storm, and is ringing still." act="town" needed=#true known-when="word:corin" {
+    clue "thing:merrow/blank-grave" about="Eight bells carved round a blank stone, and a ninth chiselled away."
+    clue "talk:fisher/storm" about="Thirty came in, following the bell. Not thirty-one."
+    clue "talk:smith/ringer" about="One line filed off the roll of ringers."
+    clue "talk:maud/corin" about="She says it, to somebody who waits."
+    clue "item:register-page" about="The name, with a line through it."
+}
+secret "the-gate" truth="The town heard him knocking and kept the gate shut." act="town" known-when="word:gate" {
+    clue "talk:fisher/gate" about="There was knocking, and in the morning there wasn't."
+    clue "talk:smith/gate" about="Scratches on the old lock. On the outside. Low down."
+    clue "talk:maud/corin" about="She had hold of the bar."
+    clue "scene:find-page" about="The order itself, in the old Reeve's hand."
+}
+secret "what-it-says" truth="The bell is not calling people out. It is asking to come in." act="town" known-when="word:let-me-in" {
+    clue "talk:tobin/bell" about="It's asking to come in."
+    clue "talk:wick/letmein" about="It says let me in."
+    clue "thing:saltmarsh/drowned-man" about="It is not his voice."
+}

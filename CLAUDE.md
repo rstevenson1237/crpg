@@ -14,7 +14,7 @@ npm test                # the game played in Node, and its state hash repeats
 npm run content:check   # every KDL file, and the generated files are current
 ```
 
-After changing maps, talk or battles, also run `npm run playtest`, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
+After changing maps, talk or battles, also run `npm run playtest`, `npm run plan -- <game>` to see that the story still fits its plan, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
 `npm run shots` (both need `NODE_PATH=$(npm root -g)` where Playwright is installed globally).
 
 `npm run dev` serves the game with content reload: save a `.kdl` file and the running game takes it. Let the checks
@@ -38,13 +38,14 @@ find mistakes instead of re-reading files. After a failure, re-run only what fai
 | Path | What it is |
 |---|---|
 | `games/<name>/` | One game: maps, people, talk, battles, words, scenes, music. `GAME=<name>` picks it; `ninth-bell` is the default |
+| `plans/<name>/` | That game's plan: acts, plot, people, places, secrets. Only the tools read it. See `docs/PLANNING-A-GAME.md` |
 | `content/` | Shared by every game: tiles, props, sounds, styles, input, menus, interface text, the frame budget |
 | `src/sim/kinds.ts` | Every record and script verb a game can use. Add vocabulary here, then its meaning in `src/sim/` |
 | `src/sim/` | The rules: field, talk, battle, scripts |
 | `src/art/` | The painter: people, creatures, props, ground, icons, effects, all from a `style` record |
 | `src/client/`, `src/main.ts` | The page: draws the world, shows the interface, turns input into commands |
-| `tools/` | Linter, playtest bot, screenshots, art intake, new game. `src/bot.ts` and `src/routes.ts` play the game |
-| `docs/` | `MAKING-A-GAME.md` (KDL guide), `ART-PROMPT.md` (art direction), `DESIGN.md` |
+| `tools/` | Linter, story checker, plan, playtest bot, screenshots, art intake, new game. `src/bot.ts` and `src/routes.ts` play the game |
+| `docs/` | `MAKING-A-GAME.md` (KDL guide), `PLANNING-A-GAME.md` (plans), `ART-PROMPT.md` (art direction), `DESIGN.md` |
 | `src/gen/`, `content-reference.md`, `art.gen/` | Generated. Rebuild with `npm run content:build` or `npm run art:sync` |
 | `node_modules/display-engine/docs/reference/` | Every engine entry point: what it exports, with signatures and doc comments |
 | `node_modules/display-engine/docs/content-reference.md` | Every engine KDL record and component; this game's own are in `content-reference.md` |

@@ -20,7 +20,10 @@ npm run lint:game -- my-game
 ```
 
 It names the file's record and what is wrong: a word nobody can learn, a talk node nobody reaches, a chest walled into a
-corner, an id with a letter missing ("Did you mean ...?").
+corner, an id with a letter missing ("Did you mean ...?"). It also follows the whole story, and says when an ending, a quest, a map or an
+item can never be reached, such as a key that is behind the door it opens.
+
+For a game longer than an evening, write its plan first: [PLANNING-A-GAME.md](PLANNING-A-GAME.md).
 
 ## Which file holds what
 

@@ -1,0 +1,12 @@
+// The plan of the smallest whole game: one act, three things that happen, one person and one place.
+// `npm run plan` compares it with the game. docs/PLANNING-A-GAME.md explains every record.
+
+act "one" n=1 title="The wheel has stopped" words=100 battles=1 places=1
+
+plot "asked" title="The miller asks for help" act="one" done-when="quest:mill"
+plot "pond-cleared" title="Something comes out of the pond" act="one" done-when="won:pond"
+plot "wheel-turns" title="The wheel turns" act="one" done-when="quest:mill=done" { after "pond-cleared" }
+
+person "miller" wants="The wheel turning." voice="Plain, and a little put upon." { acts "one" }
+
+place "meadow" act="one" about="A mill, a road and a pond."

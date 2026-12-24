@@ -27,6 +27,7 @@ Another small game, `GAME=wayfarer npm run dev`, shows open country, chance batt
 | Document | For |
 |---|---|
 | [docs/MAKING-A-GAME.md](docs/MAKING-A-GAME.md) | Changing this game, or making your own. No code |
+| [docs/PLANNING-A-GAME.md](docs/PLANNING-A-GAME.md) | Planning a full game: plot, people, places and secrets |
 | [docs/ART-PROMPT.md](docs/ART-PROMPT.md) | The art direction, and prompts for an image tool |
 | [docs/DESIGN.md](docs/DESIGN.md) | What the game is trying to be, and how it is built |
 
@@ -39,7 +40,8 @@ Another small game, `GAME=wayfarer npm run dev`, shows open country, chance batt
 | `npm run check` | Type checks under strict TypeScript |
 | `npm test` | Plays the game in Node and checks it repeats |
 | `npm run new-game -- <folder> "<Title>"` | Starts a new game as a copy of `games/starter` |
-| `npm run lint:game` | Finds story mistakes: dead ends, missing ids, things nobody can reach |
+| `npm run plan -- <game>` | Compares a game with its plan: what is built, what is missing, what does not fit |
+| `npm run lint:game` | Finds story mistakes: dead ends, missing ids, endings and places nobody can ever reach |
 | `npm run balance -- <battle>` | Fights one battle with every party that could turn up, many times over |
 | `npm run playtest` | A bot plays the whole game and reports how close each battle was |
 | `npm run art:contact` | Paints every person, prop and texture on one sheet for each style |
