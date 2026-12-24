@@ -1,0 +1,129 @@
+// The plan of The Hollow King. `npm run plan -- hollow-king` compares it with the game. docs/PLANNING-A-GAME.md explains every record.
+// It holds the whole story, so read it after playing.
+//
+// Four heroes went to seal the king of the dead behind the mountains. Three came home and were given statues. The fourth is still there,
+// wearing the crown.
+
+act "missing" n=1 title="Missing in the night" words=4000 battles=4 places=5 about="People vanish from Oakhollow, and the dead are walking in the old keep. Find out who is taking them."
+act "greenmarch" n=2 title="The Greenmarch" words=4500 battles=6 places=6 about="Cross the known country for allies and the Dawnblade, then come home and unmask the traitor."
+act "caldmoor" n=3 title="Caldmoor" words=5000 battles=7 places=6 about="Follow the traitor through the gate into a lost kingdom where the sun does not rise, and win the other two relics."
+act "citadel" n=4 title="The Black Citadel" words=2500 battles=3 places=2 about="Storm the citadel, and choose what becomes of the man under the crown."
+
+// --- What happens
+
+// Act 1
+plot "vanishings" title="A third villager vanishes in one week" act="missing" done-when="quest:missing" about="Cass Harlow of the village watch finds the door open, the bed warm and grave dirt on the floor."
+plot "graves" title="The graves are empty, and were opened from inside" act="missing" done-when="word:graves" { after "vanishings" }
+plot "maren-joins" title="Sister Maren takes up her mace" act="missing" done-when="party:maren" { after "vanishings" }
+plot "old-keep" title="They follow the trail to the ruined keep" act="missing" done-when="been:keep-crypt" {
+    after "graves"
+    way "Track the dead at night" when="followed-dead"
+    way "Make the gravedigger talk" when="asked:gravedigger/graves"
+}
+plot "masked-priest" title="A masked priest raises the dead, and escapes" act="missing" done-when="won:crypt-ritual" { after "old-keep" "maren-joins" }
+plot "captives" title="Some of the missing are brought home alive" act="missing" done-when="captives-home" { after "masked-priest" }
+plot "seal-cracked" title="The seal on the dead king is breaking" act="missing" done-when="word:hollow-king" about="Only the three relics of the three heroes can stop him: the sword, the shield and the lantern." { after "masked-priest" }
+
+// Act 2
+plot "set-out" title="The party sets out across the Greenmarch" act="greenmarch" done-when="been:greenmarch" { after "seal-cracked" }
+plot "durgan-joins" title="Durgan wants his mine back" act="greenmarch" done-when="party:durgan" { after "set-out" }
+plot "nix-joins" title="A thief is caught with a map to all three relics" act="greenmarch" done-when="party:nix" optional=#true {
+    after "set-out"
+    way "Pay the fine" when="nix-fined"
+    way "Break the jail" when="open:fernmill/jail"
+}
+plot "dawnblade" title="The Dawnblade is won from Deepdelve Mine" act="greenmarch" done-when="item:dawnblade" {
+    after "durgan-joins"
+    way "Kill the goblin king" when="won:goblin-king"
+    way "Side with his rival" when="goblin-deal"
+}
+plot "unmasked" title="The masked priest is Edric, who raised Cass" act="greenmarch" done-when="word:edric-secret" {
+    after "dawnblade" "captives"
+    way "Accuse him with proof" when="edric-accused"
+    way "Catch him at the grave" when="edric-caught"
+}
+plot "gate-opened" title="Edric opens the mountain gate and is gone" act="greenmarch" done-when="gate-open" about="He takes the last of the missing with him. The dead king has promised to give him back his daughter." { after "unmasked" }
+
+// Act 3
+plot "into-caldmoor" title="Beyond the gate there is a kingdom, and no sun" act="caldmoor" done-when="been:caldmoor" { after "gate-opened" }
+plot "lastlight" title="The last free village lets them in" act="caldmoor" done-when="been:lastlight" { after "into-caldmoor" }
+plot "ithiel-joins" title="Ithiel strings her bow again" act="caldmoor" done-when="party:ithiel" about="An elf ranger who fought beside the heroes a hundred years ago. She says there were four." { after "lastlight" }
+plot "black-knight" title="The black knight is beaten, and asks to change sides" act="caldmoor" done-when="party:garrick" optional=#true {
+    after "lastlight"
+    way "Spare him" when="garrick-spared"
+}
+plot "dragonshield" title="The Dragonshield is won from Wyrmspire" act="caldmoor" done-when="item:dragonshield" {
+    after "lastlight"
+    way "Slay the dragon" when="won:dragon"
+    way "Bring her stolen egg back" when="egg-returned"
+}
+plot "lantern" title="The Saint's Lantern is lit in the haunted abbey" act="caldmoor" done-when="item:saints-lantern" { after "lastlight" }
+plot "fourth-hero" title="The Hollow King is the fourth hero" act="caldmoor" done-when="word:lucan" about="Lucan put on the crown to hold back the dead while the others ran. They shut the gate on him, and told everyone he had died." { after "lantern" "ithiel-joins" }
+
+// Act 4
+plot "storm" title="The party storms the Black Citadel" act="citadel" done-when="been:citadel" { after "fourth-hero" "dragonshield" }
+plot "edric-end" title="Edric sees what his daughter has been raised as" act="citadel" done-when="met:edric-citadel" {
+    after "storm"
+    way "Fight him" when="won:edric"
+    way "Bring him back" when="edric-turned"
+}
+plot "king-falls" title="The Hollow King falls" act="citadel" done-when="won:hollow-king" about="The lantern strips his illusions, the shield turns his fire, and only the Dawnblade can cut the crown." { after "edric-end" }
+plot "ending-dawn" title="The crown is broken, and the sun rises" act="citadel" done-when="ending:dawn" optional=#true { after "king-falls" }
+plot "ending-fourth" title="Lucan is called by his name, and goes home" act="citadel" done-when="ending:fourth" optional=#true about="Only for a party that learned the truth and will tell it. A fourth statue goes up in Oakhollow." { after "king-falls" }
+plot "ending-crown" title="Cass puts on the crown" act="citadel" done-when="ending:crown" optional=#true { after "king-falls" }
+
+// --- Who is in it
+
+person "cass" wants="To bring everybody home." hides="Cass was off watch, asleep, the night the first one was taken." voice="Direct, brave, quick to promise." { acts "missing" "greenmarch" "caldmoor" "citadel" }
+person "maren" wants="To give the dead their rest." hides="Her prayers stopped working a month ago." voice="Gentle until there is a fight." about="Cleric. Heals, and burns the undead." { acts "missing" "greenmarch" "caldmoor" "citadel" }
+person "durgan" wants="His clan's mine, and his brothers out of it." hides="He was the one who ran." voice="Gruff, funny, sings when nervous." about="Dwarf fighter with a warhammer." { acts "greenmarch" "caldmoor" "citadel" }
+person "nix" wants="One job big enough to stop." hides="A masked man paid for the map." voice="Fast and cocky, and never says thank you." about="Thief. Traps, locks and knives in the back." { acts "greenmarch" "caldmoor" "citadel" }
+person "ithiel" wants="To put right what she kept quiet about." hides="She helped shut the gate." voice="Spare, old-fashioned, very dry." about="Elf ranger. Remembers the heroes as people." { acts "caldmoor" "citadel" }
+person "garrick" wants="An order worth following." hides="He knows what the crown does to whoever wears it." voice="Formal and tired." about="The black knight. Joins only if he is spared." { acts "caldmoor" "citadel" }
+person "edric" wants="His daughter back." hides="He is the masked priest." voice="Warm and patient. The person you would ask for help." about="Village elder, who raised Cass." { acts "missing" "greenmarch" "citadel" }
+person "gravedigger" wants="To be paid, and left alone." hides="He has been paid not to look." voice="Mutters. Jumps at noises." { acts "missing" }
+person "lucan" wants="Somebody to say what they did to him." hides="He is still in there, and still holding the dead back." voice="Courteous and cold, until somebody says his name." about="The Hollow King." { acts "missing" "caldmoor" "citadel" }
+
+// --- Where it happens
+
+place "oakhollow" act="missing" name="Oakhollow" about="Home: an inn, a smith, a chapel, and three statues on four plinths." { leads "oakhollow-inn" "chapel-yard" "old-keep" "greenmarch" }
+place "oakhollow-inn" act="missing" name="The Three Heroes" about="Rest, rumours, and a song with a verse nobody finishes." { leads "oakhollow" }
+place "chapel-yard" act="missing" name="Chapel and graveyard" about="Maren's chapel. The graves are open." { leads "oakhollow" }
+place "old-keep" act="missing" name="The Old Keep" about="A ruin on the hill that parents warn children about." { leads "oakhollow" "keep-crypt" }
+place "keep-crypt" act="missing" name="The Crypt" about="The nearby dungeon: skeletons, traps, and a ritual." { leads "old-keep" }
+place "greenmarch" act="greenmarch" name="The Greenmarch" about="The known region: forest, farmland, goblin hills, and a sealed gate in the mountains." { leads "oakhollow" "stonebridge" "fernmill" "deepdelve" "mountain-gate" }
+place "stonebridge" act="greenmarch" name="Stonebridge" about="A dwarf mining town with no mine." { leads "greenmarch" }
+place "fernmill" act="greenmarch" name="Fernmill" about="A market town with a good jail." { leads "greenmarch" }
+place "deepdelve" act="greenmarch" name="Deepdelve Mine" about="First site, and the Dawnblade. Goblins hold the upper halls." { leads "greenmarch" "deepdelve-forge" }
+place "deepdelve-forge" act="greenmarch" name="The deep forge" about="Where the sword was made, and the goblin king's throne room." { leads "deepdelve" }
+place "mountain-gate" act="greenmarch" name="The Mountain Gate" about="Sealed for a hundred years." { leads "greenmarch" "caldmoor" }
+place "caldmoor" act="caldmoor" name="Caldmoor" about="The discovered region: a fallen kingdom in endless night. The map is dark until the party walks it." { leads "mountain-gate" "lastlight" "wyrmspire" "haunted-abbey" "citadel" }
+place "lastlight" act="caldmoor" name="Lastlight" about="A walled village round one great fire." { leads "caldmoor" }
+place "wyrmspire" act="caldmoor" name="Wyrmspire" about="Second site, and the Dragonshield. A dragon sleeps on it." { leads "caldmoor" "wyrm-lair" }
+place "wyrm-lair" act="caldmoor" name="The dragon's lair" about="Gold, bones, and one empty nest." { leads "wyrmspire" }
+place "haunted-abbey" act="caldmoor" name="The Haunted Abbey" about="Third site, and the Saint's Lantern. Its light shows things as they are." { leads "caldmoor" "abbey-vault" }
+place "abbey-vault" act="caldmoor" name="The saint's tomb" about="Her confession is cut in the lid." { leads "haunted-abbey" }
+place "citadel" act="citadel" name="The Black Citadel" about="The dead stand guard, and some of them are from Oakhollow." { leads "caldmoor" "throne" }
+place "throne" act="citadel" name="The throne room" about="The Hollow King, and the crown." { leads "citadel" }
+
+// --- What the player works out
+
+secret "the-traitor" truth="Edric, the elder who raised Cass, is the masked priest." act="greenmarch" needed=#true known-when="word:edric-secret" {
+    clue "talk:edric/graves" about="He says how the graves were opened before anybody has told him."
+    clue "thing:keep-crypt/altar" about="A child's ribbon on the altar. His daughter wore one like it."
+    clue "talk:captive/voice" about="A captive knew the voice behind the mask, and is afraid to say whose."
+    clue "talk:nix/buyer" about="The man who paid for the map limped. So does Edric."
+    clue "thing:oakhollow/edric-cellar" about="Grave dirt on the boots, and a mask."
+}
+secret "four-heroes" truth="There were four heroes. The other three shut the gate on Lucan, and he became the Hollow King." act="caldmoor" needed=#true known-when="word:lucan" {
+    clue "thing:oakhollow/plinth" about="Three statues, and a fourth plinth with nothing on it."
+    clue "talk:innkeeper/song" about="The song of the three heroes has a verse about 'the one who held the door'."
+    clue "thing:deepdelve-forge/mural" about="Four figures at the forge. One has been chiselled away."
+    clue "talk:ithiel/heroes" about="Four rode in. She counted."
+    clue "thing:abbey-vault/confession" about="The saint wrote down what they did."
+}
+secret "still-holding" truth="Lucan is still holding back the dead. Kill him without breaking the crown, and they all come through." act="citadel" known-when="word:crown" {
+    clue "talk:garrick/crown" about="The crown always needs a head."
+    clue "scene:king-speaks" about="He tells the party to run, and then seems not to know he said it."
+    clue "thing:throne/chains" about="The chains on the throne are fastened from the inside."
+}

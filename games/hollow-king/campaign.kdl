@@ -1,0 +1,24 @@
+// The Hollow King. docs/MAKING-A-GAME.md explains every line.
+
+campaign "hollow-king" title="The Hollow King" tagline="A very small adventure." start-map="meadow" start-spot="start" gold=10 opening="opening" style="crown-crystal" silence="Nothing happens." unknown="I wouldn't know." {
+    party "hero"
+    carry "apple" n=2
+}
+
+scene "opening" {
+    do "narrate" "The road goes by a mill. The mill wheel is not turning."
+    do "quest" "mill" "start"
+}
+
+quest "mill" name="The Miller's Problem" {
+    stage "start" "Ask the miller why the wheel has stopped."
+    stage "slimes" "Slimes have got into the millpond. Clear them out."
+    stage "done" "The wheel is turning again." done=#true
+}
+
+word "slimes" "Slimes" about="They like still water, and they do not like being asked to leave." { also "slime" }
+
+ending "turning" title="The Wheel Turns" {
+    page "The wheel creaked, thought about it, and went round."
+    page "The bread that evening was very good."
+}
