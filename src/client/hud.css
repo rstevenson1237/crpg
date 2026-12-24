@@ -103,8 +103,8 @@
 .rpg.still * { animation-duration: 0.01s !important; }
 .rpg.still .toasts .box { animation: none; } .rpg.still .pop, .rpg.still .place { animation: none; }
 
-.rpg .icon, .rpg .slot { display: inline-block; width: calc(var(--u) * 20); height: calc(var(--u) * 20); vertical-align: middle; margin-right: calc(var(--u) * 3); }
-.rpg .cmd .icon { margin: calc(var(--u) * -3) calc(var(--u) * 3) calc(var(--u) * -3) 0; }
+.rpg .icon, .rpg .slot { display: inline-block; width: calc(var(--u) * 24); height: calc(var(--u) * 24); vertical-align: middle; margin-right: calc(var(--u) * 3); }
+.rpg .cmd .icon { width: calc(var(--u) * 12); height: calc(var(--u) * 12); margin: calc(var(--u) * -1) calc(var(--u) * 3) calc(var(--u) * -1) 0; }
 .rpg .slot, .rpg .two .list .icon, .rpg .worn .icon { border: max(1px, calc(var(--u) * 0.7)) solid color-mix(in srgb, var(--edge) 70%, transparent); background: color-mix(in srgb, var(--panel-low), #000 35%); border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 0.7); }
 .rpg .worn { display: grid; gap: calc(var(--u) * 1); margin: calc(var(--u) * 2) 0; }
 .rpg .meter { display: flex; align-items: center; gap: calc(var(--u) * 2); white-space: nowrap; } .rpg .meter .bar { flex: 1; min-width: calc(var(--u) * 24); }

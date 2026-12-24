@@ -44,7 +44,7 @@ for (const style of content.ids(StyleKind)) {
   let y = rowsP * 94;
   tiles.forEach((id, k) => { const t = tex.get(id), x0 = (k % TC) * 98 + 2, y0 = y + Math.floor(k / TC) * (TILE_H * 3 + 4); for (let j = 0; j < TILE_H * 3; j++) for (let i = 0; i < TILE_W * 3 - 2; i++) sheet.data.set([...t.at(i, j), 255], ((y0 + j) * wide + x0 + i) * 4); });
   y += rowsT * (TILE_H * 3 + 4) + 4;
-  icons.forEach((id, k) => blit(sheet, iconImage(id, '', pal), 4 + k * (ICON + 8), y));
+  icons.forEach((id, k) => blit(sheet, iconImage(id, '', pal), 4 + k * (ICON + 6), y));
   y += ICON + 12;
   fx.forEach((id, k) => blit(sheet, fxStrip(id, pal), (k % 3) * 292, y + Math.floor(k / 3) * 34));
   writeFileSync(`${root}docs/art/contact/world-${style}.png`, encodePng(enlarge(sheet, 2)));
