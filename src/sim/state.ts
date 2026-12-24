@@ -46,6 +46,8 @@ export const Field = defineResource('Field', {
   /** `homeX` and `homeY` are where the map puts it, so an edited map moves it. */
   things: t.list(t.struct({ id: t.str(), path: t.list(t.int()), homeX: t.int(), homeY: t.int(), ...walker })),
   partyPath: t.list(t.int()), steps: t.int(),
+  /** Steps since the last battle in the wilds, or since arriving. */
+  calm: t.int(),
 });
 export type Walker = Pick<DataOf<typeof walker>, keyof typeof walker>;
 
@@ -65,6 +67,9 @@ export const Fight = defineResource('Fight', {
   /** Foe turns: what to do once the walk is over. */
   plan: t.maybe(t.struct({ ability: t.str(), x: t.int(), y: t.int() })),
 });
+
+/** What the party has seen of each `travel` map: a character for each tile, row by row, "1" once seen. */
+export const Atlas = defineResource('Atlas', { maps: t.list(t.struct({ map: t.str(), seen: t.str() })) });
 
 /** The shop that is open, or none. */
 export const Shop = defineResource('Shop', { id: t.str() });
@@ -99,7 +104,7 @@ export const FightRetry = defineCommand('fight-retry', {});
 
 export const COMMANDS = [Hold, Act, Choose, Ask, Farewell, UseItem, Equip, Buy, Sell, LeaveShop, Converse, Forward, FightMove, FightBack, FightAct, FightItem, FightSpeak,
   FightWait, FightRetry];
-export const RESOURCES = [Story, Script, Talk, Field, Fight, Shop];
+export const RESOURCES = [Story, Script, Talk, Field, Fight, Shop, Atlas];
 
 export const contentIn = (world: World): Content => contentOf(world).content;
 

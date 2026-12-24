@@ -45,5 +45,6 @@ every game.
 The slice has: one town, a marsh, an undercroft, four companions, four battles, fourteen words, two endings, a shop, talk with
 companions anywhere, battles with scripted turns, saves, keyboard, mouse, touch and gamepad.
 
-Not yet: experience and levels beyond what scripts grant, an overworld map,
-random encounters, foes larger than one tile, spoken lines, and an editor other than your text editor.
+The engine also has open country with a small map, chance battles and loot, which `games/wayfarer` shows.
+
+Not yet: day and night, weather, factions, traps, growth through use, foes larger than one tile, spoken lines, and an editor other than your text editor.

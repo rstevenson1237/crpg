@@ -105,7 +105,8 @@ export class View {
       const party = world.resource(Story).party;
       party.forEach((m, i) => {
         const w = i === 0 ? f : f.trail[i - 1];
-        if (w === undefined) return;
+        // In open country the leader stands for them all.
+        if (w === undefined || (i > 0 && grid.record.travel)) return;
         const at = this.#walk(w, now, WALK, ground);
         if (i === 0) focus = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
         // Followers who have not stepped out yet are behind the leader.

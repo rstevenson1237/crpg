@@ -1,0 +1,64 @@
+look "rowan" hair="hair-brown" hair-style="short" outfit="armour" color="cloth-red" accent="cloth-gold" cape="cloth-red" weapon="sword" shield=#true
+look "brae" build="slim" hair="hair-black" hair-style="braid" outfit="coat" color="cloth-green" accent="leather" weapon="bow"
+look "post" build="old" hair="hair-grey" hair-style="bun" outfit="dress" color="cloth-violet" glasses=#true
+look "warden-look" build="broad" hair="hair-black" beard=#true outfit="armour" color="cloth-blue" weapon="spear"
+look "wolf" body="hound" color="hair-grey"
+look "slime" body="slime" color="cloth-green"
+
+class "knight" name="Knight" about="Stands in front." {
+    stats hp=30 focus=6 might=8 wit=3 guard=3 speed=9 move=4 jump=2
+    abilities "slash" "second-wind"
+    wields "sword"
+}
+class "ranger" name="Ranger" about="Stands well back." {
+    stats hp=24 focus=6 might=6 wit=4 guard=1 speed=11 move=4 jump=2
+    abilities "shot" "slash"
+    wields "bow"
+}
+character "rowan" name="Rowan" title="Carries things for people" look="rowan" class="knight" about="Stops to help. It is a habit."
+character "brae" name="Brae" title="Knows the woods" look="brae" class="ranger" about="Would rather have gone round."
+character "post" name="Nan Tolley" title="Keeps the post house" look="post"
+character "warden" name="Warden Asker" title="Warden of Highcairn" look="warden-look"
+character "wolf" name="Wolf" look="wolf" { stats hp=13 might=6 guard=0 speed=10 move=5 jump=2; abilities "bite" }
+character "slime" name="Slime" look="slime" { stats hp=12 might=5 guard=0 speed=5 move=3 jump=1; abilities "bite" }
+
+ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash"
+ability "shot" name="Shot" about="An arrow, from a distance." kind="strike" power=4 range=4 min-range=2 climb=6 cue="blade" fx="arrow"
+ability "second-wind" name="Second Wind" about="Breathe. Restores some health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
+ability "bite" name="Bite" about="" kind="strike" power=3 cue="bite" fx="slash"
+
+item "bread" name="Post-house Bread" about="Restores 10 health." kind="use" heal=10 price=3 icon="bowl"
+item "pelt" name="Wolf Pelt" about="Warm, once it stops being a wolf. Worn as a cloak." kind="charm" price=12 icon="coat" icon-color="hair-grey" { stats guard=1 }
+
+battle "wolves" name="Wolves in the Pines" map="clearing" goal="Drive them off" gold-more=4 {
+    foe "a" "wolf" "north"
+    foe "b" "wolf" "east"
+    loot "pelt" chance=0.35
+}
+battle "slimes" name="Something Underfoot" map="clearing" goal="Defeat every foe" gold=1 gold-more=3 {
+    foe "a" "slime" "north"
+    foe "b" "slime" "far"
+    loot "bread" chance=0.3
+}
+
+talk "post" who="post" {
+    open "again" when="met:post"
+    open "hello"
+    topic "highcairn" "highcairn"
+    topic "pines" "pines"
+    node "hello" ask=#true {
+        say "There you are. It's for the warden at [highcairn]. Don't bend it."
+        say "Keep to the road and you'll be fine. The [pines] are quicker, and you won't be."
+        do "quest" "letter" "carry"
+        choice "We'll keep to the road." "end"
+    }
+    node "again" ask=#true { say "Is it delivered? Then it isn't, is it."; choice "We're going." "end" }
+    node "highcairn" to="again" { say "East over the bridge, then north till you run out of road." }
+    node "pines" to="again" { say "Wolves. And something damp. There's a shrine down there, if you must sit." }
+}
+talk "warden" who="warden" {
+    open "early" when="!quest:letter=carry"
+    open "hello"
+    node "early" { say "No letters today? Try the post house at Millbrook." }
+    node "hello" { say "You came by the road? On foot? Give it here. And sit, before you fall."; do "quest" "letter" "done"; do "ending" "delivered" }
+}

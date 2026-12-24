@@ -707,6 +707,14 @@ Written `map "<id>"`.
 | `row › line` | text | "" | config | property, or argument 1 |
 | `lifts` | a list of a child node | (empty) | config | one `lift` child node per item |
 | `lift › line` | text | "" | config | property, or argument 1 |
+| `travel` | #true or #false | #false | config | property |
+| `sight` | a whole number | 5 | config | property |
+| `wilds` | a list of a child node | (empty) | config | one `wild` child node per item |
+| `wild › tile` | the id of a tile | "" | config | property, or argument 1 |
+| `wild › battle` | the id of a battle | "" | config | property, or argument 2 |
+| `wild › chance` | a number | 0.08 | config | property |
+| `wild › when` | text | "" | config | property |
+| `quiet` | a whole number | 6 | config | property |
 | `arrive` | the id of a scene | "" | config | property |
 | `things` | a list of a child node | (empty) | config | one `thing` child node per item |
 | `thing › id` | text | "" | config | property, or argument 1 |
@@ -1049,6 +1057,13 @@ Written `battle "<id>"`.
 | `do › n` | a number | 1 | config | property |
 | `do › when` | text | "" | config | property |
 | `silence` | text | "" | config | property |
+| `gold` | a whole number | 0 | config | property |
+| `gold-more` | a whole number | 0 | config | property |
+| `loot` | a list of a child node | (empty) | config | one `loot` child node per item |
+| `loot › item` | the id of a item | "" | config | property, or argument 1 |
+| `loot › n` | a whole number | 1 | config | property |
+| `loot › chance` | a number | 1 | config | property |
+| `loot › when` | text | "" | config | property |
 
 ### `style`
 

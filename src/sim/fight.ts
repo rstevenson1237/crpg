@@ -6,7 +6,7 @@ import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, OPPOSITE, toward, type Point } from './map.ts';
 import { contentIn, Field, Fight, Script, Story, type Unit } from './state.ts';
-import { abilitiesOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
+import { abilitiesOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, news, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
 
 const STEP = 10;
 export const ACT_TICKS = 46;
@@ -78,6 +78,18 @@ export function startFight(world: World, id: string): void {
   if (b.before !== '') runScript(world, `scene/${b.before}`);
 }
 
+/** What a won battle gives. */
+function spoils(world: World, id: string): void {
+  const b = contentIn(world).get(BattleKind, id), luck = world.stream('loot');
+  const gold = b.gold + (b.goldMore > 0 ? luck.int(0, b.goldMore) : 0);
+  if (gold > 0) { world.resource(Story).gold += gold; news(world, 'gold', '', gold); }
+  for (const l of b.loot) {
+    if (!holds(world, l.when) || (l.chance < 1 && !luck.chance(l.chance))) continue;
+    carry(world, l.item, l.n);
+    news(world, 'item', l.item, l.n);
+  }
+}
+
 function endFight(world: World, won: boolean, again = false): void {
   const f = world.resource(Fight), content = contentIn(world);
   const id = f.id;
@@ -87,6 +99,7 @@ function endFight(world: World, won: boolean, again = false): void {
       if (m !== undefined) m.hp = Math.max(1, u.down ? 1 : u.hp);
     }
     setFlag(world, `won:${id}`);
+    spoils(world, id);
     const win = content.get(BattleKind, id).win;
     if (win !== '') runScript(world, `scene/${win}`);
   } else if (!again) {
