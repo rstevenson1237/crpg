@@ -3,6 +3,8 @@
 
 texture "grass" "grass" "grass" "grass-2"
 texture "meadow" "grass" "grass-2" "foliage-2"
+texture "scree" "earth" "stone-dark" "stone"
+texture "pine-floor" "grass" "foliage" "foliage-2"
 texture "bog" "grass" "foliage-2" "foliage"
 texture "earth" "earth" "earth"
 texture "road" "earth" "sand"
@@ -66,3 +68,8 @@ tile "pillar" top="flagstone-dark" side="ashlar-dark" prop="pillar"
 tile "table" top="planks" side="timber" prop="table"
 tile "counter" top="planks" side="timber" prop="counter"
 tile "pew" top="flagstone" side="ashlar" prop="pew"
+
+// Open country, for a map with `travel=#true`. "town-ground" is what a town's marker stands before: nobody walks behind the houses.
+tile "mountain" top="scree" side="earth" prop="peak" walk=#false
+tile "pine-floor" top="pine-floor" side="earth" prop="grove" cost=2
+tile "town-ground" top="grass" side="earth" walk=#false

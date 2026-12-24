@@ -106,7 +106,9 @@ export const PropKind = defineKind('prop', {
   shape: t.oneOf('tree', 'pine', 'bush', 'reeds', 'flowers', 'lamp', 'brazier', 'barrel', 'crate', 'sign', 'grave', 'well',
     'stocks', 'bell', 'chest', 'chest-open', 'lever', 'lever-down', 'door', 'door-open', 'statue', 'boat', 'altar', 'bed',
     'table', 'candles', 'bookcase', 'campfire', 'stall', 'fence', 'pillar', 'grate', 'rubble', 'mark', 'deadtree', 'counter',
-    'pew', 'hearth', 'window', 'none'),
+    'pew', 'hearth', 'window',
+    // For open country, drawn smaller than life: a mountain, a clump of firs, and the places a road leads to.
+    'peak', 'grove', 'hamlet', 'citadel', 'shrine', 'none'),
   color: t.str(), accent: t.str(), image: t.str(),
   light: t.str(), lightSize: t.num(4), solid: t.bool(true),
 });

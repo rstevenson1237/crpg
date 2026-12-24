@@ -43,3 +43,10 @@ prop "bookcase" shape="bookcase"
 prop "stall" shape="stall"
 prop "mark" shape="mark" light="ghost" light-size=2 solid=#false
 prop "none" shape="none" solid=#false
+
+// For open country, drawn smaller than life. The markers are for `thing`s that lead to a place.
+prop "peak" shape="peak" color="stone"
+prop "grove" shape="grove" solid=#false
+prop "hamlet" shape="hamlet"
+prop "citadel" shape="citadel" color="stone-pale"
+prop "shrine" shape="shrine" color="stone-pale" light="lamp" light-size=3
