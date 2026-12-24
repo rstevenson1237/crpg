@@ -192,6 +192,35 @@ faction "post" name="The Post Riders" starts=50 about="They carry things, and re
 - `shop "stable" faction="post"` charges friends less and others more. How much is `standing-price` in the `rules` record.
 - The Journal shows each faction once its standing has moved.
 
+## Growth
+
+There are no experience points. People get better because something taught them: a mentor, an item, the story, or doing a thing often.
+
+```kdl
+mentor "mirela" name="Lessons from Mirela" who="mirela" say="Show me your feet." {
+    lesson "bash" ability="shield-bash" price=20 minutes=60 { classes "knight" }
+    lesson "stance" when="standing:post>=70" why="She only shows this to friends of the riders." {
+        stats guard=1
+        do "say" "mirela" "Better."
+    }
+}
+ability "cut" name="Cut" kind="strike" power=5 {
+    practice 10 power=1
+    practice 25 cost=-1 { teaches "wide-cut" }
+}
+item "warden-sword" name="The Warden's Sword" kind="weapon" type="sword" { stats might=5; grants "command" }
+item "black-tome" name="A Black Tome" kind="use" { teaches "void-step"; grows hp=-3; classes "mage" }
+```
+
+- **Mentors.** `do "train" "mirela"` opens the lessons. Each person takes each lesson once, if `classes` lists theirs or is left out.
+  A lesson whose `when` does not hold is not listed, or is listed with its `why`. Its `do` lines play when it is over.
+  `when="!taught:mirela/bash"` on another lesson makes the two a choice between paths.
+- **Items.** `grants` lends abilities to whoever wears it. `teaches` and `grows` last: they come the first time somebody wears it, or when they
+  use it, once each. A book with `keep=#true` is not used up, so everybody can read it.
+- **Practice.** Each `practice` line says what an ability gains, for good, once somebody has used it that many times. A miss, a cure for
+  nobody hurt, and a battle tried again do not count. The Party page shows how far along each is.
+- **The story.** `do "teach"` and `do "grow"` in any script, for surviving something or being shown something.
+
 ## Conditions
 
 `when` is a list of things that must all be true. `!` means not, and `|` means or: `when="party:oda !won:warden"`.
@@ -203,6 +232,7 @@ faction "post" name="The Post Riders" starts=50 about="They carry things, and re
 | `item:rope`, `item:tonic>=2` | it is in the bag |
 | `gold>=30` | there is that much gold |
 | `party:oda`, `class:tinker` | that person, or somebody of that class, is in the party |
+| `knows:lockpick`, `taught:mirela/bash` | somebody in the party has that ability, or has taken that lesson |
 | `bond:pell>=2` | the bond is that strong |
 | `quest:crabs`, `quest:crabs=done` | the quest has begun, or is at that stage |
 | `met:fisher`, `asked:maud/corin` | that talk has happened, or that word was asked in it |
@@ -252,6 +282,7 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "camp"` | Recovers the party and marks a rest. |
 | `do "hurt" "<who>"` | A party member, or "party", loses n health, but never the last of it. |
 | `do "shop" "<shop>"` | Opens a shop. The script goes on when the party leaves it. |
+| `do "train" "<mentor>"` | Opens the lessons somebody gives. The script goes on when the party leaves them. |
 | `do "summon" "<foe>"` | In a battle: a foe marked later=#true arrives. |
 | `do "ending" "<ending>"` | Ends the game with an ending. |
 

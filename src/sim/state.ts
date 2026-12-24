@@ -6,6 +6,10 @@ import { contentOf, type Content } from 'display-engine/content';
 const member = t.struct({
   id: t.str(), hp: t.int(), bond: t.int(), weapon: t.str(), armour: t.str(), charm: t.str(),
   learned: t.list(t.str()), grown: t.list(t.struct({ stat: t.str(), n: t.int() })),
+  /** Lessons and items learned from already: `<mentor>/<lesson>` and `item/<id>`. */
+  lessons: t.list(t.str()),
+  /** Times each ability has done something, for those that get better with practice. */
+  used: t.list(t.struct({ ability: t.str(), n: t.int() })),
 });
 export type Member = DataOf<{ m: typeof member }>['m'];
 
@@ -66,6 +70,8 @@ export const Fight = defineResource('Fight', {
   fx: t.list(t.struct({ kind: t.str(), x: t.int(), y: t.int(), text: t.str(), tick: t.int(), fromX: t.int(), fromY: t.int() })),
   /** Beats that have happened, and what was in the bag at the start, for another try. */
   beats: t.list(t.int()), bag: t.list(t.struct({ item: t.str(), n: t.int() })),
+  /** Abilities that did something for somebody of ours, counted as practice when the battle ends. */
+  practised: t.list(t.struct({ id: t.str(), ability: t.str() })),
   /** Foe turns: what to do once the walk is over. */
   plan: t.maybe(t.struct({ ability: t.str(), x: t.int(), y: t.int() })),
 });
@@ -76,8 +82,8 @@ export const Atlas = defineResource('Atlas', { maps: t.list(t.struct({ map: t.st
 /** The time since midnight before the first day, and the weather until `changeAt`. */
 export const Clock = defineResource('Clock', { minutes: t.int(), weather: t.str(), changeAt: t.int() });
 
-/** The shop that is open, or none. */
-export const Shop = defineResource('Shop', { id: t.str() });
+/** The shop that is open, or the mentor who is teaching, or neither. */
+export const Shop = defineResource('Shop', { id: t.str(), mentor: t.str() });
 
 // --- Commands -------------------------------------------------------------------------------------------------------
 
@@ -95,6 +101,8 @@ export const Equip = defineCommand('equip', { item: t.str(), member: t.str() });
 export const Buy = defineCommand('buy', { item: t.str() });
 export const Sell = defineCommand('sell', { item: t.str() });
 export const LeaveShop = defineCommand('leave-shop', {});
+/** Somebody in the party takes a lesson from the mentor who is teaching. */
+export const Train = defineCommand('train', { lesson: t.str(), member: t.str() });
 /** Talk to somebody in the party. */
 export const Converse = defineCommand('converse', { member: t.str() });
 /** Bring somebody forward in the marching order. Those at the front fight, up to the campaign's party-max. */
@@ -109,20 +117,21 @@ export const FightSpeak = defineCommand('fight-speak', { word: t.str() });
 export const FightWait = defineCommand('fight-wait', { facing: t.str() });
 export const FightRetry = defineCommand('fight-retry', {});
 
-export const COMMANDS = [Hold, Act, Choose, Ask, Farewell, UseItem, Equip, Buy, Sell, LeaveShop, Converse, Forward, Search, FightMove, FightBack, FightAct, FightItem, FightSpeak,
+export const COMMANDS = [Hold, Act, Choose, Ask, Farewell, UseItem, Equip, Buy, Sell, LeaveShop, Train, Converse, Forward, Search, FightMove, FightBack, FightAct, FightItem, FightSpeak,
   FightWait, FightRetry];
 export const RESOURCES = [Story, Script, Talk, Field, Fight, Shop, Atlas, Clock];
 
 export const contentIn = (world: World): Content => contentOf(world).content;
 
 /** What the player is doing now. Each mode answers to different commands. */
-export type Mode = 'field' | 'line' | 'talk' | 'script' | 'battle' | 'shop' | 'ending';
+export type Mode = 'field' | 'line' | 'talk' | 'script' | 'battle' | 'shop' | 'lessons' | 'ending';
 export function modeOf(world: World): Mode {
   if (world.resource(Story).ending !== '') return 'ending';
   if (world.resource(Script).line !== null) return 'line';
   const fight = world.resource(Fight);
   if (fight.id !== '') return world.resource(Script).stack.length > fight.depth ? 'script' : 'battle';
   if (world.resource(Shop).id !== '') return 'shop';
+  if (world.resource(Shop).mentor !== '') return 'lessons';
   if (world.resource(Talk).id !== '' && world.resource(Talk).phase === 'choose') return 'talk';
   if (world.resource(Script).stack.length > 0 || world.resource(Talk).id !== '') return 'script';
   return 'field';

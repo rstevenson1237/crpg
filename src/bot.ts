@@ -4,10 +4,10 @@
 import { type Sim } from 'display-engine/core';
 import { BattleKind, ItemKind } from './sim/kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Point } from './sim/map.ts';
-import { Act, Ask, Buy, Choose, contentIn, Converse, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk } from './sim/state.ts';
+import { Act, Ask, Buy, Choose, contentIn, Converse, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train } from './sim/state.ts';
 import { asking, choicesNow, holds } from './sim/story.ts';
 import { facingThing, solid, thingsHere, walking } from './sim/field.ts';
-import { bestPlan, currentUnit, distance, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, abilityOf } from './sim/fight.ts';
+import { bestPlan, currentUnit, distance, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, skillOf } from './sim/fight.ts';
 
 export class Bot {
   readonly sim: Sim;
@@ -56,6 +56,8 @@ export class Bot {
     return this.settle();
   }
   buy(item: string): this { this.sim.send(Buy, { item }); this.#tick(); return this; }
+  /** Takes a lesson from the mentor who is teaching. */
+  train(lesson: string, member: string): this { this.sim.send(Train, { lesson, member }); this.#tick(); return this.settle(); }
   leaveShop(): this { this.sim.send(LeaveShop, {}); this.#tick(); return this.settle(); }
   /** Talks to somebody in the party. */
   converse(member: string): this { this.sim.send(Converse, { member }); this.#tick(); return this.settle(); }
@@ -154,8 +156,8 @@ export class Bot {
       if (weak !== undefined && cure !== undefined) { this.sim.send(FightItem, { item: cure, x: weak.x, y: weak.y }); this.#tick(); wait(); }
     }
     if (this.clever && mine() && !u.acted) {
-      for (const id of unitAbilities(world, u).filter((a) => abilityOf(content, a).partner !== null && whyNot(world, u, a) === '')) {
-        const best = targetsFrom(world, id, u).map((p) => ({ p, n: struck(world, u, id, p.x, p.y).reduce((sum, t) => sum + forecast(world, u, id, t).amount, 0) })).sort((a, b) => b.n - a.n)[0];
+      for (const id of unitAbilities(world, u).filter((a) => skillOf(world, u, a).partner !== null && whyNot(world, u, a) === '')) {
+        const best = targetsFrom(world, u, id).map((p) => ({ p, n: struck(world, u, id, p.x, p.y).reduce((sum, t) => sum + forecast(world, u, id, t).amount, 0) })).sort((a, b) => b.n - a.n)[0];
         if (best !== undefined && best.n >= 8) { this.sim.send(FightAct, { ability: id, x: best.p.x, y: best.p.y }); this.#tick(); wait(); break; }
       }
     }
@@ -166,7 +168,7 @@ export class Bot {
     }
     if (mine() && !u.moved && u.acted) {
       // Then steps away, or closer, by what the character is for.
-      const foes = f.units.filter((o) => o.foe && !o.down), ranged = unitAbilities(world, u).some((a) => { const x = abilityOf(content, a); return x.kind === 'spell' && x.range > 2; });
+      const foes = f.units.filter((o) => o.foe && !o.down), ranged = unitAbilities(world, u).some((a) => { const x = skillOf(world, u, a); return x.kind === 'spell' && x.range > 2; });
       const at = reach(world, u).map((r) => ({ r, d: Math.min(...foes.map((o) => distance(r, o))) })).sort((a, b) => (ranged ? b.d - a.d : a.d - b.d))[0];
       if (at !== undefined && ranged && at.d <= 5) { this.sim.send(FightMove, { x: at.r.x, y: at.r.y }); this.#tick(); wait(); }
     }

@@ -10,17 +10,19 @@ map "millbrook" name="Millbrook" {
     spot "m" "post" on="road"
     spot "d" "door" on="road"
     spot "s" "step" on="grass"
+    spot "c" "corrie" on="grass"
     row "PPPPPPPPPPPPPP"
     row "PP..HHHHH..PPP"
     row "P...HHHHH..,PP"
     row "P.,.HHHHH...PP"
     row "P.....ds....PP"
     row "P....m=..,..PP"
-    row "P..,..=.....PP"
+    row "P..,..=..c..PP"
     row "PP....g....PPP"
     row "PPPf..x..fPPPP"
     row "PPPfffffffPPPP"
     thing "post" look="post" talk="post" { stay "step" when="hour>=18|hour<7" facing="down" }
+    thing "corrie" look="corrie" talk="corrie" facing="left"
     thing "door" prop="door" { do "narrate" "The post house. The door is propped open with a parcel." }
     thing "out" prop="none" step=#true to="vale" spot="millbrook-road"
 }
@@ -72,7 +74,7 @@ map "barrow" name="The Old Barrow" indoor=#true {
     thing "out" prop="none" step=#true to="vale" spot="barrow-foot"
     thing "lamp" prop="brazier"
     thing "spikes" prop="grate" step=#true trap=#true hidden=#true notice="class:ranger" disarm="class:ranger" disarmed="spikes-safe" { do "narrate" "The floor gives a click, and then a great many points."; do "hurt" "party" n=8 }
-    thing "chest" prop="chest" once=#true after="chest-open" lock="item:barrow-key" force="smash-chest" { do "give" "pelt" n=2; do "gold" n=6 }
+    thing "chest" prop="chest" once=#true after="chest-open" lock="item:barrow-key" force="smash-chest" { do "give" "pelt" n=2; do "give" "old-manual"; do "gold" n=6 }
     thing "niche" prop="rubble" hidden=#true once=#true { do "narrate" "A loose stone, and behind it a key gone green."; do "give" "barrow-key" }
 }
 

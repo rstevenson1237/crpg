@@ -866,6 +866,15 @@ Written `ability "<id>"`.
 | `fx` | one of "slash", "fire", "light", "water", "arrow", "shade", "ward", "smash" | "slash" | config | property |
 | `cue` | the id of a cue | "" | config | property |
 | `icon` | one of "auto", "sword", "dagger", "staff", "spear", "mace", "hammer", "bow", "shield", "mail", "coat", "ring", "charm", "bell", "potion", "bowl", "stone", "gem", "key", "scroll", "book", "boot", "speech", "bag", "glass", "flame", "heart", "lantern", "page" | "auto" | config | property |
+| `practice` | a list of a child node | (empty) | config | one `practice` child node per item |
+| `practice › uses` | a whole number | 1 | config | property, or argument 1 |
+| `practice › power` | a whole number | 0 | config | property |
+| `practice › range` | a whole number | 0 | config | property |
+| `practice › area` | a whole number | 0 | config | property |
+| `practice › cost` | a whole number | 0 | config | property |
+| `practice › chance` | a number | 0 | config | property |
+| `practice › push` | a whole number | 0 | config | property |
+| `practice › teaches` | a list of the id of a ability | (empty) | config | child node |
 
 ### `status`
 
@@ -912,6 +921,19 @@ Written `item "<id>"`.
 | `stats › jump` | a whole number | 0 | config | property |
 | `icon` | one of "auto", "sword", "dagger", "staff", "spear", "mace", "hammer", "bow", "shield", "mail", "coat", "ring", "charm", "bell", "potion", "bowl", "stone", "gem", "key", "scroll", "book", "boot", "speech", "bag", "glass", "flame", "heart", "lantern", "page" | "auto" | config | property |
 | `icon-color` | text | "" | config | property |
+| `grants` | a list of the id of a ability | (empty) | config | child node |
+| `teaches` | a list of the id of a ability | (empty) | config | child node |
+| `grows` | a child node | (see fields) | config | child node |
+| `grows › hp` | a whole number | 0 | config | property |
+| `grows › focus` | a whole number | 0 | config | property |
+| `grows › might` | a whole number | 0 | config | property |
+| `grows › wit` | a whole number | 0 | config | property |
+| `grows › guard` | a whole number | 0 | config | property |
+| `grows › speed` | a whole number | 0 | config | property |
+| `grows › move` | a whole number | 0 | config | property |
+| `grows › jump` | a whole number | 0 | config | property |
+| `classes` | a list of the id of a class | (empty) | config | child node |
+| `keep` | #true or #false | #false | config | property |
 
 ### `word`
 
@@ -1180,6 +1202,39 @@ Written `faction "<id>"`.
 | `rivals` | a list of a child node | (empty) | config | one `rival` child node per item |
 | `rival › faction` | the id of a faction | "" | config | property, or argument 1 |
 | `rival › share` | a number | 0.5 | config | property, or argument 2 |
+
+### `mentor`
+
+Written `mentor "<id>"`.
+
+| Name | Type | Default | Kind | Written as |
+|---|---|---|---|---|
+| `name` | text | "" | config | property |
+| `who` | the id of a character | "" | config | property |
+| `say` | text | "" | config | property |
+| `lessons` | a list of a child node | (empty) | config | one `lesson` child node per item |
+| `lesson › id` | text | "" | config | property, or argument 1 |
+| `lesson › ability` | the id of a ability or #null | #null | config | property |
+| `lesson › stats` | a child node | (see fields) | config | child node |
+| `lesson › stats › hp` | a whole number | 0 | config | property |
+| `lesson › stats › focus` | a whole number | 0 | config | property |
+| `lesson › stats › might` | a whole number | 0 | config | property |
+| `lesson › stats › wit` | a whole number | 0 | config | property |
+| `lesson › stats › guard` | a whole number | 0 | config | property |
+| `lesson › stats › speed` | a whole number | 0 | config | property |
+| `lesson › stats › move` | a whole number | 0 | config | property |
+| `lesson › stats › jump` | a whole number | 0 | config | property |
+| `lesson › price` | a whole number | 0 | config | property |
+| `lesson › minutes` | a whole number | 0 | config | property |
+| `lesson › classes` | a list of the id of a class | (empty) | config | child node |
+| `lesson › when` | text | "" | config | property |
+| `lesson › why` | text | "" | config | property |
+| `lesson › steps` | a list of a child node | (empty) | config | one `do` child node per item |
+| `do › verb` | text | "" | config | property, or argument 1 |
+| `do › a` | text | "" | config | property, or argument 2 |
+| `do › b` | text | "" | config | property, or argument 3 |
+| `do › n` | a number | 1 | config | property |
+| `do › when` | text | "" | config | property |
 
 ## Components
 

@@ -3,16 +3,19 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
+import { BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, OPPOSITE, toward, type Point } from './map.ts';
 import { contentIn, Field, Fight, Script, Story, type Unit } from './state.ts';
-import { abilitiesOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, news, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
+import { abilitiesOf, abilityOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, news, practise, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
 
 const STEP = 10;
 export const ACT_TICKS = 46;
 
 export type Ability = ReturnType<typeof abilityOf>;
-export const abilityOf = (content: Content, id: string) => content.get(AbilityKind, id);
+/** An ability as this unit has it: better for practice, if it is one of the party. */
+export const skillOf = (world: World, u: Unit, id: string): Ability => abilityOf(contentIn(world), id, u.foe ? undefined : memberOf(world, u.character));
+/** Whether an item does anything when it is thrown in battle. A book does not. */
+export const throwable = (content: Content, item: string): boolean => { const it = content.get(ItemKind, item); return it.kind === 'use' && (it.heal > 0 || it.focus > 0 || it.cures || it.revive); };
 export const isBig = (content: Content, u: Unit): boolean => content.get(CharacterKind, u.character).big;
 export const distance = (a: Point, b: Point): number => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 export const unitAt = (world: World, x: number, y: number): Unit | undefined => world.resource(Fight).units.find((u) => !u.down && u.x === x && u.y === y);
@@ -74,7 +77,7 @@ export function startFight(world: World, id: string): void {
     const other = units.filter((o) => o.foe !== u.foe).sort((a, c) => distance(u, a) - distance(u, c))[0];
     if (other !== undefined) u.facing = toward(u, other);
   }
-  Object.assign(f, { id, units, turn: -1, phase: 'clock', until: world.tick + 40, rounds: 0, depth: world.resource(Script).stack.length, spoken: [], beats: [], bag: world.resource(Story).bag.map((x) => ({ ...x })), fx: [], plan: null, banner: b.name, bannerUntil: world.tick + 110 });
+  Object.assign(f, { id, units, turn: -1, phase: 'clock', until: world.tick + 40, rounds: 0, depth: world.resource(Script).stack.length, spoken: [], beats: [], practised: [], bag: world.resource(Story).bag.map((x) => ({ ...x })), fx: [], plan: null, banner: b.name, bannerUntil: world.tick + 110 });
   if (b.before !== '') runScript(world, `scene/${b.before}`);
 }
 
@@ -93,6 +96,8 @@ function spoils(world: World, id: string): void {
 function endFight(world: World, won: boolean, again = false): void {
   const f = world.resource(Fight), content = contentIn(world);
   const id = f.id;
+  // Another try is the same battle over again, so what was done in this one is not practice.
+  if (!again) for (const p of f.practised) { const m = memberOf(world, p.id); if (m !== undefined) practise(world, m, p.ability); }
   if (won) {
     for (const u of f.units) {
       const m = u.foe ? undefined : world.resource(Story).party.find((x) => x.id === u.character);
@@ -188,7 +193,7 @@ export function moveBack(world: World): void {
 
 /** Why a unit cannot use an ability now, or "" when it can. The page shows the reason as it is. */
 export function whyNot(world: World, u: Unit, id: string): '' | 'focus' | 'partner' | 'bond' {
-  const a = abilityOf(contentIn(world), id);
+  const a = skillOf(world, u, id);
   if (a.cost > u.focus) return 'focus';
   if (a.partner !== null) {
     const other = world.resource(Fight).units.find((x) => !x.foe && !x.down && x.character === a.partner);
@@ -201,8 +206,8 @@ export function whyNot(world: World, u: Unit, id: string): '' | 'focus' | 'partn
 const battleGrid = (world: World) => { const c = contentIn(world); return gridOf(c, c.get(BattleKind, world.resource(Fight).id).map); };
 
 /** Tiles an ability may be aimed at from a place. */
-export function targetsFrom(world: World, id: string, from: Point): Point[] {
-  const a = abilityOf(contentIn(world), id), grid = battleGrid(world);
+export function targetsFrom(world: World, u: Unit, id: string, from: Point = u): Point[] {
+  const a = skillOf(world, u, id), grid = battleGrid(world);
   const out: Point[] = [];
   for (let y = from.y - a.range; y <= from.y + a.range; y++) {
     for (let x = from.x - a.range; x <= from.x + a.range; x++) {
@@ -219,7 +224,7 @@ const helps = (a: Ability): boolean => a.kind === 'mend' || a.kind === 'aid';
 
 /** Everyone an ability aimed at a tile would touch. */
 export function struck(world: World, u: Unit, id: string, x: number, y: number): Unit[] {
-  const a = abilityOf(contentIn(world), id);
+  const a = skillOf(world, u, id);
   return world.resource(Fight).units.filter((t) => !t.down && Math.abs(t.x - x) + Math.abs(t.y - y) <= a.area && (helps(a) ? t.foe === u.foe : t.foe !== u.foe));
 }
 
@@ -229,7 +234,7 @@ export interface Forecast { amount: number; chance: number; side: 'front' | 'sid
 
 /** What an ability would do to one target from a place: the numbers the player sees before they commit. */
 export function forecast(world: World, u: Unit, id: string, target: Unit, from: Point = u): Forecast {
-  const content = contentIn(world), a = abilityOf(content, id), grid = battleGrid(world);
+  const content = contentIn(world), a = skillOf(world, u, id), grid = battleGrid(world);
   const s = fightStats(world, u), o = fightStats(world, target);
   if (helps(a)) {
     const amount = a.kind === 'mend' ? Math.min(o.hp - target.hp, a.power + s.wit) : 0;
@@ -290,8 +295,8 @@ export function addStatus(world: World, t: Unit, id: string): void {
 export function act(world: World, u: Unit, id: string, x: number, y: number): boolean {
   const content = contentIn(world), f = world.resource(Fight);
   if (u.acted || !unitAbilities(world, u).includes(id) || whyNot(world, u, id) !== '') return false;
-  const a = abilityOf(content, id);
-  if (!targetsFrom(world, id, u).some((p) => p.x === x && p.y === y)) return false;
+  const a = skillOf(world, u, id);
+  if (!targetsFrom(world, u, id).some((p) => p.x === x && p.y === y)) return false;
   const hit = struck(world, u, id, x, y);
   if (hit.length === 0) return false;
   u.focus -= a.cost;
@@ -306,11 +311,14 @@ export function act(world: World, u: Unit, id: string, x: number, y: number): bo
   cue(world, a.cue);
   const partner = a.partner === null ? undefined : f.units.find((p) => p.character === a.partner && !p.foe);
   if (partner !== undefined) Object.assign(partner, { pose: 'attack', poseUntil: world.tick + 28, facing: partner.x === x && partner.y === y ? partner.facing : toward(partner, { x, y }) });
+  let worked = false;
   for (const t of hit) {
     const plan = forecast(world, u, id, t);
+    worked ||= a.kind !== 'mend' && a.power === 0 || a.kind === 'mend' && plan.amount > 0;
     if (a.kind === 'mend') { t.hp += Math.max(0, plan.amount); fx(world, 'mend', t, String(Math.max(0, plan.amount))); }
     else if (a.power > 0) {
       if (!world.stream('fight').chance(plan.chance)) { fx(world, 'miss', t); continue; }
+      worked = true;
       hurt(world, t, plan.amount);
       const helper = f.units.find((h) => h.id === plan.helper);
       if (helper !== undefined && !t.down) {
@@ -323,6 +331,7 @@ export function act(world: World, u: Unit, id: string, x: number, y: number): bo
     if (a.status !== null && world.stream('fight').chance(a.chance)) addStatus(world, t, a.status);
     if (a.push > 0 && !t.down && !isBig(content, t)) shove(world, t, toward(u, t), a.push);
   }
+  if (worked && !u.foe) f.practised.push({ id: u.character, ability: id });
   return true;
 }
 
@@ -359,7 +368,7 @@ export function throwItem(world: World, u: Unit, item: string, x: number, y: num
   if (u.acted || carried(world, item) === 0) return false;
   const it = contentIn(world).get(ItemKind, item), f = world.resource(Fight);
   const t = catcher(world, item, x, y);
-  if (it.kind !== 'use' || t === undefined || distance(u, t) > rulesOf(contentIn(world)).throwReach) return false;
+  if (!throwable(contentIn(world), item) || t === undefined || distance(u, t) > rulesOf(contentIn(world)).throwReach) return false;
   const max = fightStats(world, t);
   carry(world, item, -1);
   if (t.down) { t.down = false; t.ct = 0; }
@@ -437,12 +446,12 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
   let best: Plan | undefined;
   const tiles = reach(world, u);
   const others = f.units.filter((o) => !o.down && o.foe !== u.foe);
-  const usable = unitAbilities(world, u).filter((id) => whyNot(world, u, id) === '' && abilityOf(content, id).partner === null);
+  const usable = unitAbilities(world, u).filter((id) => whyNot(world, u, id) === '' && skillOf(world, u, id).partner === null);
   for (const to of tiles) {
     const near = Math.min(...others.map((o) => distance(to, o)));
     for (const id of usable) {
-      const a = abilityOf(content, id);
-      for (const p of targetsFrom(world, id, to)) {
+      const a = skillOf(world, u, id);
+      for (const p of targetsFrom(world, u, id, to)) {
         let score = 0;
         const self = a.area >= Math.abs(p.x - to.x) + Math.abs(p.y - to.y);
         for (const t of struck(world, u, id, p.x, p.y)) {

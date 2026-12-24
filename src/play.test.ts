@@ -7,8 +7,10 @@ import { alone, thorough } from './routes.ts';
 import { dayOf, goToTime, hourOf, passTime, turnWeather } from './sim/clock.ts';
 import { thingsHere } from './sim/field.ts';
 import { gridOf } from './sim/map.ts';
-import { addStanding, arrive, carried, carry, holds, memberOf, rankOf, standingOf, wares, worth } from './sim/story.ts';
-import { Act, Atlas, Clock, Field, Fight, Story } from './sim/state.ts';
+import { type World } from 'display-engine/core';
+import { abilitiesOf, abilityOf, addStanding, arrive, carried, carry, holds, lessonBar, memberOf, nextPractice, practise, rankOf, standingOf, statsOf, wares, worth } from './sim/story.ts';
+import { retryFight, startFight } from './sim/fight.ts';
+import { Act, Atlas, Clock, Equip, Field, Fight, Story, UseItem, type Member } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
 const content = loadGame('ninth-bell');
@@ -184,6 +186,68 @@ describe('secrets, traps and locks', () => {
     b.go('chest');
     expect([carried(w, 'pelt'), memberOf(w, 'rowan')!.hp]).toEqual([2, hp - 5]);
     expect(b.heard.at(-1)).toContain('splinter');
+  });
+});
+
+describe('growth', () => {
+  const content = loadGame('wayfarer');
+  const begin = () => { const b = new Bot(headless(content)), w = b.world, s = w.resource(Story); b.settle(); s.gold = 20; return { b, w, s, rowan: memberOf(w, 'rowan')!, brae: memberOf(w, 'brae')! }; };
+  const barred = (w: World, lesson: string, who: string) => lessonBar(w, 'corrie', lesson, memberOf(w, who)!);
+
+  it('a mentor teaches each lesson once, to the right class, for gold and time', () => {
+    const { b, w, s, rowan, brae } = begin(), before = w.resource(Clock).minutes;
+    b.go('corrie').choose('Show us');
+    expect(b.mode).toBe('lessons');
+    expect([barred(w, 'bash', 'rowan'), barred(w, 'bash', 'brae'), barred(w, 'stance', 'rowan')]).toEqual(['', 'class', 'when']);
+    b.train('bash', 'brae').train('stance', 'rowan').train('nonsense', 'rowan').train('bash', 'nobody');
+    expect([s.gold, rowan.lessons, brae.lessons]).toEqual([20, [], []]);
+    b.train('bash', 'rowan').train('bash', 'rowan');
+    expect([s.gold, rowan.learned, w.resource(Clock).minutes - before >= 60]).toEqual([16, ['bash'], true]);
+    expect([barred(w, 'bash', 'rowan'), holds(w, 'taught:corrie/bash'), holds(w, 'knows:bash'), holds(w, 'knows:far-shot')]).toEqual(['known', true, true, false]);
+    s.gold = 3; expect(barred(w, 'far-shot', 'brae')).toBe('gold');
+    b.leaveShop();
+    expect(b.mode).toBe('talk');
+  });
+  it('some lessons wait for a reputation, and one with steps plays them', () => {
+    const { b, w, rowan } = begin(), guard = () => statsOf(content, 'rowan', rowan).guard, was = guard();
+    addStanding(w, 'riders', 10);
+    b.go('corrie').choose('Show us').train('stance', 'rowan');
+    expect([guard() - was, b.heard.at(-2), b.mode]).toEqual([1, 'corrie: There. Now they\'ll have to mean it.', 'talk']);
+  });
+  it('an item can lend an ability while it is worn, and leave something for good', () => {
+    const { b, w, s, rowan } = begin(), knows = () => abilitiesOf(content, 'rowan', rowan).includes('horn'), use = (item: string) => { b.sim.send(UseItem, { item, member: 'rowan' }); b.sim.tick(1); };
+    carry(w, 'rider-badge', 1); carry(w, 'pelt', 1); carry(w, 'old-manual', 1);
+    b.sim.send(Equip, { item: 'rider-badge', member: 'rowan' }); b.sim.tick(1); expect(knows()).toBe(true);
+    b.sim.send(Equip, { item: 'pelt', member: 'rowan' }); b.sim.tick(1); expect(knows()).toBe(false);
+    const before = statsOf(content, 'rowan', rowan);
+    use('old-manual'); use('old-manual');
+    const after = statsOf(content, 'rowan', rowan);
+    expect([after.might - before.might, after.hp - before.hp, rowan.hp, carried(w, 'old-manual')]).toEqual([1, -2, after.hp, 1]);
+    expect(s.news.filter((n) => n.what === 'grow').map((n) => n.id)).toEqual(['rowan/hp', 'rowan/might']);
+  });
+  it('practice makes an ability better, for the one who practised', () => {
+    const { w, rowan, brae } = begin(), power = (m: Member) => abilityOf(content, 'slash', m).power, base = power(brae);
+    for (let i = 0; i < 7; i++) practise(w, rowan, 'slash');
+    expect([power(rowan), nextPractice(content, rowan, 'slash')]).toEqual([base, 8]);
+    practise(w, rowan, 'slash');
+    expect([power(rowan), power(brae), nextPractice(content, rowan, 'slash')]).toEqual([base + 1, base, 20]);
+    for (let i = 0; i < 12; i++) practise(w, rowan, 'slash');
+    expect([power(rowan), rowan.learned, nextPractice(content, rowan, 'slash')]).toEqual([base + 2, ['wide-slash'], 0]);
+    practise(w, rowan, 'second-wind');
+    expect(rowan.used.map((x) => x.ability)).toEqual(['slash']);
+  });
+  it('a battle counts as practice once it is over, and not when it is tried again', () => {
+    const { b, w, s } = begin(), f = w.resource(Fight), used = () => s.party.reduce((n, m) => n + m.used.reduce((k, x) => k + x.n, 0), 0);
+    startFight(w, 'wolves'); b.fightOnce();
+    const done = f.practised.filter((p) => ['slash', 'shot'].includes(p.ability)).length;
+    expect([done > 0, used()]).toEqual([true, 0]);
+    f.phase = 'lost';
+    retryFight(w); expect([used(), f.practised.length]).toEqual([0, 0]);
+    b.fightOnce();
+    expect(f.phase).toBe('won');
+    const again = f.practised.filter((p) => ['slash', 'shot'].includes(p.ability)).length;
+    b.settle();
+    expect(used()).toBe(again);
   });
 });
 

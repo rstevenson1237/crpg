@@ -5,8 +5,8 @@ import { defineSystem, type Plugin, type World } from 'display-engine/core';
 import { LevelLoaded } from 'display-engine/content';
 import { CharacterKind, RPG_KINDS } from './kinds.ts';
 import { Act, Ask, Buy, Choose, COMMANDS, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak,
-  FightWait, Forward, Hold, LeaveShop, modeOf, RESOURCES, Script, Search, Sell, Shop, Story, UseItem } from './state.ts';
-import { ask, asking, buy, choose, closeTalk, forward, newGame, runScripts, sell, startTalk, useOn, wear } from './story.ts';
+  FightWait, Forward, Hold, LeaveShop, modeOf, RESOURCES, Script, Search, Sell, Shop, Story, Train, UseItem } from './state.ts';
+import { ask, asking, buy, choose, closeTalk, forward, newGame, runScripts, sell, startTalk, train, useOn, wear } from './story.ts';
 import { followMap, interact, search, walkField, walkPaths } from './field.ts';
 import { act, currentUnit, endTurn, fightTick, moveBack, moveUnit, retryFight, speak, throwItem } from './fight.ts';
 
@@ -35,6 +35,10 @@ function obey(world: World): void {
     for (const c of world.commands(Buy)) buy(world, c.data.item);
     for (const c of world.commands(Sell)) sell(world, c.data.item);
     for (const _ of world.commands(LeaveShop)) world.resource(Shop).id = '';
+  }
+  if (modeOf(world) === 'lessons') {
+    for (const c of world.commands(Train)) train(world, c.data.lesson, c.data.member);
+    for (const _ of world.commands(LeaveShop)) world.resource(Shop).mentor = '';
   }
   if (modeOf(world) !== 'battle') return;
   for (const _ of world.commands(FightRetry)) retryFight(world);

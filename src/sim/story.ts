@@ -3,7 +3,7 @@
 
 import { type DataOf, type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, FactionKind, ItemKind, MapKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, FactionKind, ItemKind, MapKind, MentorKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
   WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Placed, type Point } from './map.ts';
 import { dayOf, goToTime, hourOf, partOf, passTime, setWeather, startClock, turnWeather } from './clock.ts';
@@ -15,13 +15,13 @@ export const TICKS = 60;
 // --- Conditions -----------------------------------------------------------------------------------------------------
 
 /** The prefixes `when` knows. Anything else before a colon is part of a flag's name. */
-export const CONDITION_PREFIXES = ['standing', 'time', 'weather', 'word', 'item', 'party', 'class', 'bond', 'quest', 'hp'] as const;
+export const CONDITION_PREFIXES = ['standing', 'time', 'weather', 'word', 'item', 'party', 'class', 'knows', 'bond', 'quest', 'hp'] as const;
 
 /**
  * True when every part of `when` holds. Parts are split by spaces; `a|b` is either; `!a` is not. A part is a flag, or
- * `word:x`, `item:x`, `party:x`, `class:x`, `bond:x>=2`, `quest:x=stage`, `gold>=10`. In a battle, `hp:foe<50` is a foe's health
+ * `word:x`, `item:x`, `party:x`, `class:x`, `knows:x`, `bond:x>=2`, `quest:x=stage`, `gold>=10`. In a battle, `hp:foe<50` is a foe's health
  * out of 100 and `turn>=12` counts turns taken. The game sets flags of its own:
- * `won:<battle>`, `lost:<battle>`, `met:<talk>`, `done:<map>/<thing>`, `asked:<talk>/<word>` and `been:<map>`.
+ * `won:<battle>`, `lost:<battle>`, `met:<talk>`, `done:<map>/<thing>`, `asked:<talk>/<word>`, `taught:<mentor>/<lesson>` and `been:<map>`.
  */
 export function holds(world: World, when: string): boolean {
   if (when === '') return true;
@@ -47,6 +47,7 @@ function one(world: World, part: string): boolean {
     case 'item': return test(carried(world, id));
     case 'party': return s.party.some((m) => m.id === id);
     case 'class': return s.party.some((m) => contentIn(world).get(CharacterKind, m.id).class === id);
+    case 'knows': return s.party.some((m) => abilitiesOf(contentIn(world), m.id, m).includes(id));
     case 'bond': return test(memberOf(world, id)?.bond ?? 0);
     case 'hp': { const u = world.resource(Fight).units.find((x) => x.id === id); return u !== undefined && test((100 * u.hp) / Math.max(1, fightStats(world, u).hp)); }
     case 'quest': { const stage = s.quests.find((q) => q.id === id)?.stage; return op === '=' ? stage === value : stage !== undefined; }
@@ -104,28 +105,128 @@ export function learnWord(world: World, word: string): void {
   news(world, 'word', word);
 }
 
+const wornBy = (content: Content, id: string, member?: Member): string[] => {
+  const c = content.get(CharacterKind, id);
+  return (member === undefined ? [c.weapon ?? '', c.armour ?? '', c.charm ?? ''] : [member.weapon, member.armour, member.charm]).filter((x) => x !== '');
+};
+
 /** A character's stats: the class, their own, what they wear and what they have grown. Foes have no member. */
 export function statsOf(content: Content, id: string, member?: Member): Record<Stat, number> {
   const c = content.get(CharacterKind, id);
   const out = { ...c.stats } as Record<Stat, number>;
   const add = (more: Readonly<Record<Stat, number>>): void => { for (const k of STATS) out[k] += more[k]; };
   if (c.class !== null) add(content.get(ClassKind, c.class).stats);
-  for (const worn of member === undefined ? [c.weapon ?? '', c.armour ?? '', c.charm ?? ''] : [member.weapon, member.armour, member.charm]) {
-    if (worn !== '') add(content.get(ItemKind, worn).stats);
-  }
+  for (const worn of wornBy(content, id, member)) add(content.get(ItemKind, worn).stats);
   for (const g of member?.grown ?? []) out[g.stat as Stat] += g.n;
   return out;
 }
 
 export function abilitiesOf(content: Content, id: string, member?: Member): string[] {
   const c = content.get(CharacterKind, id);
-  const all = [...(c.class === null ? [] : content.get(ClassKind, c.class).abilities), ...c.abilities, ...(member?.learned ?? [])];
+  const all = [...(c.class === null ? [] : content.get(ClassKind, c.class).abilities), ...c.abilities, ...(member?.learned ?? []), ...wornBy(content, id, member).flatMap((x) => content.get(ItemKind, x).grants)];
   return [...new Set(all)];
+}
+
+// --- Growth ---------------------------------------------------------------------------------------------------------
+
+function learn(world: World, m: Member, ability: string): void {
+  if (m.learned.includes(ability)) return;
+  m.learned.push(ability);
+  news(world, 'teach', ability);
+}
+
+/** Raises a stat for good, or lowers it. Health moves with its most, and never to nothing. */
+function growBy(content: Content, m: Member, stat: Stat, n: number): void {
+  m.grown.push({ stat, n });
+  if (stat === 'hp') m.hp = Math.max(1, Math.min(m.hp + Math.max(0, n), statsOf(content, m.id, m).hp));
+}
+function grow(world: World, m: Member, stat: Stat, n: number): void {
+  growBy(contentIn(world), m, stat, n);
+  news(world, 'grow', `${m.id}/${stat}`, n);
+}
+
+const isOf = (content: Content, id: string, classes: readonly string[]): boolean => classes.length === 0 || classes.includes(content.get(CharacterKind, id).class ?? '');
+
+/** Whether an item has something to leave with somebody, and has not yet. */
+export function canLearnFrom(content: Content, m: Member, item: string): boolean {
+  const it = content.get(ItemKind, item);
+  return !m.lessons.includes(`item/${item}`) && isOf(content, m.id, it.classes) && (it.teaches.some((a) => !abilitiesOf(content, m.id, m).includes(a)) || STATS.some((k) => it.grows[k] !== 0));
+}
+
+/** Takes in what an item teaches, without a word. What they start out wearing has already taught them. */
+function takeIn(content: Content, m: Member, item: string): void {
+  const it = content.get(ItemKind, item);
+  m.lessons.push(`item/${item}`);
+  for (const a of it.teaches) if (!m.learned.includes(a)) m.learned.push(a);
+  for (const k of STATS) if (it.grows[k] !== 0) growBy(content, m, k, it.grows[k]);
+}
+
+function learnFrom(world: World, m: Member, item: string): boolean {
+  const content = contentIn(world), it = content.get(ItemKind, item);
+  if (!canLearnFrom(content, m, item)) return false;
+  m.lessons.push(`item/${item}`);
+  for (const a of it.teaches) learn(world, m, a);
+  for (const k of STATS) if (it.grows[k] !== 0) grow(world, m, k, it.grows[k]);
+  return true;
+}
+
+/** An ability as somebody has it, with what practice has added. */
+export function abilityOf(content: Content, id: string, member?: Member): Readonly<DataOf<typeof AbilityKind.schema>> {
+  const a = content.get(AbilityKind, id);
+  const n = a.practice.length === 0 ? 0 : usesOf(member, id), reached = a.practice.filter((p) => p.uses <= n);
+  if (reached.length === 0) return a;
+  const out = { ...a };
+  for (const p of reached) { out.power += p.power; out.range += p.range; out.area += p.area; out.cost = Math.max(0, out.cost + p.cost); out.chance = Math.min(1, out.chance + p.chance); out.push += p.push; }
+  return out;
+}
+export const usesOf = (member: Member | undefined, ability: string): number => member?.used.find((x) => x.ability === ability)?.n ?? 0;
+
+/** The uses at which an ability next gets better, or 0 when it will not. */
+export const nextPractice = (content: Content, member: Member, ability: string): number =>
+  content.get(AbilityKind, ability).practice.map((p) => p.uses).filter((n) => n > usesOf(member, ability)).sort((a, b) => a - b)[0] ?? 0;
+
+/** Counts one use that did something, and gives what it earns. */
+export function practise(world: World, m: Member, ability: string): void {
+  const { practice } = contentIn(world).get(AbilityKind, ability);
+  if (practice.length === 0) return;
+  const n = usesOf(m, ability) + 1;
+  m.used = [...m.used.filter((x) => x.ability !== ability), { ability, n }];
+  for (const p of practice) if (p.uses === n) { news(world, 'practice', `${m.id}/${ability}`); for (const a of p.teaches) learn(world, m, a); }
+}
+
+/** The lessons a mentor lists now. `why` is what stands in the way of one, or "". */
+export function lessonsNow(world: World, mentor: string) {
+  return contentIn(world).get(MentorKind, mentor).lessons.map((lesson) => ({ lesson, why: holds(world, lesson.when) ? '' : lesson.why }))
+    .filter((x) => x.why !== '' || holds(world, x.lesson.when));
+}
+
+/** Why somebody cannot take a lesson: it is not for their class, they know it, or there is not the gold. "" when they can. */
+export function lessonBar(world: World, mentor: string, lesson: string, m: Member): '' | 'when' | 'class' | 'known' | 'gold' {
+  const content = contentIn(world), l = content.get(MentorKind, mentor).lessons.find((x) => x.id === lesson);
+  if (l === undefined || !holds(world, l.when)) return 'when';
+  if (!isOf(content, m.id, l.classes)) return 'class';
+  if (m.lessons.includes(`${mentor}/${lesson}`) || (l.ability !== null && abilitiesOf(content, m.id, { ...m, weapon: '', armour: '', charm: '' }).includes(l.ability))) return 'known';
+  return world.resource(Story).gold < l.price ? 'gold' : '';
+}
+
+/** Gives a lesson. One with steps of its own ends the visit, so that they can be seen. */
+export function train(world: World, lesson: string, member: string): void {
+  const s = world.resource(Story), shop = world.resource(Shop), mentor = shop.mentor, m = s.party.find((x) => x.id === member);
+  if (m === undefined || lessonBar(world, mentor, lesson, m) !== '') return;
+  const lessons = contentIn(world).get(MentorKind, mentor).lessons, at = lessons.findIndex((x) => x.id === lesson), l = lessons[at]!;
+  s.gold -= l.price;
+  m.lessons.push(`${mentor}/${lesson}`);
+  setFlag(world, `taught:${mentor}/${lesson}`);
+  if (l.ability !== null) learn(world, m, l.ability);
+  for (const k of STATS) if (l.stats[k] !== 0) grow(world, m, k, l.stats[k]);
+  if (l.minutes > 0) { passTime(world, l.minutes); newHours(world); }
+  if (l.steps.length > 0) { shop.mentor = ''; runScript(world, `lesson/${mentor}/${at}`); }
 }
 
 export function makeMember(content: Content, id: string): Member {
   const c = content.get(CharacterKind, id);
-  const m: Member = { id, hp: 0, bond: 0, weapon: c.weapon ?? '', armour: c.armour ?? '', charm: c.charm ?? '', learned: [], grown: [] };
+  const m: Member = { id, hp: 0, bond: 0, weapon: c.weapon ?? '', armour: c.armour ?? '', charm: c.charm ?? '', learned: [], grown: [], lessons: [], used: [] };
+  for (const worn of wornBy(content, id)) if (canLearnFrom(content, m, worn)) takeIn(content, m, worn);
   m.hp = statsOf(content, id, m).hp;
   return m;
 }
@@ -164,16 +265,18 @@ export function wear(world: World, id: string, item: string): void {
   if (m[slot] !== '') carry(world, m[slot], 1);
   carry(world, item, -1);
   m[slot] = item;
+  learnFrom(world, m, item);
   m.hp = Math.min(m.hp, statsOf(content, id, m).hp);
 }
 
 export function useOn(world: World, item: string, m: Member): boolean {
   if (carried(world, item) === 0) return false;
   const it = contentIn(world).get(ItemKind, item);
+  if (it.kind === 'use' && learnFrom(world, m, item)) { if (!it.keep) carry(world, item, -1); return true; }
   const max = statsOf(contentIn(world), m.id, m).hp;
   if (it.kind !== 'use' || it.heal === 0 || m.hp >= max || (m.hp <= 0 && !it.revive)) return false;
   m.hp = Math.min(max, m.hp + it.heal);
-  carry(world, item, -1);
+  if (!it.keep) carry(world, item, -1);
   return true;
 }
 
@@ -189,6 +292,7 @@ export function stepsOf(content: Content, src: string): readonly Step[] {
     case 'choice': return content.get(TalkKind, a).nodes.find((n) => n.id === b)?.choices[Number(c)]?.steps ?? [];
     case 'beat': return content.get(BattleKind, a).beats[Number(b)]?.steps ?? [];
     case 'plea': return content.get(BattleKind, a).pleas[Number(b)]?.steps ?? [];
+    case 'lesson': return content.get(MentorKind, a).lessons[Number(b)]?.steps ?? [];
     default: return [];
   }
 }
@@ -280,14 +384,15 @@ function run(world: World, step: Step): boolean {
       return true;
     }
     case 'standing': addStanding(world, a, n); return true;
-    case 'teach': { const m = memberOf(world, a); if (m !== undefined && !m.learned.includes(b) && content.has(AbilityKind, b)) { m.learned.push(b); news(world, 'teach', b); } return true; }
-    case 'grow': { const m = memberOf(world, a); if (m !== undefined) { m.grown.push({ stat: b, n }); if (b === 'hp') m.hp += n; news(world, 'grow', `${a}/${b}`, n); } return true; }
+    case 'teach': { const m = memberOf(world, a); if (m !== undefined && content.has(AbilityKind, b)) learn(world, m, b); return true; }
+    case 'grow': { const m = memberOf(world, a); if (m !== undefined) grow(world, m, b as Stat, n); return true; }
     case 'time': goToTime(world, a); newHours(world); return true;
     case 'pass': passTime(world, n); newHours(world); return true;
     case 'weather': setWeather(world, a); return true;
     case 'heal': case 'camp': rest(world); if (step.verb === 'camp') setFlag(world, 'camped'); return true;
     case 'hurt': for (const m of s.party) if (a === 'party' || m.id === a) m.hp = Math.max(1, m.hp - n); return true;
     case 'shop': world.resource(Shop).id = a; return false;
+    case 'train': world.resource(Shop).mentor = a; return false;
     case 'summon': summon(world, a); return true;
     case 'battle': startFight(world, a); return false;
     case 'go': arrive(world, a, b); return true;
@@ -320,7 +425,7 @@ export function cue(world: World, id: string): void {
 
 const blocked = (world: World): boolean => {
   const f = world.resource(Field), s = world.resource(Script);
-  return s.line !== null || world.resource(Shop).id !== '' || world.tick < s.waitUntil || (world.resource(Fight).id !== '' && s.stack.length <= world.resource(Fight).depth) || f.partyPath.length > 0
+  return s.line !== null || world.resource(Shop).id !== '' || world.resource(Shop).mentor !== '' || world.tick < s.waitUntil || (world.resource(Fight).id !== '' && s.stack.length <= world.resource(Fight).depth) || f.partyPath.length > 0
     || f.things.some((x) => x.path.length > 0) || world.resource(Story).ending !== '';
 };
 
