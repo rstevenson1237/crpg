@@ -71,9 +71,9 @@ class Quads {
 /** Upright pictures are lit from halfway between the front and above, like the ground they stand on. */
 const UPRIGHT: readonly [number, number, number] = [0, 0.8, 0.6];
 
-/** An upright picture with its foot in the middle of a tile. It is moved along the view, so its foot is not cut off. */
-function upright(q: Quads, x: number, y: number, z: number, w: number, h: number, base: number, uv: readonly [number, number, number, number]): void {
-  const d = base / PZ + 0.03, l = x - w / PX / 2, r = l + w / PX, top = y + (h - base) / PZ + d, low = y - base / PZ + d, zz = z + d;
+/** An upright picture with its foot in the middle of a tile. It is moved along the view, so its foot is not cut off. `behind` settles which of two in the same row is in front. */
+function upright(q: Quads, x: number, y: number, z: number, w: number, h: number, base: number, uv: readonly [number, number, number, number], behind = 0): void {
+  const d = base / PZ + 0.03 - behind, l = x - w / PX / 2, r = l + w / PX, top = y + (h - base) / PZ + d, low = y - base / PZ + d, zz = z + d;
   q.add([l, top, zz, r, top, zz, r, low, zz, l, low, zz], uv, UPRIGHT);
 }
 
@@ -283,7 +283,8 @@ export class Stage {
       let q = stand.get(key);
       if (q === undefined) stand.set(key, (q = new Quads()));
       const nudge = content.get(PropKind, prop).shape === 'fence' ? 0 : (((x * 31 + y * 17) % 9) - 4) / PX;
-      upright(q, x + 0.5 + nudge, h(x, y), y + 0.5, img.width, img.height, PROP_BASE, [0, 0, 1, 1]);
+      // Wide pictures reach over their neighbours' tiles, and two at one depth would flicker through each other.
+      upright(q, x + 0.5 + nudge, h(x, y), y + 0.5, img.width, img.height, PROP_BASE, [0, 0, 1, 1], 0.003 * (1 + (x % 8)));
       this.#lamp(this.#lamps, prop, x, h(x, y), y, false);
     }
     for (const [key, q] of stand) add(q, litPicture(this.#cache.get(key)!), true);

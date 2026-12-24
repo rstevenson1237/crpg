@@ -2,7 +2,7 @@
 
 import { type DataOf } from 'display-engine/core';
 import { type PropKind } from '../sim/kinds.ts';
-import { hash, Pix, type Image, type Palette } from './pix.ts';
+import { hash, noise, Pix, type Image, type Palette } from './pix.ts';
 
 export type Prop = Readonly<DataOf<typeof PropKind.schema>>;
 
@@ -13,6 +13,7 @@ const SIZES: Partial<Record<Prop['shape'], [number, number]>> = {
   tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], boat: [76, 46],
   stall: [72, 66], altar: [52, 50], bookcase: [38, 56], pillar: [34, 76], door: [40, 56], 'door-open': [40, 56], grate: [40, 52], hearth: [56, 60],
   lamp: [32, 64], bed: [38, 50], window: [36, 42], table: [44, 44], counter: [40, 46],
+  peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62],
 };
 
 export function propImage(prop: Prop, pal: Palette, seed = 0): Image {
@@ -61,6 +62,47 @@ function fir(p: Pix, cx: number, f: number, m: string, m2: string, seed: number)
     }
   }
   p.layer = 14; p.line(cx, top - 3, cx, top + 3, m, 0.7);
+}
+
+/** A mountain: a lit side and a dark one either side of a crooked ridge, creases running down from it, and snow on top. */
+function peak(p: Pix, cx: number, base: number, half: number, height: number, m: string, snow: string, seed: number): void {
+  const top = Math.round(base - height);
+  for (let y = top; y <= base; y++) {
+    const t = (y - top) / height, wide = 1 + half * t ** 0.92;
+    const left = cx - wide - (noise(y / 5, seed, 71) - 0.5) * 6 * Math.min(1, t * 3), right = cx + wide + (noise(y / 5, seed, 72) - 0.5) * 6 * Math.min(1, t * 3);
+    const ridge = cx + (noise(y / 9, seed, 73) - 0.5) * 15 * Math.min(1, t * 2) + t * 4;
+    for (let x = Math.ceil(left); x <= right; x++) {
+      const lit = x < ridge, q = Math.abs(x - ridge) / Math.max(1, lit ? ridge - left : right - ridge);
+      // Creases fan out from the ridge, so they lean more the further out they are.
+      const crease = noise((x - cx) / (2 + t * 5) + (lit ? 40 : 60), y / 26, seed + 74), ledge = noise(x / 6, (y + (lit ? x : -x) * 0.5) / 4, seed + 75);
+      let lum = (lit ? 0.68 : 0.34) - q * 0.1 + (crease - 0.5) * 0.5 + (ledge > 0.66 ? 0.12 : 0) - t * 0.06;
+      const cover = 0.3 + (noise(x / 3.2, seed, 76) - 0.5) * 0.3 - q * 0.06, white = t < cover;
+      if (white) lum = (lit ? 0.94 : 0.52) - (t > cover - 0.05 ? 0.2 : 0) + (crease > 0.62 ? -0.16 : 0);
+      else lum = Math.max(0.12, Math.min(0.88, lum));
+      p.dot(x, y, white ? snow : m, lum);
+    }
+  }
+}
+
+/** A small fir, a few tiers high, for a wood seen from far off. */
+function sapling(p: Pix, cx: number, f: number, h: number, m: string): void {
+  p.rect(Math.round(cx) - 1, f - 3, 2, 4, 'wood-dark', 0.4);
+  for (let y = 0; y <= h - 4; y++) {
+    const tier = 6, k = y / (h - 4), half = 0.6 + (y % tier) * 0.55 + k * (h * 0.2);
+    for (let x = Math.ceil(-half); x <= half; x++) p.dot(cx + x, f - h + y, m, 0.62 - (x / (half + 1)) * 0.24 - (y % tier === 0 && y > 0 ? 0.26 : 0) + (y % tier > 3 && x < 0 ? 0.12 : 0));
+  }
+}
+
+/** A house no taller than a person's knee, for a town on the map. `x` is its left edge. */
+function cottage(p: Pix, x: number, f: number, w: number, h: number, wall: string, roof: string, layer: number): void {
+  const high = Math.round(h * 0.95);
+  p.layer = layer; p.rect(x, f - h, w, h, wall, 0.7); p.rect(x + w - 3, f - h, 3, h, wall, 0.5); p.rect(x, f - 2, w, 2, 'stone-dark', 0.5);
+  for (const i of [0, w - 1]) p.rect(x + i, f - h, 1, h, 'wood-dark', 0.5);
+  const door = x + Math.floor(w / 2) - 2; p.rect(door, f - 7, 4, 7, 'wood-dark', 0.3); p.rect(door, f - 7, 3, 1, 'wood', 0.7);
+  for (const i of [3, w - 6]) p.rect(x + i, f - h + 3, 3, 3, '!lamp', 0.72);
+  p.layer = layer + 1; p.rect(x + w - 7, f - h - high - 2, 3, 7, 'stone', 0.5);
+  p.poly([[x + 3, f - h - high], [x + w - 4, f - h - high], [x + w + 1, f - h + 1], [x - 2, f - h + 1]], roof, (X, Y) => { const r = f - h + 1 - Y; return r % 3 === 0 ? 0.3 : (X + (r > 3 ? 2 : 0)) % 5 === 0 ? 0.45 : X < x + w * 0.6 ? 0.68 : 0.5; });
+  p.tintLine(x + 3, f - h - high, x + w - 4, f - h - high, 1.4);
 }
 
 function trunk(p: Pix, cx: number, y0: number, f: number, top: number, bottom: number, m: string): void {
@@ -245,6 +287,55 @@ function draw(p: Pix, t: Prop, cx: number, f: number, seed: number): void {
       break;
     }
     case 'fence': for (const y of [14, 7]) { p.rect(cx - 20, f - y, 40, 3, wood, 0.5); p.tintLine(cx - 20, f - y, cx + 19, f - y, 1); p.tintLine(cx - 20, f - y + 2, cx + 19, f - y + 2, -1); } p.layer = 2; for (const x of [-11, 0, 11]) { p.rect(cx + x - 2, f - 18, 4, 19, wood, 0.5); p.rect(cx + x - 1, f - 20, 2, 2, wood, 0.7); p.tintLine(cx + x - 2, f - 18, cx + x - 2, f, 1); p.tintLine(cx + x + 1, f - 18, cx + x + 1, f, -1); p.dot(cx + x, f - 13, 'metal', 0.3); p.dot(cx + x, f - 6, 'metal', 0.3); } break;
+    case 'peak': {
+      // One in four is a great mountain and one a lesser; the crags between let each be seen.
+      const snow = a || 'cloth-white';
+      if (seed === 0) { p.layer = 1; peak(p, cx - 24, f - 3, 25, 46, stone, snow, 11); p.layer = 2; peak(p, cx + 27, f - 2, 22, 38, stone, snow, 14); p.layer = 3; peak(p, cx + 1, f, 42, 80, stone, snow, 1); }
+      else if (seed === 2) { p.layer = 1; peak(p, cx + 18, f - 2, 24, 34, stone, snow, 13); p.layer = 3; peak(p, cx - 6, f, 32, 56, stone, snow, 3); }
+      else { p.layer = 1; peak(p, cx + (seed === 1 ? 12 : -13), f - 2, 17, 21, stone, stone, seed + 11); p.layer = 3; peak(p, cx + (seed === 1 ? -7 : 8), f, 21, 29, stone, stone, seed + 1); }
+      // Fallen rock and a few firs at the foot, so that it grows out of the ground.
+      const reach = [40, 24, 32, 24][seed]!;
+      for (let i = 0; i < 8; i++) { const x = Math.round(cx - reach + hash(i, seed, 77) * reach * 2), y = f + 1 + Math.round(hash(i, seed, 78) * 3), r = 1.6 + hash(i, seed, 79) * 2; p.layer = 4 + i; p.oval(x, y - r * 0.5, r * 1.3, r, stone, -0.02); }
+      for (let i = 0; i < 3; i++) { p.layer = 14 + i; sapling(p, Math.round(cx - reach + 4 + ((i * 23 + seed * 11) % (reach * 2 - 8))), f + 1 + (i % 2) * 2, 11 + ((i + seed) % 3) * 2, 'foliage'); } break;
+    }
+    case 'grove': {
+      const firs = [[-13, -9, 19], [3, -10, 21], [-5, -5, 22], [13, -6, 20], [-15, 1, 23], [8, 1, 25], [-3, 3, 20]] as const;
+      firs.forEach(([x, y, h], i) => { p.layer = 1 + i; sapling(p, cx + x + Math.round((hash(i, seed, 80) - 0.5) * 5), f + y, h + Math.round((hash(i, seed, 81) - 0.5) * 7), hash(i, seed, 82) > 0.62 ? a || 'foliage-2' : c || 'foliage'); }); break;
+    }
+    case 'hamlet': {
+      const roof = a || 'roof', wall = c || 'plaster';
+      p.layer = 1; for (let x = -50; x <= 50; x++) for (let y = -30; y <= 5; y++) if ((x / 50) ** 2 + ((y + 12) / 17) ** 2 < 1 - (noise(x / 4, y / 4, 83) - 0.3) * 0.3) p.dot(cx + x, f + y, 'sand', 0.5 - (hash(x >> 1, y, 84) > 0.86 ? 0.2 : 0));
+      // The chapel stands behind, and its spire marks the place from far off.
+      p.layer = 2; p.rect(cx - 5, f - 52, 11, 32, 'stone', 0.7); p.rect(cx + 3, f - 52, 3, 32, 'stone', 0.4); blocks(cx - 5, f - 50, 11, 28, 6, 5); p.rect(cx - 1, f - 48, 3, 6, 'cloth-black', 0.1); p.rect(cx, f - 46, 1, 3, 'gold', 0.8);
+      p.layer = 3; p.poly([[cx, f - 69], [cx + 8, f - 51], [cx - 7, f - 51]], 'roof-2', (x, y) => ((y - f + 90) % 4 === 0 ? 0.3 : x < cx ? 0.7 : 0.45)); p.rect(cx, f - 71, 1, 4, 'gold', 0.8);
+      cottage(p, cx - 36, f - 22, 20, 11, wall, 'roof-2', 4); cottage(p, cx + 15, f - 23, 21, 11, wall, roof, 4); cottage(p, cx - 24, f - 12, 20, 12, wall, roof, 7); cottage(p, cx + 27, f - 8, 20, 11, wall, 'roof-2', 7); cottage(p, cx - 47, f - 7, 21, 12, wall, roof, 10); cottage(p, cx + 9, f - 5, 21, 12, wall, roof, 10);
+      p.layer = 14; p.oval(cx - 2, f - 6, 5, 2.6, 'stone', 0.1); p.oval(cx - 2, f - 7, 3.2, 1.4, 'water', 0); for (const x of [-46, 44]) { p.layer = 15; sapling(p, cx + x, f - 1, 17, 'foliage'); p.layer = 16; sapling(p, cx + x * 0.9, f + 3, 14, 'foliage-2'); }
+      for (let x = -46; x <= 46; x += 5) if (Math.abs(x) > 9) { p.layer = 17; p.rect(cx + x, f - 1, 2, 6, 'wood', 0.6); if (Math.abs(x + 5) > 9 && x < 44) p.rect(cx + x + 2, f + 1, 3, 1, 'wood', 0.7); } break;
+    }
+    case 'citadel': {
+      const roof = a || 'roof-2';
+      const tower = (x: number, foot: number, r: number, h: number, layer: number, flag: boolean): void => {
+        p.layer = layer; p.tube(x, foot - h, foot, r, r + 1, stone, 0.06); for (let y = 5; y < h; y += 5) for (let i = -r + ((y / 5) % 2) * 3; i < r; i += 6) p.tintLine(x + i, foot - h + y, x + i + 3, foot - h + y, -1); p.rect(x - 1, foot - h + 9, 2, 5, 'cloth-black', 0.1);
+        p.layer = layer + 1; p.tube(x, foot - h - 4, foot - h, r + 2, r + 1, stone, 0.12); p.layer = layer + 2; const tip = foot - h - 4 - Math.round(r * 2.3);
+        p.poly([[x, tip], [x + r + 3, foot - h - 3], [x - r - 3, foot - h - 3]], roof, (X, Y) => ((Y - tip) % 4 === 3 ? 0.3 : X < x - r * 0.2 ? 0.75 : X < x + r * 0.5 ? 0.55 : 0.35)); if (flag) { p.rect(x, tip - 8, 1, 9, 'wood-dark', 0.5); p.poly([[x + 1, tip - 8], [x + 9, tip - 6], [x + 1, tip - 3]], 'cloth-red', 0.65); }
+      };
+      const wall = (x0: number, x1: number, foot: number, h: number, layer: number): void => {
+        p.layer = layer; p.rect(x0, foot - h, x1 - x0 + 1, h, stone, 0.55); blocks(x0, foot - h + 2, x1 - x0 + 1, h - 2, 8, 5); for (let x = x0; x <= x1; x += 6) { p.rect(x, foot - h - 4, Math.min(4, x1 - x + 1), 4, stone, 0.7); p.tintLine(x, foot - h - 4, Math.min(x1, x + 3), foot - h - 4, 1); }
+      };
+      wall(cx - 42, cx + 42, f - 24, 20, 1); tower(cx - 40, f - 20, 6, 32, 2, false); tower(cx + 40, f - 20, 6, 32, 2, false);
+      // The keep, over the roofs of the town.
+      p.layer = 6; p.rect(cx - 15, f - 72, 31, 46, stone, 0.6); p.rect(cx + 8, f - 72, 8, 46, stone, 0.38); blocks(cx - 15, f - 70, 31, 42, 8, 6); for (let x = -16; x <= 14; x += 6) p.rect(cx + x, f - 77, 4, 6, stone, 0.72); for (const x of [-9, -1, 7]) { p.rect(cx + x, f - 62, 3, 6, '!lamp', 0.72); p.rect(cx + x, f - 49, 3, 5, 'cloth-black', 0.1); }
+      tower(cx + 1, f - 72, 6, 12, 8, true); cottage(p, cx - 34, f - 18, 18, 10, 'plaster', 'roof', 11); cottage(p, cx + 17, f - 18, 18, 10, 'plaster', 'roof', 11); cottage(p, cx - 16, f - 14, 17, 10, 'plaster', 'roof', 13); cottage(p, cx + 3, f - 15, 16, 10, 'plaster', 'roof', 13);
+      wall(cx - 48, cx + 48, f + 1, 17, 16); tower(cx - 48, f + 3, 6, 28, 17, true); tower(cx + 48, f + 3, 6, 28, 17, true); tower(cx - 14, f + 3, 5, 26, 20, false); tower(cx + 14, f + 3, 5, 26, 20, false);
+      p.layer = 24; p.rect(cx - 8, f - 19, 17, 21, stone, 0.68); p.layer = 25; for (let y = -14; y <= 2; y++) for (let x = -6; x <= 6; x++) if (y > -8 || (x / 6) ** 2 + ((y + 8) / 6) ** 2 <= 1) p.dot(cx + x, f + y, y < -6 || Math.abs(x) % 3 !== 0 ? 'wood-dark' : 'wood', y < -11 ? 0.1 : 0.5);
+      for (const x of [-29, 28]) { p.layer = 26; p.rect(cx + x - 2, f - 13, 5, 10, 'cloth-red', 0.55); p.dot(cx + x, f - 3, 'cloth-red', 0.5); p.rect(cx + x, f - 11, 1, 5, 'gold', 0.8); } break;
+    }
+    case 'shrine':
+      for (const [w, y] of [[20, 0], [16, -4]] as const) { p.layer = 1 - y / 4; box(cx - w, f + y - 2, w * 2, 4, stone, 2, 0.5); }
+      p.layer = 3; p.rect(cx - 11, f - 32, 22, 27, stone, 0.35); p.layer = 4; p.rect(cx - 6, f - 27, 12, 21, 'cloth-black', 0.1); p.oval(cx - 0.5, f - 14, 5, 7, '!lamp', 0.05); p.rect(cx - 1, f - 15, 2, 7, 'cloth-white', 0.85); p.dot(cx - 1, f - 17, '!cloth-white', 0.95); p.dot(cx, f - 17, '!cloth-white', 0.95);
+      p.layer = 5; for (const k of [-1, 1]) { p.tube(cx + k * 12, f - 33, f - 6, 2.4, 2.8, stone, 0.1); p.rect(cx + k * 12 - 4, f - 35, 8, 3, stone, 0.75); }
+      p.layer = 6; p.poly([[cx, f - 52], [cx + 20, f - 35], [cx - 20, f - 35]], a || 'roof-2', (x, y) => ((y - f + 60) % 4 === 0 ? 0.3 : x < cx ? 0.7 : 0.45)); p.tintLine(cx - 19, f - 35, cx + 19, f - 35, -1); p.rect(cx - 1, f - 55, 2, 5, 'gold', 0.75); p.oval(cx - 0.5, f - 41, 2.4, 2.4, 'gold', 0.1);
+      for (let i = 0; i < 6; i++) { p.layer = 7 + i; p.oval(cx - 17 + ((i * 13) % 35), f + 2 - (i % 2), 1.8, 1.5, i % 2 ? 'flower' : 'foliage-2', 0.1); } break;
     case 'mark': for (let i = 0; i < 40; i++) { const g = (i / 40) * Math.PI * 2; if (i % 5 < 3) p.dot(cx + Math.cos(g) * 12, f - 6 + Math.sin(g) * 6, `!${c || 'ghost'}`, 0.8); if (i % 10 === 0) for (let k = 0; k < 5; k++) p.dot(cx + Math.cos(g) * 9, f - 6 + Math.sin(g) * 4 - k * 2, `!${c || 'ghost'}`, 0.9 - k * 0.14); } break;
     default:
   }

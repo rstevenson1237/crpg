@@ -80,13 +80,16 @@ map "vale" name="The Vale" travel=#true quiet=7 {
     key "=" "road"
     key "P" "pine-floor"
     wild "pine-floor" "wolves" chance=0.12 when="!quest:peace=done"
-    thing "town" name="Millbrook" prop="door" to="millbrook" spot="gate"
+    thing "town" name="Millbrook" prop="hamlet" to="millbrook" spot="gate"
 }
 ```
 
 - `wild "<tile>" "<battle>"` may start that battle on each step onto that kind of tile. `quiet` steps always pass between two, and
   after arriving. A tile with no `wild` line, like the road here, is safe. Any map may have them, not only travel maps.
 - A place's `name` shows when the party stands before it, and it is marked on the small map.
+- There is art for open country, drawn smaller than life: the tiles `mountain`, `pine-floor` (a wood) and `town-ground`, and the props
+  `hamlet`, `citadel` and `shrine` to mark a place. A marker is about three tiles wide and stands in its thing's own tile, so leave
+  `town-ground` for it on both sides and behind.
 - `games/wayfarer` is a small game built this way: `GAME=wayfarer npm run dev`.
 
 ## Conversations and words
