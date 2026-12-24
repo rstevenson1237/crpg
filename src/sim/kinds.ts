@@ -143,6 +143,12 @@ export const MapKind = defineKind('map', {
     id: t.str(), at: t.str(), name: t.str(), look: t.ref('look'), prop: t.ref('prop'), facing: t.oneOf('down', 'up', 'left', 'right'),
     talk: t.ref('talk'), when: t.str(), once: t.bool(false), after: t.ref('prop'), step: t.bool(false), wander: t.bool(false),
     to: t.ref('map'), spot: t.str(), solid: t.bool(true),
+    /** Not seen, and not in the way, until somebody searches beside it or the party comes near while `notice` holds. */
+    hidden: t.bool(false), notice: t.str(),
+    /** With `step`, a trap: its `do` lines are what it does. Whoever faces it once it is found makes it safe if `disarm` holds. */
+    trap: t.bool(false), disarm: t.str(), disarmed: t.ref('scene'),
+    /** Opens only when this holds, and stays open after. If not, `force` is the rough way in, or `locked` is said. */
+    lock: t.str(), locked: t.str(), force: t.ref('scene'),
     /** Where somebody is at other times: they walk to the first `stay` whose `when` holds, and back when none does. */
     stays: t.list(t.struct({ spot: t.str(), when: t.str(), facing: t.oneOf('', 'down', 'up', 'left', 'right') }, { args: ['spot'] }), { each: 'stay' }),
     steps: steps(),
@@ -315,6 +321,8 @@ export const RulesKind = defineKind('rules', {
   sellShare: t.num(0.5),
   /** The most a faction's shop takes off its prices at standing 100, and puts on at 0, as a share. */
   standingPrice: t.num(0.2),
+  /** How many tiles away a hidden thing is noticed, and found by searching, and the minutes a search takes. */
+  noticeRange: t.int(3), searchRange: t.int(1), searchMinutes: t.int(10),
 });
 
 // --- Looks of the whole game ----------------------------------------------------------------------------------------

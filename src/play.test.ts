@@ -5,8 +5,10 @@ import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
 import { alone, thorough } from './routes.ts';
 import { dayOf, goToTime, hourOf, passTime, turnWeather } from './sim/clock.ts';
-import { addStanding, carried, carry, holds, rankOf, standingOf, wares, worth } from './sim/story.ts';
-import { Atlas, Clock, Field, Fight, Story } from './sim/state.ts';
+import { thingsHere } from './sim/field.ts';
+import { gridOf } from './sim/map.ts';
+import { addStanding, arrive, carried, carry, holds, memberOf, rankOf, standingOf, wares, worth } from './sim/story.ts';
+import { Act, Atlas, Clock, Field, Fight, Story } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
 const content = loadGame('ninth-bell');
@@ -132,6 +134,56 @@ describe('factions', () => {
     expect([carried(w, 'pelt'), standingOf(w, 'riders')]).toEqual([0, 65]);
     expect(price('rider-badge')).toBe(9);
     expect(price('bread')!).toBeGreaterThan(worth(w, 'post-house', 'bread'));
+  });
+});
+
+describe('secrets, traps and locks', () => {
+  const content = loadGame('wayfarer');
+  const inside = (alone = false) => {
+    const b = new Bot(headless(content)), w = b.world, s = w.resource(Story), f = w.resource(Field); b.settle();
+    if (alone) { s.party.pop(); f.trail.pop(); }
+    arrive(w, 'barrow', 'in'); b.settle();
+    const at = (id: string) => gridOf(content, 'barrow').spots.get(id)![0]!, shown = (id: string) => thingsHere(w).some((p) => p.id === id);
+    return { b, w, s, f, at, shown };
+  };
+  it('a ranger notices the trap, and makes it safe', () => {
+    const { b, w, s, f, at, shown } = inside(), hp = s.party.map((m) => m.hp);
+    expect(shown('spikes')).toBe(true);
+    b.walk({ x: at('spikes').x, y: at('spikes').y + 1 });
+    b.sim.send(Act, {}); b.sim.tick(1); b.settle();
+    expect([holds(w, 'done:barrow/spikes'), shown('spikes'), memberOf(w, 'brae')!.bond]).toEqual([true, false, 1]);
+    b.walk({ x: at('spikes').x, y: at('spikes').y - 1 });
+    expect(s.party.map((m) => m.hp)).toEqual(hp);
+    expect(f.y).toBe(at('spikes').y - 1);
+  });
+  it('without one it goes off, shows itself, and cannot be made safe', () => {
+    const { b, w, s, at, shown } = inside(true), hp = s.party[0]!.hp;
+    expect(shown('spikes')).toBe(false);
+    b.walk({ x: at('spikes').x, y: at('spikes').y - 1 });
+    expect([s.party[0]!.hp, shown('spikes')]).toEqual([hp - 8, true]);
+    b.walk({ x: at('spikes').x, y: at('spikes').y - 1 });
+    b.walk({ x: at('spikes').x, y: at('spikes').y - 2 }); b.walk({ x: at('spikes').x, y: at('spikes').y - 1 });
+    b.sim.send(Act, {}); b.sim.tick(1); b.settle();
+    expect(s.news.at(-1)!.what).toBe('trap');
+    expect(holds(w, 'done:barrow/spikes')).toBe(false);
+  });
+  it('searching finds what is close and takes time; a key opens the chest for nothing', () => {
+    const { b, w, s, at, shown } = inside(), clock = w.resource(Clock), before = clock.minutes;
+    b.search();
+    expect([shown('niche'), clock.minutes - before, s.news.at(-1)!.what]).toEqual([false, 10, 'nothing']);
+    b.go('spikes'); b.walk({ x: at('niche').x - 1, y: at('niche').y }).search();
+    expect(shown('niche')).toBe(true);
+    b.go('niche');
+    const hp = memberOf(w, 'rowan')!.hp;
+    b.go('chest');
+    expect([carried(w, 'pelt'), memberOf(w, 'rowan')!.hp, holds(w, 'open:barrow/chest')]).toEqual([2, hp, true]);
+  });
+  it('a chest can be forced, once, and it costs', () => {
+    const { b, w } = inside(); b.go('spikes');
+    const hp = memberOf(w, 'rowan')!.hp;
+    b.go('chest');
+    expect([carried(w, 'pelt'), memberOf(w, 'rowan')!.hp]).toEqual([2, hp - 5]);
+    expect(b.heard.at(-1)).toContain('splinter');
   });
 });
 

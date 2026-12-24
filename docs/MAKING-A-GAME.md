@@ -115,6 +115,24 @@ map "vale" name="The Vale" travel=#true minutes=10 {
   Somebody who should not be there at all gets a `when` on the `thing`.
 - The kinds of weather and the light of each hour are in `content/world/weather.kdl`. Fog, snow and storms shorten how far the party sees.
 
+## Secrets, traps and locks
+
+```kdl
+thing "spikes" prop="grate" step=#true trap=#true hidden=#true notice="class:tinker" disarm="class:tinker" {
+    do "hurt" "party" n=6
+}
+thing "chest" prop="chest" once=#true after="chest-open" lock="class:tinker|item:brass-key" force="smash-chest" { do "give" "tonic" n=2 }
+thing "glyph-door" prop="door" to="vault" spot="in" lock="class:hedge-scholar" locked="The letters slide away from your eyes."
+```
+
+- `hidden=#true` keeps a thing out of sight, and out of the way, until it is found. The party finds it by searching beside it (F, or the
+  Search button), or by coming within three tiles while its `notice` holds.
+- `trap=#true` with `step=#true` is a trap, and its `do` lines are what it does. Once found it shows, and whoever faces it makes it safe if
+  `disarm` holds. `disarmed="<scene>"` runs then. With `once=#true` it goes off one time.
+- `lock` is a condition: the class, item, word or standing that opens it. Without `force`, that is the only way, and `locked` is what
+  the party is told. With `force="<scene>"`, anybody may open it the rough way: that scene runs first, so make it cost something.
+- `when="found:<map>/<thing>"` and `open:<map>/<thing>` say whether that has happened. The ranges, and the minutes a search takes, are in `rules`.
+
 ## Conversations and words
 
 Two things drive talk: **choices**, a tree the author writes, and **words**, which the player collects and may ask anybody about.
@@ -189,6 +207,7 @@ faction "post" name="The Post Riders" starts=50 about="They carry things, and re
 | `quest:crabs`, `quest:crabs=done` | the quest has begun, or is at that stage |
 | `met:fisher`, `asked:maud/corin` | that talk has happened, or that word was asked in it |
 | `won:warden`, `lost:warden`, `been:saltmarsh` | the battle is won or lost, the map was visited |
+| `found:barrow/spikes`, `open:barrow/chest`, `done:barrow/chest` | that hidden thing is found, that lock is open, that thing is used up |
 | `standing:post>=70` | that faction thinks at least that well of the party |
 | `time:night`, `hour>=18`, `day>=3` | it is that part of the day (`dawn`, `day`, `dusk`, `night`), that hour, that day |
 | `weather:rain` | that is the weather |

@@ -4,7 +4,7 @@
 import { type Sim } from 'display-engine/core';
 import { BattleKind, ItemKind } from './sim/kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Point } from './sim/map.ts';
-import { Act, Ask, Buy, Choose, contentIn, Converse, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Story, Talk } from './sim/state.ts';
+import { Act, Ask, Buy, Choose, contentIn, Converse, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk } from './sim/state.ts';
 import { asking, choicesNow, holds } from './sim/story.ts';
 import { facingThing, solid, thingsHere, walking } from './sim/field.ts';
 import { bestPlan, currentUnit, distance, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, abilityOf } from './sim/fight.ts';
@@ -59,6 +59,7 @@ export class Bot {
   leaveShop(): this { this.sim.send(LeaveShop, {}); this.#tick(); return this.settle(); }
   /** Talks to somebody in the party. */
   converse(member: string): this { this.sim.send(Converse, { member }); this.#tick(); return this.settle(); }
+  search(): this { this.sim.send(Search, {}); this.#tick(); return this.settle(); }
   bye(): this { if (this.mode === 'talk') { this.sim.send(Farewell, {}); this.#tick(); } return this.settle(); }
 
   /** Walks to a tile, holding directions as a player does. Stops early if something happens on the way. */
@@ -71,7 +72,7 @@ export class Bot {
       if (f.x === to.x && f.y === to.y) break;
       const here = thingsHere(this.world);
       const path = pathTo(f, to, (x, y, fx, fy) => grid.open(x, y) && Math.abs(grid.ground(x, y) - grid.ground(fx, fy)) <= 1
-        && !here.some((p) => p.x === x && p.y === y && (x !== to.x || y !== to.y) && (p.def.step ? p.def.to !== '' : solid(this.world, p))));
+        && !here.some((p) => p.x === x && p.y === y && (x !== to.x || y !== to.y) && (p.def.step ? p.def.to !== '' || p.def.trap : solid(this.world, p))));
       if (path === undefined || path.length === 0) throw new Error(`no way to ${to.x},${to.y} on ${this.where()}`);
       this.sim.send(Hold, { dir: toward(f, path[0]!) }); this.#tick();
     }
@@ -90,7 +91,7 @@ export class Bot {
     if (p === undefined) throw new Error(`there is no "${id}" on ${this.where()}`);
     if (p.def.step) { const map = f.map; this.walk(p); return f.map !== map || (f.x === p.x && f.y === p.y) || !thingsHere(this.world).some((x) => x.id === id); }
     const here = thingsHere(this.world);
-    const free = (x: number, y: number, fx: number, fy: number): boolean => grid.open(x, y) && Math.abs(grid.ground(x, y) - grid.ground(fx, fy)) <= 1 && !here.some((q) => q.x === x && q.y === y && (q.def.step ? q.def.to !== '' : solid(this.world, q)));
+    const free = (x: number, y: number, fx: number, fy: number): boolean => grid.open(x, y) && Math.abs(grid.ground(x, y) - grid.ground(fx, fy)) <= 1 && !here.some((q) => q.x === x && q.y === y && (q.def.step ? q.def.to !== '' || q.def.trap : solid(this.world, q)));
     const from = Object.values(DIRS).flatMap((d) => [1, 2].map((k) => ({ x: p.x - d.x * k, y: p.y - d.y * k, k })))
       .filter((q) => q.k === 1 || !grid.open((q.x + p.x) / 2, (q.y + p.y) / 2))
       .map((q) => ({ q, path: q.x === f.x && q.y === f.y ? [] : pathTo(f, q, free) }))

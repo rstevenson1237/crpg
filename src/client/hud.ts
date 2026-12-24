@@ -6,7 +6,7 @@ import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, FactionKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WeatherKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
 import { iconOf, skillIconOf, type IconShape } from '../art/icons.ts';
-import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
+import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Search, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rankOf, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
 import { facingThing, thingsHere, walking } from '../sim/field.ts';
 import { catcher, currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
@@ -35,7 +35,7 @@ export interface HudHost {
 
 type FightMode = 'menu' | 'move' | 'aim' | 'item' | 'throw' | 'speak' | 'face';
 type Tab = 'party' | 'bag' | 'journal' | 'words';
-export interface Keys { x: number; y: number; accept: boolean; cancel: boolean; book: boolean; pointer: Point | null }
+export interface Keys { x: number; y: number; accept: boolean; cancel: boolean; book: boolean; search: boolean; pointer: Point | null }
 
 const el = (cls: string, html = '', tag = 'div'): HTMLElement => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
@@ -192,7 +192,7 @@ export class Hud {
         else if (k.cancel) { this.#h.send(LeaveShop, {}); this.#h.cue('ui-back'); }
         else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
         return;
-      case 'field': if (k.book) { this.book = 'party'; this.#pick = ''; this.#h.cue('ui-accept'); } return;
+      case 'field': if (k.search && this.#secrets()) this.#h.send(Search, {}); if (k.book) { this.book = 'party'; this.#pick = ''; this.#h.cue('ui-accept'); } return;
       case 'battle': this.#fightKeys(k); return;
       default:
     }
@@ -284,12 +284,16 @@ export class Hud {
     });
   }
 
+  /** Whether this game hides anything. One that does not has no need of a button for it. */
+  #secrets(): boolean { const c = this.#h.content(); return c.ids(MapKind).some((m) => c.get(MapKind, m).things.some((x) => x.hidden)); }
+
   /** What a mouse or a finger needs that a key would do. */
   #cornerBox(mode: string): void {
     const on = mode === 'field' || mode === 'battle' || mode === 'talk' || mode === 'line';
     this.#corner.classList.toggle('low', mode === 'battle');
     this.#fill(this.#corner, on ? (mode === 'field' ? 'both' : 'menu') : '', () => (!on ? undefined : [
       ...(mode === 'field' ? [this.#button(escape(this.#h.text('book-party')), () => { this.book = 'party'; this.#pick = ''; })] : []),
+      ...(mode === 'field' && this.#secrets() ? [this.#button(escape(this.#h.text('menu-search')), () => this.#h.send(Search, {}))] : []),
       this.#button(escape(this.#h.text('menu-open')), () => this.#h.pause()),
     ]));
   }
@@ -335,7 +339,7 @@ export class Hud {
     const thing = mode === 'field' && !this.covering && !walking(world, world.resource(Field)) ? facingThing(world) : undefined;
     this.#hint.hidden = thing === undefined;
     if (thing === undefined) return;
-    this.#hint.textContent = thing.def.name || this.#h.text(thing.def.look !== '' && thing.def.talk !== '' ? 'hint-talk' : thing.def.to !== '' || thing.def.after !== '' ? 'hint-use' : 'hint-look');
+    this.#hint.textContent = thing.def.trap ? this.#h.text('hint-trap') : thing.def.name || this.#h.text(thing.def.look !== '' && thing.def.talk !== '' ? 'hint-talk' : thing.def.to !== '' || thing.def.after !== '' ? 'hint-use' : 'hint-look');
     const grid = gridOf(this.#h.content(), world.resource(Field).map), at = this.#h.stage.screenOf(thing.x + 0.5, grid.ground(thing.x, thing.y) / 2 + (thing.def.look !== '' ? 2.05 : 1.7), thing.y + 0.5);
     this.#hint.style.left = `${at.x}px`; this.#hint.style.top = `${at.y}px`;
   }
@@ -354,6 +358,11 @@ export class Hud {
         case 'join': text = h.text('news-join', { name: this.#name(n.id) }); cue = 'duet'; break;
         case 'bond': text = h.text('news-bond', { name: this.#name(n.id), bond: content.get(CharacterKind, n.id).bonds[n.n - 1] ?? n.n }); cue = 'word'; break;
         case 'standing': text = h.text(n.n > 0 ? 'news-standing-up' : 'news-standing-down', { name: name(FactionKind), n: Math.abs(n.n) }); cue = 'word'; break;
+        case 'found': text = h.text('news-found'); break;
+        case 'nothing': text = h.text('news-nothing'); cue = 'bump'; break;
+        case 'trap': text = h.text('news-trap'); cue = 'bump'; break;
+        case 'disarmed': text = h.text('news-disarmed'); break;
+        case 'locked': text = h.text('news-locked'); cue = 'bump'; break;
         case 'teach': text = h.text('news-teach', { name: name(AbilityKind) }); cue = 'duet'; break;
         default: continue;
       }

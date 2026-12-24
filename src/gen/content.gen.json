@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "73e6e78dda94c89a",
+  "hash": "037218614370890d",
   "kinds": {
     "ability": {
       "bite": {
@@ -574,6 +574,15 @@
         ],
         "pad": [
           "DPadRight"
+        ]
+      },
+      "search": {
+        "context": "play",
+        "keys": [
+          "KeyF"
+        ],
+        "pad": [
+          "X"
         ]
       },
       "ui-accept": {
@@ -6023,11 +6032,14 @@
         "frontChance": 0.88,
         "heightBlow": 0.1,
         "heightMost": 0.3,
+        "noticeRange": 3,
         "pushFall": 3,
         "pushWall": 3,
         "pushWater": 8,
         "readyNone": 30,
         "readyOne": 15,
+        "searchMinutes": 10,
+        "searchRange": 1,
         "sellShare": 0.5,
         "sideBlow": 1.2,
         "sideChance": 0.95,
@@ -6859,6 +6871,11 @@
           {
             "target": "party",
             "text": "action-party",
+            "type": "binding"
+          },
+          {
+            "target": "search",
+            "text": "action-search",
             "type": "binding"
           },
           {
@@ -12477,6 +12494,7 @@
       "action-move": "Walk, and move in menus",
       "action-party": "Party, bag and journal",
       "action-pause": "Pause",
+      "action-search": "Search close by",
       "bond-1": "Joins your blows",
       "bond-2": "Fights as one with you",
       "bond-3": "Joins your blows with full strength",
@@ -12541,6 +12559,7 @@
       "game-title": "The Ninth Bell",
       "hint-look": "Look",
       "hint-talk": "Talk",
+      "hint-trap": "Make safe",
       "hint-use": "Open",
       "load-failed": "Not loaded: {reason}",
       "main-continue": "Continue",
@@ -12549,16 +12568,22 @@
       "main-new": "New game",
       "main-settings": "Settings",
       "menu-open": "Menu",
+      "menu-search": "Search",
       "new-sure": "This writes over the game that was kept for you. Your own saves stay.",
       "new-sure-yes": "Start again",
       "news-bond": "{name}: {bond}",
+      "news-disarmed": "Made safe",
+      "news-found": "You find something",
       "news-gold": "{n} gold",
       "news-item": "{name} ×{n}",
       "news-join": "{name} joins you",
+      "news-locked": "It is locked",
+      "news-nothing": "Nothing here",
       "news-quest": "Journal: {name}",
       "news-standing-down": "{name} think less of you, -{n}",
       "news-standing-up": "{name} think better of you, +{n}",
       "news-teach": "Learned {name}",
+      "news-trap": "Nobody here can make it safe",
       "news-word": "New word: {name}",
       "pause-quit": "Quit to the title",
       "pause-resume": "Resume",

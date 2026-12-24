@@ -10,6 +10,9 @@ scene "opening" {
     do "quest" "letter" "start"
 }
 
+scene "spikes-safe" { do "say" "brae" "Somebody oiled this. Not lately."; do "bond" "brae" }
+scene "smash-chest" { do "narrate" "It takes the pommel, a boot, and some language. A splinter goes in deep."; do "hurt" "rowan" n=5 }
+
 quest "letter" name="The Letter" {
     stage "start" "Ask at the post house in Millbrook."
     stage "carry" "Take the letter to the warden at Highcairn. The road goes east over the bridge, then north."

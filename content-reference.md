@@ -739,6 +739,14 @@ Written `map "<id>"`.
 | `thing › to` | the id of a map | "" | config | property |
 | `thing › spot` | text | "" | config | property |
 | `thing › solid` | #true or #false | #true | config | property |
+| `thing › hidden` | #true or #false | #false | config | property |
+| `thing › notice` | text | "" | config | property |
+| `thing › trap` | #true or #false | #false | config | property |
+| `thing › disarm` | text | "" | config | property |
+| `thing › disarmed` | the id of a scene | "" | config | property |
+| `thing › lock` | text | "" | config | property |
+| `thing › locked` | text | "" | config | property |
+| `thing › force` | the id of a scene | "" | config | property |
 | `thing › stays` | a list of a child node | (empty) | config | one `stay` child node per item |
 | `stay › spot` | text | "" | config | property, or argument 1 |
 | `stay › when` | text | "" | config | property |
@@ -1014,6 +1022,9 @@ Written `rules "<id>"`.
 | `focus-back` | a whole number | 1 | config | property |
 | `sell-share` | a number | 0.5 | config | property |
 | `standing-price` | a number | 0.2 | config | property |
+| `notice-range` | a whole number | 3 | config | property |
+| `search-range` | a whole number | 1 | config | property |
+| `search-minutes` | a whole number | 10 | config | property |
 
 ### `scene`
 

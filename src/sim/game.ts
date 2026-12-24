@@ -5,9 +5,9 @@ import { defineSystem, type Plugin, type World } from 'display-engine/core';
 import { LevelLoaded } from 'display-engine/content';
 import { CharacterKind, RPG_KINDS } from './kinds.ts';
 import { Act, Ask, Buy, Choose, COMMANDS, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak,
-  FightWait, Forward, Hold, LeaveShop, modeOf, RESOURCES, Script, Sell, Shop, Story, UseItem } from './state.ts';
+  FightWait, Forward, Hold, LeaveShop, modeOf, RESOURCES, Script, Search, Sell, Shop, Story, UseItem } from './state.ts';
 import { ask, asking, buy, choose, closeTalk, forward, newGame, runScripts, sell, startTalk, useOn, wear } from './story.ts';
-import { followMap, interact, walkField, walkPaths } from './field.ts';
+import { followMap, interact, search, walkField, walkPaths } from './field.ts';
 import { act, currentUnit, endTurn, fightTick, moveBack, moveUnit, retryFight, speak, throwItem } from './fight.ts';
 
 function obey(world: World): void {
@@ -24,6 +24,7 @@ function obey(world: World): void {
     const party = world.resource(Story).party;
     for (const c of world.commands(UseItem)) { const m = party.find((x) => x.id === c.data.member); if (m !== undefined) useOn(world, c.data.item, m); }
     for (const c of world.commands(Equip)) wear(world, c.data.member, c.data.item);
+    for (const _ of world.commands(Search)) search(world);
     for (const c of world.commands(Forward)) forward(world, c.data.member);
     for (const c of world.commands(Converse)) {
       const talk = party.some((m) => m.id === c.data.member) ? contentIn(world).get(CharacterKind, c.data.member).talk : null;

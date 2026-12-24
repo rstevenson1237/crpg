@@ -6,7 +6,7 @@ import { DIRS, gridOf, pathTo, toward, type Placed } from './map.ts';
 import { startFight } from './fight.ts';
 import { Atlas, Clock, contentIn, Field, Story, type Walker } from './state.ts';
 import { passTime, turnWeather } from './clock.ts';
-import { arrive, cue, holds, homeOf, runScript, setFlag, startTalk } from './story.ts';
+import { arrive, cue, holds, homeOf, news, rulesOf, showLine, runScript, setFlag, startTalk } from './story.ts';
 
 /** Ticks to walk one tile. The page draws the way between. */
 export const WALK = 11;
@@ -21,20 +21,23 @@ export function stepTo(world: World, w: Walker, x: number, y: number): void {
   Object.assign(w, { fromX: w.x, fromY: w.y, x, y, since: world.tick });
 }
 
-/** The things of this map that are there now, with where they stand. */
-export function thingsHere(world: World): (Placed & { walker: Walker })[] {
+/** Whether a thing is hidden, and nobody has found it yet. */
+export const unseen = (world: World, p: Placed): boolean => p.def.hidden && !world.resource(Story).flags.includes(`found:${p.key}`);
+
+/** The things of this map that are there now, with where they stand. Those nobody has found are left out, unless `all`. */
+export function thingsHere(world: World, all = false): (Placed & { walker: Walker })[] {
   const f = world.resource(Field);
   const grid = gridOf(contentIn(world), f.map);
   return f.things.flatMap((w) => {
     const placed = grid.things.find((p) => p.id === w.id);
     if (placed === undefined || !holds(world, placed.def.when)) return [];
     // A thing done with leaves, unless it says what it looks like after.
-    if (spent(world, placed) && placed.def.after === '') return [];
+    if ((spent(world, placed) && placed.def.after === '') || (!all && unseen(world, placed))) return [];
     return [{ ...placed, x: w.x, y: w.y, walker: w }];
   });
 }
 
-export const spent = (world: World, p: Placed): boolean => p.def.once && world.resource(Story).flags.includes(`done:${p.key}`);
+export const spent = (world: World, p: Placed): boolean => (p.def.once || p.def.trap) && world.resource(Story).flags.includes(`done:${p.key}`);
 
 /** What a thing looks like now. */
 export const propNow = (world: World, p: Placed): string => (spent(world, p) ? p.def.after : p.def.prop);
@@ -67,9 +70,59 @@ export function followMap(world: World): void {
   });
 }
 
+/** Shows a hidden thing for good. */
+function find(world: World, p: Placed): void {
+  setFlag(world, `found:${p.key}`);
+  news(world, 'found', p.key);
+}
+
+/** Finds what somebody in the party notices from here. */
+function notice(world: World): void {
+  const f = world.resource(Field), range = rulesOf(contentIn(world)).noticeRange;
+  for (const p of thingsHere(world, true)) {
+    if (p.def.notice !== '' && unseen(world, p) && Math.abs(p.x - f.x) + Math.abs(p.y - f.y) <= range && holds(world, p.def.notice)) find(world, p);
+  }
+}
+
+/** Looks for hidden things close by. It takes time, whether or not there is anything. */
+export function search(world: World): void {
+  const f = world.resource(Field), rules = rulesOf(contentIn(world));
+  if (walking(world, f)) return;
+  const found = thingsHere(world, true).filter((p) => unseen(world, p) && Math.max(Math.abs(p.x - f.x), Math.abs(p.y - f.y)) <= rules.searchRange);
+  for (const p of found) find(world, p);
+  if (found.length === 0) news(world, 'nothing', '');
+  passTime(world, rules.searchMinutes);
+  turnWeather(world, (when) => holds(world, when));
+}
+
+/** Makes a trap safe, if somebody here knows how. */
+function disarm(world: World, p: Placed): void {
+  if (p.def.disarm === '' || !holds(world, p.def.disarm)) { news(world, 'trap', p.key); cue(world, 'bump'); return; }
+  setFlag(world, `done:${p.key}`);
+  news(world, 'disarmed', p.key);
+  if (p.def.disarmed !== '') runScript(world, `scene/${p.def.disarmed}`);
+}
+
+/** Whether a thing's lock lets the party in. Forcing it opens it too, once the scene for that has run. */
+function unlocked(world: World, p: Placed): boolean {
+  const open = `open:${p.key}`;
+  if (p.def.lock === '' || world.resource(Story).flags.includes(open)) return true;
+  if (holds(world, p.def.lock)) { setFlag(world, open); return true; }
+  if (p.def.force === '') {
+    if (p.def.locked === '') news(world, 'locked', p.key); else showLine(world, '', p.def.locked);
+    cue(world, 'bump');
+    return false;
+  }
+  setFlag(world, open);
+  // What is inside comes after: the last script begun is the first to run.
+  if (p.def.to === '' && p.def.talk === '') { if (p.def.once) setFlag(world, `done:${p.key}`); runScript(world, `thing/${gotGrid(world).id}/${p.id}`); }
+  runScript(world, `scene/${p.def.force}`);
+  return false;
+}
+
 /** Runs a thing: its conversation, or its script. */
 function use(world: World, p: Placed): void {
-  if (spent(world, p)) return;
+  if (spent(world, p) || !unlocked(world, p)) return;
   if (p.def.to !== '') { arrive(world, p.def.to, p.def.spot); cue(world, 'door'); return; }
   if (p.def.talk !== '') { startTalk(world, p.def.talk, p.id); return; }
   if (p.def.once) setFlag(world, `done:${p.key}`);
@@ -80,7 +133,7 @@ function use(world: World, p: Placed): void {
 export function facingThing(world: World): Placed | undefined {
   const f = world.resource(Field);
   const d = DIRS[f.facing]!;
-  const usable = (p: Placed): boolean => !p.def.step && !spent(world, p) && (p.def.talk !== '' || p.def.steps.length > 0 || p.def.to !== '');
+  const usable = (p: Placed): boolean => (!p.def.step || p.def.trap) && !spent(world, p) && (p.def.trap || p.def.talk !== '' || p.def.steps.length > 0 || p.def.to !== '');
   const here = thingsHere(world);
   const front = here.find((p) => p.x === f.x + d.x && p.y === f.y + d.y && usable(p));
   if (front !== undefined) return front;
@@ -100,7 +153,7 @@ export function interact(world: World): void {
   if (p === undefined) return;
   const w = f.things.find((t) => t.id === p.id)!;
   if (p.def.look !== '' && !walking(world, w)) w.facing = toward(w, f);
-  use(world, p);
+  if (p.def.trap) disarm(world, p); else use(world, p);
 }
 
 /** Moves the party a tile, with each follower stepping where the one before it stood. */
@@ -149,8 +202,10 @@ function met(world: World): boolean {
 
 function landed(world: World): boolean {
   const f = world.resource(Field);
-  const p = thingsHere(world).find((q) => q.x === f.x && q.y === f.y && q.def.step && !spent(world, q));
+  const p = thingsHere(world, true).find((q) => q.x === f.x && q.y === f.y && q.def.step && !spent(world, q));
   if (p === undefined) return false;
+  // A trap that has gone off is no secret.
+  if (p.def.trap) { setFlag(world, `found:${p.key}`); cue(world, 'smash'); }
   use(world, p);
   return true;
 }
@@ -169,12 +224,13 @@ export function walkField(world: World): void {
     f.arrived = true;
     setFlag(world, `been:${f.map}`);
     look(world);
+    notice(world);
     const scene = gotGrid(world).record.arrive;
     if (scene !== '') { runScript(world, `scene/${scene}`); return; }
   }
   if (!walking(world, f)) {
     // `steps` counts landings: a tile acts once when stepped on, never while standing on it.
-    if (f.since > 0 && world.tick === f.since + WALK) { passTime(world, gotGrid(world).record.minutes); turnWeather(world, (when) => holds(world, when)); look(world); if (landed(world) || met(world)) return; }
+    if (f.since > 0 && world.tick === f.since + WALK) { passTime(world, gotGrid(world).record.minutes); turnWeather(world, (when) => holds(world, when)); look(world); if (landed(world)) return; notice(world); if (met(world)) return; }
     const d = DIRS[f.heldDir];
     if (d !== undefined) {
       f.facing = f.heldDir;
