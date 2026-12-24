@@ -3,12 +3,12 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, ShopKind, STATS, StatusKind, WordKind } from '../sim/kinds.ts';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
 import { iconOf, type IconShape } from '../art/icons.ts';
-import { Act, Ask, Buy, Choose, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
+import { Act, Ask, Atlas, Buy, Choose, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
-import { facingThing, walking } from '../sim/field.ts';
+import { facingThing, thingsHere, walking } from '../sim/field.ts';
 import { catcher, currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
 import { gridOf } from '../sim/map.ts';
 import { type Mark, type Stage } from './stage.ts';
@@ -50,6 +50,7 @@ export class Hud {
   readonly #pops = el('pops');
   readonly #fight = el('fight');
   readonly #over = el('overlay');
+  readonly #atlas = document.createElement('canvas');
   readonly #keys = new Map<HTMLElement, string>();
   #serial = -1;
   #unit = 0;
@@ -76,6 +77,7 @@ export class Hud {
     this.#h = host;
     this.#root = el('rpg');
     this.#root.append(this.#corner, this.#places, this.#hint, this.#pops, this.#fight, this.#talk, this.#line, this.#toasts, this.#over);
+    this.#atlas.className = 'atlas'; this.#atlas.hidden = true; this.#root.append(this.#atlas);
     host.root.append(this.#root);
     this.#line.addEventListener('click', () => this.#advance());
     // Typing a word must not walk the party about.
@@ -213,6 +215,7 @@ export class Hud {
     this.#talkBox(world, mode);
     this.#cornerBox(mode);
     this.#hintBox(world, mode);
+    this.#atlasBox(world, mode);
     this.#newsBox(world);
     this.#popups(world);
     this.#fightBox(world, mode);
@@ -288,11 +291,37 @@ export class Hud {
     ]));
   }
 
+  /** The small map of open country: what has been seen, the places on it, and the party. */
+  #atlasBox(world: World, mode: string): void {
+    const f = world.resource(Field), content = this.#h.content(), c = this.#atlas;
+    const page = mode === 'field' && !this.covering && f.map !== '' && content.get(MapKind, f.map).travel ? world.resource(Atlas).maps.find((m) => m.map === f.map) : undefined;
+    c.hidden = page === undefined;
+    if (page === undefined) { this.#keys.delete(c); return; }
+    const pal = this.#h.art().palette, key = `${f.map}/${f.x},${f.y}/${page.seen}/${pal.style.name}`;
+    if (this.#keys.get(c) === key) return;
+    this.#keys.set(c, key);
+    const grid = gridOf(content, f.map);
+    c.width = grid.width; c.height = grid.height;
+    const g = c.getContext('2d')!, img = g.createImageData(c.width, c.height);
+    const dot = (x: number, y: number, rgb: readonly number[]): void => img.data.set([rgb[0]!, rgb[1]!, rgb[2]!, 255], (y * c.width + x) * 4);
+    const seen = (x: number, y: number): boolean => page.seen[y * c.width + x] === '1';
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const t = grid.tile(x, y);
+      if (!seen(x, y) || t.top === '') continue;
+      const prop = t.prop === '' || t.walk && !content.get(PropKind, t.prop).solid ? '' : content.get(PropKind, t.prop).color || 'foliage';
+      dot(x, y, pal.ramp(prop || content.get(TextureKind, t.top).color)[2]!);
+    }
+    const rgb = (n: number): number[] => [n >> 16, (n >> 8) & 255, n & 255];
+    for (const p of thingsHere(world)) if (p.def.to !== '' && seen(p.x, p.y)) dot(p.x, p.y, rgb(pal.style.accent));
+    dot(f.x, f.y, [255, 255, 255]);
+    g.putImageData(img, 0, 0);
+  }
+
   #hintBox(world: World, mode: string): void {
     const thing = mode === 'field' && !this.covering && !walking(world, world.resource(Field)) ? facingThing(world) : undefined;
     this.#hint.hidden = thing === undefined;
     if (thing === undefined) return;
-    this.#hint.textContent = this.#h.text(thing.def.look !== '' && thing.def.talk !== '' ? 'hint-talk' : thing.def.to !== '' || thing.def.after !== '' ? 'hint-use' : 'hint-look');
+    this.#hint.textContent = thing.def.name || this.#h.text(thing.def.look !== '' && thing.def.talk !== '' ? 'hint-talk' : thing.def.to !== '' || thing.def.after !== '' ? 'hint-use' : 'hint-look');
     const grid = gridOf(this.#h.content(), world.resource(Field).map), at = this.#h.stage.screenOf(thing.x + 0.5, grid.ground(thing.x, thing.y) / 2 + (thing.def.look !== '' ? 2.05 : 1.7), thing.y + 0.5);
     this.#hint.style.left = `${at.x}px`; this.#hint.style.top = `${at.y}px`;
   }

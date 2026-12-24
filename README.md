@@ -20,6 +20,8 @@ Then open <http://localhost:5173>. It is a short game, start to finish.
 **Keys:** arrows or WASD to walk, Enter or Space to talk and choose, Tab for the party, Escape to pause. A mouse or a gamepad does
 everything too.
 
+Another small game, `GAME=wayfarer npm run dev`, shows open country, chance battles and loot.
+
 ## Read next
 
 | Document | For |

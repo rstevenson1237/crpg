@@ -118,6 +118,13 @@ export const MapKind = defineKind('map', {
   spots: t.list(t.struct({ char: t.str(), name: t.str(), on: t.ref('tile') }, { args: ['char', 'name', 'on'] }), { each: 'spot' }),
   rows: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'row' }),
   lifts: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'lift' }),
+  /** Open country between places: the party walks as one figure, and a small map fills in as they go. */
+  travel: t.bool(false),
+  /** How many tiles away the party sees, for the small map. */
+  sight: t.int(5),
+  /** Battles that may start on a step onto a tile of this kind. `quiet` steps always pass between two of them. */
+  wilds: t.list(t.struct({ tile: t.ref('tile'), battle: t.ref('battle'), chance: t.num(0.08), when: t.str() }, { args: ['tile', 'battle'] }), { each: 'wild' }),
+  quiet: t.int(6),
   /** Runs each time the party arrives. */
   arrive: t.ref('scene'),
   things: t.list(t.struct({
@@ -240,6 +247,9 @@ export const BattleKind = defineKind('battle', {
     word: t.ref('word'), text: t.str(), foe: t.str(), status: t.maybe(t.ref('status')), hurt: t.int(0), when: t.str(), steps: steps(),
   }, { args: ['word'] }), { each: 'plea' }),
   silence: t.str(),
+  /** What winning gives: this much gold, up to `goldMore` on top, and each `loot` by its own chance. */
+  gold: t.int(0), goldMore: t.int(0),
+  loot: t.list(t.struct({ item: t.ref('item'), n: t.int(1), chance: t.num(1), when: t.str() }, { args: ['item'] }), { each: 'loot' }),
 });
 
 /** The numbers battles and shops are reckoned with. One record, "rules": a game may replace it whole. */
