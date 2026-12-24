@@ -126,7 +126,7 @@ export function creature(l: Look, row: 'down' | 'up' | 'side', frame: number, k 
         for (const s of [-1, 1]) { oval(s * 2.8, hy + 0.6, 2.3, 2.6, '#081018', -0.3); oval(s * 2.8, hy + 0.4, 1.3, 1.5, '!ghost', 0.2); speck(s * 2.8 - 0.3, hy + 0.8, '!cloth-white', 0.95); line(s * 4.6, hy - 2, s * 3.6, hy - 5, -1); p.line(X(s * 1), Y(hy + 3), X(s * 4.4), Y(hy + 4.4), l.skin, 0.1); }
         oval(0, hy - 5, attack ? 2.8 : 2.2, attack ? 3 : 1.3, '#081018', -0.3); for (const x of [-1.4, 0.2, 1.6]) speck(x, hy - 4.2, 'cloth-white', 0.7); for (let i = 0; i < 3; i++) curve([-5 + i * 5, hy + 8, -5.6 + i * 5.2, hy + 4, -4.8 + i * 4.8, hy + 1 + (i % 2) * 2], 0.7, 0.5, 'foliage-2', -0.04);
       }
-      p.layer = 18; for (let i = 0; i < 5; i++) { const x = -8 + i * 4, h = 6 - Math.abs(i - 2) * 0.8 + (i === 3 ? -3 : 0); curve([x * 0.96, hy + 8 - Math.abs(i - 2) * 1.2, x, hy + 10, x * 1.14, hy + 10 + h], 1.3, 0.4, a, 0.08); } p.layer = 19; curve([-9, hy + 6, 0, hy + 11.6, 9, hy + 6], 1.2, 1.2, a, 0.08);
+      p.layer = 18; for (let i = 0; i < 5; i++) { const x = -8 + i * 4, h = 4 - Math.abs(i - 2) * 0.5 + (i === 3 ? -2 : 0); curve([x * 0.96, hy + 8 - Math.abs(i - 2) * 1.2, x, hy + 10, x * 1.14, hy + 10 + h], 1.3, 0.4, a, 0.08); } p.layer = 19; curve([-9, hy + 6, 0, hy + 11.6, 9, hy + 6], 1.2, 1.2, a, 0.08);
     }
   }
   return p;

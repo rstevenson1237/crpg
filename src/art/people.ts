@@ -41,13 +41,13 @@ interface Pose { cx: number; hip: number; chest: number; head: number; lean: num
 function person(l: Look, row: Row, frame: number): Pix {
   const p = new Pix(CELL.w, CELL.h), foot = CELL.foot - 1;
   const drowned = l.body === 'drowned', side = row === 'side', up = row === 'up';
-  const wide = l.build === 'broad' ? 1.2 : l.build === 'slim' ? -0.5 : l.build === 'small' ? -0.8 : 0, drop = l.build === 'small' ? 6 : l.build === 'old' ? 2 : 0;
+  const wide = l.build === 'broad' ? 1.2 : l.build === 'slim' ? -0.5 : l.build === 'small' ? -0.8 : 0, drop = (l.build === 'small' ? 6 : l.build === 'old' ? 2 : 0) - l.tall;
   const step = frame === 1 ? 1 : frame === 2 ? -1 : 0, ready = frame === 3, attack = frame === 4, hurt = frame === 5;
   const robe = l.outfit === 'robe' || l.outfit === 'dress', armour = l.outfit === 'armour';
   const crouch = ready || attack ? 1 : 0, bob = (step !== 0 ? -1 : 0) + crouch;
-  const lean = side ? (attack ? 4 : ready ? -2 : hurt ? -3 : drowned ? 2 : 0) : attack ? 1 : hurt ? -1 : 0;
+  const lean = side ? (attack ? 4 : ready ? -2 : hurt ? -3 : drowned ? 2 : 0) + l.stoop * 0.8 : attack ? 1 : hurt ? -1 : 0;
   // A long blow needs the room in front.
-  const o: Pose = { cx: side && attack ? 18 : 24, hip: foot - 15 + Math.floor(drop / 3) + bob, chest: foot - 28 + Math.floor(drop * 0.8) + bob, head: foot - 35 + drop + bob, lean, step, side, up, wide, swing: attack ? 2 : ready ? 1 : 0, hurt };
+  const o: Pose = { cx: side && attack ? 18 : 24, hip: foot - 15 + Math.floor(drop / 3) + bob, chest: foot - 28 + Math.round(drop * 0.8) + bob, head: Math.round(foot - 35 + drop + bob + l.stoop * 0.7), lean, step, side, up, wide, swing: attack ? 2 : ready ? 1 : 0, hurt };
   const { cx, hip, chest } = o, top = cx + lean * 0.6;
 
   // Behind: a cape or long hair falls behind whoever faces us, and over whoever faces away.
@@ -74,9 +74,9 @@ function person(l: Look, row: Row, frame: number): Pix {
   body(p, l, o, foot);
 
   // Arms: shoulder, elbow, hand.
-  const sleeve = armour ? 'metal' : cuffed(l), bare = l.outfit === 'rags', reach = 6.2 + wide;
+  const sleeve = armour ? 'metal' : cuffed(l), bare = l.outfit === 'rags', reach = 6.2 + wide + l.shoulders + Math.max(0, l.girth) * 0.35, thick = l.shoulders * 0.25 + l.girth * 0.12;
   const arm = (sx: number, ex: number, ey: number, hx: number, hy: number, layer: number, bias: number): Spot => {
-    p.layer = layer; p.curve([sx, chest + 2.5], [ex, ey], [hx, hy - 1], 2.5 + wide * 0.2, 1.8, sleeve, bias);
+    p.layer = layer; p.curve([sx, chest + 2.5], [ex, ey], [hx, hy - 1], 2.5 + wide * 0.2 + thick, 1.8 + thick * 0.6, sleeve, bias);
     if (l.outfit === 'robe') p.oval(hx, hy - 1.6, 2.6, 2.4, sleeve, bias - 0.04);
     if (bare) p.limb((ex + hx) / 2, (ey + hy) / 2, hx, hy, 1.4, 1.5, l.skin, bias);
     p.layer = layer + 1; p.oval(hx, hy, 1.9, 1.9, armour ? 'leather' : l.skin, bias + 0.06);
@@ -136,8 +136,8 @@ function tail(p: Pix, l: Look, o: Pose): void {
 function body(p: Pix, l: Look, o: Pose, foot: number): void {
   const { hip, chest, side, up, step, wide } = o, cx = o.cx, top = cx + o.lean * 0.6;
   const robe = l.outfit === 'robe' || l.outfit === 'dress', rags = l.outfit === 'rags', c = l.color, trim = l.accent;
-  const shoulder = (side ? 4.4 : 6) + wide, waist = (side ? 3.8 : 4.6) + wide * 0.9, hem = robe ? foot - 1 : l.outfit === 'coat' ? foot - 6 : hip + 5;
-  const front = side ? 3 : 0, skirt = robe ? (side ? 6 : 8) + wide : waist + (l.outfit === 'coat' ? 2.6 : 2);
+  const shoulder = (side ? 4.4 + l.shoulders * 0.3 : 6 + l.shoulders) + wide + l.girth * 0.3, waist = (side ? 3.8 + l.girth * 0.9 : 4.6 + l.girth) + wide * 0.9, hem = robe ? foot - 1 : l.outfit === 'coat' ? foot - 6 : hip + 5;
+  const front = side ? 3 : 0, skirt = robe ? (side ? 6 : 8) + wide + l.girth * 0.7 : waist + (l.outfit === 'coat' ? 2.6 : 2);
   // The skirt of whatever it is, then the chest over it.
   p.layer = 8;
   const bottom = (x: number): number => hem - (rags ? ((Math.round(x) * 7) % 5) * 1.2 : 0) + (robe && Math.abs(x) > skirt - 2 ? -1 : 0);
@@ -175,8 +175,10 @@ function head(p: Pix, l: Look, o: Pose): void {
   const x = o.cx + o.lean, y = o.head + (l.build === 'old' ? 1 : 0), { side, up } = o, s = l.skin, drowned = l.body === 'drowned';
   p.layer = 17; p.rect(x - 2, y + 4, side ? 4 : 5, 4, s, 0.3);
   p.layer = 21;
-  if (side) { p.oval(x, y - 0.4, 6.2, 6.4, s, 0.02); p.oval(x + 1.6, y + 3, 4.2, 3.4, s, 0); p.dot(x + 7, y + 2, s, 0.7); p.dot(x + 6, y + 3, s, 0.5); }
-  else { p.oval(x, y - 0.6, 6.4, 6.2, s, 0.05); p.oval(x, y + 2.4, 5, 4.2, s, 0.05); }
+  // The jaw: how wide, and how far down.
+  const [jw, jh] = ({ oval: [5, 0], round: [5.9, -0.4], square: [6, 0.4], long: [4.8, 1], heart: [4.2, 0], gaunt: [4.4, 1] } as const)[l.face];
+  if (side) { p.oval(x, y - 0.4, 6.2, 6.4, s, 0.02); p.oval(x + 1.6, y + 3 + jh * 0.6, jw - 0.8, 3.4, s, 0); if (l.nose === 'hooked' || l.nose === 'long') { p.dot(x + 7, y + 3, s, 0.6); p.dot(x + 8, y + 3, s, 0.6); } p.dot(x + 7, y + 2, s, 0.7); p.dot(x + 6, y + 3, s, 0.5); }
+  else { p.oval(x, y - 0.6, 6.4, 6.2, s, 0.05); p.oval(x, y + 2.4 + jh * 0.6, jw, 4.2 + jh * 0.4, s, 0.05); }
   if (!up) {
     const ey = y + 1, dark = '#241a24';
     const eye = (ex: number, inner: number): void => {
@@ -228,14 +230,14 @@ function hat(p: Pix, l: Look, o: Pose): void {
       break;
     case 'wide': case 'pointed': {
       const tall = l.hat === 'pointed'; p.oval(x, y - 3, 11.4, 3.2, c, -0.04); p.tintLine(x - 9, y - 1, x + 8, y - 1, -1); p.layer = 29;
-      if (tall) p.curve([x, y - 5], [x + 1, y - 11], [x - (side ? 6 : 5), y - 15], 5.8, 0.9, c, 0.04); else { p.tube(x, y - 10, y - 4, 4.6, 5.8, c, 0.05); p.oval(x, y - 10, 4.6, 1.6, c, 0.14); p.tintLine(x - 1, y - 9, x - 1, y - 6, -1); }
+      if (tall) p.curve([x, y - 5], [x + 1, y - 11], [x - (side ? 6 : 5), Math.max(y - 15, 3)], 5.8, 0.9, c, 0.04); else { p.tube(x, y - 10, y - 4, 4.6, 5.8, c, 0.05); p.oval(x, y - 10, 4.6, 1.6, c, 0.14); p.tintLine(x - 1, y - 9, x - 1, y - 6, -1); }
       p.layer = 30; for (let i = -5; i <= 5; i++) { p.dot(x + i, y - 4.4 + (Math.abs(i) < 3 ? 0.6 : 0), l.accent, i < 0 ? 0.7 : 0.4); p.dot(x + i, y - 5.4 + (Math.abs(i) < 3 ? 0.6 : 0), l.accent, i < 0 ? 0.8 : 0.5); } if (tall && !up) p.dot(x + (side ? 2 : 0), y - 4.4, 'cloth-white', 0.95);
       break;
     }
     case 'cap': p.oval(x, y - 4, 7.8, 4.8, c, 0.06, (_X, Y) => Y < y - 1.8); if (!up) { p.layer = 29; p.oval(x + (side ? 4 : 0), y - 2, side ? 5 : 6.4, 1.5, c, -0.12); } p.dot(x - 1, y - 9, c, 0.9); break;
     case 'helm':
       p.oval(x, y - 1.6, 7.8, 8, 'metal', 0, (X, Y) => up || Y < y - 1.6 || (side ? X < x + 0.5 : Math.abs(X - x) > 4.8)); p.tintLine(x - 7, y - 2, x + 7, y - 2, -1); if (!up) p.rect(side ? x + 6 : x, y - 2, 1, 5, 'metal', 0.7);
-      p.layer = 29; if (side) p.curve([x + 3, y - 9], [x - 4, y - 12], [x - 8, y - 4], 1.4, 2, l.accent, 0.04); else p.tube(x, y - 12, y - 4, 1.4, 1.4, l.accent, 0.08); break;
+      p.layer = 29; if (side) p.curve([x + 3, y - 9], [x - 4, y - 12], [x - 8, y - 4], 1.4, 2, l.accent, 0.04); else p.tube(x, Math.max(y - 12, 2), y - 4, 1.4, 1.4, l.accent, 0.08); break;
     case 'circlet': p.line(x - 6, y - 3, x + 6, y - 3, 'gold', 0.7); if (!up) p.oval(x + (side ? 4 : 0), y - 3, 1.4, 1.4, l.accent, 0.3); break;
     default:
   }
@@ -265,14 +267,17 @@ function weapon(p: Pix, l: Look, [x, y]: Spot, o: Pose): void {
     case 'sword': blade(2.4, swing === 0 ? 14 : 11.5); break;
     case 'dagger': blade(2, 7); break;
     case 'spear': {
-      const rest = swing === 0; const hx = rest ? 0.12 * k : dx, hy = rest ? -0.99 : dy, q = (n: number): Spot => [x + hx * n, y + hy * n], a = q(rest ? -11 : -14), b = q(rest ? 22 : 8);
-      p.line(a[0], a[1], b[0], b[1], 'wood', 0.5, 2); for (let n = 0; n < 7; n++) { const c = q((rest ? 22 : 8) + n), w = n < 2 ? n : (7 - n) * 0.45; for (let i = -Math.round(w); i <= Math.round(w); i++) p.dot(c[0] + hy * -i, c[1] + hx * i, 'metal', i <= 0 ? 0.92 : 0.5); }
+      // Held upright, it stops short of the top of the cell, and thrust out, of the side.
+      const rest = swing === 0, tip = rest ? Math.min(22, y - 9) : side && swing === 2 ? Math.min(8, CELL.w - 9 - x) : 8, hx = rest ? 0.12 * k : dx, hy = rest ? -0.99 : dy, q = (n: number): Spot => [x + hx * n, y + hy * n], a = q(rest ? -11 : -14), b = q(tip);
+      p.line(a[0], a[1], b[0], b[1], 'wood', 0.5, 2); for (let n = 0; n < 7; n++) { const c = q(tip + n), w = n < 2 ? n : (7 - n) * 0.45; for (let i = -Math.round(w); i <= Math.round(w); i++) p.dot(c[0] + hy * -i, c[1] + hx * i, 'metal', i <= 0 ? 0.92 : 0.5); }
       break;
     }
     case 'mace': case 'hammer': {
-      shaft(-2, 9); const c = at(11);
+      // The head stays inside the cell, however broad the shoulders or long the reach.
+      const half = l.weapon === 'mace' ? 6 : 4 + Math.abs(dy) * 4, n = Math.min(11, ((dx > 0 ? CELL.w - 1 - x : x) - half) / Math.abs(dx));
+      shaft(-2, n - 2); const c = at(n);
       if (l.weapon === 'mace') { p.oval(c[0], c[1], 3.6, 3.6, 'metal', 0); for (const [i, j] of [[-4, 0], [4, 0], [0, -4], [0, 4], [3, -3], [-3, 3], [-3, -3], [3, 3]] as const) p.dot(c[0] + i, c[1] + j, 'metal', 0.85); }
-      else { const a = at(11, -4), b = at(11, 4); p.limb(a[0], a[1], b[0], b[1], 2.6, 2.6, 'metal', 0); }
+      else { const a = at(n, -4), b = at(n, 4); p.limb(a[0], a[1], b[0], b[1], 2.6, 2.6, 'metal', 0); }
       break;
     }
     case 'staff': {
@@ -292,12 +297,20 @@ export const PORTRAIT = 72;
 const INK = '#1c141e', LIP = '#8a3038';
 
 /** Drawn turned a little to the viewer's right: `fx` is the middle of the face, `cx` the middle of the skull. */
-interface Bust { cx: number; fx: number; y: number; wide: number; drowned: boolean }
+interface Bust { cx: number; fx: number; y: number; wide: number; drowned: boolean; bones: Bones }
+
+/** The outline of a face: half widths at the temple and the jaw, how far down the chin is, and how blunt it is, from 0 to 1. */
+interface Bones { temple: number; jaw: number; chin: number; blunt: number; hollow: boolean }
+const BONES: Readonly<Record<Look['face'], Bones>> = {
+  oval: { temple: 14.6, jaw: 8.6, chin: 19, blunt: 0.35, hollow: false }, round: { temple: 15.4, jaw: 12, chin: 18, blunt: 0.4, hollow: false },
+  square: { temple: 15, jaw: 12.4, chin: 20, blunt: 0.85, hollow: false }, long: { temple: 13.8, jaw: 9.6, chin: 22, blunt: 0.55, hollow: false },
+  heart: { temple: 15, jaw: 6.6, chin: 18.6, blunt: 0.2, hollow: false }, gaunt: { temple: 13.6, jaw: 8, chin: 21.6, blunt: 0.45, hollow: true },
+};
 
 export function portraitOf(l: Look, pal: Palette): Image {
   const p = new Pix(PORTRAIT, PORTRAIT);
   if (l.body !== 'person' && l.body !== 'drowned') return creature(l, 'down', 0, 1.45, p).finish(pal);
-  const b: Bust = { cx: 35, fx: 37.5, y: (l.build === 'old' ? 35 : l.build === 'small' ? 37 : 33) + (l.hat === 'pointed' || l.hat === 'wide' ? 3 : 0), wide: l.build === 'broad' ? 3 : l.build === 'slim' ? -2 : l.build === 'small' ? -3 : 0, drowned: l.body === 'drowned' };
+  const b: Bust = { cx: 35, fx: 37.5, y: (l.build === 'old' ? 35 : l.build === 'small' ? 37 : 33) + (l.hat === 'pointed' || l.hat === 'wide' ? 3 : 0) - Math.round(l.tall * 0.5) + Math.round(l.stoop * 0.6), bones: BONES[l.face], wide: (l.build === 'broad' ? 3 : l.build === 'slim' ? -2 : l.build === 'small' ? -3 : 0) + l.shoulders * 2 + l.girth * 0.8, drowned: l.body === 'drowned' };
   behindBust(p, l, b);
   clothes(p, l, b);
   face(p, l, b);
@@ -324,7 +337,7 @@ function clothes(p: Pix, l: Look, { cx, y, wide }: Bust): void {
   for (let x = Math.ceil(cx - w - 3); x <= cx + w + 3; x++) for (let Y = Math.round(top(x)); Y < 72; Y++) { const u = (x - cx) / w; p.dot(x, Y, c, 0.6 - u * 0.24 - (Y - top(x)) * 0.008); }
   for (const [x0, y0, x1, y1] of [[-15, 63, -13, 71], [14, 63, 12, 71], [-20, 66, -21, 71], [8, 64, 6, 70]] as const) p.tintLine(cx + x0, y0, cx + x1, y1, -1);
   // The neck, with the shadow of the jaw across it.
-  p.layer = 11; const n = 6.4 + wide * 0.5;
+  p.layer = 11; const n = 6.4 + wide * 0.4 + (l.face === 'gaunt' ? -0.8 : 0);
   for (let Y = y + 10; Y < 61; Y++) { const half = n + Math.max(0, Y - 55) * 0.8; for (let x = Math.ceil(cx - half); x <= cx + half; x++) p.dot(x, Y, l.skin, Y < y + 20 - (x - cx) * 0.2 ? 0.3 : 0.5 - (x > cx + 3 ? 0.2 : 0)); }
   if (l.build === 'old') { p.tintLine(cx - 3, y + 19, cx - 2, 59, -1); p.tintLine(cx + 3, y + 19, cx + 2, 59, -1); }
   p.layer = 12;
@@ -345,16 +358,16 @@ function clothes(p: Pix, l: Look, { cx, y, wide }: Bust): void {
 }
 
 function face(p: Pix, l: Look, b: Bust): void {
-  const { cx, fx, y, wide, drowned } = b, s = l.skin, old = l.build === 'old', young = l.build === 'small', ey = y + 2;
+  const { cx, fx, y, drowned, bones } = b, s = l.skin, old = l.build === 'old', young = l.build === 'small', ey = y + 2;
   p.layer = 24; p.oval(cx - 14.6, y + 4, 3, 4.6, s, -0.04); p.tintLine(cx - 15, y + 2, cx - 14, y + 6, -1);
   // The skull, then the cheek and the jaw: planes of light, not one round ball.
   p.layer = 25;
-  const jaw = 8.6 + wide * 0.7 + (young ? 1.6 : 0), chin = y + (young ? 17 : 19);
+  const T = bones.temple, jaw = bones.jaw + (l.build === 'broad' ? 0.8 : young ? 0.6 : 0), chin = Math.round(y + bones.chin - (young ? 1.4 : 0)), long = Math.round((bones.chin - 19) * 0.5);
   for (let Y = y - 17; Y <= chin; Y++) {
     const v = Y - y;
     let L: number, R: number;
-    if (v < 4) { const h = Math.sqrt(Math.max(0, 1 - ((v - 4) / 22) ** 2)); L = cx - 14.6 * h; R = cx + 15 * h - (v > -3 ? (v + 3) * 0.1 : 0); }
-    else { const k = (v - 4) / (chin - y - 4), end = k < 0.55 ? 0 : ((k - 0.55) / 0.45) ** 2; L = cx - 14.6 + k * (14.6 - jaw) - 0 + end * (jaw - 1.5) * 0.8; R = cx + 14.4 - k * (14.4 - jaw) - end * (jaw - 4) * 0.8 + k * 1.4; }
+    if (v < 4) { const h = Math.sqrt(Math.max(0, 1 - ((v - 4) / 22) ** 2)); L = cx - T * h; R = cx + (T + 0.4) * h - (v > -3 ? (v + 3) * 0.1 : 0); }
+    else { const k = (v - 4) / (chin - y - 4), end = k < 0.55 ? 0 : ((k - 0.55) / 0.45) ** 2; const keep = 1 - bones.blunt * 0.75, s2 = k ** (0.8 + bones.blunt); L = cx - T + s2 * (T - jaw) + end * (jaw - 1.5) * keep; R = cx + T - 0.2 - s2 * (T - 0.2 - jaw) - end * (jaw - 3) * keep + k * 1.4; }
     for (let x = Math.ceil(L); x <= R; x++) {
       const u = (x - cx) / 15, turn = (x - fx) / 12;
       let lum = 0.56;
@@ -362,14 +375,23 @@ function face(p: Pix, l: Look, b: Bust): void {
       if (u > 0.62 || x > R - 2.5) lum = 0.3;
       if (v > 9 && turn > 0.5) lum = 0.3;
       if (Y > chin - 2) lum = 0.3;
+      // Hollow cheeks, below the bone.
+      if (bones.hollow && v > 7 && v < 14 && x < fx - 11 + (v - 7) * 0.9) lum -= 0.13;
       p.dot(x, Y, s, flat(lum) + (Math.abs(u - 0.6) < 0.07 ? -0.06 : 0));
     }
   }
-  if (!drowned && !old) for (const [dx, w] of [[-10, 4], [6, 3]] as const) for (let i = 0; i < w; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) p.dot(fx + dx + i, y + 9 + j, 'cloth-red', 0.85);
+  if (!drowned && !old && (l.face === 'round' || l.face === 'heart')) for (const [dx, w] of [[-10, 4], [6, 3]] as const) for (let i = 0; i < w; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) p.dot(fx + dx + i, y + 9 + j, 'cloth-red', 0.85);
   // Nose: a lit bridge, its shadow, a tip and a nostril.
-  p.tintLine(fx + 2, ey + 1, fx + 3, ey + 6, -1); p.tint(fx + 3, ey + 5, -1); p.tintLine(fx, ey + 2, fx + 1, ey + 5, 0.9); p.tintLine(fx - 1, ey + 8, fx + 2, ey + 8, -1.6); p.tint(fx + 3, ey + 7, -1);
+  const nose = l.nose, tip = ey + 7 + ({ straight: 0, small: -1, broad: 0, hooked: 1, long: 2 } as const)[nose] + (long > 0 ? 1 : 0);
+  if (nose === 'small') { p.tintLine(fx + 2, tip - 2, fx + 2, tip, -1); p.tint(fx, tip - 1, 1); p.tint(fx + 1, tip - 1, 1); p.tintLine(fx, tip + 1, fx + 2, tip + 1, -1.4); }
+  else {
+    p.tintLine(fx + 2, ey + 1, fx + 3, tip - 1, -1); p.tint(fx + 3, tip - 2, -1); p.tintLine(fx, ey + 2, fx + 1, tip - 2, 0.9); p.tintLine(fx - 1, tip + 1, fx + 2, tip + 1, -1.6); p.tint(fx + 3, tip, -1);
+    if (nose === 'broad') { p.tintLine(fx - 3, tip, fx - 3, tip + 1, -1); p.tint(fx + 4, tip, -1); p.tint(fx + 4, tip + 1, -1.6); p.tint(fx - 2, tip + 1, -1); p.tintLine(fx - 1, tip - 1, fx + 1, tip - 1, 1); }
+    if (nose === 'hooked') { p.tintLine(fx + 3, ey + 2, fx + 4, ey + 4, -1); p.tintLine(fx - 1, ey + 2, fx, ey + 4, 1); p.tintLine(fx + 4, tip - 2, fx + 4, tip, -1); p.tint(fx + 1, tip + 2, -1.4); p.tint(fx + 2, tip + 2, -1); }
+    if (nose === 'long') p.tint(fx + 1, tip, 1);
+  }
   // Mouth, by manner.
-  const my = y + 14, m = l.manner, line = drowned ? '#142028' : INK;
+  const my = y + 14 + long + (nose === 'hooked' || nose === 'long' ? 1 : 0), m = l.manner, line = drowned ? '#142028' : INK;
   const lips = m === 'grin' ? [[-5, -1], [-4, 0], [-3, 1], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1], [3, 0], [4, -1]] : m === 'kind' ? [[-5, -1], [-4, 0], [-3, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 0], [3, 0], [4, -1]]
     : m === 'sad' ? [[-4, 1], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 1]] : m === 'nervous' ? [[-3, 0], [-2, 1], [-1, 0], [0, 0], [1, 1], [2, 0]] : [[-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0]];
   for (const [dx, dy] of lips) p.dot(fx + dx!, my + dy!, dx === lips[0]![0] || dx === lips.at(-1)![0] ? line : drowned ? line : LIP, 0.2);
@@ -378,24 +400,39 @@ function face(p: Pix, l: Look, b: Bust): void {
   // Eyes: the near one is wider. A heavy lid, an iris that lightens downward, and a catch of light.
   const brow = drowned || (!HAIRY(l) && !l.beard) ? 'hair-grey' : l.hair;
   for (const k of [-1, 1]) {
-    const near = k < 0, x = near ? fx - 10 : fx + 4, w = near ? 7 : 6, squint = m === 'kind' || old ? 1 : 0;
+    const near = k < 0, x = near ? fx - 10 : fx + 4, w = near ? 7 : 6, squint = l.gaze === 'narrow' ? 2 : l.gaze === 'round' ? -1 : l.gaze === 'heavy' || m === 'kind' || old ? 1 : 0;
     if (drowned) { p.oval(x + 3, ey + 1, 4, 3.6, '#0c1820', -0.2); p.oval(x + 3, ey + 1, 2, 2, '!ghost', 0.3); p.dot(x + 2, ey, '!cloth-white', 0.95); }
     else {
       p.rect(x, ey - 1 + squint, w, 5 - squint, 'cloth-white', 0.9); p.rect(x, ey - 1 + squint, w, 1, 'cloth-white', 0.5); p.dot(x, ey + 3, s, 0.5); p.dot(x + w - 1, ey + 3, s, 0.3); if (near) p.dot(x, ey - 1, INK, 0.2);
-      const ix = near ? x + 2 : x + 1; for (let j = squint; j < 5; j++) for (let i = 0; i < 4; i++) if (!(j === 4 && (i === 0 || i === 3))) p.dot(ix + i, ey - 1 + j, l.eyes, j < 1 ? 0.1 : j < 3 ? 0.5 : 0.8); p.rect(ix + 1, ey + (squint ? 1 : 0), 2, 2, INK, 0.1); p.dot(ix, ey + (squint ? 0 : -1), 'cloth-white', 0.99); p.dot(ix + 1, ey + (squint ? 0 : -1), 'cloth-white', 0.99); p.dot(ix + 3, ey + 2, 'cloth-white', 0.7);
+      const ix = near ? x + 2 : x + 1; for (let j = squint; j < 5; j++) for (let i = 0; i < 4; i++) if (!(j === 4 && (i === 0 || i === 3))) p.dot(ix + i, ey - 1 + j, l.eyes, j < 1 ? 0.1 : j < 3 ? 0.5 : 0.8); p.rect(ix + 1, ey + (squint > 0 ? 1 : 0), 2, 2, INK, 0.1); { const shine = ey - 1 + Math.max(squint, squint < 0 ? -1 : 0) + (squint < 0 ? 1 : 0); p.dot(ix, shine, 'cloth-white', 0.99); p.dot(ix + 1, shine, 'cloth-white', 0.99); } p.dot(ix + 3, ey + 2, 'cloth-white', 0.7);
       p.line(x + 1, ey - 3 + squint, x + w - 2, ey - 3 + squint, INK, 0.2); p.line(x, ey - 2 + squint, x + w - 1, ey - 2 + squint, INK, 0.2); p.dot(near ? x - 1 : x + w, ey - 1 + squint, INK, 0.2); p.tintLine(x + 1, ey + 4, x + w - 2, ey + 4, -1);
       p.tintLine(x + 1, ey - 5 + squint, x + w - 2, ey - 5 + squint, -0.8);
+      if (l.gaze === 'heavy') { p.tintLine(x, ey - 4 + squint, x + w - 1, ey - 4 + squint, -1); p.tintLine(x + 1, ey + 5, x + w - 3, ey + 5, -0.8); }
     }
     // Brows carry most of the feeling: `inner` lifts or lowers the end by the nose.
     const inner = m === 'stern' ? 2 : m === 'nervous' || m === 'sad' ? -2 : m === 'kind' ? -1 : 0, a: Spot = near ? [x - 1, ey - 6] : [x + w, ey - 6], z: Spot = near ? [x + w - 1, ey - 7 + inner] : [x, ey - 7 + inner];
-    p.curve(a, [(a[0] + z[0]) / 2, ey - 8.4 + inner / 2], z, 0.6, l.build === 'broad' || l.beard ? 1.5 : 1.1, brow, -0.16);
+    p.curve(a, [(a[0] + z[0]) / 2, ey - 8.4 + inner / 2], z, 0.6 * l.brows, 1.15 * l.brows, brow, -0.16);
   }
+  marks(p, l, b, ey, my);
   if (old) { for (const [x0, y0, x1, y1] of [[-8, -12, 4, -12], [-6, -9.6, 3, -9.6], [-10, 11, -7, 16], [7, 11, 6, 16], [-12, 5, -14, 7], [-9, 8, -5, 8], [5, 8, 8, 8]] as const) p.tintLine(fx + x0, y + y0, fx + x1, y + y1, -1); }
   if (l.glasses) for (const [gx, r] of [[fx - 7, 6.4], [fx + 6.6, 5.6]] as const) { p.oval(gx, ey + 0.6, r, 5.8, 'gold', 0.12, (X, Y) => ((X - gx) / (r - 1.2)) ** 2 + ((Y - ey - 0.6) / 4.6) ** 2 > 1); p.tintLine(gx - 3, ey - 2, gx - 4, ey, 1.5); if (gx > fx) p.line(fx - 1, ey, fx + 1, ey, 'gold', 0.8); }
   if (l.beard) {
+    const y = b.y + long;
     p.layer = 27;
     for (const [i, q] of [[-13, 4, -14, 14, -7, 25], [13, 4, 14, 14, 9, 24], [-9, 12, -10, 20, -4, 28], [10, 12, 10, 20, 5, 28], [-4, 17, -4, 23, 0, 30], [4, 17, 4, 24, 2, 30]].entries()) { p.layer = 27 + (i >> 1); p.curve([fx + q[0]!, y + q[1]!], [fx + q[2]!, y + q[3]!], [fx + q[4]!, y + q[5]!], i < 2 ? 2.6 : 4.4, 1.4, l.hair, i % 2 ? -0.1 : 0.04); }
     p.layer = 31; for (const k of [-1, 1]) p.curve([fx - 0.5, y + 11.4], [fx + k * 5, y + 11], [fx + k * 9, y + 16], 2.2, 0.8, l.hair, k < 0 ? 0.1 : -0.02); p.line(fx - 2, y + 14.4, fx + 2, y + 14.4, LIP, 0.3);
+  }
+}
+
+/** What a life has left on a face. */
+function marks(p: Pix, l: Look, { cx, fx, y, bones }: Bust, ey: number, my: number): void {
+  switch (l.mark) {
+    case 'scar': p.line(fx - 11, ey + 5, fx - 7, ey + 12, l.skin, 0.95); p.line(fx - 10, ey + 5, fx - 6, ey + 12, LIP, 0.55); break;
+    case 'freckles': for (const [dx, dy] of [[-10, 6], [-8, 7], [-6, 6], [-9, 9], [-7, 9], [-4, 8], [-2, 5], [5, 6], [7, 7], [9, 6], [6, 9], [8, 9]] as const) p.tint(fx + dx, ey + dy, -1); break;
+    case 'mole': p.rect(fx + 6, my - 3, 2, 2, INK, 0.2); p.tint(fx + 5, my - 3, 1); break;
+    case 'stubble': for (let v = 9; v < bones.chin; v++) for (let x = -13; x <= 14; x++) if ((x + v) % 2 === 0 && (Math.abs(x) > 7 || y + v > my + 2 || (y + v < my - 1 && y + v > my - 4 && Math.abs(x) < 7)) && p.filled(Math.round(cx + x), y + v)) p.tint(cx + x, y + v, -0.9); break;
+    case 'burn': for (let i = 0; i < 16; i++) p.dot(fx - 11 + ((i * 5) % 6), ey + 7 + ((i * 3) % 8), i % 3 ? 'flower' : l.skin, i % 3 ? 0.45 : 0.85); break;
+    default:
   }
 }
 

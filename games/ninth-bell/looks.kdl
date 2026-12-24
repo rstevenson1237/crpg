@@ -1,24 +1,24 @@
 // How everyone is drawn. Change a word here and the map sprite and the portrait both change.
 
 // The company.
-look "ines" manner="stern" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" eyes="#2e5c48" outfit="armour" color="cloth-blue" accent="cloth-gold" legs="leather" cape="cloth-blue" weapon="sword" shield=#true
-look "pell" manner="nervous" build="slim" skin="skin-3" hair="hair-black" hair-style="curly" eyes="#4a3020" glasses=#true outfit="robe" color="cloth-violet" accent="cloth-gold" hat="pointed" cape="cloth-violet" weapon="staff"
-look "tobin" manner="grin" build="small" skin="skin-1" hair="hair-blond" hair-style="shaggy" eyes="#3c6c94" outfit="coat" color="cloth-green" accent="leather" legs="wood-dark" weapon="dagger"
-look "oda" manner="kind" build="broad" skin="skin-3" hair="hair-grey" hair-style="bun" eyes="#3a2c28" outfit="robe" color="cloth-white" accent="cloth-red" hat="veil" hat-color="cloth-white" weapon="lantern"
+look "ines" face="long" nose="straight" gaze="narrow" mark="scar" tall=2 shoulders=0.8 manner="stern" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" eyes="#2e5c48" outfit="armour" color="cloth-blue" accent="cloth-gold" legs="leather" cape="cloth-blue" weapon="sword" shield=#true
+look "pell" face="heart" nose="long" gaze="round" brows=1.5 tall=-3 shoulders=-1 girth=-1.2 manner="nervous" build="slim" skin="skin-3" hair="hair-black" hair-style="curly" eyes="#4a3020" glasses=#true outfit="robe" color="cloth-violet" accent="cloth-gold" hat="pointed" cape="cloth-violet" weapon="staff"
+look "tobin" face="gaunt" nose="long" mark="freckles" brows=0.8 girth=-1.5 shoulders=-0.6 tall=3 manner="grin" build="small" skin="skin-1" hair="hair-blond" hair-style="shaggy" eyes="#3c6c94" outfit="coat" color="cloth-green" accent="leather" legs="wood-dark" weapon="dagger"
+look "oda" face="round" nose="broad" gaze="heavy" mark="mole" tall=1 shoulders=1 girth=3 manner="kind" build="broad" skin="skin-3" hair="hair-grey" hair-style="bun" eyes="#3a2c28" outfit="robe" color="cloth-white" accent="cloth-red" hat="veil" hat-color="cloth-white" weapon="lantern"
 
 // Merrow.
-look "maud" manner="kind" build="old" skin="skin-2" hair="hair-white" hair-style="bun" eyes="#4c6480" outfit="dress" color="cloth-red" accent="cloth-white"
-look "reeve" manner="stern" build="broad" skin="skin-1" hair="hair-grey" hair-style="bald" beard=#true outfit="coat" color="cloth-black" accent="cloth-red" hat="cap"
-look "wick" manner="grin" build="small" skin="skin-3" hair="hair-black" hair-style="shaggy" outfit="tunic" color="cloth-gold" accent="cloth-red"
-look "fisher" manner="sad" build="old" skin="skin-3" hair="hair-white" hair-style="short" beard=#true outfit="coat" color="cloth-blue" accent="wood" hat="wide" hat-color="reed" weapon="spear"
-look "smith" manner="calm" build="broad" skin="skin-3" hair="hair-black" hair-style="braid" outfit="tunic" color="leather" accent="cloth-white" weapon="hammer"
-look "guard" manner="stern" build="broad" skin="skin-2" hair="hair-brown" outfit="armour" color="cloth-red" accent="cloth-red" hat="helm" weapon="spear"
+look "maud" face="round" nose="small" gaze="heavy" brows=0.7 tall=-3 girth=3 stoop=2 manner="kind" build="old" skin="skin-2" hair="hair-white" hair-style="bun" eyes="#4c6480" outfit="dress" color="cloth-red" accent="cloth-white"
+look "reeve" face="square" nose="hooked" gaze="narrow" brows=1.7 girth=3 shoulders=0.6 manner="stern" build="broad" skin="skin-1" hair="hair-grey" hair-style="bald" beard=#true outfit="coat" color="cloth-black" accent="cloth-red" hat="cap"
+look "wick" face="round" nose="small" gaze="round" tall=-3 girth=-0.4 shoulders=-0.6 manner="grin" build="small" skin="skin-3" hair="hair-black" hair-style="shaggy" outfit="tunic" color="cloth-gold" accent="cloth-red"
+look "fisher" face="gaunt" nose="hooked" gaze="narrow" brows=1.4 tall=2 girth=-1.6 shoulders=-0.8 stoop=3 manner="sad" build="old" skin="skin-3" hair="hair-white" hair-style="short" beard=#true outfit="coat" color="cloth-blue" accent="wood" hat="wide" hat-color="reed" weapon="spear"
+look "smith" face="square" nose="broad" brows=1.3 mark="burn" tall=2 shoulders=2 manner="calm" build="broad" skin="skin-3" hair="hair-black" hair-style="braid" outfit="tunic" color="leather" accent="cloth-white" weapon="hammer"
+look "guard" face="long" nose="hooked" gaze="heavy" brows=1.4 mark="stubble" tall=2 shoulders=0.6 girth=-0.6 manner="stern" build="broad" skin="skin-2" hair="hair-brown" outfit="armour" color="cloth-red" accent="cloth-red" hat="helm" weapon="spear"
 
 // The marsh, and what is under it.
 look "leech" body="leech" color="slime" accent="skin-dead"
 look "crab" body="crab" color="shell" accent="cloth-red"
 look "wisp" body="wisp" color="ghost" accent="cloth-white"
-look "drowned" body="drowned" skin="skin-dead" hair="hair-black" hair-style="long" outfit="rags" color="mud" accent="foliage"
-look "drowned-ringer" body="drowned" build="broad" skin="skin-dead" hair="hair-grey" hair-style="shaggy" outfit="robe" color="cloth-black" accent="bell" weapon="mace"
+look "drowned" face="gaunt" nose="long" tall=1 girth=-1.2 stoop=2 body="drowned" skin="skin-dead" hair="hair-black" hair-style="long" outfit="rags" color="mud" accent="foliage"
+look "drowned-ringer" face="square" nose="broad" tall=2 shoulders=1 girth=1 stoop=1 body="drowned" build="broad" skin="skin-dead" hair="hair-grey" hair-style="shaggy" outfit="robe" color="cloth-black" accent="bell" weapon="mace"
 look "warden" body="warden" skin="skin-dead" color="stone-dark" accent="bell" scale=1.6
-look "corin" manner="sad" skin="skin-1" hair="hair-brown" hair-style="short" eyes="#3a7060" outfit="tunic" color="cloth-white" accent="bell" build="slim"
+look "corin" face="heart" nose="straight" mark="freckles" tall=-1 girth=-0.8 shoulders=-0.6 manner="sad" skin="skin-1" hair="hair-brown" hair-style="short" eyes="#3a7060" outfit="tunic" color="cloth-white" accent="bell" build="slim"

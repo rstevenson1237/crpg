@@ -136,6 +136,11 @@ export const LookKind = defineKind('look', {
   skin: t.str('skin-2'), hair: t.str('hair-brown'), eyes: t.str('#2a3448'),
   hairStyle: t.oneOf('short', 'long', 'bun', 'bald', 'shaggy', 'braid', 'ponytail', 'curly'),
   beard: t.bool(false), glasses: t.bool(false),
+  /** The bones of the face, in the portrait and, more faintly, on the map. */
+  face: t.oneOf('oval', 'round', 'square', 'long', 'heart', 'gaunt'), nose: t.oneOf('straight', 'small', 'broad', 'hooked', 'long'),
+  gaze: t.oneOf('open', 'round', 'narrow', 'heavy'), brows: t.num(1), mark: t.oneOf('none', 'scar', 'freckles', 'mole', 'stubble', 'burn'),
+  /** The body, in pixels of the map sprite, over what `build` gives: taller, wider at the shoulder, heavier at the waist, bent forward. */
+  tall: t.num(0), shoulders: t.num(0), girth: t.num(0), stoop: t.num(0),
   /** The set of the face in a portrait. */
   manner: t.oneOf('calm', 'stern', 'kind', 'nervous', 'grin', 'sad'),
   outfit: t.oneOf('tunic', 'coat', 'robe', 'armour', 'dress', 'rags'),

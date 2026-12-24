@@ -38,7 +38,7 @@ describe('the painter', () => {
     for (const id of content.ids(LookKind)) {
       const sheet = sheetOf(content.get(LookKind, id), pal), { w, h } = cellOf(sheet);
       // A line at the very edge of a cell means that the drawing ran on past it.
-      for (let y = 0; y < sheet.height; y++) for (let x = 0; x < sheet.width; x += w) for (const at of [x, x + w - 1]) if (sheet.data[(y * sheet.width + at) * 4 + 3]! > 0) cut.push(`${id} row ${Math.floor(y / h)} ${FRAMES[Math.floor(at / w)]}`);
+      for (let y = 0; y < sheet.height; y++) for (let x = 0; x < sheet.width; x += w) for (const at of y % h === 0 ? Array.from({ length: w }, (_, i) => x + i) : [x, x + w - 1]) if (sheet.data[(y * sheet.width + at) * 4 + 3]! > 0) cut.push(`${id} row ${Math.floor(y / h)} ${FRAMES[Math.floor(at / w)]}`);
     }
     expect([...new Set(cut)]).toEqual([]);
   });
