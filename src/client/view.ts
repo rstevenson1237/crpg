@@ -1,18 +1,43 @@
 // Turns the state of the game into the picture: who stands where between two ticks, which pose they are in, and where
 // the camera looks. It only reads.
 
+import { Color } from 'three';
 import { type World } from 'display-engine/core';
-import { BattleKind, CampaignKind, CharacterKind, LookKind, PropKind } from '../sim/kinds.ts';
+import { BattleKind, CampaignKind, CharacterKind, DaylightKind, LookKind, MapKind, PropKind, WeatherKind } from '../sim/kinds.ts';
 import { gridOf } from '../sim/map.ts';
-import { contentIn, Field, Fight, Script, Story, type Walker } from '../sim/state.ts';
+import { Clock, contentIn, Field, Fight, Script, Story, type Walker } from '../sim/state.ts';
 import { propNow, spent, thingsHere, WALK } from '../sim/field.ts';
+import { hourOf, ticking } from '../sim/clock.ts';
 import { currentUnit, fightStats } from '../sim/fight.ts';
-import { type ActorPose, type Fx, type Mark, type PropPose, type Stage } from './stage.ts';
+import { type ActorPose, type Fx, type Mark, type PropPose, type Sky, type Stage } from './stage.ts';
 
 const FIGHT_STEP = 10, FX_TICKS = 26, FLIGHT = 9;
 const FLIES = new Set(['fire', 'arrow']);
 /** Drawings that hang on the wall behind their tile. */
 const ON_WALL = new Set(['door', 'door-open', 'window', 'grate', 'hearth', 'bookcase']);
+
+const white = new Color('#ffffff');
+/** The light of this minute under this weather, or undefined where neither changes anything. */
+function skyOf(world: World): Sky | undefined {
+  const content = contentIn(world), { weather } = world.resource(Clock);
+  if (!ticking(world) && weather === '') return undefined;
+  const light = white.clone();
+  if (ticking(world)) {
+    const hour = hourOf(world), all = content.get(DaylightKind, 'day').hours;
+    const next = all.findIndex((h) => h.hour > hour), b = all[next < 0 ? 0 : next], a = all[next < 0 ? all.length - 1 : Math.max(0, next - 1)];
+    if (a !== undefined && b !== undefined) {
+      const k = b.hour > a.hour ? Math.max(0, (hour - a.hour) / (b.hour - a.hour)) : 0;
+      light.set(a.light).lerp(new Color(b.light), k).multiplyScalar(a.power + (b.power - a.power) * k);
+    }
+  }
+  if (weather === '') return { light, fall: 'none', amount: 0, fallColor: 0, fog: 0, fogColor: 0 };
+  const w = content.get(WeatherKind, weather);
+  // Fog is as dark as the hour, and takes only a little of its colour.
+  const grey = light.r * 0.3 + light.g * 0.59 + light.b * 0.11, dim = (c: number): number => new Color(c).multiply(light.clone().lerp(new Color(grey, grey, grey), 0.75)).getHex();
+  const sky: Sky = { fall: w.fall, amount: w.amount, fallColor: w.fallColor, fog: w.fog, fogColor: dim(w.fogColor), light };
+  light.multiply(new Color(w.light)).multiplyScalar(w.power);
+  return sky;
+}
 
 export interface FightMarks { marks: Mark[]; focus: { x: number; y: number } | undefined }
 
@@ -48,7 +73,7 @@ export class View {
       const people = new Map<string, ActorPose>();
       for (const p of grid.things) if (p.def.look !== '') people.set(p.id, { look: p.def.look, x: p.x, y: grid.ground(p.x, p.y) / 2, z: p.y, facing: p.def.facing, frame: 0 });
       stage.actors(people); stage.marks([], undefined, time); stage.effects([]);
-      stage.fade = 0; stage.wipe = 0;
+      stage.fade = 0; stage.wipe = 0; stage.sky = undefined;
       stage.look(at.x + Math.sin(time * 0.05) * 5, 0, at.y - 9 + Math.cos(time * 0.037) * 4);
       this.#battle = ''; this.#map = '';
       stage.draw(time, 0);
@@ -59,6 +84,7 @@ export class View {
     const cut = map !== this.#map || fight.id !== this.#battle;
     if (cut) { this.#wipeAt = time; this.#map = map; this.#battle = fight.id; }
     stage.show(map);
+    stage.sky = content.get(MapKind, map).indoor ? undefined : skyOf(world);
     const grid = gridOf(content, map), ground = (x: number, y: number): number => grid.ground(x, y);
     const actors = new Map<string, ActorPose>(), effects: Fx[] = [];
     let focus = { x: this.#x, y: this.#y, z: this.#z };

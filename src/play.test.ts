@@ -4,7 +4,9 @@ import { checkReplay } from './testing.ts';
 import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
 import { alone, thorough } from './routes.ts';
-import { Atlas, Field, Fight, Story } from './sim/state.ts';
+import { dayOf, goToTime, hourOf, passTime, turnWeather } from './sim/clock.ts';
+import { holds } from './sim/story.ts';
+import { Atlas, Clock, Field, Fight, Story } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
 const content = loadGame('ninth-bell');
@@ -64,6 +66,47 @@ describe('open country', () => {
     expect(new Set(met)).toEqual(new Set(['wolves', 'slimes']));
     expect(s.gold).toBeGreaterThan(gold);
     expect([fight.id, f.map]).toEqual(['', 'vale']);
+  });
+});
+
+describe('the hours', () => {
+  const content = loadGame('wayfarer');
+  const start = () => { const sim = headless(content), b = new Bot(sim); b.settle(); return { sim, b, w: sim.world, clock: sim.world.resource(Clock), f: sim.world.resource(Field) }; };
+  it('time passes with steps, faster in open country, and goes on to a time asked for', () => {
+    const { b, w, clock, f } = start();
+    expect(clock.minutes).toBe(15 * 60);
+    b.go('out');
+    const before = clock.minutes, steps = f.steps;
+    b.walk({ x: f.x + 4, y: f.y });
+    expect(clock.minutes - before).toBe((f.steps - steps) * 10);
+    goToTime(w, '07:00');
+    expect([dayOf(w), hourOf(w), holds(w, 'time:day'), holds(w, 'hour<7'), holds(w, 'day>=2')]).toEqual([2, 7, true, false, true]);
+    goToTime(w, '07:00');
+    expect(dayOf(w)).toBe(3);
+    passTime(w, 14 * 60);
+    expect([holds(w, 'time:night'), holds(w, 'time:day')]).toEqual([true, false]);
+  });
+  it('people walk to where the hour wants them, and back', () => {
+    const { sim, clock, f } = start(), nan = f.things.find((t) => t.id === 'post')!, home = [nan.x, nan.y];
+    clock.minutes = 18 * 60; sim.tick(6);
+    // A step at a time, and not all at once.
+    expect(Math.abs(nan.x - home[0]!) + Math.abs(nan.y - home[1]!)).toBeLessThanOrEqual(1);
+    sim.tick(200);
+    expect([nan.x, nan.y, nan.facing]).toEqual([7, 4, 'down']);
+    clock.minutes = 32 * 60; sim.tick(200);
+    expect([nan.x, nan.y]).toEqual(home);
+  });
+  it('the weather changes, and only to what the map allows', () => {
+    const { b, w, clock } = start();
+    b.go('out');
+    const seen = new Set<string>();
+    for (let i = 0; i < 80; i++) { passTime(w, 400); turnWeather(w, (when) => holds(w, when)); seen.add(clock.weather); if (clock.weather === 'fog') expect(holds(w, 'time:dawn|time:night')).toBe(true); }
+    expect([...seen].sort()).toEqual(['clear', 'fog', 'overcast', 'rain', 'storm']);
+  });
+  it('stands still in a game with no clock', () => {
+    const sim = headless(loadGame('ninth-bell')), b = new Bot(sim); b.settle();
+    b.walk({ x: sim.world.resource(Field).x, y: sim.world.resource(Field).y - 2 });
+    expect([sim.world.resource(Clock).minutes, holds(sim.world, 'time:day')]).toEqual([0, true]);
   });
 });
 

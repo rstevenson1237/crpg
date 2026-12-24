@@ -630,6 +630,8 @@ Written `campaign "<id>"`.
 | `title-party` | a list of the id of a look | (empty) | config | child node |
 | `silence` | text | "" | config | property |
 | `unknown` | text | "" | config | property |
+| `clock` | #true or #false | #false | config | property |
+| `starts` | text | "08:00" | config | property |
 | `bag` | a list of a child node | (empty) | config | one `carry` child node per item |
 | `carry › item` | the id of a item | "" | config | property, or argument 1 |
 | `carry › n` | a whole number | 1 | config | property, or argument 2 |
@@ -707,6 +709,11 @@ Written `map "<id>"`.
 | `row › line` | text | "" | config | property, or argument 1 |
 | `lifts` | a list of a child node | (empty) | config | one `lift` child node per item |
 | `lift › line` | text | "" | config | property, or argument 1 |
+| `minutes` | a whole number | 1 | config | property |
+| `climate` | a list of a child node | (empty) | config | one `climate` child node per item |
+| `climate › weather` | the id of a weather | "" | config | property, or argument 1 |
+| `climate › weight` | a number | 1 | config | property, or argument 2 |
+| `climate › when` | text | "" | config | property |
 | `travel` | #true or #false | #false | config | property |
 | `sight` | a whole number | 5 | config | property |
 | `wilds` | a list of a child node | (empty) | config | one `wild` child node per item |
@@ -732,6 +739,10 @@ Written `map "<id>"`.
 | `thing › to` | the id of a map | "" | config | property |
 | `thing › spot` | text | "" | config | property |
 | `thing › solid` | #true or #false | #true | config | property |
+| `thing › stays` | a list of a child node | (empty) | config | one `stay` child node per item |
+| `stay › spot` | text | "" | config | property, or argument 1 |
+| `stay › when` | text | "" | config | property |
+| `stay › facing` | one of "", "down", "up", "left", "right" | "" | config | property |
 | `thing › steps` | a list of a child node | (empty) | config | one `do` child node per item |
 | `do › verb` | text | "" | config | property, or argument 1 |
 | `do › a` | text | "" | config | property, or argument 2 |
@@ -1108,6 +1119,37 @@ Written `style "<id>"`.
 | `font` | text | "VT323" | config | property |
 | `title-font` | text | "Jersey 15" | config | property |
 | `font-scale` | a number | 1 | config | property |
+
+### `weather`
+
+Written `weather "<id>"`.
+
+| Name | Type | Default | Kind | Written as |
+|---|---|---|---|---|
+| `name` | text | "" | config | property |
+| `fall` | one of "none", "rain", "snow" | "none" | config | property |
+| `amount` | a number | 1 | config | property |
+| `fall-color` | a colour written "#rrggbb" | "#ffffff" | config | property |
+| `light` | a colour written "#rrggbb" | "#ffffff" | config | property |
+| `power` | a number | 1 | config | property |
+| `fog` | a number | 0 | config | property |
+| `fog-color` | a colour written "#rrggbb" | "#c8d0d8" | config | property |
+| `sight` | a whole number | 0 | config | property |
+
+### `daylight`
+
+Written `daylight "<id>"`.
+
+| Name | Type | Default | Kind | Written as |
+|---|---|---|---|---|
+| `hours` | a list of a child node | (empty) | config | one `at` child node per item |
+| `at › hour` | a number | 0 | config | property, or argument 1 |
+| `at › light` | a colour written "#rrggbb" | "#ffffff" | config | property, or argument 2 |
+| `at › power` | a number | 1 | config | property, or argument 3 |
+| `dawn` | a number | 5 | config | property |
+| `day` | a number | 7 | config | property |
+| `dusk` | a number | 18 | config | property |
+| `night` | a number | 20 | config | property |
 
 ## Components
 

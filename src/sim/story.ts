@@ -5,8 +5,9 @@ import { type DataOf, type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
   WordKind, type Stat, type Step } from './kinds.ts';
-import { DIRS, gridOf, pathTo, toward } from './map.ts';
-import { Atlas, contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
+import { DIRS, gridOf, pathTo, toward, type Placed, type Point } from './map.ts';
+import { dayOf, goToTime, hourOf, partOf, passTime, setWeather, startClock, turnWeather } from './clock.ts';
+import { Atlas, Clock, contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
 import { fightStats, startFight, summon } from './fight.ts';
 
 export const TICKS = 60;
@@ -14,7 +15,7 @@ export const TICKS = 60;
 // --- Conditions -----------------------------------------------------------------------------------------------------
 
 /** The prefixes `when` knows. Anything else before a colon is part of a flag's name. */
-export const CONDITION_PREFIXES = ['word', 'item', 'party', 'class', 'bond', 'quest', 'hp'] as const;
+export const CONDITION_PREFIXES = ['time', 'weather', 'word', 'item', 'party', 'class', 'bond', 'quest', 'hp'] as const;
 
 /**
  * True when every part of `when` holds. Parts are split by spaces; `a|b` is either; `!a` is not. A part is a flag, or
@@ -34,9 +35,13 @@ function one(world: World, part: string): boolean {
   const test = (n: number): boolean => (op === '>=' ? n >= Number(value) : op === '<' ? n < Number(value) : op === '=' ? n === Number(value) : n > 0);
   if (name === 'gold') return test(s.gold);
   if (name === 'turn') return test(world.resource(Fight).rounds);
+  if (name === 'hour' && op !== '') return test(hourOf(world));
+  if (name === 'day' && op !== '') return test(dayOf(world));
   const colon = name.indexOf(':');
   const id = name.slice(colon + 1);
   switch (colon < 0 ? '' : name.slice(0, colon)) {
+    case 'time': return partOf(world) === id;
+    case 'weather': return world.resource(Clock).weather === id;
     case 'word': return s.words.includes(id);
     case 'item': return test(carried(world, id));
     case 'party': return s.party.some((m) => m.id === id);
@@ -187,6 +192,25 @@ function walkerOf(world: World, who: string) {
   return who === 'party' ? f : f.things.find((x) => x.id === who);
 }
 
+/** Where the map and the hour put somebody. */
+export function homeOf(world: World, p: Placed): Point & { facing: string } {
+  const stay = p.def.stays.find((x) => holds(world, x.when)), at = stay === undefined ? undefined : gridOf(contentIn(world), p.key.split('/')[0]!).spots.get(stay.spot)?.[0];
+  return at === undefined ? { x: p.x, y: p.y, facing: p.def.facing } : { ...at, facing: stay!.facing || p.def.facing };
+}
+
+/** After a jump in time: people are where they would have got to, and the weather has had its chance to change. */
+function newHours(world: World): void {
+  const f = world.resource(Field);
+  turnWeather(world, (when) => holds(world, when));
+  if (f.map === '') return;
+  for (const p of gridOf(contentIn(world), f.map).things) {
+    const w = f.things.find((x) => x.id === p.id);
+    if (w === undefined || p.def.stays.length === 0) continue;
+    const { x, y, facing } = homeOf(world, p);
+    if (x !== f.x || y !== f.y) Object.assign(w, { x, y, fromX: x, fromY: y, since: -999, facing, path: [] });
+  }
+}
+
 /** Puts the party on a map, with every thing at its own place. */
 export function arrive(world: World, map: string, spot: string): void {
   const content = contentIn(world);
@@ -195,7 +219,8 @@ export function arrive(world: World, map: string, spot: string): void {
   const facing = f.facing;
   Object.assign(f, { map, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing, arrived: false, partyPath: [], calm: 0 });
   f.trail = world.resource(Story).party.slice(1).map(() => ({ x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing }));
-  f.things = grid.things.map((p) => ({ id: p.id, path: [], homeX: p.x, homeY: p.y, x: p.x, y: p.y, fromX: p.x, fromY: p.y, since: -999, facing: p.def.facing }));
+  f.things = grid.things.map((p) => { const { x, y, facing: looks } = homeOf(world, p); return { id: p.id, path: [], homeX: p.x, homeY: p.y, x, y, fromX: x, fromY: y, since: -999, facing: looks }; });
+  turnWeather(world, (when) => holds(world, when));
   world.resource(Script).music = '';
 }
 
@@ -236,6 +261,9 @@ function run(world: World, step: Step): boolean {
     }
     case 'teach': { const m = memberOf(world, a); if (m !== undefined && !m.learned.includes(b) && content.has(AbilityKind, b)) { m.learned.push(b); news(world, 'teach', b); } return true; }
     case 'grow': { const m = memberOf(world, a); if (m !== undefined) { m.grown.push({ stat: b, n }); if (b === 'hp') m.hp += n; news(world, 'grow', `${a}/${b}`, n); } return true; }
+    case 'time': goToTime(world, a); newHours(world); return true;
+    case 'pass': passTime(world, n); newHours(world); return true;
+    case 'weather': setWeather(world, a); return true;
     case 'heal': case 'camp': rest(world); if (step.verb === 'camp') setFlag(world, 'camped'); return true;
     case 'hurt': for (const m of s.party) if (a === 'party' || m.id === a) m.hp = Math.max(1, m.hp - n); return true;
     case 'shop': world.resource(Shop).id = a; return false;
@@ -441,6 +469,7 @@ export function newGame(world: World): void {
   Object.assign(world.resource(Talk), { id: '', thing: '', node: '', said: 0, hub: '', phase: 'say', depth: 0, asked: [] });
   world.resource(Shop).id = '';
   world.resource(Atlas).maps = [];
+  startClock(world);
   Object.assign(world.resource(Fight), { beats: [], bag: [], id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
   const f = world.resource(Field);
   Object.assign(f, { facing: 'up', heldDir: '', steps: 0 });

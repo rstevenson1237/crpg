@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "4ddf15fb7a351c0b",
+  "hash": "94d5f68cbdd0d099",
   "kinds": {
     "ability": {
       "bite": {
@@ -864,6 +864,7 @@
             "n": 2
           }
         ],
+        "clock": false,
         "gold": 35,
         "opening": "opening",
         "party": [
@@ -874,6 +875,7 @@
         "silence": "The word hangs in the air, and nothing answers.",
         "startMap": "merrow",
         "startSpot": "start",
+        "starts": "08:00",
         "style": "crown-crystal",
         "tagline": "Eight bells to walk by. One you should not answer.",
         "title": "The Ninth Bell",
@@ -1942,6 +1944,61 @@
         "volume": 0.35
       }
     },
+    "daylight": {
+      "day": {
+        "dawn": 5,
+        "day": 7,
+        "dusk": 18,
+        "hours": [
+          {
+            "hour": 0,
+            "light": 7309016,
+            "power": 0.42
+          },
+          {
+            "hour": 4.5,
+            "light": 7309016,
+            "power": 0.42
+          },
+          {
+            "hour": 6,
+            "light": 16766140,
+            "power": 0.74
+          },
+          {
+            "hour": 7.5,
+            "light": 16773852,
+            "power": 0.96
+          },
+          {
+            "hour": 10,
+            "light": 16777215,
+            "power": 1
+          },
+          {
+            "hour": 16,
+            "light": 16777215,
+            "power": 1
+          },
+          {
+            "hour": 18,
+            "light": 16765092,
+            "power": 0.9
+          },
+          {
+            "hour": 19.5,
+            "light": 12888280,
+            "power": 0.62
+          },
+          {
+            "hour": 21,
+            "light": 7309016,
+            "power": 0.42
+          }
+        ],
+        "night": 20
+      }
+    },
     "display": {
       "pixel": {
         "antialias": false,
@@ -3008,6 +3065,7 @@
       "arena-bell": {
         "arena": true,
         "arrive": "",
+        "climate": [],
         "indoor": true,
         "keys": [
           {
@@ -3075,6 +3133,7 @@
             "line": "00000000000000000"
           }
         ],
+        "minutes": 1,
         "mood": 10002628,
         "music": "",
         "name": "The Ninth Bell",
@@ -3173,6 +3232,7 @@
       "arena-hall": {
         "arena": true,
         "arrive": "",
+        "climate": [],
         "indoor": true,
         "keys": [
           {
@@ -3237,6 +3297,7 @@
             "line": "000000000000000"
           }
         ],
+        "minutes": 1,
         "mood": 10002628,
         "music": "",
         "name": "The Drowned Hall",
@@ -3333,6 +3394,7 @@
       "arena-marsh": {
         "arena": true,
         "arrive": "",
+        "climate": [],
         "indoor": false,
         "keys": [
           {
@@ -3398,6 +3460,7 @@
             "line": "000000000000000"
           }
         ],
+        "minutes": 1,
         "mood": 10268888,
         "music": "",
         "name": "Causeway",
@@ -3476,6 +3539,7 @@
       "chapel": {
         "arena": false,
         "arrive": "",
+        "climate": [],
         "indoor": true,
         "keys": [
           {
@@ -3496,6 +3560,7 @@
           }
         ],
         "lifts": [],
+        "minutes": 1,
         "mood": 16777215,
         "music": "chapel",
         "name": "Chapel of the Eight Hours",
@@ -3675,6 +3740,7 @@
       "inn": {
         "arena": false,
         "arrive": "",
+        "climate": [],
         "indoor": true,
         "keys": [
           {
@@ -3695,6 +3761,7 @@
           }
         ],
         "lifts": [],
+        "minutes": 1,
         "mood": 16777215,
         "music": "town",
         "name": "The Last Lantern",
@@ -3894,6 +3961,7 @@
       "merrow": {
         "arena": false,
         "arrive": "merrow-arrive",
+        "climate": [],
         "indoor": false,
         "keys": [
           {
@@ -4050,6 +4118,7 @@
             "line": "000000000000000000000000000000000000"
           }
         ],
+        "minutes": 1,
         "mood": 16770248,
         "music": "town",
         "name": "Merrow",
@@ -4495,6 +4564,7 @@
       "saltmarsh": {
         "arena": false,
         "arrive": "marsh-arrive",
+        "climate": [],
         "indoor": false,
         "keys": [
           {
@@ -4617,6 +4687,7 @@
             "line": "000000000000000000000000000000000000000000"
           }
         ],
+        "minutes": 1,
         "mood": 10268888,
         "music": "marsh",
         "name": "The Saltmarsh",
@@ -4954,6 +5025,7 @@
       "undercroft": {
         "arena": false,
         "arrive": "undercroft-arrive",
+        "climate": [],
         "indoor": true,
         "keys": [
           {
@@ -4982,6 +5054,7 @@
           }
         ],
         "lifts": [],
+        "minutes": 1,
         "mood": 9214144,
         "music": "crypt",
         "name": "The Undercroft",
@@ -12082,6 +12155,74 @@
         "tempo": 58
       }
     },
+    "weather": {
+      "clear": {
+        "amount": 1,
+        "fall": "none",
+        "fallColor": 16777215,
+        "fog": 0,
+        "fogColor": 13160664,
+        "light": 16777215,
+        "name": "Clear",
+        "power": 1,
+        "sight": 0
+      },
+      "fog": {
+        "amount": 1,
+        "fall": "none",
+        "fallColor": 16777215,
+        "fog": 0.3,
+        "fogColor": 13160664,
+        "light": 14475492,
+        "name": "Fog",
+        "power": 0.85,
+        "sight": 2
+      },
+      "overcast": {
+        "amount": 1,
+        "fall": "none",
+        "fallColor": 16777215,
+        "fog": 0,
+        "fogColor": 13160664,
+        "light": 13949670,
+        "name": "Overcast",
+        "power": 0.82,
+        "sight": 0
+      },
+      "rain": {
+        "amount": 1,
+        "fall": "rain",
+        "fallColor": 11849968,
+        "fog": 0.03,
+        "fogColor": 13160664,
+        "light": 11582676,
+        "name": "Rain",
+        "power": 0.76,
+        "sight": 0
+      },
+      "snow": {
+        "amount": 1,
+        "fall": "snow",
+        "fallColor": 16777215,
+        "fog": 0.05,
+        "fogColor": 15002868,
+        "light": 14477560,
+        "name": "Snow",
+        "power": 0.95,
+        "sight": 4
+      },
+      "storm": {
+        "amount": 2,
+        "fall": "rain",
+        "fallColor": 12638452,
+        "fog": 0.06,
+        "fogColor": 13160664,
+        "light": 9214136,
+        "name": "Storm",
+        "power": 0.6,
+        "sight": 4
+      }
+    },
     "word": {
       "blank-stone": {
         "about": "A grave with no name, and a ninth bell chiselled off it. Someone lays reeds there.",
@@ -12241,6 +12382,7 @@
       "book-waits": "Waits at the back in a fight",
       "book-wear": "Give to {name}",
       "book-words": "Words",
+      "clock": "Day {day}, {time}",
       "common-back": "Back",
       "controls-reset": "Reset to the defaults",
       "controls-waiting": "Press a key",

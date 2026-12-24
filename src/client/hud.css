@@ -37,6 +37,7 @@
 .rpg .hint { position: absolute; transform: translate(-50%, -100%); background: var(--panel); border: var(--u) solid var(--edge); outline: var(--u) solid var(--line); padding: 0 calc(var(--u) * 3); font-size: 0.86em; white-space: nowrap; }
 .rpg .place { position: absolute; top: 12%; left: 0; right: 0; text-align: center; font-family: var(--title); font-size: 2.6em; text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--line), 0 0 calc(var(--u) * 6) var(--line); animation: rpg-place 3s forwards; }
 @keyframes rpg-place { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.rpg .clock { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 27); font-size: 0.86em; text-shadow: calc(var(--u) * 0.7) calc(var(--u) * 0.7) 0 var(--line), 0 0 calc(var(--u) * 3) var(--line); }
 .rpg .atlas { position: absolute; right: calc(var(--u) * 6); bottom: calc(var(--u) * 6); width: calc(var(--u) * 88); height: auto; image-rendering: pixelated; background: var(--panel); border: var(--u) solid var(--edge); outline: var(--u) solid var(--line); }
 .rpg .toasts { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 6); display: grid; gap: calc(var(--u) * 4); justify-items: end; }
 .rpg .toasts .box { padding: calc(var(--u) * 1) calc(var(--u) * 5); animation: rpg-toast 4.2s forwards; }

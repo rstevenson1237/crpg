@@ -3,13 +3,14 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WordKind } from '../sim/kinds.ts';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WeatherKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
 import { iconOf, type IconShape } from '../art/icons.ts';
-import { Act, Ask, Atlas, Buy, Choose, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
+import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
 import { facingThing, thingsHere, walking } from '../sim/field.ts';
 import { catcher, currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
+import { dayOf, ticking } from '../sim/clock.ts';
 import { gridOf } from '../sim/map.ts';
 import { type Mark, type Stage } from './stage.ts';
 import { type Art } from './art.ts';
@@ -50,6 +51,7 @@ export class Hud {
   readonly #pops = el('pops');
   readonly #fight = el('fight');
   readonly #over = el('overlay');
+  readonly #clock = el('clock');
   readonly #atlas = document.createElement('canvas');
   readonly #keys = new Map<HTMLElement, string>();
   #serial = -1;
@@ -77,7 +79,7 @@ export class Hud {
     this.#h = host;
     this.#root = el('rpg');
     this.#root.append(this.#corner, this.#places, this.#hint, this.#pops, this.#fight, this.#talk, this.#line, this.#toasts, this.#over);
-    this.#atlas.className = 'atlas'; this.#atlas.hidden = true; this.#root.append(this.#atlas);
+    this.#atlas.className = 'atlas'; this.#atlas.hidden = true; this.#root.append(this.#atlas, this.#clock);
     host.root.append(this.#root);
     this.#line.addEventListener('click', () => this.#advance());
     // Typing a word must not walk the party about.
@@ -216,6 +218,7 @@ export class Hud {
     this.#cornerBox(mode);
     this.#hintBox(world, mode);
     this.#atlasBox(world, mode);
+    this.#clockBox(world, mode);
     this.#newsBox(world);
     this.#popups(world);
     this.#fightBox(world, mode);
@@ -289,6 +292,17 @@ export class Hud {
       ...(mode === 'field' ? [this.#button(escape(this.#h.text('book-party')), () => { this.book = 'party'; this.#pick = ''; })] : []),
       this.#button(escape(this.#h.text('menu-open')), () => this.#h.pause()),
     ]));
+  }
+
+  /** The day, the time to the nearest ten minutes, and the weather. */
+  #clockBox(world: World, mode: string): void {
+    const c = world.resource(Clock), h = this.#h, on = mode === 'field' && !this.covering && ticking(world);
+    this.#clock.hidden = !on;
+    if (!on) return;
+    const m = Math.floor(c.minutes / 10) * 10, two = (n: number): string => String(n).padStart(2, '0');
+    const text = h.text('clock', { day: dayOf(world), time: `${two(Math.floor(m / 60) % 24)}:${two(m % 60)}` }), weather = c.weather === '' ? '' : h.content().get(WeatherKind, c.weather).name;
+    const all = weather === '' ? text : `${text} · ${weather}`;
+    if (this.#clock.textContent !== all) this.#clock.textContent = all;
   }
 
   /** The small map of open country: what has been seen, the places on it, and the party. */

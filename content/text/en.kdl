@@ -43,6 +43,7 @@ language "en" {
     text "action-pause" "Pause"
 
     // On the map.
+    text "clock" "Day {day}, {time}"
     text "hint-talk" "Talk"
     text "hint-look" "Look"
     text "hint-use" "Open"
