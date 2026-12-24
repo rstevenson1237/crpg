@@ -1,8 +1,9 @@
 // The rules a player relies on: what conditions mean, and that the numbers shown before a blow are the ones it does.
 import { describe, expect, it } from 'vitest';
+import { loadContent } from 'display-engine/content';
 import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
-import { carried, carry, holds, makeMember, setFlag, startTalk } from './sim/story.ts';
+import { carried, carry, holds, makeMember, runScript, setFlag, startTalk } from './sim/story.ts';
 import { catcher, currentUnit, forecast, reach, startFight, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
 import { Act, Ask, Buy, Choose, contentIn, Equip, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, LeaveShop, modeOf, Sell, Shop, Story, UseItem } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
@@ -112,6 +113,50 @@ describe('things a review found', () => {
     f.units.find((u) => u.id === 'warden')!.hp = 40;
     until(sim, () => f.beats.length === 1 && modeOf(w) === 'battle');
     expect(f.units.filter((u) => u.id === 'right')).toHaveLength(1);
+  });
+  /** The Ninth Bell with a battle of our own in it. */
+  const custom = (battle: Record<string, unknown>, scenes: Record<string, unknown[]> = {}) => {
+    const data = structuredClone(content.data) as any, step = (s: object) => ({ verb: '', a: '', b: '', n: 1, when: '', ...s });
+    const foe = (f: object) => ({ id: '', character: 'crab', at: 'north', when: '', later: false, ...f });
+    const base = data.kinds.battle['marsh-crabs'];
+    data.kinds.battle['test'] = { ...base, win: '', before: '', lose: '', target: '', pleas: [], ...battle, foes: (battle['foes'] as object[]).map(foe), beats: ((battle['beats'] ?? []) as any[]).map((b) => ({ when: b.when, steps: b.steps.map(step) })) };
+    for (const [id, steps] of Object.entries(scenes)) data.kinds.scene[id] = { steps: (steps as object[]).map(step) };
+    const sim = headless(loadContent(data)); new Bot(sim).settle(); return sim;
+  };
+  it('a lost battle with its own scene does not go on to the reward', () => {
+    const sim = custom({ lose: 'test-lost', foes: [{ id: 'a' }] }, { 'test-start': [{ verb: 'battle', a: 'test' }, { verb: 'gold', n: 500 }], 'test-lost': [{ verb: 'set', a: 'carried-off' }] });
+    const w = sim.world, f = w.resource(Fight), gold = w.resource(Story).gold;
+    runScript(w, 'scene/test-start'); until(sim, () => f.id === 'test');
+    for (const u of f.units) if (!u.foe) { u.hp = 0; u.down = true; }
+    until(sim, () => holds(w, 'carried-off') && modeOf(w) === 'field');
+    expect([w.resource(Story).gold, holds(w, 'lost:test'), holds(w, 'won:test')]).toEqual([gold, true, false]);
+  });
+  it('a won battle does go on to the reward', () => {
+    const sim = custom({ lose: 'test-lost', foes: [{ id: 'a' }] }, { 'test-start': [{ verb: 'battle', a: 'test' }, { verb: 'gold', n: 500 }], 'test-lost': [] });
+    const w = sim.world, f = w.resource(Fight), gold = w.resource(Story).gold;
+    runScript(w, 'scene/test-start'); until(sim, () => f.id === 'test');
+    Object.assign(f.units.find((u) => u.foe)!, { hp: 0, down: true });
+    until(sim, () => modeOf(w) === 'field');
+    expect(w.resource(Story).gold).toBe(gold + 500);
+  });
+  it('a target who arrives later has to arrive, and fall, before the battle is won', () => {
+    const sim = custom({ target: 'b', foes: [{ id: 'a' }, { id: 'b', at: 'east', later: true }], beats: [{ when: 'turn>=2', steps: [{ verb: 'summon', a: 'b' }] }] });
+    const w = sim.world, f = w.resource(Fight);
+    startFight(w, 'test'); for (let i = 0; i < 300; i++) sim.tick(1);
+    expect(f.phase).not.toBe('won');
+    f.rounds = 2; f.phase = 'clock';
+    until(sim, () => f.units.some((u) => u.id === 'b'));
+    Object.assign(f.units.find((u) => u.id === 'b')!, { hp: 0, down: true });
+    until(sim, () => { if (f.phase === 'command') f.phase = 'clock'; return holds(w, 'won:test'); });
+  });
+  it('a second wave comes when the last foe falls, and then the battle can be won', () => {
+    const sim = custom({ foes: [{ id: 'a' }, { id: 'b', at: 'east', later: true }], beats: [{ when: 'hp:a<50', steps: [{ verb: 'summon', a: 'b' }] }] });
+    const w = sim.world, f = w.resource(Fight), fell = (id: string) => Object.assign(f.units.find((u) => u.id === id)!, { hp: 0, down: true });
+    startFight(w, 'test'); fell('a');
+    until(sim, () => f.units.some((u) => u.id === 'b'));
+    expect(holds(w, 'won:test')).toBe(false);
+    fell('b');
+    until(sim, () => { if (f.phase === 'command') f.phase = 'clock'; return holds(w, 'won:test'); });
   });
   it('a shop sells once what it sells once, and never on credit', () => {
     const sim = game(), w = sim.world, s = w.resource(Story);

@@ -187,7 +187,9 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
 - An ability with `partner` and `bond` is a **duet**: that companion must be within two tiles, and trust the hero enough.
 - `plea` says what a **word** does when somebody speaks it aloud in this battle. `target` names the one foe whose fall wins.
 - A `beat` happens once, between turns, when its condition first holds. `later=#true` keeps a foe back until `do "summon"`.
-- `lose="<scene>"` makes a defeat part of the story. Without it the player may try again, rested and with the bag as it was.
+  A beat that summons somebody as the last foe falls keeps the battle going, and a `target` who is still to come has not been beaten.
+- `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.
+  Without it the player may try again, rested and with the bag as it was.
 - What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.
 - Try your numbers without playing. `npm run balance -- <battle>` fights one battle with every party that could turn up, and
   `npm run playtest` has a bot play The Ninth Bell from start to end.

@@ -25,5 +25,16 @@ jobs:
         run: npm test
       - name: Content
         run: npm run content:check
+      - name: Playtest
+        run: npm run playtest
       - name: Build
         run: npm run build
+      - name: Build the starter game
+        run: GAME=starter npm run build -- --outDir dist-starter
+      - name: Generated files are as committed
+        run: git diff --exit-code
+      - name: Browser
+        run: |
+          npm install -g playwright@1.63.0
+          playwright install --with-deps chromium
+          NODE_PATH="$(npm root -g)" npm run try
