@@ -71,6 +71,9 @@ export const Fight = defineResource('Fight', {
 /** What the party has seen of each `travel` map: a character for each tile, row by row, "1" once seen. */
 export const Atlas = defineResource('Atlas', { maps: t.list(t.struct({ map: t.str(), seen: t.str() })) });
 
+/** The time since midnight before the first day, and the weather until `changeAt`. */
+export const Clock = defineResource('Clock', { minutes: t.int(), weather: t.str(), changeAt: t.int() });
+
 /** The shop that is open, or none. */
 export const Shop = defineResource('Shop', { id: t.str() });
 
@@ -104,7 +107,7 @@ export const FightRetry = defineCommand('fight-retry', {});
 
 export const COMMANDS = [Hold, Act, Choose, Ask, Farewell, UseItem, Equip, Buy, Sell, LeaveShop, Converse, Forward, FightMove, FightBack, FightAct, FightItem, FightSpeak,
   FightWait, FightRetry];
-export const RESOURCES = [Story, Script, Talk, Field, Fight, Shop, Atlas];
+export const RESOURCES = [Story, Script, Talk, Field, Fight, Shop, Atlas, Clock];
 
 export const contentIn = (world: World): Content => contentOf(world).content;
 

@@ -19,7 +19,7 @@ const steps = () => t.list(step, { each: 'do' });
 
 /** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
 export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
-| 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'foe' | '';
+| 'clock' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'foe' | '';
 
 export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
   say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
@@ -48,6 +48,9 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   shake: { a: '', b: '', says: 'Shakes the view for n seconds.' },
   cue: { a: 'cue', b: '', says: 'Plays a sound.' },
   music: { a: 'music', b: '', says: 'Changes the music until the next map.' },
+  time: { a: 'clock', b: '', says: 'Goes on to the next time the clock says this, such as "07:00".' },
+  pass: { a: '', b: '', says: 'Lets n minutes pass.' },
+  weather: { a: 'weather', b: '', says: 'Changes the weather for some hours.' },
   camp: { a: '', b: '', says: 'Recovers the party and marks a rest.' },
   hurt: { a: 'who', b: '', says: 'A party member, or "party", loses n health, but never the last of it.' },
   shop: { a: 'shop', b: '', says: 'Opens a shop. The script goes on when the party leaves it.' },
@@ -75,6 +78,8 @@ export const CampaignKind = defineKind('campaign', {
   titleArt: t.oneOf('none', 'bell-tower'), titleParty: t.list(t.ref('look')),
   /** Said when a spoken word does nothing in battle, and when somebody has no answer of their own. */
   silence: t.str(), unknown: t.str(),
+  /** Time passes as the party walks, from this hour of the first day. Without `clock`, it is always day. */
+  clock: t.bool(false), starts: t.str('08:00'),
   bag: t.list(t.struct({ item: t.ref('item'), n: t.int(1) }, { args: ['item', 'n'] }), { each: 'carry' }),
 });
 
@@ -118,6 +123,10 @@ export const MapKind = defineKind('map', {
   spots: t.list(t.struct({ char: t.str(), name: t.str(), on: t.ref('tile') }, { args: ['char', 'name', 'on'] }), { each: 'spot' }),
   rows: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'row' }),
   lifts: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'lift' }),
+  /** Minutes that pass with each step, in a game with a clock. */
+  minutes: t.int(1),
+  /** The weather there may be here. A `weight` of 2 is twice as likely as 1. With none, the weather stays as it was. */
+  climate: t.list(t.struct({ weather: t.ref('weather'), weight: t.num(1), when: t.str() }, { args: ['weather', 'weight'] }), { each: 'climate' }),
   /** Open country between places: the party walks as one figure, and a small map fills in as they go. */
   travel: t.bool(false),
   /** How many tiles away the party sees, for the small map. */
@@ -130,8 +139,26 @@ export const MapKind = defineKind('map', {
   things: t.list(t.struct({
     id: t.str(), at: t.str(), name: t.str(), look: t.ref('look'), prop: t.ref('prop'), facing: t.oneOf('down', 'up', 'left', 'right'),
     talk: t.ref('talk'), when: t.str(), once: t.bool(false), after: t.ref('prop'), step: t.bool(false), wander: t.bool(false),
-    to: t.ref('map'), spot: t.str(), solid: t.bool(true), steps: steps(),
+    to: t.ref('map'), spot: t.str(), solid: t.bool(true),
+    /** Where somebody is at other times: they walk to the first `stay` whose `when` holds, and back when none does. */
+    stays: t.list(t.struct({ spot: t.str(), when: t.str(), facing: t.oneOf('', 'down', 'up', 'left', 'right') }, { args: ['spot'] }), { each: 'stay' }),
+    steps: steps(),
   }, { args: ['id'] }), { each: 'thing' }),
+});
+
+/** A kind of weather: what falls, how it changes the light, and how far it lets the party see over open country. */
+export const WeatherKind = defineKind('weather', {
+  name: t.str(), fall: t.oneOf('none', 'rain', 'snow'), amount: t.num(1), fallColor: t.color('#ffffff'),
+  light: t.color('#ffffff'), power: t.num(1), fog: t.num(0), fogColor: t.color('#c8d0d8'),
+  /** The most tiles seen on a `travel` map, or 0 for no change. */
+  sight: t.int(0),
+});
+
+/** The light through a day, for games with a clock. One record, "day": the light between two hours is a mix of them. */
+export const DaylightKind = defineKind('daylight', {
+  hours: t.list(t.struct({ hour: t.num(0), light: t.color('#ffffff'), power: t.num(1) }, { args: ['hour', 'light', 'power'] }), { each: 'at' }),
+  /** The hours each part of the day begins, for `time:dawn` and the rest. */
+  dawn: t.num(5), day: t.num(7), dusk: t.num(18), night: t.num(20),
 });
 
 // --- People ---------------------------------------------------------------------------------------------------------
@@ -294,4 +321,4 @@ export const StyleKind = defineKind('style', {
 });
 
 export const RPG_KINDS = [CampaignKind, EndingKind, TextureKind, TileKind, PropKind, MapKind, LookKind, ClassKind, CharacterKind,
-  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind];
+  AbilityKind, StatusKind, ItemKind, WordKind, TalkKind, ShopKind, QuestKind, RulesKind, SceneKind, BattleKind, StyleKind, WeatherKind, DaylightKind];

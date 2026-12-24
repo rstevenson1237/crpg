@@ -1,0 +1,20 @@
+// The light through a day and the kinds of weather, for games with clock=#true on their campaign.
+
+daylight "day" dawn=5 day=7 dusk=18 night=20 {
+    at 0 "#6f86d8" 0.42
+    at 4.5 "#6f86d8" 0.42
+    at 6 "#ffd4bc" 0.74
+    at 7.5 "#fff2dc" 0.96
+    at 10 "#ffffff" 1
+    at 16 "#ffffff" 1
+    at 18 "#ffd0a4" 0.9
+    at 19.5 "#c4a8d8" 0.62
+    at 21 "#6f86d8" 0.42
+}
+
+weather "clear" name="Clear"
+weather "overcast" name="Overcast" light="#d4dae6" power=0.82
+weather "rain" name="Rain" fall="rain" fall-color="#b4d0f0" light="#b0bcd4" power=0.76 fog=0.03
+weather "storm" name="Storm" fall="rain" amount=2 fall-color="#c0d8f4" light="#8c98b8" power=0.6 fog=0.06 sight=4
+weather "fog" name="Fog" light="#dce0e4" power=0.85 fog=0.3 sight=2
+weather "snow" name="Snow" fall="snow" fall-color="#ffffff" light="#dce8f8" power=0.95 fog=0.05 fog-color="#e4ecf4" sight=4

@@ -1,15 +1,18 @@
 // Walking about: the party a tile at a time, its followers behind it, and the people and things of the map.
 
 import { type World } from 'display-engine/core';
-import { PropKind } from './kinds.ts';
-import { DIRS, gridOf, toward, type Placed } from './map.ts';
+import { PropKind, WeatherKind } from './kinds.ts';
+import { DIRS, gridOf, pathTo, toward, type Placed } from './map.ts';
 import { startFight } from './fight.ts';
-import { Atlas, contentIn, Field, Story, type Walker } from './state.ts';
-import { arrive, cue, holds, runScript, setFlag, startTalk } from './story.ts';
+import { Atlas, Clock, contentIn, Field, Story, type Walker } from './state.ts';
+import { passTime, turnWeather } from './clock.ts';
+import { arrive, cue, holds, homeOf, runScript, setFlag, startTalk } from './story.ts';
 
 /** Ticks to walk one tile. The page draws the way between. */
 export const WALK = 11;
 const CLIMB = 1;
+/** How far somebody who wanders goes from their place. */
+const ROAM = 2;
 
 export const walking = (world: World, w: Walker): boolean => world.tick < w.since + WALK;
 
@@ -116,8 +119,9 @@ function moveParty(world: World, x: number, y: number): void {
 
 /** Marks what the party can see from here on a `travel` map. */
 export function look(world: World): void {
-  const f = world.resource(Field), grid = gotGrid(world), { travel, sight } = grid.record;
+  const f = world.resource(Field), grid = gotGrid(world), { travel } = grid.record, weather = world.resource(Clock).weather;
   if (!travel) return;
+  const most = weather === '' ? 0 : contentIn(world).get(WeatherKind, weather).sight, sight = most > 0 ? Math.min(most, grid.record.sight) : grid.record.sight;
   const atlas = world.resource(Atlas), size = grid.width * grid.height;
   let page = atlas.maps.find((m) => m.map === f.map);
   if (page === undefined) atlas.maps.push((page = { map: f.map, seen: '' }));
@@ -170,7 +174,7 @@ export function walkField(world: World): void {
   }
   if (!walking(world, f)) {
     // `steps` counts landings: a tile acts once when stepped on, never while standing on it.
-    if (f.since > 0 && world.tick === f.since + WALK) { look(world); if (landed(world) || met(world)) return; }
+    if (f.since > 0 && world.tick === f.since + WALK) { passTime(world, gotGrid(world).record.minutes); turnWeather(world, (when) => holds(world, when)); look(world); if (landed(world) || met(world)) return; }
     const d = DIRS[f.heldDir];
     if (d !== undefined) {
       f.facing = f.heldDir;
@@ -178,7 +182,25 @@ export function walkField(world: World): void {
       if (free(world, x, y, f, thingsHere(world))) moveParty(world, x, y);
     }
   }
+  keepHours(world);
   wander(world);
+}
+
+/** People walk to where the hour wants them, a step at a time, and wait when somebody is in the way. */
+function keepHours(world: World): void {
+  const f = world.resource(Field), here = thingsHere(world), grid = gotGrid(world);
+  for (const p of here) {
+    const w = p.walker;
+    if (p.def.stays.length === 0 || walking(world, w)) continue;
+    const home = homeOf(world, grid.things.find((q) => q.id === p.id)!), gone = Math.abs(w.x - home.x) + Math.abs(w.y - home.y);
+    if (gone === 0) { if (!p.def.wander && w.since > 0 && world.tick === w.since + WALK) w.facing = home.facing; continue; }
+    if (p.def.wander && gone <= ROAM) continue;
+    // Around what stands on the map; somebody who may move on is waited for.
+    const way = pathTo(w, home, (x, y, fx, fy) => grid.open(x, y) && Math.abs(grid.ground(x, y) - grid.ground(fx, fy)) <= CLIMB && !here.some((q) => q.x === x && q.y === y && q.def.look === '' && solid(world, q)));
+    if (way === undefined) { Object.assign(w, { x: home.x, y: home.y, fromX: home.x, fromY: home.y, since: -999, facing: home.facing }); continue; }
+    const next = way[0]!, taken = [f, ...f.trail].some((q) => q.x === next.x && q.y === next.y) || here.some((q) => q !== p && q.walker.x === next.x && q.walker.y === next.y && solid(world, q));
+    if (!taken) stepTo(world, w, next.x, next.y);
+  }
 }
 
 function wander(world: World): void {
@@ -187,10 +209,10 @@ function wander(world: World): void {
   for (const p of here) {
     if (!p.def.wander || walking(world, p.walker) || !world.stream('wander').chance(0.35)) continue;
     const d = world.stream('wander').pick(Object.values(DIRS))!;
-    const home = gotGrid(world).things.find((q) => q.id === p.id)!;
+    const home = homeOf(world, gotGrid(world).things.find((q) => q.id === p.id)!);
     const x = p.x + d.x, y = p.y + d.y;
     const taken = [f, ...f.trail].some((w) => w.x === x && w.y === y) || here.some((q) => q.x === x && q.y === y);
-    if (taken || Math.abs(x - home.x) + Math.abs(y - home.y) > 2 || !free(world, x, y, p, here)) continue;
+    if (taken || Math.abs(x - home.x) + Math.abs(y - home.y) > ROAM || !free(world, x, y, p, here)) continue;
     stepTo(world, p.walker, x, y);
   }
 }
