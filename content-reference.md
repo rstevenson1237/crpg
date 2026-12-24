@@ -838,6 +838,7 @@ Written `ability "<id>"`.
 | `bond` | a whole number | 1 | config | property |
 | `fx` | one of "slash", "fire", "light", "water", "arrow", "shade", "ward", "smash" | "slash" | config | property |
 | `cue` | the id of a cue | "" | config | property |
+| `icon` | one of "auto", "sword", "dagger", "staff", "spear", "mace", "hammer", "bow", "shield", "mail", "coat", "ring", "charm", "bell", "potion", "bowl", "stone", "gem", "key", "scroll", "book", "boot", "speech", "bag", "glass", "flame", "heart", "lantern", "page" | "auto" | config | property |
 
 ### `status`
 
@@ -882,7 +883,7 @@ Written `item "<id>"`.
 | `stats › speed` | a whole number | 0 | config | property |
 | `stats › move` | a whole number | 0 | config | property |
 | `stats › jump` | a whole number | 0 | config | property |
-| `icon` | one of "auto", "sword", "dagger", "staff", "spear", "mace", "hammer", "bow", "shield", "mail", "coat", "ring", "charm", "bell", "potion", "bowl", "stone", "gem", "key", "scroll", "book", "boot", "speech", "bag", "glass" | "auto" | config | property |
+| `icon` | one of "auto", "sword", "dagger", "staff", "spear", "mace", "hammer", "bow", "shield", "mail", "coat", "ring", "charm", "bell", "potion", "bowl", "stone", "gem", "key", "scroll", "book", "boot", "speech", "bag", "glass", "flame", "heart", "lantern", "page" | "auto" | config | property |
 | `icon-color` | text | "" | config | property |
 
 ### `word`

@@ -2,7 +2,7 @@
 
 // --- The company
 ability "cut" name="Cut" about="A plain, honest blow." kind="strike" power=4 cue="blade" fx="slash"
-ability "shield-bash" name="Shield Bash" about="Knocks a foe back a tile. Into water, off ledges, away from Pell. Water hurts most." kind="strike" power=1 cost=1 push=1 cue="smash" fx="smash"
+ability "shield-bash" icon="shield" name="Shield Bash" about="Knocks a foe back a tile. Into water, off ledges, away from Pell. Water hurts most." kind="strike" power=1 cost=1 push=1 cue="smash" fx="smash"
 ability "hold-the-line" name="Hold the Line" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" cue="ward" fx="ward"
 ability "staff-rap" name="Staff Rap" about="Undignified, but free." kind="strike" power=3 cue="smash" fx="smash"
 ability "ember" name="Ember" about="A thrown coal of light. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 cue="fire" fx="fire"
@@ -67,7 +67,7 @@ item "patched-coat" name="Patched Coat" about="No two buttons match, and every o
 item "habit" name="Keeper's Habit" about="Smells of lamp smoke." kind="armour" type="light" icon="coat" icon-color="cloth-white" { stats hp=2 }
 item "clay-bell" name="Clay Bell" about="A causeway charm, fingerprints still in it. The wearer thinks a little faster." kind="charm" price=20 icon="bell" icon-color="brick" { stats speed=1 focus=2 }
 item "iron-key" name="Ferryman's Key" about="Green with age. Cut for a big, plain, old lock." kind="key"
-item "register-page" name="Stolen Page" about="From the parish register. *Corin Ashby, ringer, aged sixteen. Drowned in the great storm, the gate being shut.* A second hand has struck it through." kind="key" icon="scroll"
+item "register-page" name="Stolen Page" about="From the parish register. *Corin Ashby, ringer, aged sixteen. Drowned in the great storm, the gate being shut.* A second hand has struck it through." kind="key" icon="page"
 item "gate-order" name="The Gate Order" about="*The marsh gate to stay shut whoever may call. Let the ringer ring. By my hand, E. Halloran, Reeve.* The present Reeve's father." kind="key" icon="scroll"
 
 // --- The battles

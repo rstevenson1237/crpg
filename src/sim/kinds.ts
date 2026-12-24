@@ -55,7 +55,7 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   ending: { a: 'ending', b: '', says: 'Ends the game with an ending.' },
 };
 
-export const ICONS = ['sword', 'dagger', 'staff', 'spear', 'mace', 'hammer', 'bow', 'shield', 'mail', 'coat', 'ring', 'charm', 'bell', 'potion', 'bowl', 'stone', 'gem', 'key', 'scroll', 'book', 'boot', 'speech', 'bag', 'glass'] as const;
+export const ICONS = ['sword', 'dagger', 'staff', 'spear', 'mace', 'hammer', 'bow', 'shield', 'mail', 'coat', 'ring', 'charm', 'bell', 'potion', 'bowl', 'stone', 'gem', 'key', 'scroll', 'book', 'boot', 'speech', 'bag', 'glass', 'flame', 'heart', 'lantern', 'page'] as const;
 
 export const STATS = ['hp', 'focus', 'might', 'wit', 'guard', 'speed', 'move', 'jump'] as const;
 export type Stat = (typeof STATS)[number];
@@ -173,6 +173,8 @@ export const AbilityKind = defineKind('ability', {
   /** A duet: needs this companion within 2 tiles, with at least this bond. */
   partner: t.maybe(t.ref('character')), bond: t.int(1),
   fx: t.oneOf('slash', 'fire', 'light', 'water', 'arrow', 'shade', 'ward', 'smash'), cue: t.ref('cue'),
+  /** A drawing from src/art/icons.ts for the battle menu; `auto` goes by the kind, the effect and the weapon in hand. */
+  icon: t.oneOf('auto', ...ICONS),
 });
 
 export const StatusKind = defineKind('status', {

@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { GAMES } from '../content.config.ts';
 import { readFileSync } from 'node:fs';
 import { CONDITION_PREFIXES } from '../src/sim/story.ts';
-import { LookKind, PropKind, StyleKind, VERBS } from '../src/sim/kinds.ts';
+import { ICONS, LookKind, PropKind, StyleKind, VERBS } from '../src/sim/kinds.ts';
 import { Palette, image, type Image } from '../src/art/pix.ts';
 import { CELL, cellOf, FRAMES, sheetOf } from '../src/art/people.ts';
+import { iconImage } from '../src/art/icons.ts';
 import { propImage } from '../src/art/props.ts';
 import { lint } from './lint.ts';
 import { loadGame, ROOT } from './load.ts';
@@ -41,6 +42,10 @@ describe('the painter', () => {
       for (let y = 0; y < sheet.height; y++) for (let x = 0; x < sheet.width; x += w) for (const at of y % h === 0 ? Array.from({ length: w }, (_, i) => x + i) : [x, x + w - 1]) if (sheet.data[(y * sheet.width + at) * 4 + 3]! > 0) cut.push(`${id} row ${Math.floor(y / h)} ${FRAMES[Math.floor(at / w)]}`);
     }
     expect([...new Set(cut)]).toEqual([]);
+  });
+  it('draws every icon, and none of them runs off its edge', () => {
+    const wrong = ICONS.filter((id) => { const { width: w, height: h, data } = iconImage(id, '', pal); let ink = 0, edge = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3]! > 0) { ink++; if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge++; } return ink < 60 || edge > w; });
+    expect(wrong).toEqual([]);
   });
 });
 
