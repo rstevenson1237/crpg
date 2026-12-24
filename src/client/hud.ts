@@ -3,11 +3,11 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WeatherKind, WordKind } from '../sim/kinds.ts';
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, FactionKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WeatherKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
 import { iconOf, skillIconOf, type IconShape } from '../art/icons.ts';
 import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
-import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
+import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rankOf, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
 import { facingThing, thingsHere, walking } from '../sim/field.ts';
 import { catcher, currentUnit, distance, fightStats, forecast, order, reach, struck, targetsFrom, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
 import { dayOf, ticking } from '../sim/clock.ts';
@@ -353,6 +353,7 @@ export class Hud {
         case 'quest': text = h.text('news-quest', { name: name(QuestKind) }); break;
         case 'join': text = h.text('news-join', { name: this.#name(n.id) }); cue = 'duet'; break;
         case 'bond': text = h.text('news-bond', { name: this.#name(n.id), bond: content.get(CharacterKind, n.id).bonds[n.n - 1] ?? n.n }); cue = 'word'; break;
+        case 'standing': text = h.text(n.n > 0 ? 'news-standing-up' : 'news-standing-down', { name: name(FactionKind), n: Math.abs(n.n) }); cue = 'word'; break;
         case 'teach': text = h.text('news-teach', { name: name(AbilityKind) }); cue = 'duet'; break;
         default: continue;
       }
@@ -595,7 +596,7 @@ export class Hud {
     this.#page = 0;
     if (mode === 'shop') { this.#shop(world); return; }
     if (mode !== 'field') this.book = undefined;
-    const key = this.book === undefined ? '' : `${this.book}/${this.#pick}/${JSON.stringify([story.party, story.bag, story.gold, story.words.length, story.quests])}`;
+    const key = this.book === undefined ? '' : `${this.book}/${this.#pick}/${JSON.stringify([story.party, story.bag, story.gold, story.words.length, story.quests, story.standing])}`;
     const was = (this.#over.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] : undefined) ?? '';
     const changed = this.#fill(this.#over, key, () => {
       if (this.book === undefined) return undefined;
@@ -689,8 +690,12 @@ export class Hud {
       return [two];
     }
     if (tab === 'journal') {
-      if (story.quests.length === 0) return empty();
-      return story.quests.map((q) => { const r = content.get(QuestKind, q.id), at = r.stages.findIndex((s) => s.id === q.stage), stage = r.stages[at]; return { done: stage?.done === true, e: el(`entry ${stage?.done ? 'done' : ''}`, `<h3>${escape(r.name)}${stage?.done ? ` <small>(${text('book-done')})</small>` : ''}</h3><p>${escape(stage?.text ?? '')}</p>`) }; }).sort((a, b) => Number(a.done) - Number(b.done)).map((x) => x.e);
+      if (story.quests.length === 0 && story.standing.length === 0) return empty();
+      const quests = story.quests.map((q) => { const r = content.get(QuestKind, q.id), at = r.stages.findIndex((s) => s.id === q.stage), stage = r.stages[at]; return { done: stage?.done === true, e: el(`entry ${stage?.done ? 'done' : ''}`, `<h3>${escape(r.name)}${stage?.done ? ` <small>(${text('book-done')})</small>` : ''}</h3><p>${escape(stage?.text ?? '')}</p>`) }; }).sort((a, b) => Number(a.done) - Number(b.done)).map((x) => x.e);
+      if (story.standing.length === 0) return quests;
+      const people = el('entry', `<h3>${text('book-standing')}</h3>`);
+      for (const f of story.standing) people.append(el('standing', `<span>${escape(content.get(FactionKind, f.id).name)} <small>${escape(rankOf(content, f.id, f.n))}</small></span>${this.#bar('hp', f.n, 100)}<small>${escape(content.get(FactionKind, f.id).about)}</small>`));
+      return [...quests, people];
     }
     if (story.words.length === 0) return empty();
     const cards = el('cards');

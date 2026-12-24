@@ -53,6 +53,8 @@ language "en" {
     text "news-quest" "Journal: {name}"
     text "news-join" "{name} joins you"
     text "news-bond" "{name}: {bond}"
+    text "news-standing-up" "{name} think better of you, +{n}"
+    text "news-standing-down" "{name} think less of you, -{n}"
     text "news-teach" "Learned {name}"
 
     // Conversation.
@@ -78,6 +80,7 @@ language "en" {
     text "book-party" "Party"
     text "book-bag" "Bag"
     text "book-journal" "Journal"
+    text "book-standing" "What people think of you"
     text "book-words" "Words"
     text "book-gold" "{n} gold"
     text "book-empty" "Nothing yet."

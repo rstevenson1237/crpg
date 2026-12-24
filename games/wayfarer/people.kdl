@@ -41,6 +41,25 @@ battle "slimes" name="Something Underfoot" map="clearing" goal="Defeat every foe
     loot "bread" chance=0.3
 }
 
+faction "riders" name="The Post Riders" about="They carry things, and they remember who helped." {
+    rank 0 "Unwelcome"
+    rank 40 "A stranger"
+    rank 60 "A help"
+    rank 80 "One of ours"
+    rival "wardens" 0.5
+}
+faction "wardens" name="The Wardens of Highcairn" about="They keep the pass, and they do not like being told about it." {
+    rank 0 "Trouble"
+    rank 40 "Passing through"
+    rank 60 "Trusted"
+}
+
+shop "post-house" name="The Post House" who="post" say="Bread, and what the wolves left." faction="riders" {
+    sell "bread"
+    sell "rider-badge" when="standing:riders>=60"
+}
+item "rider-badge" name="Rider's Badge" about="Brass, with a horn on it. People get out of the way." kind="charm" price=10 icon="charm" { stats speed=1 }
+
 talk "post" who="post" {
     open "again" when="met:post"
     open "hello"
@@ -52,7 +71,13 @@ talk "post" who="post" {
         do "quest" "letter" "carry"
         choice "We'll keep to the road." "end"
     }
-    node "again" ask=#true { say "Is it delivered? Then it isn't, is it."; choice "We're going." "end" }
+    node "again" ask=#true {
+        say "Is it delivered? Then it isn't, is it."
+        choice "Is there anything to buy?" "again" { do "shop" "post-house" }
+        choice "We brought you some pelts for the saddles." "pelts" when="item:pelt>=2"
+        choice "We're going." "end"
+    }
+    node "pelts" to="again" { say "Now that is useful. I'll tell the riders who it was."; do "take" "pelt" n=2; do "standing" "riders" n=15 }
     node "highcairn" to="again" { say "East over the bridge, then north till you run out of road." }
     node "pines" to="again" { say "Wolves. And something damp. There's a shrine down there, if you must sit." }
 }

@@ -3,7 +3,7 @@
 
 import { type DataOf, type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, FactionKind, ItemKind, MapKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
   WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Placed, type Point } from './map.ts';
 import { dayOf, goToTime, hourOf, partOf, passTime, setWeather, startClock, turnWeather } from './clock.ts';
@@ -15,7 +15,7 @@ export const TICKS = 60;
 // --- Conditions -----------------------------------------------------------------------------------------------------
 
 /** The prefixes `when` knows. Anything else before a colon is part of a flag's name. */
-export const CONDITION_PREFIXES = ['time', 'weather', 'word', 'item', 'party', 'class', 'bond', 'quest', 'hp'] as const;
+export const CONDITION_PREFIXES = ['standing', 'time', 'weather', 'word', 'item', 'party', 'class', 'bond', 'quest', 'hp'] as const;
 
 /**
  * True when every part of `when` holds. Parts are split by spaces; `a|b` is either; `!a` is not. A part is a flag, or
@@ -40,6 +40,7 @@ function one(world: World, part: string): boolean {
   const colon = name.indexOf(':');
   const id = name.slice(colon + 1);
   switch (colon < 0 ? '' : name.slice(0, colon)) {
+    case 'standing': return test(standingOf(world, id));
     case 'time': return partOf(world) === id;
     case 'weather': return world.resource(Clock).weather === id;
     case 'word': return s.words.includes(id);
@@ -68,6 +69,25 @@ export const news = (world: World, what: string, id: string, n = 1): void => {
   const s = world.resource(Story);
   s.news = [...s.news.slice(-7), { what, id, n, tick: world.tick }];
 };
+
+/** What a faction thinks of the party, from 0 to 100. */
+export const standingOf = (world: World, id: string): number => world.resource(Story).standing.find((x) => x.id === id)?.n ?? contentIn(world).get(FactionKind, id).starts;
+
+/** What a standing is called: the highest rank it reaches. */
+export const rankOf = (content: Content, id: string, n: number): string => content.get(FactionKind, id).ranks.filter((r) => r.at <= n).sort((a, b) => b.at - a.at)[0]?.name ?? '';
+
+function moveStanding(world: World, id: string, by: number): void {
+  const s = world.resource(Story), was = standingOf(world, id), n = Math.max(0, Math.min(100, Math.round(was + by)));
+  const known = s.standing.find((x) => x.id === id);
+  if (known === undefined) s.standing.push({ id, n }); else known.n = n;
+  if (n !== was) news(world, 'standing', id, n - was);
+}
+
+/** Changes what a faction thinks, and what its rivals make of that. The rivals' own rivals do not join in. */
+export function addStanding(world: World, id: string, by: number): void {
+  moveStanding(world, id, by);
+  for (const r of contentIn(world).get(FactionKind, id).rivals) if (r.faction !== id) moveStanding(world, r.faction, -by * r.share);
+}
 
 /** Adds to the bag, or takes from it when `n` is below 0. */
 export function carry(world: World, item: string, n: number): void {
@@ -259,6 +279,7 @@ function run(world: World, step: Step): boolean {
       if (m !== undefined && m.bond < top) { m.bond = Math.min(top, m.bond + n); news(world, 'bond', a, m.bond); }
       return true;
     }
+    case 'standing': addStanding(world, a, n); return true;
     case 'teach': { const m = memberOf(world, a); if (m !== undefined && !m.learned.includes(b) && content.has(AbilityKind, b)) { m.learned.push(b); news(world, 'teach', b); } return true; }
     case 'grow': { const m = memberOf(world, a); if (m !== undefined) { m.grown.push({ stat: b, n }); if (b === 'hp') m.hp += n; news(world, 'grow', `${a}/${b}`, n); } return true; }
     case 'time': goToTime(world, a); newHours(world); return true;
@@ -326,11 +347,17 @@ export function runScripts(world: World): void {
 
 export const rulesOf = (content: Content) => content.get(RulesKind, 'rules');
 
+/** What a shop's prices are multiplied by for what its faction thinks: 1 at a standing of 50, and for a shop with none. */
+function favour(world: World, shop: string): number {
+  const content = contentIn(world), { faction } = content.get(ShopKind, shop);
+  return faction === null ? 1 : 1 + ((50 - standingOf(world, faction)) / 50) * rulesOf(content).standingPrice;
+}
+
 /** What a shop has now, with its price. */
 export function wares(world: World, shop: string): { item: string; price: number }[] {
   const content = contentIn(world);
   return content.get(ShopKind, shop).sells.filter((x) => holds(world, x.when) && !(x.once && world.resource(Story).flags.includes(`bought:${shop}/${x.item}`)))
-    .map((x) => ({ item: x.item, price: x.price || content.get(ItemKind, x.item).price }));
+    .map((x) => ({ item: x.item, price: Math.max(1, worth(world, shop, x.item), Math.round((x.price || content.get(ItemKind, x.item).price) * favour(world, shop))) }));
 }
 /** What a shop gives for an item, or 0 when it will not take it. */
 export function worth(world: World, shop: string, item: string): number {
@@ -463,7 +490,7 @@ export function newGame(world: World): void {
   if (id === undefined) throw new Error('this content has no campaign record, so there is no game to start');
   const c = content.get(CampaignKind, id);
   const s = world.resource(Story);
-  Object.assign(s, { begun: true, flags: [], words: [], quests: [], bag: c.bag.map((b) => ({ ...b })), gold: c.gold, away: [], ending: '', news: [],
+  Object.assign(s, { begun: true, flags: [], words: [], quests: [], standing: [], bag: c.bag.map((b) => ({ ...b })), gold: c.gold, away: [], ending: '', news: [],
     party: c.party.map((m) => makeMember(content, m)) });
   Object.assign(world.resource(Script), { stack: [], waitUntil: 0, fade: 0, fadeFrom: 0, fadeAt: -999, shakeUntil: 0, cues: [], music: '', line: null, serial: 0 });
   Object.assign(world.resource(Talk), { id: '', thing: '', node: '', said: 0, hub: '', phase: 'say', depth: 0, asked: [] });

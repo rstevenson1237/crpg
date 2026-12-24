@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "a7bc087e7b2666f9",
+  "hash": "c2ccde1cc4c84128",
   "kinds": {
     "ability": {
       "bite": {
@@ -5987,6 +5987,7 @@
         "sideBlow": 1.2,
         "sideChance": 0.95,
         "speedChance": 0.01,
+        "standingPrice": 0.2,
         "throwReach": 2
       }
     },
@@ -7166,6 +7167,7 @@
     "shop": {
       "smith": {
         "buys": true,
+        "faction": null,
         "name": "Brannoch's Anvil",
         "say": "Bring it back in one piece.",
         "sells": [
@@ -12403,6 +12405,7 @@
       "book-gold": "{n} gold",
       "book-journal": "Journal",
       "book-party": "Party",
+      "book-standing": "What people think of you",
       "book-talk": "Talk to {name}",
       "book-use": "Use on {name}",
       "book-waits": "Waits at the back in a fight",
@@ -12469,6 +12472,8 @@
       "news-item": "{name} ×{n}",
       "news-join": "{name} joins you",
       "news-quest": "Journal: {name}",
+      "news-standing-down": "{name} think less of you, -{n}",
+      "news-standing-up": "{name} think better of you, +{n}",
       "news-teach": "Learned {name}",
       "news-word": "New word: {name}",
       "pause-quit": "Quit to the title",

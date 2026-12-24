@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { type Content } from 'display-engine/content';
 import { CueKind, MusicKind } from 'display-engine/audio';
-import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, ShopKind, STATS,
+import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, ShopKind, STATS, FactionKind,
   StyleKind, TalkKind, TextureKind, TileKind, VERBS, WeatherKind, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
 import { DIRS, gridOf, type Point } from '../src/sim/map.ts';
 import { summonedBy } from '../src/sim/fight.ts';
@@ -30,7 +30,7 @@ export function lint(content: Content): Finding[] {
   const maps = content.ids(MapKind), ids = {
     item: content.ids(ItemKind), word: content.ids(WordKind), quest: content.ids(QuestKind), character: content.ids(CharacterKind), battle: content.ids(BattleKind),
     map: maps, talk: content.ids(TalkKind), scene: content.ids(SceneKind), cue: content.ids(CueKind), music: content.ids(MusicKind),
-    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
+    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), faction: content.ids(FactionKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
   };
   const spotsOf = (map: string): string[] => [...gridOf(content, map).spots.keys()];
   const allSpots = maps.flatMap(spotsOf), allThings = maps.flatMap((m) => content.get(MapKind, m).things.map((x) => x.id));
@@ -48,7 +48,7 @@ export function lint(content: Content): Finding[] {
       }
       if (kind === 'weather') { need(`${where}, when="${when}"`, 'weather', id, content.ids(WeatherKind)); continue; }
       if ((CONDITION_PREFIXES as readonly string[]).includes(kind)) {
-        const all = kind === 'hp' ? ids.foe : kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : ids.character;
+        const all = kind === 'hp' ? ids.foe : kind === 'standing' ? ids.faction : kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : ids.character;
         need(`${where}, when="${when}"`, kind === 'hp' ? 'foe' : kind === 'party' || kind === 'bond' ? 'character' : kind, id, all);
         if (kind === 'quest' && m !== null && ids.quest.includes(id)) need(`${where}, when="${when}"`, `stage of quest "${id}"`, m[3]!, content.get(QuestKind, id).stages.map((s) => s.id));
       } else if (kind === 'won' || kind === 'lost') need(where, 'battle', id, ids.battle);
@@ -168,6 +168,12 @@ export function lint(content: Content): Finding[] {
   }
   for (const id of ids.character) { const k = content.get(CharacterKind, id).talk; if (k !== null) usedTalks.add(k); }
   if (joiners.size > campaign.partyMax) warn('campaign', `${joiners.size} people can join and party-max is ${campaign.partyMax}, so some will wait at the back`);
+  for (const id of ids.faction) {
+    const f = content.get(FactionKind, id), where = `faction "${id}"`;
+    if (f.starts < 0 || f.starts > 100 || f.ranks.some((r) => r.at < 0 || r.at > 100)) error(where, 'standing goes from 0 to 100');
+    if (f.ranks.length > 0 && !f.ranks.some((r) => r.at === 0)) warn(where, 'no rank begins at 0, so a low standing has no name');
+    if (f.rivals.some((r) => r.faction === id)) error(where, 'it is its own rival');
+  }
   for (const id of ids.shop) {
     const s = content.get(ShopKind, id), where = `shop "${id}"`;
     if (!usedShops.has(id)) warn(where, 'nothing opens it: do "shop"');

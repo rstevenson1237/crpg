@@ -5,7 +5,7 @@ import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
 import { alone, thorough } from './routes.ts';
 import { dayOf, goToTime, hourOf, passTime, turnWeather } from './sim/clock.ts';
-import { holds } from './sim/story.ts';
+import { addStanding, carried, carry, holds, rankOf, standingOf, wares, worth } from './sim/story.ts';
 import { Atlas, Clock, Field, Fight, Story } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
@@ -107,6 +107,31 @@ describe('the hours', () => {
     const sim = headless(loadGame('ninth-bell')), b = new Bot(sim); b.settle();
     b.walk({ x: sim.world.resource(Field).x, y: sim.world.resource(Field).y - 2 });
     expect([sim.world.resource(Clock).minutes, holds(sim.world, 'time:day')]).toEqual([0, true]);
+  });
+});
+
+describe('factions', () => {
+  const content = loadGame('wayfarer');
+  it('standing moves within 0 and 100, rivals move the other way, and conditions read it', () => {
+    const w = headless(content).world, s = w.resource(Story);
+    expect([standingOf(w, 'riders'), holds(w, 'standing:riders>=50'), s.standing.length]).toEqual([50, true, 0]);
+    addStanding(w, 'riders', 20);
+    expect([standingOf(w, 'riders'), standingOf(w, 'wardens'), rankOf(content, 'riders', 70)]).toEqual([70, 40, 'A help']);
+    addStanding(w, 'riders', 500);
+    expect([standingOf(w, 'riders'), standingOf(w, 'wardens')]).toEqual([100, 0]);
+    expect(holds(w, 'standing:wardens>=1')).toBe(false);
+  });
+  it('a gift is remembered: better prices, and something kept for friends', () => {
+    const b = new Bot(headless(content)), w = b.world; b.settle();
+    b.go('post').choose("We'll keep");
+    const price = (item: string) => wares(w, 'post-house').find((x) => x.item === item)?.price;
+    addStanding(w, 'riders', -50); expect(price('bread')).toBe(4);
+    addStanding(w, 'riders', 50); expect([price('bread'), price('rider-badge')]).toEqual([3, undefined]);
+    carry(w, 'pelt', 2);
+    b.go('post').choose('We brought you').bye();
+    expect([carried(w, 'pelt'), standingOf(w, 'riders')]).toEqual([0, 65]);
+    expect(price('rider-badge')).toBe(9);
+    expect(price('bread')!).toBeGreaterThan(worth(w, 'post-house', 'bread'));
   });
 });
 

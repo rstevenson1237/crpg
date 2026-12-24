@@ -13,6 +13,8 @@ export const Story = defineResource('Story', {
   begun: t.bool(), flags: t.list(t.str()), words: t.list(t.str()),
   quests: t.list(t.struct({ id: t.str(), stage: t.str() })),
   party: t.list(member), bag: t.list(t.struct({ item: t.str(), n: t.int() })), gold: t.int(),
+  /** What each faction the party has dealt with thinks of it. */
+  standing: t.list(t.struct({ id: t.str(), n: t.int() })),
   /** Companions' bonds are kept while they are away. */
   away: t.list(member),
   ending: t.str(),
