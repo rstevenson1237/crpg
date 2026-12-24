@@ -12,6 +12,10 @@ npm run plan -- my-game
 
 You never mark anything as done. The answers are worked out from the game each time.
 
+To see the plan drawn, run `npm run dev` and open `/plan/`. It has the plot act by act, the places and the roads between them, who speaks in
+which act, each secret with its clues, and what is left to do. It follows your files: save a plan or a map and the page changes. It is only
+on your own machine, and a published game does not have it.
+
 ## Start rough
 
 Only a title is needed to begin with. Write the acts, then the plot points you know of, and leave the rest out. Each thing you leave out is

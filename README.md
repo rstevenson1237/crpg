@@ -40,7 +40,7 @@ Another small game, `GAME=wayfarer npm run dev`, shows open country, chance batt
 | `npm run check` | Type checks under strict TypeScript |
 | `npm test` | Plays the game in Node and checks it repeats |
 | `npm run new-game -- <folder> "<Title>"` | Starts a new game as a copy of `games/starter` |
-| `npm run plan -- <game>` | Compares a game with its plan: what is built, what is missing, what does not fit |
+| `npm run plan -- <game>` | Compares a game with its plan: what is built, what is missing, what does not fit. `npm run dev` draws it at `/plan/` |
 | `npm run lint:game` | Finds story mistakes: dead ends, missing ids, endings and places nobody can ever reach |
 | `npm run balance -- <battle>` | Fights one battle with every party that could turn up, many times over |
 | `npm run playtest` | A bot plays the whole game and reports how close each battle was |

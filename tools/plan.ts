@@ -54,7 +54,7 @@ export function readPlan(content: Content, plan: Content, story = possible(conte
   const actOf = (map: string): string | undefined => (placed.includes(map) ? plan.get(PlaceKind, map).act : undefined);
   /** Talk that goes wherever the party goes belongs to no place. */
   const anywhere = new Set(content.ids(CharacterKind).flatMap((c) => { const k = content.get(CharacterKind, c).talk; return k === null ? [] : [`talk:${k}`]; }));
-  const mapsOf = (fact: string): string[] => (anywhere.has(fact) ? [] : [...(story.seenOn.get(fact) ?? [])]);
+  const mapsOf = (fact: string): string[] => (anywhere.has(fact.replace(/^node:([^/]+)\/.*$/, 'talk:$1')) ? [] : [...(story.seenOn.get(fact) ?? [])]);
   /** The act somebody could first come across a record in. */
   const firstAct = (fact: string): string | undefined => mapsOf(fact).map(actOf).filter((a) => a !== undefined).sort((a, b) => nth(a) - nth(b))[0];
 
@@ -83,8 +83,9 @@ export function readPlan(content: Content, plan: Content, story = possible(conte
       if (nth(plan.get(PlotKind, a).act) > nth(p.act)) say('mistake', where, `it comes after "${a}", which is in a later act`);
       if (state === 'built' && without.get(a)?.some((w) => w.can(p.doneWhen))) say('mistake', where, `it can happen before "${a}", which the plan puts first`);
     }
-    const ways = p.ways.map((w) => ({ name: w.name, about: w.about, state: w.when === '' && state === 'built' ? 'built' as State : stateOf(w.when) }));
-    for (const w of ways) if (w.state === 'to build') say('to build', where, `the way "${w.name}" is not in the game`);
+    // A way to something that does not happen yet is no further along than that is.
+    const ways = p.ways.map((w) => ({ name: w.name, about: w.about, state: state !== 'built' || w.when === '' ? state : stateOf(w.when) }));
+    if (state === 'built') for (const w of ways) if (w.state === 'to build') say('to build', where, `the way "${w.name}" is not in the game`);
     return { id, title: p.title || id, act: p.act, about: p.about, after: [...p.after], state, optional: p.optional, needed, missing, ways };
   });
 

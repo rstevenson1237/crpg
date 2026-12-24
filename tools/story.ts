@@ -15,7 +15,7 @@ export interface Wait { part: string; where: string[] }
 export interface Possible {
   /** Conditions that could come true, as a `when` writes them, and records reached: `scene:x`, `talk:x`, `node:talk/x`, `thing:map/x`, `ending:x`. */
   facts: ReadonlySet<string>;
-  /** The maps each `talk:`, `scene:`, `battle:` and speaking `who:` can turn up on. */
+  /** The maps each fact can come true on, and each `who:` can speak on. */
   seenOn: ReadonlyMap<string, ReadonlySet<string>>;
   /** Where each word, item and flag comes from. */
   sources: ReadonlyMap<string, ReadonlySet<string>>;
@@ -47,6 +47,7 @@ export function possible(content: Content, without: readonly string[] = []): Pos
   const add = (fact: string): void => {
     if (banned.has(fact)) throw new Stop();
     if (place !== '') into(sources, fact, place);
+    if (here !== '') into(seenOn, fact, here);
     if (!facts.has(fact)) { facts.add(fact); grew = true; }
   };
   const land = (map: string, spot: string): void => { if (!landings.get(map)?.has(spot)) { into(landings, map, spot); grew = true; } };
@@ -118,7 +119,6 @@ export function possible(content: Content, without: readonly string[] = []): Pos
   // --- What scripts do
 
   const inside = (key: string, run: () => void): void => {
-    if (here !== '') into(seenOn, key, here);
     add(key);
     if (busy.has(key)) return;
     busy.add(key);

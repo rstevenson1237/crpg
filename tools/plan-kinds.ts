@@ -56,14 +56,20 @@ export const SecretKind = defineKind('secret', {
 export type Act = DataOf<typeof ActKind.schema>;
 export type Plot = DataOf<typeof PlotKind.schema>;
 
-const planPlugin: Plugin = { name: 'plan', kinds: [ActKind, PlotKind, PersonKind, PlaceKind, SecretKind] };
+const planRecords: Plugin = { name: 'plan', kinds: [ActKind, PlotKind, PersonKind, PlaceKind, SecretKind] };
 
 export const PLANS = existsSync(`${ROOT}plans`) ? readdirSync(`${ROOT}plans`).sort() : [];
+
+/** An empty plan, to look at a game that has none. */
+export function noPlan(): Content {
+  const { content } = compileGame(ROOT, { title: 'plan', layers: [], plugins: [planRecords], out: 'src/gen/.plan' });
+  return loadContent(content!);
+}
 
 /** A game's plan, or undefined when nobody has written one. */
 export function loadPlan(id: string): Content | undefined {
   if (!existsSync(`${ROOT}plans/${id}`)) return undefined;
-  const { content, errors } = compileGame(ROOT, { title: 'plan', layers: [`plans/${id}`], plugins: [planPlugin], out: `src/gen/.plan-${id}` });
+  const { content, errors } = compileGame(ROOT, { title: 'plan', layers: [`plans/${id}`], plugins: [planRecords], out: `src/gen/.plan-${id}` });
   if (content === undefined) throw new Error(`plans/${id} does not compile:\n${errors.map((e) => `  ${e.file}:${e.line}:${e.column} ${e.message}`).join('\n')}`);
   return loadContent(content);
 }

@@ -5,8 +5,9 @@ import { loadContent, type Content } from 'display-engine/content';
 import { GAMES } from '../content.config.ts';
 import { loadGame, ROOT } from './load.ts';
 import { lintStory, possible } from './story.ts';
-import { loadPlan, PLANS } from './plan-kinds.ts';
+import { loadPlan, PLANS, PlotKind } from './plan-kinds.ts';
 import { readPlan, tell } from './plan.ts';
+import { planPage } from './plan-page.ts';
 
 /** A copy of a game or a plan with something changed. `edit` gets its records as plain data, by kind and id. */
 function changed(content: Content, edit: (records: any) => void): Content {
@@ -83,4 +84,15 @@ describe('plans', () => {
     const guide = readFileSync(`${ROOT}docs/PLANNING-A-GAME.md`, 'utf8');
     for (const kind of ['act', 'plot', 'person', 'place', 'secret']) expect(guide).toContain(`\n${kind} "`);
   });
+});
+
+describe('the plan page', () => {
+  // Every record on it, and every line of the plot drawn from one box to another.
+  it('draws the whole plan of a game', () => {
+    const html = planPage('ninth-bell'), plan = loadPlan('ninth-bell')!;
+    for (const id of plan.ids(PlotKind)) expect(html).toContain(`<h4>${plan.get(PlotKind, id).title}</h4>`);
+    expect(html.match(/<path /g)!.length).toBe(plan.ids(PlotKind).reduce((n, id) => n + plan.get(PlotKind, id).after.length, 0) + 4);
+    expect(html).not.toMatch(/NaN|undefined|Infinity/);
+  });
+  it('shows a game that has no plan', () => { expect(planPage('wayfarer')).toContain('Millbrook'); });
 });
