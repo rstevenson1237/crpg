@@ -70,6 +70,25 @@ map "meadow" name="Millbrook" {
 - `mood="#9cb0d8"` tints the light. `indoor=#true` uses indoor light.
 - `arena=#true` marks a map for battles. It needs a `party` spot with one tile for each member the party may have.
 
+## Open country
+
+A map with `travel=#true` is the country between places. The party walks it as one figure, and a small map in the corner fills in
+as they see it, `sight` tiles around them.
+
+```kdl
+map "vale" name="The Vale" travel=#true quiet=7 {
+    key "=" "road"
+    key "P" "pine-floor"
+    wild "pine-floor" "wolves" chance=0.12 when="!quest:peace=done"
+    thing "town" name="Millbrook" prop="door" to="millbrook" spot="gate"
+}
+```
+
+- `wild "<tile>" "<battle>"` may start that battle on each step onto that kind of tile. `quiet` steps always pass between two, and
+  after arriving. A tile with no `wild` line, like the road here, is safe. Any map may have them, not only travel maps.
+- A place's `name` shows when the party stands before it, and it is marked on the small map.
+- `games/wayfarer` is a small game built this way: `GAME=wayfarer npm run dev`.
+
 ## Conversations and words
 
 Two things drive talk: **choices**, a tree the author writes, and **words**, which the player collects and may ask anybody about.
@@ -186,6 +205,7 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
   off a ledge if the arena has them.
 - An ability with `partner` and `bond` is a **duet**: that companion must be within two tiles, and trust the hero enough.
 - `plea` says what a **word** does when somebody speaks it aloud in this battle. `target` names the one foe whose fall wins.
+- `gold=5 gold-more=3` gives 5 to 8 gold for winning, and `loot "tonic" n=1 chance=0.3 when="..."` gives an item by its own chance.
 - A `beat` happens once, between turns, when its condition first holds. `later=#true` keeps a foe back until `do "summon"`.
   A beat that summons somebody as the last foe falls keeps the battle going, and a `target` who is still to come has not been beaten.
 - `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.

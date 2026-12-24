@@ -3,7 +3,8 @@
 import { type World } from 'display-engine/core';
 import { PropKind } from './kinds.ts';
 import { DIRS, gridOf, toward, type Placed } from './map.ts';
-import { contentIn, Field, Story, type Walker } from './state.ts';
+import { startFight } from './fight.ts';
+import { Atlas, contentIn, Field, Story, type Walker } from './state.ts';
 import { arrive, cue, holds, runScript, setFlag, startTalk } from './story.ts';
 
 /** Ticks to walk one tile. The page draws the way between. */
@@ -110,6 +111,36 @@ function moveParty(world: World, x: number, y: number): void {
     to = was;
   }
   f.steps++;
+  f.calm++;
+}
+
+/** Marks what the party can see from here on a `travel` map. */
+export function look(world: World): void {
+  const f = world.resource(Field), grid = gotGrid(world), { travel, sight } = grid.record;
+  if (!travel) return;
+  const atlas = world.resource(Atlas), size = grid.width * grid.height;
+  let page = atlas.maps.find((m) => m.map === f.map);
+  if (page === undefined) atlas.maps.push((page = { map: f.map, seen: '' }));
+  // A map whose size was edited is seen afresh.
+  const seen = page.seen.length === size ? [...page.seen] : Array<string>(size).fill('0');
+  for (let y = Math.max(0, f.y - sight); y <= Math.min(grid.height - 1, f.y + sight); y++) {
+    for (let x = Math.max(0, f.x - sight); x <= Math.min(grid.width - 1, f.x + sight); x++) {
+      if ((x - f.x) * (x - f.x) + (y - f.y) * (y - f.y) <= sight * sight + 1) seen[y * grid.width + x] = '1';
+    }
+  }
+  page.seen = seen.join('');
+}
+
+/** Starts a battle on some steps in the wilds. */
+function met(world: World): boolean {
+  const f = world.resource(Field), grid = gotGrid(world), tile = grid.tileId(f.x, f.y);
+  const wilds = grid.record.wilds.filter((w) => w.tile === tile && holds(world, w.when));
+  if (wilds.length === 0 || f.calm <= grid.record.quiet) return false;
+  const found = wilds.find((w) => world.stream('wild').chance(w.chance));
+  if (found === undefined) return false;
+  f.calm = 0;
+  startFight(world, found.battle);
+  return true;
 }
 
 function landed(world: World): boolean {
@@ -133,12 +164,13 @@ export function walkField(world: World): void {
   if (!f.arrived) {
     f.arrived = true;
     setFlag(world, `been:${f.map}`);
+    look(world);
     const scene = gotGrid(world).record.arrive;
     if (scene !== '') { runScript(world, `scene/${scene}`); return; }
   }
   if (!walking(world, f)) {
     // `steps` counts landings: a tile acts once when stepped on, never while standing on it.
-    if (f.since > 0 && world.tick === f.since + WALK && landed(world)) return;
+    if (f.since > 0 && world.tick === f.since + WALK) { look(world); if (landed(world) || met(world)) return; }
     const d = DIRS[f.heldDir];
     if (d !== undefined) {
       f.facing = f.heldDir;

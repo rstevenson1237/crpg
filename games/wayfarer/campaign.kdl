@@ -1,0 +1,37 @@
+// A small game of open country: two places, a road between them, and what lives beside it.
+
+campaign "wayfarer" title="The Long Road Up" tagline="One letter. Two towns. A great many pine trees." start-map="millbrook" start-spot="gate" party-max=2 gold=5 opening="opening" style="crown-crystal" silence="The trees do not answer." unknown="Couldn't say, I'm sure." {
+    party "rowan" "brae"
+    carry "bread" n=3
+}
+
+scene "opening" {
+    do "narrate" "The post house at Millbrook wants a letter carried, and nobody else has offered."
+    do "quest" "letter" "start"
+}
+
+quest "letter" name="The Letter" {
+    stage "start" "Ask at the post house in Millbrook."
+    stage "carry" "Take the letter to the warden at Highcairn. The road goes east over the bridge, then north."
+    stage "done" "The letter is where it should be." done=#true
+}
+
+word "highcairn" "Highcairn" about="A town in the mountains, at the end of the road."
+word "pines" "The pine woods" about="Shorter than the road, and nobody's friend." { also "woods" "wolves" }
+
+ending "delivered" title="Delivered" {
+    page "The warden read the letter twice, folded it, and put it in a pocket over the heart."
+    page "Your boots had come through it better than the wolves had." when="won:wolves"
+    page "You kept to the road the whole way. Sensible people are never sung about." when="!won:wolves"
+}
+
+texture "rock" "cobble" "stone-dark" "stone"
+texture "pine-floor" "grass" "foliage" "foliage-2"
+prop "small-pine" shape="pine" solid=#false
+tile "mountain" top="rock" side="rock" height=3 walk=#false
+tile "pine-floor" top="pine-floor" side="earth" prop="small-pine" cost=2
+
+language "en" {
+    text "game-title" "The Long Road Up"
+    text "game-tagline" "One letter. Two towns. A great many pine trees."
+}

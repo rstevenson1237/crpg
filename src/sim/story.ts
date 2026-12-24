@@ -6,7 +6,7 @@ import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, ItemKind, MapKind, QuestKind, RulesKind, SceneKind, ShopKind, STATS, TalkKind,
   WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, pathTo, toward } from './map.ts';
-import { contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
+import { Atlas, contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
 import { fightStats, startFight, summon } from './fight.ts';
 
 export const TICKS = 60;
@@ -193,7 +193,7 @@ export function arrive(world: World, map: string, spot: string): void {
   const f = world.resource(Field), grid = gridOf(content, map);
   const at = grid.spots.get(spot)?.[0] ?? { x: 1, y: 1 };
   const facing = f.facing;
-  Object.assign(f, { map, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing, arrived: false, partyPath: [] });
+  Object.assign(f, { map, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing, arrived: false, partyPath: [], calm: 0 });
   f.trail = world.resource(Story).party.slice(1).map(() => ({ x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing }));
   f.things = grid.things.map((p) => ({ id: p.id, path: [], homeX: p.x, homeY: p.y, x: p.x, y: p.y, fromX: p.x, fromY: p.y, since: -999, facing: p.def.facing }));
   world.resource(Script).music = '';
@@ -440,6 +440,7 @@ export function newGame(world: World): void {
   Object.assign(world.resource(Script), { stack: [], waitUntil: 0, fade: 0, fadeFrom: 0, fadeAt: -999, shakeUntil: 0, cues: [], music: '', line: null, serial: 0 });
   Object.assign(world.resource(Talk), { id: '', thing: '', node: '', said: 0, hub: '', phase: 'say', depth: 0, asked: [] });
   world.resource(Shop).id = '';
+  world.resource(Atlas).maps = [];
   Object.assign(world.resource(Fight), { beats: [], bag: [], id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
   const f = world.resource(Field);
   Object.assign(f, { facing: 'up', heldDir: '', steps: 0 });

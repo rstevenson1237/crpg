@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "hash": "96627fef2ac13744",
+  "hash": "d33c96ec94f0abac",
   "kinds": {
     "ability": {
       "bite": {
@@ -650,6 +650,9 @@
           }
         ],
         "goal": "Defeat every foe",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
         "lose": "",
         "map": "arena-marsh",
         "music": "battle",
@@ -686,6 +689,9 @@
           }
         ],
         "goal": "Defeat every foe",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
         "lose": "",
         "map": "arena-marsh",
         "music": "battle",
@@ -728,6 +734,9 @@
           }
         ],
         "goal": "Break the bell's hold on every one",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
         "lose": "",
         "map": "arena-hall",
         "music": "battle",
@@ -782,6 +791,9 @@
           }
         ],
         "goal": "Bring down the Bell-Warden",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
         "lose": "",
         "map": "arena-bell",
         "music": "boss",
@@ -2889,6 +2901,7 @@
         "mood": 10002628,
         "music": "",
         "name": "The Ninth Bell",
+        "quiet": 6,
         "rows": [
           {
             "line": "#################"
@@ -2933,6 +2946,7 @@
             "line": "#ffffffcccffffff#"
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -2975,7 +2989,9 @@
             "id": "braziers",
             "prop": "brazier"
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       },
       "arena-hall": {
         "arena": true,
@@ -3047,6 +3063,7 @@
         "mood": 10002628,
         "music": "",
         "name": "The Drowned Hall",
+        "quiet": 6,
         "rows": [
           {
             "line": "###############"
@@ -3088,6 +3105,7 @@
             "line": "#~~fffffffff~~#"
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -3131,7 +3149,9 @@
             "id": "braziers",
             "prop": "brazier"
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       },
       "arena-marsh": {
         "arena": true,
@@ -3204,6 +3224,7 @@
         "mood": 10268888,
         "music": "",
         "name": "Causeway",
+        "quiet": 6,
         "rows": [
           {
             "line": "rrrrrrwwrrrrrrr"
@@ -3242,6 +3263,7 @@
             "line": "mmmmmbwwbbbbbbb"
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -3270,7 +3292,9 @@
             "on": "bog"
           }
         ],
-        "things": []
+        "things": [],
+        "travel": false,
+        "wilds": []
       },
       "chapel": {
         "arena": false,
@@ -3298,6 +3322,7 @@
         "mood": 16777215,
         "music": "chapel",
         "name": "Chapel of the Eight Hours",
+        "quiet": 6,
         "rows": [
           {
             "line": "#################"
@@ -3342,6 +3367,7 @@
             "line": "        d        "
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -3465,7 +3491,9 @@
             "id": "braziers",
             "prop": "brazier"
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       },
       "inn": {
         "arena": false,
@@ -3493,6 +3521,7 @@
         "mood": 16777215,
         "music": "town",
         "name": "The Last Lantern",
+        "quiet": 6,
         "rows": [
           {
             "line": "###############"
@@ -3528,6 +3557,7 @@
             "line": "       d       "
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -3680,7 +3710,9 @@
               }
             ]
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       },
       "merrow": {
         "arena": false,
@@ -3844,6 +3876,7 @@
         "mood": 16770248,
         "music": "town",
         "name": "Merrow",
+        "quiet": 6,
         "rows": [
           {
             "line": "PTPPTTPPTPPTTPPTPPTTPPTPPTTPPTPPTTPP"
@@ -3933,6 +3966,7 @@
             "line": "............T...666.........r.~~~~~~"
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -4277,7 +4311,9 @@
               }
             ]
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       },
       "saltmarsh": {
         "arena": false,
@@ -4407,6 +4443,7 @@
         "mood": 10268888,
         "music": "marsh",
         "name": "The Saltmarsh",
+        "quiet": 6,
         "rows": [
           {
             "line": "~~~~~~~~~~~11~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
@@ -4490,6 +4527,7 @@
             "line": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -4732,7 +4770,9 @@
             "to": "undercroft",
             "when": "crypt-open"
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       },
       "undercroft": {
         "arena": false,
@@ -4768,6 +4808,7 @@
         "mood": 9214144,
         "music": "crypt",
         "name": "The Undercroft",
+        "quiet": 6,
         "rows": [
           {
             "line": "                              "
@@ -4848,6 +4889,7 @@
             "line": "                              "
           }
         ],
+        "sight": 5,
         "sky": "",
         "spots": [
           {
@@ -5089,7 +5131,9 @@
             ],
             "when": "!won:warden"
           }
-        ]
+        ],
+        "travel": false,
+        "wilds": []
       }
     },
     "music": {
