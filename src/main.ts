@@ -63,6 +63,14 @@ const play: ClientPlugin = {
       unit: () => { const u = currentUnit(engine.world); return u === undefined ? '' : `${u.id} ${u.x},${u.y}`; }, turns: () => engine.world.resource(Fight).rounds,
     });
     hud.dress();
+    // The title's picture, behind the menus. It is painted when the title first shows, and again in a new style.
+    const backdrop = document.createElement('div');
+    backdrop.className = 'title-art'; backdrop.hidden = true; engine.canvas.after(backdrop);
+    let backdropOf: Art | undefined;
+    const showTitle = (on: boolean): void => {
+      if (on && backdropOf !== art) { backdropOf = art; const url = art.titleUrl(); backdrop.style.backgroundImage = url === undefined ? '' : `url(${url})`; backdrop.classList.toggle('none', url === undefined); }
+      backdrop.hidden = !on || backdrop.classList.contains('none'); root.classList.toggle('at-title', !backdrop.hidden);
+    };
     const restyle = (): void => { art = paint(); painted = engine.content.data; stage.restyle(art); hud.dress(); };
     const stopSettings = ui.settings.onChange((id) => { if (id === 'style') restyle(); });
     const stopLevel = engine.sim.on(LevelLoaded, () => { hud.reset(); saved = ''; });
@@ -107,6 +115,7 @@ const play: ClientPlugin = {
       frameEnd(dt) {
         const world = engine.world, on = ui.state === 'play' || ui.state === 'pause';
         hud.show(on);
+        showTitle(ui.state === 'menu');
         if (on) hud.frame(dt, unit(), ui.state === 'play');
         if (ui.state === 'menu' && !saves.has('auto')) for (const b of root.querySelectorAll<HTMLButtonElement>('.de-ui button')) if (b.textContent === ui.text('main-continue') && !b.hidden) { b.hidden = true; b.style.display = 'none'; (b.nextElementSibling as HTMLElement | null)?.focus(); }
         const script = world.resource(Script), fight = world.resource(Fight), story = world.resource(Story);
@@ -121,7 +130,7 @@ const play: ClientPlugin = {
         if (ui.state === 'play' && modeOf(world) === 'field' && key !== saved && params.get('save') !== '0') { saved = key; try { saves.saveGame('auto', engine.content.get(MapKind, world.resource(Field).map).name); } catch (e) { console.warn(e); } }
       },
       restored() { hud.reset(); held = ''; walker.stop(); saved = progress(); },
-      dispose() { stopSettings(); stopLevel(); removeEventListener('pointerdown', onClick); },
+      dispose() { backdrop.remove(); stopSettings(); stopLevel(); removeEventListener('pointerdown', onClick); },
     };
   },
 };

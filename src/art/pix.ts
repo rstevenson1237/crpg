@@ -70,6 +70,11 @@ export const GLOW = 250;
 /** Where light comes from in every drawing: up, left and toward the viewer. */
 const LIGHT = [-0.46, -0.66, 0.6] as const;
 
+export type Point = readonly [number, number];
+
+/** The middle of a shade, so that an evenly lit surface is one clean colour with no dither in it. */
+export const flat = (lum: number): number => (Math.floor(Math.max(0, Math.min(0.999, lum)) * 5) + 0.5) / 5;
+
 export class Pix {
   readonly w: number;
   readonly h: number;
@@ -118,15 +123,50 @@ export class Pix {
     return this;
   }
   rect(x0: number, y0: number, w: number, h: number, m: string, lum = 0.5): this {
-    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) this.dot(x, y, m, lum);
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) this.dot(x, y, m, flat(lum));
     return this;
   }
   line(x0: number, y0: number, x1: number, y1: number, m: string, lum = 0.5, thick = 1): this {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
     for (let i = 0; i <= n; i++) for (let t = 0; t < thick; t++) {
       const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0);
-      this.dot(x0 + ((x1 - x0) * i) / n + (steep ? t : 0), y0 + ((y1 - y0) * i) / n + (steep ? 0 : t), m, lum - t * 0.14);
+      this.dot(x0 + ((x1 - x0) * i) / n + (steep ? t : 0), y0 + ((y1 - y0) * i) / n + (steep ? 0 : t), m, flat(lum - t * 0.14));
     }
+    return this;
+  }
+  /** A limb between two points, round in section, its half width going from `r0` to `r1`. */
+  limb(x0: number, y0: number, x1: number, y1: number, r0: number, r1: number, m: string, bias = 0): this { return this.curve([x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1], r0, r1, m, bias); }
+  /** A bent limb: a lock of hair, a bough, a strap. It starts at `a`, leans toward `b` and ends at `c`. */
+  curve(a: Point, b: Point, c: Point, r0: number, r1: number, m: string, bias = 0): this {
+    const n = Math.max(4, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1]))), far = Math.max(r0, r1) + 1, path: [number, number, number][] = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; path.push([u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1], r0 + (r1 - r0) * t]); }
+    const xs = path.map((q) => q[0]), ys = path.map((q) => q[1]);
+    for (let y = Math.floor(Math.min(...ys) - far); y <= Math.max(...ys) + far; y++) for (let x = Math.floor(Math.min(...xs) - far); x <= Math.max(...xs) + far; x++) {
+      let best = Infinity, u = 0, v = 0;
+      for (const [px, py, r] of path) { const R = Math.max(r, 0.55), d = ((x - px) ** 2 + (y - py) ** 2) / (R * R); if (d < best) { best = d; u = (x - px) / R; v = (y - py) / R; } }
+      if (best <= 1) this.dot(x, y, m, 0.36 + (u * LIGHT[0] + v * LIGHT[1] + Math.sqrt(1 - best) * LIGHT[2]) * 0.5 + bias);
+    }
+    return this;
+  }
+  /** A flat shape with straight sides, lit evenly, or by `light` for each pixel. */
+  poly(points: readonly Point[], m: string, light: number | ((x: number, y: number) => number) = 0.5): this {
+    const ys = points.map((q) => q[1]);
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {
+      const cuts: number[] = [], Y = y + 0.01;
+      points.forEach((q, i) => { const o = points[(i + 1) % points.length]!; if ((q[1] <= Y) !== (o[1] <= Y)) cuts.push(q[0] + ((Y - q[1]) / (o[1] - q[1])) * (o[0] - q[0])); });
+      cuts.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < cuts.length; i += 2) for (let x = Math.ceil(cuts[i]! - 0.01); x <= cuts[i + 1]! + 0.01; x++) this.dot(x, y, m, typeof light === 'number' ? flat(light) : light(x, y));
+    }
+    return this;
+  }
+  /** Lightens or darkens what is painted already, by shades: folds, seams and shine that follow the form beneath. */
+  tint(x: number, y: number, by: number): void {
+    const X = Math.round(x + this.ox), Y = Math.round(y + this.oy);
+    if (this.filled(X, Y)) this.lum[Y * this.w + X]! += by / 5;
+  }
+  tintLine(x0: number, y0: number, x1: number, y1: number, by: number): this {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1), seen = new Set<string>();
+    for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n), k = `${x},${y}`; if (!seen.has(k)) { seen.add(k); this.tint(x, y, by); } }
     return this;
   }
   /** Lines of characters; `key` gives each its material and light. */
@@ -153,7 +193,7 @@ export class Pix {
       const i = y * w + x, m = this.mat[i]!;
       let c: RGB | undefined;
       if (m !== 0) {
-        let s = Math.max(0, Math.min(4.99, this.lum[i]! * 5 + (glows[m] ? 0 : bayer(x, y) * 0.35)));
+        let s = Math.max(0, Math.min(4.99, this.lum[i]! * 5 + (glows[m] ? 0 : bayer(x, y) * 0.16)));
         if (outline && !glows[m]) {
           const mine = this.part[i]!;
           // A part is edged where it meets one in front of it, below or to the right, away from the light.

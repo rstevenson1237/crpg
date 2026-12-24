@@ -626,6 +626,8 @@ Written `campaign "<id>"`.
 | `gold` | a whole number | 0 | config | property |
 | `opening` | the id of a scene | "" | config | property |
 | `style` | the id of a style | "" | config | property |
+| `title-art` | one of "none", "bell-tower" | "none" | config | property |
+| `title-party` | a list of the id of a look | (empty) | config | child node |
 | `silence` | text | "" | config | property |
 | `unknown` | text | "" | config | property |
 | `bag` | a list of a child node | (empty) | config | one `carry` child node per item |
@@ -743,6 +745,7 @@ Written `look "<id>"`.
 | `hair-style` | one of "short", "long", "bun", "bald", "shaggy", "braid", "ponytail", "curly" | "short" | config | property |
 | `beard` | #true or #false | #false | config | property |
 | `glasses` | #true or #false | #false | config | property |
+| `manner` | one of "calm", "stern", "kind", "nervous", "grin", "sad" | "calm" | config | property |
 | `outfit` | one of "tunic", "coat", "robe", "armour", "dress", "rags" | "tunic" | config | property |
 | `color` | text | "cloth-blue" | config | property |
 | `accent` | text | "cloth-gold" | config | property |

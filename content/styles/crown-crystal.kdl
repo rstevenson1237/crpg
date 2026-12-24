@@ -3,8 +3,8 @@
 
 style "crown-crystal" name="Crown and Crystal" about="Classic high fantasy by daylight. Green country, sandy roads, bright water; silver-framed blue menus." \
     shadow="#17233c" highlight="#fff0b8" shadow-pull=0.34 highlight-pull=0.22 outline="#1a1a26" contrast=0.95 saturation=1.08 \
-       ambient="#b8c8ea" ambient-power=1.75 sun="#ffeccc" sun-power=2.1 indoor="#d0c0b0" indoor-power=1.9 lamp-power=0.55 \
-       haze="#a8c8e0" haze-power=0.05 vignette=0.16 dither=0.5 levels=40 motes="#fff4c0" mote-count=8 \
+       ambient="#b8c8ea" ambient-power=2.05 sun="#ffeccc" sun-power=2.3 indoor="#d0c0b0" indoor-power=2.3 lamp-power=0.5 mood=0.6 \
+       haze="#a8c8e0" haze-power=0.05 vignette=0.14 dither=0.3 levels=48 motes="#fff4c0" mote-count=8 \
        panel="#34508c" panel-low="#1d2148" frame="filigree" panel-edge="#a6abb4" text="#ffffff" muted="#b4bedc" accent="#f8c641" font="Jersey 15" title-font="Pixelify Sans" font-scale=1.0 {
     sun-from -0.55 1.0 0.5
     color "grass" "#6f9440"

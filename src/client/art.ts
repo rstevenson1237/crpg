@@ -2,12 +2,13 @@
 // takes the painting's place once it arrives; if it never does, the painting stays and the console says why.
 
 import { type Content } from 'display-engine/content';
-import { LookKind, PropKind, StyleKind } from '../sim/kinds.ts';
+import { CampaignKind, LookKind, PropKind, StyleKind } from '../sim/kinds.ts';
 import { type Image, Palette } from '../art/pix.ts';
 import { portraitOf, sheetOf } from '../art/people.ts';
 import { FRAME, frameImage, iconImage, type IconShape } from '../art/icons.ts';
 import { propImage } from '../art/props.ts';
 import { Textures } from '../art/ground.ts';
+import { titleImage } from '../art/title.ts';
 
 const files = new Map<string, Image | 'loading' | 'failed'>();
 
@@ -65,6 +66,11 @@ export class Art {
   /** Pictures as addresses an <img> or a style can show. */
   portraitUrl(look: string): string { return this.#url(`portrait/${look}`, () => this.portrait(look)); }
   iconUrl(shape: IconShape, color = ''): string { return this.#url(`icon/${shape}/${color}`, () => iconImage(shape, color, this.palette)); }
+  /** The picture behind the title screen, or none for a campaign that names none. */
+  titleUrl(): string | undefined {
+    const c = this.content.get(CampaignKind, this.content.ids(CampaignKind)[0]!);
+    return c.titleArt === 'none' ? undefined : this.#url('title', () => titleImage(this.palette, c.titleParty.map((l) => this.content.get(LookKind, l))));
+  }
   /** The frame of a panel, or none for a plain style. */
   frame(): { url: string; size: number } | undefined { return this.palette.style.frame === 'plain' ? undefined : { url: this.#url('frame', () => frameImage(this.palette)), size: FRAME }; }
 }

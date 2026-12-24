@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CONDITION_PREFIXES } from '../src/sim/story.ts';
 import { LookKind, PropKind, StyleKind, VERBS } from '../src/sim/kinds.ts';
 import { Palette, image, type Image } from '../src/art/pix.ts';
-import { CELL, sheetOf } from '../src/art/people.ts';
+import { CELL, cellOf, FRAMES, sheetOf } from '../src/art/people.ts';
 import { propImage } from '../src/art/props.ts';
 import { lint } from './lint.ts';
 import { loadGame, ROOT } from './load.ts';
@@ -30,6 +30,18 @@ describe('the guide', () => {
   const guide = readFileSync(`${ROOT}docs/MAKING-A-GAME.md`, 'utf8');
   it('lists every script verb', () => { expect(Object.keys(VERBS).filter((v) => !guide.includes(`do "${v}"`))).toEqual([]); });
   it('lists every kind of condition', () => { expect(CONDITION_PREFIXES.filter((p) => !guide.includes(`\`${p}:`))).toEqual([]); });
+});
+
+describe('the painter', () => {
+  it('keeps every pose of every look inside its cell, so no weapon or claw is cut off', () => {
+    const cut: string[] = [];
+    for (const id of content.ids(LookKind)) {
+      const sheet = sheetOf(content.get(LookKind, id), pal), { w, h } = cellOf(sheet);
+      // A line at the very edge of a cell means that the drawing ran on past it.
+      for (let y = 0; y < sheet.height; y++) for (let x = 0; x < sheet.width; x += w) for (const at of [x, x + w - 1]) if (sheet.data[(y * sheet.width + at) * 4 + 3]! > 0) cut.push(`${id} row ${Math.floor(y / h)} ${FRAMES[Math.floor(at / w)]}`);
+    }
+    expect([...new Set(cut)]).toEqual([]);
+  });
 });
 
 describe('art intake', () => {
