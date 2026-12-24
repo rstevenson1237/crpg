@@ -40,6 +40,7 @@ language "en" {
     text "action-accept" "Talk, look, choose"
     text "action-cancel" "Go back"
     text "action-party" "Party, bag and journal"
+    text "action-search" "Search close by"
     text "action-pause" "Pause"
 
     // On the map.
@@ -47,6 +48,7 @@ language "en" {
     text "hint-talk" "Talk"
     text "hint-look" "Look"
     text "hint-use" "Open"
+    text "hint-trap" "Make safe"
     text "news-item" "{name} ×{n}"
     text "news-gold" "{n} gold"
     text "news-word" "New word: {name}"
@@ -55,6 +57,11 @@ language "en" {
     text "news-bond" "{name}: {bond}"
     text "news-standing-up" "{name} think better of you, +{n}"
     text "news-standing-down" "{name} think less of you, -{n}"
+    text "news-found" "You find something"
+    text "news-nothing" "Nothing here"
+    text "news-trap" "Nobody here can make it safe"
+    text "news-disarmed" "Made safe"
+    text "news-locked" "It is locked"
     text "news-teach" "Learned {name}"
 
     // Conversation.
@@ -64,6 +71,7 @@ language "en" {
 
     // The party's book.
     text "menu-open" "Menu"
+    text "menu-search" "Search"
     text "book-talk" "Talk to {name}"
     text "book-forward" "Move forward"
     text "book-waits" "Waits at the back in a fight"

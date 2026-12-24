@@ -16,6 +16,8 @@ map "vale" name="The Vale of Harrow" travel=#true quiet=7 minutes=10 {
     spot "t" "millbrook" on="road"
     spot "k" "highcairn" on="road"
     spot "s" "shrine" on="road"
+    spot "3" "barrow-foot" on="grass"
+    spot "B" "barrow" on="grass"
     spot "1" "millbrook-road" on="road"
     spot "2" "highcairn-road" on="road"
     row "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
@@ -35,8 +37,8 @@ map "vale" name="The Vale of Harrow" travel=#true quiet=7 minutes=10 {
     row "~~~...PPP.....=..~~~~~....=....PPP.........~"
     row "~~~..PPPPPP...===bbb=======................~"
     row "~~..PPPPPPPP.....~~~~~....=.........PP.....~"
-    row "~~.PPPPPPPPPP....~~~~~~...=........PPPP...~~"
-    row "~~.PPPPsPPPPP...~~~~~~~...=..,,....PPPPP..~~"
+    row "~~.PPPPPPPPPP....~~~~~~...=....B...PPPP...~~"
+    row "~~.PPPPsPPPPP...~~~~~~~...=..,,3...PPPPP..~~"
     row "~~..PPP=PPPP...~~~~~~~~...=..,,.....PPP..~~~"
     row "~~~...======....~~~~~~~...=.........P...~~~~"
     row "~~~~.......=====~~~~~~====.............~~~~~"
@@ -50,6 +52,7 @@ map "vale" name="The Vale of Harrow" travel=#true quiet=7 minutes=10 {
     wild "grass" "slimes" chance=0.05
 
     thing "millbrook" name="Millbrook" prop="hamlet" to="millbrook" spot="gate"
+    thing "barrow" name="An old barrow" prop="grate" to="barrow" spot="in"
     thing "highcairn" name="Highcairn" prop="citadel" to="highcairn" spot="gate"
     thing "shrine" name="A wayside shrine" prop="shrine" { do "narrate" "Somebody has left a coin and a pine cone. You sleep in its lee until morning."; do "camp"; do "time" "07:00" }
 }

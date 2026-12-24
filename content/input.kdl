@@ -13,6 +13,7 @@ action "right" context="play" { keys "ArrowRight"; pad "DPadRight" }
 action "accept" context="play" { keys "Enter" "Space" "KeyE"; pad "A" }
 action "cancel" context="play" { keys "Backspace" "KeyX"; pad "B" }
 action "party" context="play" { keys "Tab" "KeyI"; pad "Y" }
+action "search" context="play" { keys "KeyF"; pad "X" }
 action "pause" context="play" { keys "Escape" "KeyP"; pad "Start" }
 
 input-context "menu" blocks=#true

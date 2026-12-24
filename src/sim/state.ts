@@ -99,6 +99,8 @@ export const LeaveShop = defineCommand('leave-shop', {});
 export const Converse = defineCommand('converse', { member: t.str() });
 /** Bring somebody forward in the marching order. Those at the front fight, up to the campaign's party-max. */
 export const Forward = defineCommand('forward', { member: t.str() });
+/** Look for hidden things close by. */
+export const Search = defineCommand('search', {});
 export const FightMove = defineCommand('fight-move', { x: t.int(), y: t.int() });
 export const FightBack = defineCommand('fight-back', {});
 export const FightAct = defineCommand('fight-act', { ability: t.str(), x: t.int(), y: t.int() });
@@ -107,7 +109,7 @@ export const FightSpeak = defineCommand('fight-speak', { word: t.str() });
 export const FightWait = defineCommand('fight-wait', { facing: t.str() });
 export const FightRetry = defineCommand('fight-retry', {});
 
-export const COMMANDS = [Hold, Act, Choose, Ask, Farewell, UseItem, Equip, Buy, Sell, LeaveShop, Converse, Forward, FightMove, FightBack, FightAct, FightItem, FightSpeak,
+export const COMMANDS = [Hold, Act, Choose, Ask, Farewell, UseItem, Equip, Buy, Sell, LeaveShop, Converse, Forward, Search, FightMove, FightBack, FightAct, FightItem, FightSpeak,
   FightWait, FightRetry];
 export const RESOURCES = [Story, Script, Talk, Field, Fight, Shop, Atlas, Clock];
 

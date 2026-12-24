@@ -54,7 +54,7 @@ export function lint(content: Content): Finding[] {
       } else if (kind === 'won' || kind === 'lost') need(where, 'battle', id, ids.battle);
       else if (kind === 'met') need(where, 'talk', id, ids.talk);
       else if (kind === 'been') need(where, 'map', id, maps);
-      else if (kind === 'done') { const [map = '', thing = ''] = id.split('/'); if (!maps.includes(map) || !content.get(MapKind, map).things.some((x) => x.id === thing.split('#')[0])) error(where, `no map has a thing at "${id}"`); }
+      else if (kind === 'done' || kind === 'found' || kind === 'open') { const [map = '', thing = ''] = id.split('/'); if (!maps.includes(map) || !content.get(MapKind, map).things.some((x) => x.id === thing.split('#')[0])) error(where, `no map has a thing at "${id}"`); }
       else if (kind === 'asked') { const [talk = '', word = ''] = id.split('/'); need(where, 'talk', talk, ids.talk); need(where, 'word', word, ids.word); }
       else if (kind !== 'spoke') read.set(part, where);
     }
@@ -119,6 +119,13 @@ export function lint(content: Content): Finding[] {
       const at = `${where}, thing "${t.id}"`;
       if (!g.spots.has(t.at || t.id)) { error(at, `there is no spot called "${t.at || t.id}" in this map.${near(t.at || t.id, spotsOf(id))}`); continue; }
       condition(at, t.when); steps(at, t.steps, id);
+      condition(at, t.notice); condition(at, t.disarm); condition(at, t.lock); words(at, t.locked);
+      if (t.disarmed !== '') usedScenes.add(t.disarmed); if (t.force !== '') usedScenes.add(t.force);
+      if (t.trap && !t.step) error(at, 'a trap needs step=#true');
+      if (t.trap && t.steps.length === 0) error(at, 'a trap needs do lines, for what it does');
+      if (!t.trap && (t.disarm !== '' || t.disarmed !== '')) warn(at, 'only a thing with trap=#true can be disarmed');
+      if (!t.hidden && t.notice !== '') warn(at, 'it has a notice, and it is not hidden=#true');
+      if (t.lock === '' && (t.locked !== '' || t.force !== '')) warn(at, 'it has no lock, so nothing is locked or forced');
       t.stays.forEach((s) => { condition(at, s.when); need(at, 'spot', s.spot, spotsOf(id)); });
       if (t.talk !== '') usedTalks.add(t.talk);
       if (t.to !== '') { usedMaps.add(t.to); need(at, `spot of map "${t.to}"`, t.spot, spotsOf(t.to)); }

@@ -48,6 +48,34 @@ map "highcairn" name="Highcairn" {
     thing "out" prop="none" step=#true to="vale" spot="highcairn-road"
 }
 
+map "barrow" name="The Old Barrow" indoor=#true {
+    key "." "flagstone-dark"
+    key "#" "crypt-wall"
+    key "w" "low-wall"
+    key "P" "pillar"
+    spot "i" "in" on="flagstone-dark"
+    spot "o" "out" on="flagstone-dark"
+    spot "s" "spikes" on="flagstone-dark"
+    spot "c" "chest" on="flagstone-dark"
+    spot "n" "niche" on="flagstone-dark"
+    spot "l" "lamp" on="flagstone-dark"
+    row "############"
+    row "############"
+    row "#l...c....l#"
+    row "#..P....P..#"
+    row "#.........n#"
+    row "#wwwwswwwww#"
+    row "wwwww.wwwwww"
+    row "wl...i....lw"
+    row "w....o.....w"
+    row "wwwwwwwwwwww"
+    thing "out" prop="none" step=#true to="vale" spot="barrow-foot"
+    thing "lamp" prop="brazier"
+    thing "spikes" prop="grate" step=#true trap=#true hidden=#true notice="class:ranger" disarm="class:ranger" disarmed="spikes-safe" { do "narrate" "The floor gives a click, and then a great many points."; do "hurt" "party" n=8 }
+    thing "chest" prop="chest" once=#true after="chest-open" lock="item:barrow-key" force="smash-chest" { do "give" "pelt" n=2; do "gold" n=6 }
+    thing "niche" prop="rubble" hidden=#true once=#true { do "narrate" "A loose stone, and behind it a key gone green."; do "give" "barrow-key" }
+}
+
 map "clearing" name="Among the Pines" arena=#true {
     key "." "grass"
     key "," "flowers"

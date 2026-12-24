@@ -97,7 +97,7 @@ const play: ClientPlugin = {
         let want = '';
         if (playing) {
           const mode = modeOf(world), accept = input.justPressed('accept'), before = hud.covering;
-          hud.keys({ ...step, accept, cancel: input.justPressed('cancel'), book: input.justPressed('party'), pointer: input.pointer });
+          hud.keys({ ...step, accept, cancel: input.justPressed('cancel'), book: input.justPressed('party'), search: input.justPressed('search'), pointer: input.pointer });
           if (clicked !== undefined && !hud.click(clicked) && mode === 'field' && !hud.covering) walker.aim(world, stage.tileAt(clicked.x, clicked.y));
           if (mode === 'field' && !hud.covering && !before) {
             if (x !== 0 || y !== 0) { walker.stop(); want = x !== 0 && (y === 0 || held === 'left' || held === 'right') ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up'; }

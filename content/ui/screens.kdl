@@ -52,6 +52,7 @@ screen "controls" title="main-controls" {
     item "binding" text="action-accept" target="accept"
     item "binding" text="action-cancel" target="cancel"
     item "binding" text="action-party" target="party"
+    item "binding" text="action-search" target="search"
     item "binding" text="action-pause" target="pause"
     item "button" text="controls-reset" do="reset-bindings"
     item "button" text="common-back" do="back"
