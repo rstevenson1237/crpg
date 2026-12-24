@@ -124,6 +124,8 @@
 /* The title: the picture fills the page, and the menu stands clear of the tower. */
 .title-art { position: absolute; inset: 0; background: #0c1020 50% 60% / cover no-repeat; image-rendering: pixelated; pointer-events: none; }
 .at-title .de-ui .de-layer-menu.de-open { background: none; }
+/* Upright, the tower stands in the upper half and the menu below it. */
+@media (max-aspect-ratio: 1/1) { .title-art { background-size: auto 62%; background-position: 14% 0; background-color: #14282a; } .at-title .de-ui .de-layer-menu.de-open { box-sizing: border-box; padding-top: 40vh; } .at-title .de-ui .de-panel { max-height: 58vh; } }
 @media (min-aspect-ratio: 5/4) { .at-title .de-ui .de-layer-menu.de-open { box-sizing: border-box; padding-left: 52%; padding-right: 3%; } }
 
 /* The engine's menus, dressed the same. */
