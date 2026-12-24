@@ -2,19 +2,28 @@
 // play whole campaigns with it, and `npm run playtest` measures battles with it.
 
 import { type Sim } from 'display-engine/core';
-import { BattleKind, ItemKind } from './sim/kinds.ts';
+import { type Content } from 'display-engine/content';
+import { BattleKind, ItemKind, STATS } from './sim/kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Point } from './sim/map.ts';
-import { Act, Ask, Buy, Choose, contentIn, Converse, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train } from './sim/state.ts';
-import { asking, choicesNow, holds } from './sim/story.ts';
+import { Act, Ask, Buy, Choose, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train, UseItem } from './sim/state.ts';
+import { asking, canLearnFrom, canWear, choicesNow, holds } from './sim/story.ts';
 import { facingThing, solid, thingsHere, walking } from './sim/field.ts';
 import { bestPlan, currentUnit, distance, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, skillOf } from './sim/fight.ts';
+
+/** The bot cannot get to something, which may only mean not yet. */
+export class NoWay extends Error {}
+/** The bot has lost a battle too many times. */
+export class NoWin extends Error {}
+
+/** How good a thing is to wear: all it adds, together. */
+export const worthOf = (content: Content, item: string): number => { const it = content.get(ItemKind, item); return STATS.reduce((n, k) => n + it.stats[k], it.grants.length); };
 
 export class Bot {
   readonly sim: Sim;
   /** Every line shown, in order, with who said it. */
   readonly heard: string[] = [];
-  /** How each battle went. */
-  readonly battles: { id: string; turns: number; tries: number; hp: number[]; seconds: number }[] = [];
+  /** How each battle went. `hp` is what each had left, and `most` is what they have between them at their best. */
+  readonly battles: { id: string; turns: number; tries: number; hp: number[]; most: number; seconds: number; won: boolean }[] = [];
   /** Words to speak in battle, best first. */
   words: string[] = [];
   /** False plays battles without duets, items or words, as somebody new might. */
@@ -62,6 +71,19 @@ export class Bot {
   /** Talks to somebody in the party. */
   converse(member: string): this { this.sim.send(Converse, { member }); this.#tick(); return this.settle(); }
   search(): this { this.sim.send(Search, {}); this.#tick(); return this.settle(); }
+  /** Puts the best of the bag on everybody, and gives them what they can learn from. */
+  dress(): this {
+    const content = contentIn(this.world), s = this.world.resource(Story);
+    for (const m of s.party) {
+      for (const slot of ['weapon', 'armour', 'charm'] as const) {
+        const now = m[slot] === '' ? 0 : worthOf(content, m[slot]);
+        const best = s.bag.map((x) => x.item).filter((i) => content.get(ItemKind, i).kind === slot && canWear(content, m.id, i) && worthOf(content, i) > now).sort((x, y) => worthOf(content, y) - worthOf(content, x))[0];
+        if (best !== undefined) { this.sim.send(Equip, { member: m.id, item: best }); this.#tick(); }
+      }
+      for (const { item } of [...s.bag]) if (content.get(ItemKind, item).kind === 'use' && canLearnFrom(content, m, item)) { this.sim.send(UseItem, { member: m.id, item }); this.#tick(); }
+    }
+    return this;
+  }
   bye(): this { if (this.mode === 'talk') { this.sim.send(Farewell, {}); this.#tick(); } return this.settle(); }
 
   /** Walks to a tile, holding directions as a player does. Stops early if something happens on the way. */
@@ -75,23 +97,26 @@ export class Bot {
       const here = thingsHere(this.world);
       const path = pathTo(f, to, (x, y, fx, fy) => grid.open(x, y) && Math.abs(grid.ground(x, y) - grid.ground(fx, fy)) <= 1
         && !here.some((p) => p.x === x && p.y === y && (x !== to.x || y !== to.y) && (p.def.step ? p.def.to !== '' || p.def.trap : solid(this.world, p))));
-      if (path === undefined || path.length === 0) throw new Error(`no way to ${to.x},${to.y} on ${this.where()}`);
+      if (path === undefined || path.length === 0) throw new NoWay(`no way to ${to.x},${to.y} on ${this.where()}`);
       this.sim.send(Hold, { dir: toward(f, path[0]!) }); this.#tick();
     }
     this.sim.send(Hold, { dir: '' }); this.#tick();
     return this.settle();
   }
   /** Goes to a thing and uses it, or steps on it. */
-  go(id: string): this {
-    for (let i = 0; i < 12; i++) if (this.#go(id)) return this;
-    throw new Error(`cannot use "${id}" from anywhere on ${this.where()}`);
+  go(id: string): this { return this.#get(id, true); }
+  /** Faces a trap that has been found, and tries to make it safe. */
+  disarm(id: string): this { return this.#get(id, false); }
+  #get(id: string, onto: boolean): this {
+    for (let i = 0; i < 12; i++) if (this.#go(id, onto)) return this;
+    throw new NoWay(`cannot use "${id}" from anywhere on ${this.where()}`);
   }
   /** One try. False when something came up on the way, or whoever it was walked off. */
-  #go(id: string): boolean {
+  #go(id: string, onto: boolean): boolean {
     const p = thingsHere(this.world).find((x) => x.id === id);
     const f = this.world.resource(Field), grid = gridOf(contentIn(this.world), f.map);
-    if (p === undefined) throw new Error(`there is no "${id}" on ${this.where()}`);
-    if (p.def.step) { const map = f.map; this.walk(p); return f.map !== map || (f.x === p.x && f.y === p.y) || !thingsHere(this.world).some((x) => x.id === id); }
+    if (p === undefined) throw new NoWay(`there is no "${id}" on ${this.where()}`);
+    if (p.def.step && onto) { const map = f.map; this.walk(p); return f.map !== map || (f.x === p.x && f.y === p.y) || !thingsHere(this.world).some((x) => x.id === id); }
     const here = thingsHere(this.world);
     const free = (x: number, y: number, fx: number, fy: number): boolean => grid.open(x, y) && Math.abs(grid.ground(x, y) - grid.ground(fx, fy)) <= 1 && !here.some((q) => q.x === x && q.y === y && (q.def.step ? q.def.to !== '' || q.def.trap : solid(this.world, q)));
     const from = Object.values(DIRS).flatMap((d) => [1, 2].map((k) => ({ x: p.x - d.x * k, y: p.y - d.y * k, k })))
@@ -125,14 +150,14 @@ export class Bot {
   #battle(): void {
     const f = this.world.resource(Fight), world = this.world;
     let record = this.battles.at(-1);
-    if (record === undefined || record.id !== f.id || record.seconds < 0) this.battles.push((record = { id: f.id, turns: 0, tries: 1, hp: [], seconds: 0 }));
+    if (record === undefined || record.id !== f.id || record.seconds < 0) this.battles.push((record = { id: f.id, turns: 0, tries: 1, hp: [], most: 0, seconds: 0, won: false }));
     const start = world.tick, id = f.id;
     for (let i = 0; i < 60_000 && f.id === id && this.mode === 'battle'; i++) {
       if (f.phase === 'lost') {
-        if (record.tries++ > 8) throw new Error(`the bot cannot win "${id}"`);
+        if (record.tries++ > 8) throw new NoWin(id);
         this.sim.send(FightRetry, {}); this.#tick(2); continue;
       }
-      if (f.phase === 'won') record.hp = f.units.filter((u) => !u.foe).map((u) => u.hp);
+      if (f.phase === 'won') { const ours = f.units.filter((u) => !u.foe); record.won = true; record.hp = ours.map((u) => u.hp); record.most = ours.reduce((n, u) => n + fightStats(world, u).hp, 0); }
       if (f.phase !== 'command') { this.#tick(); continue; }
       record.turns++;
       this.#turn();

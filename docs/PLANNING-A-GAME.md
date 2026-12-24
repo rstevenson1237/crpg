@@ -88,4 +88,21 @@ maps, opens the doors it can, wins every battle and takes every choice. `npm run
 talk and items that nobody can ever reach.
 
 It is generous, so what it calls impossible is a mistake. It can miss some: it does not see that one choice closes off another, or that two
-things are never true at the same moment. It takes a word to be asked only once somebody has said it, though a player may type one they guessed.
+things are never true at the same moment. Playing the game finds those. It takes a word to be asked only once somebody has said it, though a player may type one they guessed.
+
+## Playing it
+
+```bash
+npm run playtest -- my-game 30
+```
+
+This plays the game 30 times with no plan, trying whatever has been tried least, until it gets to an ending or nothing new will happen. It says:
+
+- which endings came up, and how often
+- where a play **got stuck**, the last things that changed anything, and what was still left to do. This is a real mistake: a player can get
+  there too, so the command fails
+- what the story checker says could happen and no play did. Try more plays first. If it still never happens, look at what it asks for
+- how hard each battle was, for the parties that really came to it
+
+A play that could not win a battle is reported but is not a failure, because the bot is no master. While a story has no last act yet, give
+what you have a rough `ending`, or every play will count as stuck.

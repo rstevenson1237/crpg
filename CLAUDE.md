@@ -14,7 +14,7 @@ npm test                # the game played in Node, and its state hash repeats
 npm run content:check   # every KDL file, and the generated files are current
 ```
 
-After changing maps, talk or battles, also run `npm run playtest`, `npm run plan -- <game>` to see that the story still fits its plan, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
+After changing maps, talk or battles, also run `npm run playtest -- <game>`, `npm run plan -- <game>` to see that the story still fits its plan, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
 `npm run shots` (both need `NODE_PATH=$(npm root -g)` where Playwright is installed globally).
 
 `npm run dev` serves the game with content reload: save a `.kdl` file and the running game takes it. Let the checks
@@ -44,7 +44,7 @@ find mistakes instead of re-reading files. After a failure, re-run only what fai
 | `src/sim/` | The rules: field, talk, battle, scripts |
 | `src/art/` | The painter: people, creatures, props, ground, icons, effects, all from a `style` record |
 | `src/client/`, `src/main.ts` | The page: draws the world, shows the interface, turns input into commands |
-| `tools/` | Linter, story checker, plan, playtest bot, screenshots, art intake, new game. `src/bot.ts` and `src/routes.ts` play the game |
+| `tools/` | Linter, story checker, plan, playtest bot, screenshots, art intake, new game. `src/bot.ts` plays the game, by `src/routes.ts` or with no plan by `tools/explore.ts` |
 | `docs/` | `MAKING-A-GAME.md` (KDL guide), `PLANNING-A-GAME.md` (plans), `ART-PROMPT.md` (art direction), `DESIGN.md` |
 | `src/gen/`, `content-reference.md`, `art.gen/` | Generated. Rebuild with `npm run content:build` or `npm run art:sync` |
 | `node_modules/display-engine/docs/reference/` | Every engine entry point: what it exports, with signatures and doc comments |
