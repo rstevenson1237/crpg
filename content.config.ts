@@ -17,7 +17,8 @@ export function configFor(id: string): ContentConfig {
     throw new Error(`games/${id}/campaign.kdl does not exist. The games here are: ${GAMES.join(', ')}`);
   }
   return {
-    title: id,
+    // The same for every game, because they share one content-reference.md.
+    title: 'crpg',
     layers: [ENGINE_CONTENT, AUDIO_CONTENT, 'content', `games/${id}`],
     plugins: [scenePlugin, inputContent, audioContent, uiContent, game],
     out: id === DEFAULT_GAME ? 'src/gen' : `src/gen/.${id}`,

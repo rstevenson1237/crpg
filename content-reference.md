@@ -1,4 +1,4 @@
-# Content reference: ninth-bell
+# Content reference: crpg
 
 Generated from the registered schemas by `npm run content:build`. Do not edit it by hand.
 How nodes are read is in [the data contract](https://github.com/rstevenson1237/display_engine/blob/main/docs/design/E1-E2-data-contract.md) section 5.2: one value is a property,

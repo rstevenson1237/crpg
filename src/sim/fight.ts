@@ -3,10 +3,10 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CharacterKind, ItemKind, STATS, StatusKind, WordKind, type Stat } from './kinds.ts';
+import { AbilityKind, BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, OPPOSITE, toward, type Point } from './map.ts';
 import { contentIn, Field, Fight, Script, Story, type Unit } from './state.ts';
-import { abilitiesOf, campaignOf, carried, carry, cue, holds, memberOf, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
+import { abilitiesOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
 
 const STEP = 10;
 export const ACT_TICKS = 46;
@@ -92,6 +92,9 @@ function endFight(world: World, won: boolean, again = false): void {
   } else if (!again) {
     for (const m of world.resource(Story).party) m.hp = 1;
     setFlag(world, `lost:${id}`);
+    // What was to follow the battle was for winning it. A defeat has its own scene.
+    world.resource(Script).stack = [];
+    closeTalk(world);
     runScript(world, `scene/${content.get(BattleKind, id).lose}`);
   }
   Object.assign(f, { id: '', units: [], turn: -1, phase: 'clock', fx: [], plan: null, banner: '' });
@@ -489,11 +492,31 @@ function beginTurn(world: World, u: Unit): void {
   if (!u.foe) cue(world, 'turn');
 }
 
+/** The foes some steps bring in, with the scenes they play. */
+export function summonedBy(content: Content, steps: readonly Step[], seen: readonly string[] = []): string[] {
+  return steps.flatMap((s) => (s.verb === 'summon' ? [s.a]
+    : s.verb === 'scene' && !seen.includes(s.a) && content.has(SceneKind, s.a) ? summonedBy(content, content.get(SceneKind, s.a).steps, [...seen, s.a]) : []));
+}
+
+/** Whether a beat is due that brings in a foe who can still come. */
+function helpComing(world: World): boolean {
+  const f = world.resource(Fight), content = contentIn(world), b = content.get(BattleKind, f.id);
+  const canCome = (id: string): boolean => b.foes.some((x) => x.id === id && holds(world, x.when)) && !f.units.some((u) => u.id === id);
+  return b.beats.some((x, i) => !f.beats.includes(i) && holds(world, x.when) && summonedBy(content, x.steps).some(canCome));
+}
+
+function hasWon(world: World): boolean {
+  const f = world.resource(Fight), b = contentIn(world).get(BattleKind, f.id);
+  const target = b.foes.find((x) => x.id === b.target), unit = f.units.find((u) => u.foe && u.id === b.target);
+  if (unit !== undefined) return unit.down;
+  // A target who has yet to arrive has not fallen.
+  if (target !== undefined && target.later && holds(world, target.when)) return false;
+  return f.units.every((u) => !u.foe || u.down) && !helpComing(world);
+}
+
 function settled(world: World): boolean {
-  const f = world.resource(Fight), content = contentIn(world);
-  const target = content.get(BattleKind, f.id).target;
-  const foes = f.units.filter((u) => u.foe && !u.down);
-  const won = target === '' ? foes.length === 0 : !foes.some((u) => u.id === target);
+  const f = world.resource(Fight);
+  const won = hasWon(world);
   const lost = f.units.every((u) => u.foe || u.down);
   if (!won && !lost) return false;
   Object.assign(f, { phase: won ? 'won' : 'lost', until: world.tick + 110, turn: -1, banner: '' });

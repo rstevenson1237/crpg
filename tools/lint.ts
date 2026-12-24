@@ -7,6 +7,7 @@ import { CueKind, MusicKind } from 'display-engine/audio';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, ShopKind, STATS,
   StyleKind, TalkKind, TextureKind, TileKind, VERBS, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
 import { DIRS, gridOf, type Point } from '../src/sim/map.ts';
+import { summonedBy } from '../src/sim/fight.ts';
 import { CONDITION_PREFIXES } from '../src/sim/story.ts';
 import { Palette } from '../src/art/pix.ts';
 
@@ -160,6 +161,8 @@ export function lint(content: Content): Finding[] {
     if (b.foes.length === 0) error(where, 'it has no foes');
     if (b.foes.every((f) => f.when !== '')) error(where, 'every foe has a condition, so there may be nobody to fight');
     b.foes.forEach((f) => { need(where, `spot of map "${b.map}"`, f.at, spots); condition(where, f.when); if (content.get(CharacterKind, f.character).stats.hp <= 0 && content.get(CharacterKind, f.character).class === null) error(where, `"${f.character}" has no health`); });
+    const summoned = new Set([...b.beats, ...b.pleas].flatMap((x) => summonedBy(content, x.steps)));
+    for (const f of b.foes) if (f.later && !summoned.has(f.id)) error(where, `"${f.id}" waits with later=#true, and no beat or plea does "summon" "${f.id}"${f.id === b.target ? ', so the battle can never be won' : ''}`);
     const twice = b.foes.map((f) => f.at).find((s, i, all) => all.indexOf(s) !== i);
     if (twice !== undefined) error(where, `two foes start on "${twice}"`);
     if (b.target !== '') need(where, 'foe in this battle', b.target, b.foes.map((f) => f.id));
