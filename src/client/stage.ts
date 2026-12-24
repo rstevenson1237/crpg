@@ -20,6 +20,8 @@ const PX = TILE_W, PZ = TILE_H;
 /** Stretches depth and height so that the slanted view shows 24 pixels to a tile. */
 const STRETCH = PZ / (PX * Math.SQRT1_2);
 const LAMPS = 8;
+/** The most points of rain or snow at once. */
+const DROPS = 2400;
 /** Lines the picture aims to have. The real number is near it, so that pixels are whole. */
 const LINES = 270;
 /** The fewest tiles across, for a screen held upright. */
@@ -32,6 +34,8 @@ export interface ActorPose {
 }
 export interface PropPose { prop: string; x: number; y: number; z: number; back: boolean }
 export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here'; x: number; y: number }
+/** What the hour and the weather do to a place out of doors. `fall` counts what falls, in shares of a full rain. */
+export interface Sky { light: Color; fall: 'none' | 'rain' | 'snow'; amount: number; fallColor: number; fog: number; fogColor: number }
 export interface Fx { id: string; kind: string; x: number; y: number; z: number; at: number }
 
 function texture(i: Image, repeat = false): DataTexture {
@@ -105,6 +109,11 @@ export class Stage {
   #grid: Grid | undefined;
   #water: DataTexture[] = [];
   #motes: Points | undefined;
+  readonly #fall: Points;
+  readonly #dayAmbient = new Color();
+  readonly #daySun = new Color();
+  /** Undefined for a place, or a game, the sky does not reach. */
+  sky: Sky | undefined;
   readonly #post: ShaderMaterial;
   readonly #postScene = new Scene();
   readonly #postCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -129,13 +138,18 @@ export class Stage {
     this.#sun.shadow.mapSize.set(2048, 2048);
     this.#sun.shadow.bias = -0.002;
     this.#sun.shadow.normalBias = 0.05;
+    const drops = new BufferGeometry();
+    drops.setAttribute('position', new BufferAttribute(new Float32Array(DROPS * 3), 3));
+    this.#fall = new Points(drops, new PointsMaterial({ size: 1, sizeAttenuation: false, transparent: true, depthTest: false }));
+    this.#fall.frustumCulled = false; this.#fall.renderOrder = 22; this.#fall.visible = false;
+    this.#world.add(this.#fall);
     this.#post = new ShaderMaterial({
       depthTest: false, depthWrite: false, toneMapped: false,
       uniforms: { map: { value: null }, size: { value: [1, 1] }, screen: { value: [1, 1] }, zoom: { value: 1 }, levels: { value: 32 }, dither: { value: 1 }, vignette: { value: 0.3 },
-        haze: { value: new Color() }, hazePower: { value: 0 }, fade: { value: 0 }, wipe: { value: 0 } },
+        haze: { value: new Color() }, hazePower: { value: 0 }, fog: { value: 0 }, fogColor: { value: new Color() }, fade: { value: 0 }, wipe: { value: 0 } },
       vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `
-        uniform sampler2D map; uniform vec2 size, screen; uniform float zoom, levels, dither, vignette, hazePower, fade, wipe; uniform vec3 haze; varying vec2 at;
+        uniform sampler2D map; uniform vec2 size, screen; uniform float zoom, levels, dither, vignette, hazePower, fog, fade, wipe; uniform vec3 haze, fogColor; varying vec2 at;
         float bayer(vec2 p) { p = mod(floor(p), 4.0); vec2 a = mod(p, 2.0), b = floor(p / 2.0); float x = a.x + b.x * 0.0; 
           float m = (a.x == a.y ? (a.x == 0.0 ? 0.0 : 1.0) : (a.x == 1.0 ? 2.0 : 3.0)); float n = (b.x == b.y ? (b.x == 0.0 ? 0.0 : 1.0) : (b.x == 1.0 ? 2.0 : 3.0)); return (m * 4.0 + n + 0.5) / 16.0; }
         vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -143,6 +157,7 @@ export class Stage {
           vec2 p = floor(at * screen / zoom); vec2 uv = (p + 0.5) / size;
           vec3 c = texture2D(map, uv).rgb;
           c = mix(c, haze, hazePower * smoothstep(0.35, 1.05, uv.y));
+          c = mix(c, fogColor, fog);
           vec2 d = (uv - 0.5) * vec2(1.0, 0.92); c *= 1.0 - vignette * smoothstep(0.28, 0.78, length(d) * 1.25);
           c = srgb(clamp(c, 0.0, 1.0));
           float b = bayer(p); c = floor(c * (levels - 1.0) + 0.5 + (b - 0.5) * dither) / (levels - 1.0);
@@ -296,6 +311,7 @@ export class Stage {
     this.#sun.intensity = indoor ? 0.35 : s.sunPower;
     const mood = new Color('#ffffff').lerp(new Color(grid.record.mood), this.#art.palette.style.mood);
     this.#ambient.color.multiply(mood); this.#sun.color.multiply(mood);
+    this.#dayAmbient.copy(this.#ambient.color); this.#daySun.copy(this.#sun.color);
     this.#sun.castShadow = !indoor;
     this.#scene.background = grid.record.arena || indoor ? new Color(s.outline).multiplyScalar(0.35) : new Color(s.shadow).multiplyScalar(0.3);
   }
@@ -460,6 +476,30 @@ export class Stage {
     return undefined;
   }
 
+  /** The light, the fog and what falls. */
+  #weather(time: number): void {
+    const sky = this.sky, u = this.#post.uniforms;
+    this.#ambient.color.copy(this.#dayAmbient); this.#sun.color.copy(this.#daySun);
+    if (sky !== undefined) { this.#ambient.color.multiply(sky.light); this.#sun.color.multiply(sky.light); (u['fogColor']!.value as Color).set(sky.fogColor); }
+    u['fog']!.value = sky?.fog ?? 0;
+    const falls = sky !== undefined && sky.fall !== 'none' && sky.amount > 0;
+    this.#fall.visible = falls;
+    if (!falls) return;
+    const rain = sky.fall === 'rain', at = this.#fall.geometry.getAttribute('position') as BufferAttribute, w = this.width / PX + 2, h = this.height / PZ + 2;
+    // A drop of rain is a slanted streak of points; a flake is two side by side.
+    const length = rain ? 6 : 2, count = Math.min(DROPS, Math.round((rain ? 1100 : 420) * sky.amount)), wrap = (v: number, by: number): number => ((v % by) + by) % by;
+    for (let i = 0; i < count; i++) {
+      const drop = Math.floor(i / length), part = i % length, a = Math.abs(Math.sin(drop * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(drop * 78.233) * 12543.123) % 1, fast = 0.8 + (drop % 5) * 0.1;
+      const sx = a * w + (rain ? -time * 3 * fast : Math.sin(time * 0.8 + drop) * 0.6 - time * 0.4), sz = b * h + time * (rain ? 15 : 1.6) * fast;
+      const x = this.#cx - w / 2 + wrap(sx - this.#cx, w), z = this.#cz - h / 2 + wrap(sz - this.#cz, h);
+      at.setXYZ(i, Math.round(x * PX + (rain ? Math.floor(part / 4) : part)) / PX + 0.5 / PX, 0, Math.round(z * PZ - (rain ? part : 0)) / PZ + 0.5 / PZ);
+    }
+    at.needsUpdate = true;
+    this.#fall.geometry.setDrawRange(0, count);
+    const m = this.#fall.material as PointsMaterial;
+    m.color.set(sky.fallColor); m.opacity = rain ? 0.55 : 0.9;
+  }
+
   draw(time: number, shake: number): void {
     const r = this.#renderer, s = this.#art.palette.style, indoor = this.#grid?.record.indoor === true;
     this.#resize();
@@ -476,6 +516,7 @@ export class Stage {
       const w = Math.round(l.size * 18 * (0.98 + flicker * 0.02)) / PX; halo.scale.set(w, (w * PX) / PZ, 1);
       halo.material.color.copy(l.color); halo.material.opacity = 0.2 * s.lampPower;
     });
+    this.#weather(time);
     const step = Math.floor(time * 6);
     if (this.#water[0] !== undefined) { this.#water[0].offset.set(step / 256, Math.sin(time * 0.5) * 0.02); this.#water[1]!.offset.set(-step / 340 + 0.37, step / 512); }
     if (this.#motes !== undefined) {

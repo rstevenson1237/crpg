@@ -1,5 +1,10 @@
 // Open country. The party walks it as one figure, the small map fills in as they go, and a step off the road may meet something.
-map "vale" name="The Vale of Harrow" travel=#true quiet=7 {
+map "vale" name="The Vale of Harrow" travel=#true quiet=7 minutes=10 {
+    climate "clear" 4
+    climate "overcast" 2
+    climate "rain" 2
+    climate "storm" 0.5
+    climate "fog" 2 when="time:dawn|time:night"
     key "~" "water"
     key "." "grass"
     key "," "flowers"
@@ -41,9 +46,10 @@ map "vale" name="The Vale of Harrow" travel=#true quiet=7 {
 
     wild "pine-floor" "wolves" chance=0.12
     wild "pine-floor" "slimes" chance=0.06
+    wild "grass" "wolves" chance=0.08 when="time:night"
     wild "grass" "slimes" chance=0.05
 
     thing "millbrook" name="Millbrook" prop="hamlet" to="millbrook" spot="gate"
     thing "highcairn" name="Highcairn" prop="citadel" to="highcairn" spot="gate"
-    thing "shrine" name="A wayside shrine" prop="shrine" { do "narrate" "Somebody has left a coin and a pine cone. You feel better for the sitting down."; do "camp" }
+    thing "shrine" name="A wayside shrine" prop="shrine" { do "narrate" "Somebody has left a coin and a pine cone. You sleep in its lee until morning."; do "camp"; do "time" "07:00" }
 }

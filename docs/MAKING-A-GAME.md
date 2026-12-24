@@ -92,6 +92,29 @@ map "vale" name="The Vale" travel=#true quiet=7 {
   `town-ground` for it on both sides and behind.
 - `games/wayfarer` is a small game built this way: `GAME=wayfarer npm run dev`.
 
+## Day, night and weather
+
+`clock=#true starts="08:00"` on the campaign makes time pass as the party walks: `minutes=1` for each step, unless the map says more.
+The light follows the hour, except where `indoor=#true`.
+
+```kdl
+map "vale" name="The Vale" travel=#true minutes=10 {
+    climate "clear" 3
+    climate "rain" 1
+    climate "fog" 1 when="time:dawn"
+    wild "grass" "wolves" when="time:night"
+    thing "smith" look="smith" talk="smith" {
+        stay "inn-table" when="hour>=18" facing="left"
+        stay "bed" when="time:night"
+    }
+}
+```
+
+- `climate` lists the weather a map may have and how likely each is. It changes every few hours. A map with none keeps what there was.
+- `stay` says where somebody is at other times. They walk to the first whose `when` holds, and back to their own spot when none does.
+  Somebody who should not be there at all gets a `when` on the `thing`.
+- The kinds of weather and the light of each hour are in `content/world/weather.kdl`. Fog, snow and storms shorten how far the party sees.
+
 ## Conversations and words
 
 Two things drive talk: **choices**, a tree the author writes, and **words**, which the player collects and may ask anybody about.
@@ -148,6 +171,8 @@ shop "smith" name="Brannoch's Anvil" who="smith" say="Bring it back in one piece
 | `quest:crabs`, `quest:crabs=done` | the quest has begun, or is at that stage |
 | `met:fisher`, `asked:maud/corin` | that talk has happened, or that word was asked in it |
 | `won:warden`, `lost:warden`, `been:saltmarsh` | the battle is won or lost, the map was visited |
+| `time:night`, `hour>=18`, `day>=3` | it is that part of the day (`dawn`, `day`, `dusk`, `night`), that hour, that day |
+| `weather:rain` | that is the weather |
 | `hp:warden<50`, `turn>=12` | in a battle: a foe's health out of 100, and turns taken so far |
 
 ## Scripts
@@ -182,6 +207,9 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "shake" n=1` | Shakes the view for n seconds. |
 | `do "cue" "<cue>"` | Plays a sound. |
 | `do "music" "<music>"` | Changes the music until the next map. |
+| `do "time" "<clock>"` | Goes on to the next time the clock says this, such as `"07:00"`. |
+| `do "pass" n=1` | Lets n minutes pass. |
+| `do "weather" "<weather>"` | Changes the weather for some hours. |
 | `do "camp"` | Recovers the party and marks a rest. |
 | `do "hurt" "<who>"` | A party member, or "party", loses n health, but never the last of it. |
 | `do "shop" "<shop>"` | Opens a shop. The script goes on when the party leaves it. |

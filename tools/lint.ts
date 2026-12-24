@@ -5,9 +5,10 @@ import { existsSync } from 'node:fs';
 import { type Content } from 'display-engine/content';
 import { CueKind, MusicKind } from 'display-engine/audio';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, PropKind, QuestKind, SceneKind, ShopKind, STATS,
-  StyleKind, TalkKind, TextureKind, TileKind, VERBS, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
+  StyleKind, TalkKind, TextureKind, TileKind, VERBS, WeatherKind, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
 import { DIRS, gridOf, type Point } from '../src/sim/map.ts';
 import { summonedBy } from '../src/sim/fight.ts';
+import { minutesOf, PARTS } from '../src/sim/clock.ts';
 import { CONDITION_PREFIXES } from '../src/sim/story.ts';
 import { Palette } from '../src/art/pix.ts';
 
@@ -40,6 +41,12 @@ export function lint(content: Content): Finding[] {
     for (const raw of when.split(/[\s|]+/).filter((x) => x !== '')) {
       const part = raw.replace(/^!/, ''), m = /^(.*?)(>=|<|=)(.+)$/.exec(part), name = m?.[1] ?? part, colon = name.indexOf(':'), kind = name.slice(0, Math.max(0, colon)), id = name.slice(colon + 1);
       if ((name === 'gold' || name === 'turn') && m !== null) continue;
+      if (((name === 'hour' || name === 'day') && m !== null) || kind === 'time') {
+        if (!campaign.clock) error(where, `"${part}" needs clock=#true on the campaign`);
+        if (kind === 'time') need(`${where}, when="${when}"`, 'part of the day', id, PARTS);
+        continue;
+      }
+      if (kind === 'weather') { need(`${where}, when="${when}"`, 'weather', id, content.ids(WeatherKind)); continue; }
       if ((CONDITION_PREFIXES as readonly string[]).includes(kind)) {
         const all = kind === 'hp' ? ids.foe : kind === 'word' ? ids.word : kind === 'item' ? ids.item : kind === 'quest' ? ids.quest : kind === 'class' ? content.ids(ClassKind) : ids.character;
         need(`${where}, when="${when}"`, kind === 'hp' ? 'foe' : kind === 'party' || kind === 'bond' ? 'character' : kind, id, all);
@@ -65,6 +72,11 @@ export function lint(content: Content): Finding[] {
       case 'who': if (value !== '' && value !== 'party' && !ids.character.includes(value) && !(step.verb !== 'say' && (map === '' ? allThings : content.get(MapKind, map).things.map((x) => x.id)).includes(value))) error(where, `"${value}" is neither a character nor a thing here.${near(value, [...ids.character, ...allThings])}`); break;
       case 'stage': if (ids.quest.includes(step.a)) need(where, `stage of quest "${step.a}"`, value, content.get(QuestKind, step.a).stages.map((s) => s.id)); break;
       case 'spot': need(where, 'spot', value, step.verb === 'go' && maps.includes(step.a) ? spotsOf(step.a) : map === '' ? allSpots : spotsOf(map)); break;
+      case 'clock':
+        if (minutesOf(value) === undefined) error(where, `"${value}" is not a time. Write it like "07:00"`);
+        if (!campaign.clock) error(where, `"${step.verb}" needs clock=#true on the campaign`);
+        break;
+      case 'weather': need(where, 'weather', value, content.ids(WeatherKind)); break;
       case 'facing': need(where, 'facing', value, Object.keys(DIRS)); break;
       case 'stat': need(where, 'stat', value, STATS); break;
       default:
@@ -79,6 +91,7 @@ export function lint(content: Content): Finding[] {
     arg(at, v.a, s.a, s, map); arg(at, v.b, s.b, s, map); condition(at, s.when);
   });
 
+  if (campaign.clock && minutesOf(campaign.starts) === undefined) error('campaign', `starts="${campaign.starts}" is not a time. Write it like "08:00"`);
   need('campaign', 'spot', campaign.startSpot, spotsOf(campaign.startMap));
   if (campaign.party.length === 0) error('campaign', 'the party is empty');
   if (content.ids(StyleKind).length === 0) error('style', 'a game needs at least one style');
@@ -106,10 +119,13 @@ export function lint(content: Content): Finding[] {
       const at = `${where}, thing "${t.id}"`;
       if (!g.spots.has(t.at || t.id)) { error(at, `there is no spot called "${t.at || t.id}" in this map.${near(t.at || t.id, spotsOf(id))}`); continue; }
       condition(at, t.when); steps(at, t.steps, id);
+      t.stays.forEach((s) => { condition(at, s.when); need(at, 'spot', s.spot, spotsOf(id)); });
       if (t.talk !== '') usedTalks.add(t.talk);
       if (t.to !== '') { usedMaps.add(t.to); need(at, `spot of map "${t.to}"`, t.spot, spotsOf(t.to)); }
       if (t.look === '' && t.prop === '' && !t.step) warn(at, 'it has no look and no prop, so nobody will see it');
     }
+    m.climate.forEach((c) => condition(`${where}, climate "${c.weather}"`, c.when));
+    if (m.climate.length > 0 && !campaign.clock) warn(where, 'it has a climate, and weather only changes in a game with clock=#true');
     m.wilds.forEach((w) => {
       usedBattles.add(w.battle); condition(`${where}, wild "${w.battle}"`, w.when);
       if (!g.tiles.includes(w.tile)) warn(where, `wild "${w.battle}" waits on "${w.tile}", and this map has none`);

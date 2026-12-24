@@ -144,6 +144,11 @@ export const Cues = {
 } as const;
 export type CueId = keyof typeof Cues;
 
+export const Daylights = {
+  "day": "day",
+} as const;
+export type DaylightId = keyof typeof Daylights;
+
 export const Displays = {
   "pixel": "pixel",
   "smooth": "smooth",
@@ -532,6 +537,16 @@ export const Tunes = {
 } as const;
 export type TuneId = keyof typeof Tunes;
 
+export const Weathers = {
+  "clear": "clear",
+  "fog": "fog",
+  "overcast": "overcast",
+  "rain": "rain",
+  "snow": "snow",
+  "storm": "storm",
+} as const;
+export type WeatherId = keyof typeof Weathers;
+
 export const Words = {
   "blank-stone": "blank-stone",
   "causeway": "causeway",
@@ -573,6 +588,7 @@ export const Texts = {
   "book-waits": "book-waits",
   "book-wear": "book-wear",
   "book-words": "book-words",
+  "clock": "clock",
   "common-back": "common-back",
   "controls-reset": "controls-reset",
   "controls-waiting": "controls-waiting",

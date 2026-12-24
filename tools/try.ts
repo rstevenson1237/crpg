@@ -39,7 +39,7 @@ try {
   const press = async (key: string): Promise<void> => { await page.keyboard.down(key); await frames(2); await page.keyboard.up(key); await frames(2); };
   const mode = (m: string): string => `__rpg.hudMode() === '${m}'`;
   await page.goto('http://localhost:5197/');
-  await page.waitForFunction('__rpg?.ready || __rpg?.error', undefined, { timeout: 60000 });
+  await page.waitForFunction('globalThis.__rpg?.ready || globalThis.__rpg?.error', undefined, { timeout: 60000 });
   if (await page.getByRole('button', { name: 'Continue' }).isVisible()) problems.push('Continue shows with no save');
   await press('Enter');
   await check('Enter on the title starts a game', `__rpg.ui.state === 'play'`);
@@ -69,12 +69,12 @@ try {
   await command('speak'); await see('speak'); await press('Backspace'); await fightMode("=== 'menu'");
   await command('wait'); await page.waitForTimeout(100); await press('Enter');
   await check('ending a turn passes it on', `__rpg.unit() !== '${at}' && __rpg.turns() > 1`);
-  await page.reload(); await page.waitForFunction('__rpg?.ready', undefined, { timeout: 60000 });
+  await page.reload(); await page.waitForFunction('globalThis.__rpg?.ready', undefined, { timeout: 60000 });
   await page.getByRole('button', { name: 'Continue' }).click(); await check('Continue loads the last save', `__rpg.ui.state === 'play' && __rpg.engine.world.tick > 10`);
   await page.waitForTimeout(400); await see('continued');
   // By pointer alone: the menu button, a new game that asks first, and a shop.
   if (await page.evaluate(mode('field'))) { await page.locator('.rpg .corner button').last().click(); await check('a button opens the menu', `__rpg.ui.state === 'pause'`); await press('Escape'); }
-  await page.goto(page.url().split('?')[0]!); await page.waitForFunction('__rpg?.ready', undefined, { timeout: 60000 });
+  await page.goto(page.url().split('?')[0]!); await page.waitForFunction('globalThis.__rpg?.ready', undefined, { timeout: 60000 });
   await page.getByRole('button', { name: 'New game' }).click(); await page.waitForTimeout(300);
   await check('a new game asks before it writes over the last', `__rpg.ui.state !== 'play' && document.body.innerText.includes('writes over')`); await see('new-sure');
 } finally { await browser.close(); await server.close(); }

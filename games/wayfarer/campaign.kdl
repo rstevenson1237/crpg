@@ -1,6 +1,6 @@
 // A small game of open country: two places, a road between them, and what lives beside it.
 
-campaign "wayfarer" title="The Long Road Up" tagline="One letter. Two towns. A great many pine trees." start-map="millbrook" start-spot="gate" party-max=2 gold=5 opening="opening" style="crown-crystal" silence="The trees do not answer." unknown="Couldn't say, I'm sure." {
+campaign "wayfarer" title="The Long Road Up" tagline="One letter. Two towns. A great many pine trees." start-map="millbrook" start-spot="gate" party-max=2 gold=5 clock=#true starts="15:00" opening="opening" style="crown-crystal" silence="The trees do not answer." unknown="Couldn't say, I'm sure." {
     party "rowan" "brae"
     carry "bread" n=3
 }
