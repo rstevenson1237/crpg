@@ -264,6 +264,9 @@ Colours are names from the style, or `#rrggbb`. Because every colour comes from 
 
 To use drawn art instead of painted art, see [ART-PROMPT.md](ART-PROMPT.md).
 
+An item or a skill picks its own picture. Name another with `icon`, such as `icon="shield"`, from the list under `item` in
+`content-reference.md`. For an item, `icon-color="cloth-green"` changes the main colour.
+
 ## Sound
 
 Every sound and tune is written in KDL too, as chords and patterns: see `games/ninth-bell/audio.kdl` and

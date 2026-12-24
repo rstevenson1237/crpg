@@ -5,7 +5,7 @@ import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, EndingKind, ItemKind, LookKind, MapKind, QuestKind, PropKind, ShopKind, STATS, StatusKind, TextureKind, WeatherKind, WordKind } from '../sim/kinds.ts';
 import { type Point } from '../sim/map.ts';
-import { iconOf, type IconShape } from '../art/icons.ts';
+import { iconOf, skillIconOf, type IconShape } from '../art/icons.ts';
 import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Sell, Shop, Story, Talk, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canWear, carried, choicesNow, holds, rulesOf, statsOf, wares, worth } from '../sim/story.ts';
 import { facingThing, thingsHere, walking } from '../sim/field.ts';
@@ -546,7 +546,7 @@ export class Hud {
         const a = content.get(AbilityKind, id), why = whyNot(world, u, id), partner = a.partner === null ? '' : this.#name(a.partner);
         const targets = why === '' && acted === '' && targetsFrom(world, id, u).some((p) => struck(world, u, id, p.x, p.y).length > 0);
         const off = acted || (why === 'focus' ? h.text('fight-focus', { n: a.cost }) : why === 'partner' ? h.text('fight-need-partner', { name: partner }) : why === 'bond' ? h.text('fight-need-bond', { name: partner }) : targets ? '' : h.text('fight-no-target'));
-        add(this.#button(`<span>${this.#icon(a.kind === 'strike' ? weapon : a.kind === 'spell' ? 'gem' : a.kind === 'mend' ? 'potion' : 'shield', a.kind === 'spell' && a.fx === 'fire' ? 'cloth-red' : a.kind === 'mend' ? 'cloth-green' : '')}${escape(a.name)}</span>${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)}${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
+        add(this.#button(`<span>${this.#icon(skillIconOf(a, weapon))}${escape(a.name)}</span>${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)}${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
       }
       for (const b of cmd.querySelectorAll<HTMLElement>('button')) if (b.dataset['key'] !== 'move') b.dataset['act'] = '1';
       cmd.append(document.createElement('hr'));
