@@ -26,7 +26,9 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const problems: string[] = [];
 try {
   const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
-  page.on('console', (m: any) => { if (m.type() === 'error' || (m.type() === 'warning' && !m.text().includes('GL Driver'))) problems.push(m.text()); });
+  // display-engine 0.4.0 logs that sound may not start before the first key. It does no harm: feedback/2026-12-26-sound-warning-when-a-page-opens.md.
+  const harmless = ['GL Driver', 'The AudioContext was not allowed to start'];
+  page.on('console', (m: any) => { if (m.type() === 'error' || (m.type() === 'warning' && !harmless.some((h) => m.text().includes(h)))) problems.push(m.text()); });
   page.on('pageerror', (e: Error) => problems.push(e.message));
   // `--slow=6` runs the page six times slower, like a busy build machine.
   const slow = Number(process.argv.find((a) => a.startsWith('--slow='))?.slice(7) ?? 1);
