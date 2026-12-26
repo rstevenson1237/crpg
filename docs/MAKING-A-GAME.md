@@ -348,4 +348,4 @@ An item or a skill picks its own picture. Name another with `icon`, such as `ico
 ## Sound
 
 Every sound and tune is written in KDL too, as chords and patterns: see `games/ninth-bell/audio.kdl` and
-`content/world/sounds.kdl`. `npm run dev` serves a page at `/listen/` that plays them all.
+`content/world/sounds.kdl`. `npm run dev` serves a page at `/review/` that plays them all.

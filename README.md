@@ -5,7 +5,7 @@ with height and facing, conversations with choices and keywords, and companions 
 
 ![The town of Merrow](docs/art/town.png)
 
-Built on [display-engine](https://github.com/rstevenson1237/display_engine) 0.2.0. Needs Node 22.18 or later.
+Built on [display-engine](https://github.com/rstevenson1237/display_engine) 0.4.0. Needs Node 22.18 or later.
 
 ```bash
 npm ci
@@ -51,7 +51,8 @@ Another small game, `GAME=wayfarer npm run dev`, shows open country, chance batt
 | `npm run content:check` | Checks every KDL file and that the generated files are current |
 | `npm run content:build` | Writes the generated content files |
 | `npm run art:sync` | Runs artgen's export (when installed) and writes the generated art layer |
-| `npm run audio:review -- <file>` | Saves the answers copied from a published listening page (`npm run dev` has the page at `/listen/`) |
+| `npm run review -- <file>` | Saves the answers copied from a published review page (`npm run dev` has the page at `/review/`) |
+| `npm run contract -- list` | Lists the engine's contracts and the ones this game follows; `add <name>` takes one |
 | `npm run feedback -- "<title>"` | Writes a report for the engine and prints the issue link |
 
 `GAME=<folder>` before a command picks another game: `GAME=starter npm run dev`. Add `?style=lanternfall` to the address for
