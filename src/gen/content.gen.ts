@@ -54,6 +54,11 @@ export const Actions = {
 } as const;
 export type ActionId = keyof typeof Actions;
 
+export const AudioSettings = {
+  "default": "default",
+} as const;
+export type AudioSettingsId = keyof typeof AudioSettings;
+
 export const Axis2s = {
   "move": "move",
 } as const;
@@ -118,21 +123,31 @@ export const Class = {
 export type ClassId = keyof typeof Class;
 
 export const Cues = {
+  "alarm": "alarm",
   "ally-fall": "ally-fall",
   "bell": "bell",
   "bite": "bite",
   "blade": "blade",
   "blip": "blip",
   "bump": "bump",
+  "chime": "chime",
   "defeat": "defeat",
   "door": "door",
   "duet": "duet",
+  "explosion": "explosion",
   "fall": "fall",
   "fire": "fire",
   "gain": "gain",
+  "hit": "hit",
+  "hum": "hum",
+  "jump": "jump",
+  "land": "land",
+  "laser": "laser",
   "mend": "mend",
+  "pickup": "pickup",
   "smash": "smash",
   "speak": "speak",
+  "step": "step",
   "toll": "toll",
   "turn": "turn",
   "ui-accept": "ui-accept",
@@ -156,6 +171,13 @@ export const Displays = {
 } as const;
 export type DisplayId = keyof typeof Displays;
 
+export const Echos = {
+  "cave": "cave",
+  "hall": "hall",
+  "room": "room",
+} as const;
+export type EchoId = keyof typeof Echos;
+
 export const Endings = {
   "named": "named",
   "silenced": "silenced",
@@ -177,6 +199,13 @@ export const InputContexts = {
   "play": "play",
 } as const;
 export type InputContextId = keyof typeof InputContexts;
+
+export const Intensities = {
+  "calm": "calm",
+  "explore": "explore",
+  "fight": "fight",
+} as const;
+export type IntensityId = keyof typeof Intensities;
 
 export const Items = {
   "ash-staff": "ash-staff",

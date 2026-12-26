@@ -13,10 +13,11 @@
     "preview": "vite preview",
     "check": "tsc",
     "test": "vitest run",
-    "content:check": "display-engine content check && display-engine art check",
+    "content:check": "display-engine content check && display-engine art check && display-engine contract check",
     "content:build": "display-engine content build",
     "art:sync": "display-engine art sync && display-engine content build",
-    "audio:review": "display-engine audio review",
+    "review": "display-engine review",
+    "contract": "display-engine contract",
     "feedback": "display-engine feedback",
     "lint:game": "node tools/lint-cli.ts",
     "playtest": "node tools/playtest.ts",
@@ -33,7 +34,7 @@
     "@fontsource/jersey-15": "5.3.1",
     "@fontsource/pixelify-sans": "5.3.1",
     "@fontsource/vt323": "5.3.1",
-    "display-engine": "https://github.com/rstevenson1237/display_engine/releases/download/v0.2.0/display-engine-0.2.0.tgz",
+    "display-engine": "https://github.com/rstevenson1237/display_engine/releases/download/v0.4.0/display-engine-0.4.0.tgz",
     "three": "0.187.0"
   },
   "devDependencies": {

@@ -1,6 +1,5 @@
 {
   "format": 1,
-  "hash": "769dcccaae7414f3",
   "kinds": {
     "ability": {
       "bite": {
@@ -669,6 +668,14 @@
         "pad": [
           "DPadUp"
         ]
+      }
+    },
+    "audio-settings": {
+      "default": {
+        "captionTime": 2.5,
+        "loops": 8,
+        "sampleRate": 44100,
+        "voices": 24
       }
     },
     "axis2": {
@@ -1485,6 +1492,34 @@
       }
     },
     "cue": {
+      "alarm": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "attack": 0.01,
+            "cutoff": 2600,
+            "decay": 0.05,
+            "gap": 0.12,
+            "hold": 0.18,
+            "pitch": 620,
+            "repeat": 3,
+            "vibrato": 0.04,
+            "vibratoRate": 9,
+            "wave": "square"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 1,
+        "volume": 0.45
+      },
       "ally-fall": {
         "bus": "effects",
         "caption": "",
@@ -1596,6 +1631,36 @@
         "voices": 4,
         "volume": 0.2
       },
+      "chime": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "attack": 0.005,
+            "decay": 0.6,
+            "pitch": 880,
+            "wave": "sine"
+          },
+          {
+            "attack": 0.005,
+            "decay": 0.55,
+            "delay": 0.09,
+            "pitch": 1320,
+            "volume": 0.6,
+            "wave": "sine"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 2,
+        "volume": 0.5
+      },
       "defeat": {
         "bus": "interface",
         "caption": "",
@@ -1676,6 +1741,38 @@
         "voices": 4,
         "volume": 0.55
       },
+      "explosion": {
+        "bus": "effects",
+        "caption": "",
+        "far": 60,
+        "near": 2,
+        "sound": "",
+        "spatial": true,
+        "synth": [
+          {
+            "attack": 0.005,
+            "decay": 0.9,
+            "hold": 0.05,
+            "pitch": 60,
+            "slide": -35,
+            "wave": "noise"
+          },
+          {
+            "attack": 0.002,
+            "decay": 0.25,
+            "pitch": 600,
+            "slide": -500,
+            "volume": 0.5,
+            "wave": "noise"
+          }
+        ],
+        "vary": {
+          "pitch": 0.1,
+          "volume": 0.1
+        },
+        "voices": 3,
+        "volume": 0.9
+      },
       "fall": {
         "bus": "effects",
         "caption": "",
@@ -1733,6 +1830,156 @@
         "voices": 4,
         "volume": 0.35
       },
+      "hit": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": true,
+        "synth": [
+          {
+            "attack": 0.002,
+            "decay": 0.12,
+            "pitch": 400,
+            "slide": -300,
+            "wave": "noise"
+          },
+          {
+            "attack": 0.002,
+            "cutoff": 1200,
+            "decay": 0.09,
+            "pitch": 140,
+            "slide": -80,
+            "volume": 0.5,
+            "wave": "square"
+          }
+        ],
+        "vary": {
+          "pitch": 0.1,
+          "volume": 0.15
+        },
+        "voices": 4,
+        "volume": 0.6
+      },
+      "hum": {
+        "bus": "music",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "attack": 1,
+            "decay": 1,
+            "hold": 2,
+            "pitch": 110,
+            "wave": "sine"
+          },
+          {
+            "attack": 1,
+            "decay": 1,
+            "hold": 2,
+            "pitch": 110.6,
+            "volume": 0.7,
+            "wave": "sine"
+          },
+          {
+            "attack": 1,
+            "decay": 1,
+            "hold": 2,
+            "pitch": 220,
+            "vibrato": 0.004,
+            "vibratoRate": 0.5,
+            "volume": 0.15,
+            "wave": "triangle"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 1,
+        "volume": 0.5
+      },
+      "jump": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": true,
+        "synth": [
+          {
+            "attack": 0.005,
+            "cutoff": 2400,
+            "decay": 0.14,
+            "pitch": 220,
+            "slide": 380,
+            "wave": "square"
+          }
+        ],
+        "vary": {
+          "pitch": 0.05
+        },
+        "voices": 2,
+        "volume": 0.35
+      },
+      "land": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": true,
+        "synth": [
+          {
+            "attack": 0.002,
+            "decay": 0.16,
+            "pitch": 90,
+            "slide": -40,
+            "wave": "noise"
+          },
+          {
+            "attack": 0.002,
+            "decay": 0.12,
+            "pitch": 70,
+            "slide": -30,
+            "volume": 0.8,
+            "wave": "sine"
+          }
+        ],
+        "vary": {
+          "pitch": 0.08,
+          "volume": 0.15
+        },
+        "voices": 2,
+        "volume": 0.6
+      },
+      "laser": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": true,
+        "synth": [
+          {
+            "attack": 0.002,
+            "cutoff": 5000,
+            "decay": 0.18,
+            "pitch": 1400,
+            "slide": -1100,
+            "wave": "saw"
+          }
+        ],
+        "vary": {
+          "pitch": 0.06
+        },
+        "voices": 4,
+        "volume": 0.35
+      },
       "mend": {
         "bus": "effects",
         "caption": "",
@@ -1759,6 +2006,37 @@
         },
         "voices": 4,
         "volume": 0.45
+      },
+      "pickup": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": false,
+        "synth": [
+          {
+            "attack": 0.002,
+            "cutoff": 4000,
+            "decay": 0.07,
+            "pitch": 880,
+            "wave": "square"
+          },
+          {
+            "attack": 0.002,
+            "cutoff": 4000,
+            "decay": 0.12,
+            "delay": 0.06,
+            "pitch": 1320,
+            "wave": "square"
+          }
+        ],
+        "vary": {
+          "pitch": 0,
+          "volume": 0
+        },
+        "voices": 2,
+        "volume": 0.4
       },
       "smash": {
         "bus": "effects",
@@ -1802,6 +2080,29 @@
         },
         "voices": 4,
         "volume": 0.5
+      },
+      "step": {
+        "bus": "effects",
+        "caption": "",
+        "far": 30,
+        "near": 1,
+        "sound": "",
+        "spatial": true,
+        "synth": [
+          {
+            "attack": 0.002,
+            "cutoff": 1800,
+            "decay": 0.06,
+            "pitch": 160,
+            "wave": "noise"
+          }
+        ],
+        "vary": {
+          "pitch": 0.15,
+          "volume": 0.25
+        },
+        "voices": 4,
+        "volume": 0.3
       },
       "toll": {
         "bus": "effects",
@@ -2072,6 +2373,29 @@
         "maxPixelRatio": 2
       }
     },
+    "echo": {
+      "cave": {
+        "cutoff": 2400,
+        "delay": 0.045,
+        "fade": 0.5,
+        "level": 0.5,
+        "seconds": 3.2
+      },
+      "hall": {
+        "cutoff": 4200,
+        "delay": 0.025,
+        "fade": 0.5,
+        "level": 0.35,
+        "seconds": 1.8
+      },
+      "room": {
+        "cutoff": 5000,
+        "delay": 0.008,
+        "fade": 0.5,
+        "level": 0.25,
+        "seconds": 0.6
+      }
+    },
     "ending": {
       "named": {
         "pages": [
@@ -2185,6 +2509,7 @@
         "language": "en",
         "profile": "smooth",
         "startLevel": "stage",
+        "theme": "",
         "tickRate": 60,
         "title": "The Ninth Bell"
       }
@@ -2204,6 +2529,20 @@
         "active": true,
         "blocks": false,
         "pointerLock": false
+      }
+    },
+    "intensity": {
+      "calm": {
+        "fade": 4,
+        "level": 0
+      },
+      "explore": {
+        "fade": 3,
+        "level": 1
+      },
+      "fight": {
+        "fade": 0.6,
+        "level": 2
       }
     },
     "item": {
@@ -12001,12 +12340,24 @@
         "accent": 16762980,
         "accentText": 1708552,
         "background": 790560,
+        "colors": [],
         "focus": 16769184,
         "font": "VT323, monospace",
+        "light": null,
+        "line": 1709088,
         "muted": 10793160,
         "panel": 1317940,
         "radius": 0,
+        "shade": {
+          "contrast": 1,
+          "highlight": 16774352,
+          "highlightPull": 0.25,
+          "saturation": 1,
+          "shadow": 1710656,
+          "shadowPull": 0.35
+        },
         "size": 22,
+        "sound": null,
         "text": 16313552
       }
     },

@@ -1,6 +1,6 @@
 # CRPG, and The Ninth Bell
 
-A CRPG engine whose games are KDL folders in `games/`, and The Ninth Bell, its first. A browser game on [display-engine](https://github.com/rstevenson1237/display_engine) 0.2.0: three.js drawing,
+A CRPG engine whose games are KDL folders in `games/`, and The Ninth Bell, its first. A browser game on [display-engine](https://github.com/rstevenson1237/display_engine) 0.4.0: three.js drawing,
 a fixed-tick simulation that runs the same in Node, and content in KDL. For how to add anything (a system, a prefab, a
 level, a menu, a kit, art), load the `game-development` skill.
 
@@ -11,7 +11,7 @@ Every change ends with all of these green, locally and in CI:
 ```bash
 npm run check           # strict TypeScript
 npm test                # the game played in Node, and its state hash repeats
-npm run content:check   # every KDL file, and the generated files are current
+npm run content:check   # every KDL file, the generated files, and the copies of the engine's contracts are current
 ```
 
 After changing maps, talk or battles, also run `npm run playtest -- <game>`, `npm run plan -- <game>` to see that the story still fits its plan, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
@@ -30,7 +30,8 @@ find mistakes instead of re-reading files. After a failure, re-run only what fai
   `display-engine/core`, never `Math.sin`, `Math.atan2`, `**` or three.js angle methods. They round differently in Node
   and the browser, and replays would differ.
 - The page (`src/main.ts`, `src/controls.ts`) turns input into commands; it never changes the world itself.
-- No binary asset is committed without a recipe that regenerates it. Music files are the one exception.
+- No binary asset is committed without a recipe that regenerates it. The exceptions are music files, and the approved copies in
+  `approved-art/`, which the review page writes and the game never loads.
 - A missing asset shows a placeholder and a warning. It never stops the game.
 
 ## Where things are
@@ -49,7 +50,18 @@ find mistakes instead of re-reading files. After a failure, re-run only what fai
 | `src/gen/`, `content-reference.md`, `art.gen/` | Generated. Rebuild with `npm run content:build` or `npm run art:sync` |
 | `node_modules/display-engine/docs/reference/` | Every engine entry point: what it exports, with signatures and doc comments |
 | `node_modules/display-engine/docs/content-reference.md` | Every engine KDL record and component; this game's own are in `content-reference.md` |
+| `contracts.json`, `.claude/skills/*-contract/` | The engine's contracts that this game follows (below), once it takes one |
 | `feedback/` | Reports for the engine (below) |
+
+## Contracts
+
+For a large part such as third-person fighting, the engine has a contract: what the part must do, the names it shares with the rest,
+and checks. The game writes the part itself. Before building such a part, run `npm run contract -- list`.
+
+- Never edit a contract's text or its checks. `npm run content:check` reports an edited copy.
+- When a rule is wrong for this game, put it under `exceptions` in `contracts.json` with the reason.
+- **Send what you learn to the engine:** a fault that the checks missed, a rule that is unclear or wrong, or something good that other games
+  may want. `npm run feedback -- "<short title>" --contract <name> --rule <rule>`.
 
 ## Engine problems
 
