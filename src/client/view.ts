@@ -102,7 +102,7 @@ export class View {
         const lunge = posing && u.pose === 'attack' ? Math.sin(Math.min(1, left / 28) * Math.PI) * 0.3 : 0;
         actors.set(u.id, {
           look: who.look, x: at.x + d[0]! * lunge, z: at.z + d[1]! * lunge, y: at.y, facing: u.facing,
-          frame: u.down ? 5 : hurt ? 5 : posing && u.pose === 'attack' ? (left > 20 ? 3 : 4) : at.frame !== 0 ? at.frame : u === active && fight.phase === 'command' ? (Math.floor(time * 3) % 2 ? 3 : 0) : 0,
+          frame: u.down ? 5 : hurt ? 5 : posing && u.pose === 'attack' ? (left > 20 ? 3 : 4) : at.frame !== 0 ? at.frame : u.cast !== null || (u === active && fight.phase === 'command') ? (Math.floor(time * 3) % 2 ? 3 : 0) : 0,
           flash: hurt && left > 18 ? 0.8 : 0, ghost: gone, fallen: u.down && !u.foe,
           hp: u.down ? undefined : u.hp / fightStats(world, u).hp, foe: u.foe, grey: u.statuses.some((s) => s.id === 'listening'),
         });
@@ -110,7 +110,7 @@ export class View {
       }
       if (ui.focus !== undefined) focus = { x: ui.focus.x + 0.5, y: ground(ui.focus.x, ui.focus.y) / 2, z: ui.focus.y + 0.5 };
       fight.fx.forEach((f, i) => {
-        if (['number', 'mend', 'miss', 'status', 'fall', 'assist', 'word'].includes(f.kind)) return;
+        if (['number', 'mend', 'miss', 'status', 'fall', 'assist', 'word', 'cast', 'spoiled'].includes(f.kind)) return;
         const age = now - f.tick, flies = FLIES.has(f.kind) && (f.fromX !== f.x || f.fromY !== f.y), wait = flies ? FLIGHT : 6;
         if (age < 0 || age > FX_TICKS + wait) return;
         const k = flies ? Math.min(1, age / FLIGHT) : 1;

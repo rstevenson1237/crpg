@@ -4,7 +4,8 @@ import { loadContent } from 'display-engine/content';
 import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
 import { carried, carry, holds, makeMember, runScript, setFlag, startTalk } from './sim/story.ts';
-import { catcher, currentUnit, forecast, reach, startFight, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
+import { AbilityKind } from './sim/kinds.ts';
+import { addStatus, catcher, currentUnit, forecast, order, reach, startFight, turnTime, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
 import { Act, Ask, Buy, Choose, contentIn, Equip, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, LeaveShop, modeOf, Sell, Shop, Story, UseItem } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
@@ -104,6 +105,43 @@ describe('things a review found', () => {
     expect([f.phase, currentUnit(w)?.id]).toEqual(['command', 'ines']);
     sim.send(FightWait, { facing: 'left' }); sim.tick(1);
     expect(u.facing).toBe('left');
+  });
+  it('a quick blow brings the next turn sooner than a heavy one, and the turn order says so', () => {
+    const next = (ability: string): number => {
+      const sim = fight('marsh-leeches'), w = sim.world, f = w.resource(Fight);
+      f.units.find((x) => x.id === 'pell')!.ct = 99; until(sim, () => f.phase === 'command' && currentUnit(w)?.id === 'pell');
+      const u = currentUnit(w)!, foe = f.units.find((x) => x.foe)!;
+      Object.assign(foe, { x: u.x, y: u.y - 1, hp: 99 });
+      const said = order(w, { ability }).map((x) => x.unit.id), a = contentIn(w).get(AbilityKind, ability);
+      sim.send(FightAct, { ability, x: foe.x, y: foe.y }); sim.tick(1);
+      until(sim, () => f.phase === 'command');
+      expect(turnTime(w, u)).toBe(3 + a.time);
+      expect(order(w).map((x) => x.unit.id)).toEqual(said);
+      sim.send(FightWait, { facing: 'up' }); sim.tick(1);
+      return u.ct;
+    };
+    const ct = next('staff-rap');
+    expect(ct).toBe(30);
+  });
+  it('a spell that builds up lands later, and a blow before then spoils it for no focus', () => {
+    for (const spoiled of [false, true]) {
+      const sim = fight('marsh-leeches'), w = sim.world, f = w.resource(Fight);
+      f.units.find((x) => x.id === 'pell')!.ct = 99; until(sim, () => f.phase === 'command' && currentUnit(w)?.id === 'pell');
+      const u = currentUnit(w)!, foe = f.units.find((x) => x.foe)!, focus = u.focus;
+      for (const x of f.units) if (x.foe && x !== foe) x.down = true;
+      Object.assign(foe, { x: u.x, y: u.y - 3, hp: 19 });
+      sim.send(FightAct, { ability: 'flare', x: foe.x, y: foe.y }); sim.tick(1);
+      expect([u.cast?.ability, u.focus, foe.hp]).toEqual(['flare', focus, 19]);
+      until(sim, () => f.phase === 'command');
+      sim.send(FightWait, { facing: 'up' }); sim.tick(1);
+      expect(u.ct).toBe(70);
+      expect(order(w).find((x) => x.unit === u)?.cast).toBe(true);
+      if (spoiled) addStatus(w, u, 'staggered');
+      // It follows whoever it was meant for.
+      foe.x++; foe.ct = -500; for (const x of f.units) if (x !== u) x.ct = -500;
+      until(sim, () => (spoiled ? f.turn === f.units.indexOf(u) || u.statuses.length === 0 : foe.hp < 19));
+      expect([u.cast, u.focus < focus, foe.hp < 19]).toEqual([null, !spoiled, !spoiled]);
+    }
   });
   it('the Warden calls for help once, when half beaten', () => {
     const sim = game(), w = sim.world, f = w.resource(Fight), s = w.resource(Story);

@@ -201,7 +201,9 @@ export function lint(content: Content): Finding[] {
     }
   }
   for (const id of ids.ability) {
-    const at = `ability "${id}"`, uses = content.get(AbilityKind, id).practice.map((p) => p.uses);
+    const a = content.get(AbilityKind, id), at = `ability "${id}"`, uses = a.practice.map((p) => p.uses);
+    if (a.time < 1 || a.build < 0) error(at, 'time is at least 1 segment, and build at least 0');
+    if (a.build > 0 && a.partner !== null) error(at, 'a duet cannot build up: the partner could be gone before it lands');
     if (uses.some((n) => n < 1)) error(at, 'practice counts from 1 use');
     if (new Set(uses).size !== uses.length) error(at, 'two practice lines have the same number of uses');
   }

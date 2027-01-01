@@ -6,7 +6,7 @@ A narrative CRPG of small places. Three things share the time, and each feeds th
 
 - **Exploring** finds words, items and ways round.
 - **Talking** turns words into quests, companions and trust. A word heard in one place can be asked anywhere.
-- **Fighting** is on a grid with height, facing and pushing. What the party learned and who trusts whom change it.
+- **Fighting** is on a grid with height, facing and pushing, and every action takes its own time. What the party learned and who trusts whom change it.
 
 The joints between them are the point of the slice:
 

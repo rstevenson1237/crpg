@@ -69,15 +69,15 @@ function paint(kind: string, f: number): Pix {
 }
 
 /** Marks laid over a tile, 32 by 24: where one can go, what will be hit, and the cursor. */
-export function markImage(kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here', pal: Palette): Image {
+export function markImage(kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast', pal: Palette): Image {
   const w = 32, h = 24, out = image(w, h);
-  const c = pal.color({ move: 'cloth-blue', range: 'cloth-red', hit: 'cloth-red', help: 'cloth-green', cursor: 'lamp', here: 'cloth-white' }[kind]);
+  const c = pal.color({ move: 'cloth-blue', range: 'cloth-red', hit: 'cloth-red', help: 'cloth-green', cursor: 'lamp', here: 'cloth-white', cast: 'bell' }[kind]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const e = Math.min(x, y, w - 1 - x, h - 1 - y);
     let a = 0, lift = 1;
     if (kind === 'cursor') { const corner = Math.min(x, w - 1 - x) < 9 && Math.min(y, h - 1 - y) < 7; a = corner && e < 2 ? 255 : 0; }
     else if (kind === 'here') a = e === 1 ? 200 : 0;
-    else { a = e === 0 ? 0 : e === 1 ? 235 : kind === 'range' ? 62 : (x + y) % 4 < 2 ? 165 : 110; lift = e === 1 ? 1.5 : 1; }
+    else { a = e === 0 ? 0 : e === 1 ? 235 : kind === 'range' || kind === 'cast' ? 62 : (x + y) % 4 < 2 ? 165 : 110; lift = e === 1 ? 1.5 : 1; }
     out.data.set([Math.min(255, c[0] * lift), Math.min(255, c[1] * lift), Math.min(255, c[2] * lift), a], (y * w + x) * 4);
   }
   return out;
