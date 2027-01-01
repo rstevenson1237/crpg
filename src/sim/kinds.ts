@@ -74,7 +74,9 @@ const stats = () => t.struct({
 
 export const CampaignKind = defineKind('campaign', {
   title: t.str(), tagline: t.str(), startMap: t.ref('map'), startSpot: t.str('start'),
-  party: t.list(t.ref('character')), partyMax: t.int(4), gold: t.int(0), opening: t.ref('scene'),
+  party: t.list(t.ref('character')), partyMax: t.int(4),
+  /** More people may join than can fight. The rest wait at the back, and the Party page brings them forward. */
+  bench: t.bool(false), gold: t.int(0), opening: t.ref('scene'),
   /** The look the game starts in. The player may change it in Settings. */
   style: t.ref('style'),
   /** The picture behind the title screen. With none, the view drifts over the first map. */
@@ -114,7 +116,8 @@ export const PropKind = defineKind('prop', {
     'table', 'candles', 'bookcase', 'campfire', 'stall', 'fence', 'pillar', 'grate', 'rubble', 'mark', 'deadtree', 'counter',
     'pew', 'hearth', 'window', 'anvil',
     // For open country, drawn smaller than life: a mountain, a clump of firs, and the places a road leads to.
-    'peak', 'grove', 'hamlet', 'citadel', 'shrine', 'none'),
+    'peak', 'grove', 'hamlet', 'citadel', 'shrine', 'none',
+    'bonfire', 'nest', 'hoard'),
   color: t.str(), accent: t.str(), image: t.str(),
   light: t.str(), lightSize: t.num(4), solid: t.bool(true),
 });
@@ -132,6 +135,8 @@ export const MapKind = defineKind('map', {
   spots: t.list(t.struct({ char: t.str(), name: t.str(), on: t.ref('tile') }, { args: ['char', 'name', 'on'] }), { each: 'spot' }),
   rows: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'row' }),
   lifts: t.list(t.struct({ line: t.str() }, { args: ['line'] }), { each: 'lift' }),
+  /** The light never changes here: it is always as it would be at this time, such as "22:00", whatever the clock says. */
+  hour: t.str(),
   /** Minutes that pass with each step, in a game with a clock. */
   minutes: t.int(1),
   /** The weather there may be here. A `weight` of 2 is twice as likely as 1. With none, the weather stays as it was. */
@@ -180,7 +185,7 @@ export const DaylightKind = defineKind('daylight', {
 
 /** How somebody is drawn, on the map and as a portrait. Colours are names from the style, or #rrggbb. */
 export const LookKind = defineKind('look', {
-  body: t.oneOf('person', 'drowned', 'skeleton', 'goblin', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat'),
+  body: t.oneOf('person', 'drowned', 'skeleton', 'goblin', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat', 'dragon', 'wraith'),
   build: t.oneOf('slim', 'broad', 'small', 'old'),
   skin: t.str('skin-2'), hair: t.str('hair-brown'), eyes: t.str('#2a3448'),
   hairStyle: t.oneOf('short', 'long', 'bun', 'bald', 'shaggy', 'braid', 'ponytail', 'curly'),
@@ -194,6 +199,8 @@ export const LookKind = defineKind('look', {
   manner: t.oneOf('calm', 'stern', 'kind', 'nervous', 'grin', 'sad'),
   outfit: t.oneOf('tunic', 'coat', 'robe', 'armour', 'dress', 'rags'),
   color: t.str('cloth-blue'), accent: t.str('cloth-gold'), legs: t.str('leather'),
+  /** What armour and helms are made of: a colour, such as "metal" or "#4a4858". */
+  plate: t.str('metal'),
   hat: t.oneOf('none', 'hood', 'wide', 'cap', 'helm', 'circlet', 'veil', 'pointed'), hatColor: t.str(),
   cape: t.str(), weapon: t.oneOf('none', 'sword', 'staff', 'dagger', 'mace', 'spear', 'lantern', 'bow', 'hammer'), shield: t.bool(false),
   scale: t.num(1),

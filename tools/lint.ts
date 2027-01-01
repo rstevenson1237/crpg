@@ -92,6 +92,7 @@ export function lint(content: Content): Finding[] {
     arg(at, v.a, s.a, s, map); arg(at, v.b, s.b, s, map); condition(at, s.when);
   });
 
+  for (const id of content.ids(MapKind)) { const { hour } = content.get(MapKind, id); if (hour !== '' && minutesOf(hour) === undefined) error(`map ${id}`, `hour="${hour}" is not a time. Write it like "22:00"`); }
   if (campaign.clock && minutesOf(campaign.starts) === undefined) error('campaign', `starts="${campaign.starts}" is not a time. Write it like "08:00"`);
   need('campaign', 'spot', campaign.startSpot, spotsOf(campaign.startMap));
   if (campaign.party.length === 0) error('campaign', 'the party is empty');
@@ -175,7 +176,7 @@ export function lint(content: Content): Finding[] {
     else if (!answered.has(id) && !ids.battle.some((b) => content.get(BattleKind, b).pleas.some((p) => p.word === id))) warn(`word "${id}"`, 'nobody has anything to say about it');
   }
   for (const id of ids.character) { const k = content.get(CharacterKind, id).talk; if (k !== null) usedTalks.add(k); }
-  if (joiners.size > campaign.partyMax) warn('campaign', `${joiners.size} people can join and party-max is ${campaign.partyMax}, so some will wait at the back`);
+  if (!campaign.bench && joiners.size > campaign.partyMax) warn('campaign', `${joiners.size} people can join and party-max is ${campaign.partyMax}, so some will wait at the back. Write bench=#true if that is meant`);
   for (const id of ids.faction) {
     const f = content.get(FactionKind, id), where = `faction "${id}"`;
     if (f.starts < 0 || f.starts > 100 || f.ranks.some((r) => r.at < 0 || r.at > 100)) error(where, 'standing goes from 0 to 100');

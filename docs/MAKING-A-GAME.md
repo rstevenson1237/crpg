@@ -70,7 +70,8 @@ map "meadow" name="Millbrook" {
   `talk`, a script of `do` lines, or `to="<map>" spot="<spot>"` to lead somewhere.
 - `step=#true` runs it when the party walks onto it. `once=#true` runs it one time, and `after="chest-open"` is what it looks like then.
 - Several tiles with the same spot letter make several things, or a wide doorway.
-- `mood="#9cb0d8"` tints the light. `indoor=#true` uses indoor light.
+- `mood="#9cb0d8"` tints the light. `indoor=#true` uses indoor light. `hour="19:50"` holds the light at
+  that time for good, for a land without a sun.
 - `arena=#true` marks a map for battles. It needs a `party` spot with one tile for each member the party may have.
 
 ## Open country
@@ -367,7 +368,7 @@ look "ines" build="slim" skin="skin-2" hair="hair-red" hair-style="ponytail" out
 To make someone look like nobody else, give them bones and a body of their own. `face` is `oval`, `round`, `square`, `long`, `heart`
 or `gaunt`; `nose` is `straight`, `small`, `broad`, `hooked` or `long`; `gaze` is `open`, `round`, `narrow` or `heavy`; `brows=1.5`
 thickens the brows; and `mark` is `scar`, `freckles`, `mole`, `stubble`, `burn` or `mask`. `tall`, `shoulders`, `girth` and `stoop` change
-the body by that many pixels of the map picture: keep them between -3 and 3. For example, `face="square" nose="hooked" girth=3`.
+the body by that many pixels of the map picture: keep them between -3 and 3. `plate="#54506a"` is the colour of armour and helms. For example, `face="square" nose="hooked" girth=3`.
 
 `manner` sets the face in the portrait: `calm`, `stern`, `kind`, `nervous`, `grin` or `sad`. In a campaign, `title-art="bell-tower"`
 paints a picture behind the title screen, with the looks in `title-party` standing in front of it.

@@ -47,7 +47,7 @@ describe('the story checker', () => {
 });
 
 describe('plans', () => {
-  for (const id of PLANS) it(`${id} fits its game`, () => { expect(readPlan(loadGame(id), loadPlan(id)!).findings.filter((f) => f.level === 'mistake')).toEqual([]); });
+  for (const id of PLANS) it(`${id} fits its game`, () => { expect(readPlan(loadGame(id), loadPlan(id)!).findings.filter((f) => f.level === 'mistake')).toEqual([]); }, 60_000);
 
   const game = loadGame('ninth-bell'), plan = loadPlan('ninth-bell')!;
   const told = (edit: (records: any) => void): string[] => readPlan(game, changed(plan, edit)).findings.map((f) => `${f.level}, ${f.where}: ${f.message}`);

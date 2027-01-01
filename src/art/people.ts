@@ -64,7 +64,7 @@ function person(l: Look, row: Row, frame: number): Pix {
     const boot = l.legs === 'leather' ? 'wood-dark' : 'leather';
     const leg = (hx: number, kx: number, fx: number, fy: number, layer: number, bias: number): void => {
       p.layer = layer; p.curve([hx, hip], [kx, (hip + fy) / 2], [fx, fy - 5], 2.9, 2.1, l.legs, bias);
-      p.layer = layer + 1; p.limb(fx, fy - 6, fx, fy - 2, 2.3, 2, armour ? 'metal' : boot, bias); p.oval(fx + (side ? 1.4 : 0), fy - 0.8, side ? 3.4 : 2.6, 1.9, armour ? 'metal' : boot, bias - 0.05);
+      p.layer = layer + 1; p.limb(fx, fy - 6, fx, fy - 2, 2.3, 2, armour ? l.plate : boot, bias); p.oval(fx + (side ? 1.4 : 0), fy - 0.8, side ? 3.4 : 2.6, 1.9, armour ? l.plate : boot, bias - 0.05);
       p.tintLine(fx - 2, fy - 7, fx + 2, fy - 7, 1.4);
     };
     if (side) {
@@ -79,7 +79,7 @@ function person(l: Look, row: Row, frame: number): Pix {
   body(p, l, o, foot);
 
   // Arms: shoulder, elbow, hand.
-  const sleeve = armour ? 'metal' : cuffed(l), bare = l.outfit === 'rags', reach = 6.2 + wide + l.shoulders + Math.max(0, l.girth) * 0.35, thick = l.shoulders * 0.25 + l.girth * 0.12;
+  const sleeve = armour ? l.plate : cuffed(l), bare = l.outfit === 'rags', reach = 6.2 + wide + l.shoulders + Math.max(0, l.girth) * 0.35, thick = l.shoulders * 0.25 + l.girth * 0.12;
   const arm = (sx: number, ex: number, ey: number, hx: number, hy: number, layer: number, bias: number): Spot => {
     p.layer = layer; p.curve([sx, chest + 2.5], [ex, ey], [hx, hy - 1], 2.5 + wide * 0.2 + thick, 1.8 + thick * 0.6, sleeve, bias);
     if (l.outfit === 'robe') p.oval(hx, hy - 1.6, 2.6, 2.4, sleeve, bias - 0.04);
@@ -99,7 +99,7 @@ function person(l: Look, row: Row, frame: number): Pix {
     hand = attack ? arm(top + k * reach, top + k * (reach + 3), chest + 5, top + k * (reach + 1), chest + 9, up ? 5 : 14, 0) : ready ? arm(top + k * reach, top + k * (reach + 5), chest + 1, top + k * (reach + 3), chest - 5, up ? 5 : 14, 0) : arm(top + k * reach, top + k * (reach + 2.4), chest + 8, top + k * (reach + 0.8), chest + 12.5 - step, front, up ? -0.12 : 0);
   }
   if (armour) for (const k of side ? [0] : [-1, 1]) {
-    p.layer = 16; p.oval(top + k * (reach - 0.2), chest + 2, 3.8, 3.2, 'metal', k > 0 ? -0.06 : 0.08); p.tintLine(top + k * (reach - 0.2) - 3, chest + 3, top + k * (reach - 0.2) + 3, chest + 3, -1);
+    p.layer = 16; p.oval(top + k * (reach - 0.2), chest + 2, 3.8, 3.2, l.plate, k > 0 ? -0.06 : 0.08); p.tintLine(top + k * (reach - 0.2) - 3, chest + 3, top + k * (reach - 0.2) + 3, chest + 3, -1);
   }
   weapon(p, l, hand, o);
   if (l.shield) shield(p, l, side ? [off[0] + 2, chest + 8] : [off[0] + (up ? -0.5 : 0.5), chest + 9], o);
@@ -170,7 +170,7 @@ function body(p: Pix, l: Look, o: Pose, foot: number): void {
   }
   if (l.outfit === 'armour') {
     p.layer = 10; const half = shoulder - 0.4;
-    for (let y = chest; y < chest + 9; y++) { const k = (y - chest) / 9, w = half - k * 1.2, x0 = top + (cx - top) * k * 0.6; for (let x = Math.ceil(x0 - w); x <= x0 + w; x++) { const u = (x - x0) / w; p.dot(x, y, 'metal', 0.6 - u * 0.3 - k * 0.14 + (Math.abs(u + 0.4) < 0.16 ? 0.2 : 0)); } }
+    for (let y = chest; y < chest + 9; y++) { const k = (y - chest) / 9, w = half - k * 1.2, x0 = top + (cx - top) * k * 0.6; for (let x = Math.ceil(x0 - w); x <= x0 + w; x++) { const u = (x - x0) / w; p.dot(x, y, l.plate, 0.6 - u * 0.3 - k * 0.14 + (Math.abs(u + 0.4) < 0.16 ? 0.2 : 0)); } }
     p.tintLine(cx - 5, chest + 8, cx + 5, chest + 8, -1.4); if (!up) { p.tintLine(top + front, chest + 2, top + front, chest + 8, -1); p.tintLine(top + front - 1, chest + 2, top + front - 1, chest + 7, 1); for (let i = 0; i < 3; i++) p.dot(top + front - 1 + i, chest, 'gold', 0.8); }
     p.tintLine(cx - 4, hip + 2, cx - 5, hem, -1); p.tintLine(cx + 1, hip + 2, cx + 1, hem, -1); for (let x = Math.ceil(-skirt) + 1; x < skirt; x++) if (p.filled(cx + x, hem)) p.dot(cx + x, hem, trim, 0.6);
   }
@@ -272,7 +272,7 @@ function hat(p: Pix, l: Look, o: Pose): void {
     }
     case 'cap': p.oval(x, y - 4, 7.8, 4.8, c, 0.06, (_X, Y) => Y < y - 1.8); if (!up) { p.layer = 29; p.oval(x + (side ? 4 : 0), y - 2, side ? 5 : 6.4, 1.5, c, -0.12); } p.dot(x - 1, y - 9, c, 0.9); break;
     case 'helm':
-      p.oval(x, y - 1.6, 7.8, 8, 'metal', 0, (X, Y) => up || Y < y - 1.6 || (side ? X < x + 0.5 : Math.abs(X - x) > 4.8)); p.tintLine(x - 7, y - 2, x + 7, y - 2, -1); if (!up) p.rect(side ? x + 6 : x, y - 2, 1, 5, 'metal', 0.7);
+      p.oval(x, y - 1.6, 7.8, 8, l.plate, 0, (X, Y) => up || Y < y - 1.6 || (side ? X < x + 0.5 : Math.abs(X - x) > 4.8)); p.tintLine(x - 7, y - 2, x + 7, y - 2, -1); if (!up) p.rect(side ? x + 6 : x, y - 2, 1, 5, l.plate, 0.7);
       p.layer = 29; if (side) p.curve([x + 3, y - 9], [x - 4, y - 12], [x - 8, y - 4], 1.4, 2, l.accent, 0.04); else p.tube(x, Math.max(y - 12, 2), y - 4, 1.4, 1.4, l.accent, 0.08); break;
     case 'circlet': p.line(x - 6, y - 3, x + 6, y - 3, 'gold', 0.7); if (!up) p.oval(x + (side ? 4 : 0), y - 3, 1.4, 1.4, l.accent, 0.3); break;
     default:
@@ -387,9 +387,9 @@ function clothes(p: Pix, l: Look, { cx, y, wide }: Bust): void {
   const collar = (m: string, r: number, bias = 0): void => { p.curve([cx - 10, 53], [cx - 7, 62], [cx + 1, 66], r, r, m, 0.04 + bias); p.layer++; p.curve([cx + 11, 54], [cx + 8, 62], [cx + 1, 66], r, r, m, -0.08 + bias); };
   switch (l.outfit) {
     case 'armour':
-      p.poly([[cx - 14, 61], [cx - 9, 57], [cx + 10, 57], [cx + 15, 61], [cx + 16, 72], [cx - 15, 72]], 'metal', (x) => (x < cx - 8 ? 0.7 : x < cx - 5 ? 0.92 : x < cx + 3 ? 0.7 : x < cx + 10 ? 0.5 : 0.3)); p.tintLine(cx + 1, 62, cx + 1, 71, -2); p.tintLine(cx, 62, cx, 71, 1);
+      p.poly([[cx - 14, 61], [cx - 9, 57], [cx + 10, 57], [cx + 15, 61], [cx + 16, 72], [cx - 15, 72]], l.plate, (x) => (x < cx - 8 ? 0.7 : x < cx - 5 ? 0.92 : x < cx + 3 ? 0.7 : x < cx + 10 ? 0.5 : 0.3)); p.tintLine(cx + 1, 62, cx + 1, 71, -2); p.tintLine(cx, 62, cx, 71, 1);
       p.layer = 13; p.curve([cx - 11, 55], [cx, 63], [cx + 12, 56], 2.4, 2.4, t, 0.05);
-      for (const k of [-1, 1]) { const sx = cx + k * (20 + wide); for (const [i, r] of [10, 8].entries()) { p.layer = 14 + i; p.oval(sx + k * i * -0.5, 66 - i * 3, r, r * 0.78, 'metal', (k < 0 ? 0.06 : -0.12) + i * 0.02); p.tintLine(sx - r * 0.8, 68 - i * 3, sx + r * 0.8, 68 - i * 3, -1); } p.dot(sx - 4, 65, 'gold', 0.9); p.dot(sx + 4, 65, 'gold', 0.6); }
+      for (const k of [-1, 1]) { const sx = cx + k * (20 + wide); for (const [i, r] of [10, 8].entries()) { p.layer = 14 + i; p.oval(sx + k * i * -0.5, 66 - i * 3, r, r * 0.78, l.plate, (k < 0 ? 0.06 : -0.12) + i * 0.02); p.tintLine(sx - r * 0.8, 68 - i * 3, sx + r * 0.8, 68 - i * 3, -1); } p.dot(sx - 4, 65, 'gold', 0.9); p.dot(sx + 4, 65, 'gold', 0.6); }
       break;
     case 'coat': for (let i = 0; i < 16; i++) for (let x = -5; x <= 5; x++) if (Math.abs(x) < 1.5 + (15 - i) * 0.26) p.dot(cx + 1 + x, 56 + i, l.legs, x > 1 ? 0.3 : 0.5); for (const k of [-1, 1]) { p.layer++; p.poly([[cx + k * 6, 54], [cx + k * 12, 56], [cx + k * 14, 65], [cx + 1 + k * 2, 72], [cx + 1 + k * 1, 70]], t, (x) => (x < cx - 8 ? 0.7 : x < cx ? 0.55 : 0.4)); } p.dot(cx - 9, 69, 'gold', 0.9); p.dot(cx - 8, 69, 'gold', 0.6); break;
     case 'robe': collar(t, 1.7); p.layer++; p.oval(cx + 1, 66, 3, 3.2, 'gold', 0.08); p.oval(cx + 1, 66, 1.4, 1.6, 'cloth-red', 0.2); for (let Y = 70; Y < 72; Y++) p.rect(cx - 1, Y, 4, 1, t, 0.5); break;
@@ -569,7 +569,7 @@ function portraitHat(p: Pix, l: Look, { cx, fx, y: brow }: Bust): void {
     }
     case 'cap': p.oval(cx - 1, y - 11, 19.6, 12, c, 0.05, (_X, Y) => Y < y - 7); p.tintLine(cx + 2, y - 21, cx + 8, y - 9, -1); p.layer = 61; p.curve([cx - 17, y - 7], [fx, y - 12], [cx + 19, y - 7], 2, 2.2, c, -0.1); p.layer = 62; p.oval(cx - 11, y - 12, 2.6, 2.8, 'gold', 0.08); break;
     case 'helm':
-      p.oval(cx, y - 3, 19.6, 21, 'metal', 0, (X, Y) => Y < y - 7 || ((X < fx - 13 || X > fx + 11.5) && Y < y + 13)); p.tintLine(cx - 15, y - 15, cx - 9, y - 21, 1); p.layer = 61; p.curve([cx - 18, y - 7], [fx, y - 11], [cx + 19, y - 7], 1.8, 1.8, 'metal', 0.08); for (let i = 0; i < 5; i++) p.dot(cx - 13 + i * 7, y - 8 - (i > 0 && i < 4 ? 1 : 0), 'gold', 0.8); p.layer = 62; p.poly([[fx - 1, y - 9], [fx + 2, y - 9], [fx + 2, y + 6], [fx, y + 7]], 'metal', (x) => (x < fx + 1 ? 0.75 : 0.4));
+      p.oval(cx, y - 3, 19.6, 21, l.plate, 0, (X, Y) => Y < y - 7 || ((X < fx - 13 || X > fx + 11.5) && Y < y + 13)); p.tintLine(cx - 15, y - 15, cx - 9, y - 21, 1); p.layer = 61; p.curve([cx - 18, y - 7], [fx, y - 11], [cx + 19, y - 7], 1.8, 1.8, l.plate, 0.08); for (let i = 0; i < 5; i++) p.dot(cx - 13 + i * 7, y - 8 - (i > 0 && i < 4 ? 1 : 0), 'gold', 0.8); p.layer = 62; p.poly([[fx - 1, y - 9], [fx + 2, y - 9], [fx + 2, y + 6], [fx, y + 7]], l.plate, (x) => (x < fx + 1 ? 0.75 : 0.4));
       for (let i = 0; i < 6; i++) { p.layer = 63 + i; p.curve([fx - 1 - i * 2.6, y - 23], [fx - 3 - i * 3, y - 31 + i * 0.6], [fx - 9 - i * 3.6, y - 29 + i * 4], 2.6, 1, l.accent, 0.04); } break;
     case 'circlet': p.curve([cx - 16, y - 6], [fx, y - 11], [cx + 16, y - 6], 1.2, 1.2, 'gold', 0.1); p.oval(fx, y - 8, 2.6, 3, l.accent, 0.2); break;
     default:

@@ -1,0 +1,146 @@
+// Act 3: what people learn, carry and face beyond the mountains.
+
+// --- Ithiel
+ability "longbow" icon="bow" name="Longbow" about="She breathes out first. Then it is already there." kind="strike" power=4 range=5 min-range=2 climb=9 time=5 cue="blade" fx="arrow" { practice 15 power=2 }
+ability "pinning-shot" icon="bow" name="Pinning Shot" about="Through the boot, and into the ground. Slows whoever was wearing it." kind="strike" power=2 range=4 min-range=2 climb=9 cost=2 time=4 status="pinned" cue="blade" fx="arrow"
+ability "boot-knife" name="Boot Knife" about="For conversations that have got too close." kind="strike" power=2 time=3 cue="blade" fx="slash"
+ability "volley" icon="bow" name="Volley" about="Five arrows, one after another, all at the top of their flight at once. Takes a moment to come down." kind="strike" power=4 range=5 min-range=2 area=1 climb=9 cost=4 time=3 build=2 cue="blade" fx="arrow"
+
+// --- Garrick
+ability "greatsword" name="Greatsword" about="Slow, heavy and very well kept." kind="strike" power=5 time=6 cue="blade" fx="slash" { practice 12 power=2 }
+ability "lance-charge" icon="boot" name="Bridge Charge" about="Eleven years on one bridge, back and forth. Every tile he runs adds to the blow." kind="strike" power=3 range=5 min-range=2 charge=2 push=1 cost=3 time=7 cue="smash" fx="smash"
+
+// --- What Tamsin and Maud teach
+ability "hamstring" name="Hamstring" about="Low, quick, and not at all fair. Slows whoever it lands on." kind="strike" power=3 cost=2 time=3 status="pinned" cue="blade" fx="slash"
+ability "blessing" icon="charm" name="Blessing of Dawn" about="A friend, and anybody beside them, hits harder for a while." kind="aid" range=3 min-range=0 area=1 cost=3 climb=9 status="blessed" time=4 cue="ward" fx="light"
+ability "shield-wall" icon="shield" name="Ironbrow Wall" about="Plant your feet. Everybody beside you takes less, and nobody gets past." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" time=3 controls="corners" cue="ward" fx="ward"
+ability "dragon-eye" icon="flame" name="Hearth Oath" about="Maud's own. Hit hard, and leave them burning." kind="strike" power=6 cost=3 status="burning" time=6 cue="blade" fx="fire"
+
+status "pinned" name="Pinned" about="Moves and acts more slowly." turns=2 move=-2 speed=-2 color="#c0a070"
+status "blessed" name="Blessed" about="Hits harder." turns=3 good=#true might=3 wit=2 color="#fff0a0"
+
+// --- What faces them
+ability "cold-blade" name="Cold Blade" about="" kind="strike" power=3 status="chilled" chance=0.25 cue="blade" fx="slash"
+ability "barrow-arrow" name="Barrow Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 time=5 cue="blade" fx="arrow"
+ability "snap" name="Snap" about="" kind="strike" power=3 time=3 cue="bite" fx="slash"
+ability "buffet" name="Wing Buffet" about="" kind="strike" power=0 push=2 time=4 cost=1 cue="smash" fx="smash"
+ability "spark" name="Spark" about="" kind="spell" power=2 range=3 shape="line" climb=9 cost=2 time=4 status="burning" chance=0.5 cue="fire" fx="fire"
+ability "rend" name="Rend" about="" kind="strike" power=3 time=5 shape="arc" controls="corners" climb=4 cue="bite" fx="slash"
+ability "dragon-breath" icon="flame" name="Dragon Breath" about="" kind="spell" power=10 range=6 shape="line" climb=9 cost=3 time=4 build=4 status="burning" cue="fire" fx="fire"
+ability "cold-hands" name="Cold Hands" about="" kind="spell" power=2 range=1 climb=9 time=4 cue="toll" fx="shade"
+ability "keening" name="Keening" about="" kind="spell" power=1 range=3 min-range=2 climb=9 cost=2 time=5 status="chilled" chance=0.6 cue="toll" fx="shade"
+ability "litany" icon="book" name="The Long Litany" about="" kind="spell" power=5 range=4 area=1 climb=9 cost=3 time=3 build=3 status="chilled" cue="toll" fx="light"
+
+character "frost-dead" name="Frozen Dead" look="frost-dead" { stats hp=28 focus=0 might=8 wit=0 guard=3 speed=6 move=3 jump=1; abilities "cold-blade" }
+character "barrow-archer" name="Barrow Archer" look="bone-archer" { stats hp=22 focus=0 might=8 wit=0 guard=1 speed=9 move=3 jump=1; abilities "barrow-arrow" "rusty-blade" }
+character "barrow-guard" name="Barrow Guard" look="bone-guard" poise=3 { stats hp=40 focus=6 might=8 wit=0 guard=4 speed=6 move=3 jump=1; abilities "rusty-blade" "crush" "bone-wall" }
+character "moor-wolf" name="Moor Wolf" look="moor-wolf" { stats hp=20 focus=0 might=8 wit=0 guard=1 speed=13 move=5 jump=2; abilities "maul" "pounce" }
+character "whelp" name="Whelp" look="whelp" poise=2 { stats hp=28 focus=6 might=8 wit=6 guard=2 speed=11 move=4 jump=4; abilities "snap" "spark" "buffet" }
+character "dragon" name="Ashkarra" look="dragon" poise=6 big=#true { stats hp=160 focus=15 might=13 wit=9 guard=6 speed=8 move=3 jump=4; abilities "rend" "dragon-breath" }
+character "wraith" name="Lost Monk" look="wraith" { stats hp=22 focus=6 might=2 wit=9 guard=10 speed=9 move=4 jump=3; abilities "cold-hands" "keening" }
+character "abbess" name="Mother Anselm" look="anselm" poise=5 { stats hp=85 focus=14 might=2 wit=9 guard=7 speed=9 move=3 jump=3; abilities "cold-hands" "litany" }
+character "knight-foe" name="The Black Knight" look="black-knight" poise=6 { stats hp=140 focus=16 might=14 wit=0 guard=6 speed=11 move=4 jump=1; abilities "greatsword" "parry" "lance-charge" "sweep" }
+
+// --- Things to carry
+item "old-bow" name="Ithiel's Bow" about="Yew, and older than your village. She has kept it oiled, and told nobody." kind="weapon" type="bow" { stats might=3 }
+item "horn-bow" name="Horn Bow" about="Wolf horn. Tamsin will not say where you get a wolf with horns." kind="weapon" type="bow" price=60 { stats might=5 }
+item "grey-cloak" name="Grey Cloak" about="It is the colour of whatever is behind it." kind="armour" type="light" { stats hp=4 guard=1 }
+item "black-sword" name="The Bridge Sword" about="Eleven years of mornings, with an oiled cloth, and nothing else to do." kind="weapon" type="sword" { stats might=4 }
+item "black-mail" name="Black Mail" about="There was a crest on it once. He filed it off himself." kind="armour" type="heavy" { stats guard=2 }
+item "ember-maul" name="Ember Maul" about="The head is a lump of something that fell on Lastlight out of the sky, and was still hot." kind="weapon" type="hammer" price=60 { stats might=5 }
+item "wolf-fang" name="Fang Knives" about="A pair. The wolf was very upset." kind="weapon" type="dagger" price=55 { stats might=5 }
+item "vigil-mace" name="Mace of the Last Vigil" about="It stood by the abbey door for a hundred years, in case somebody came who knew how to hold it." kind="weapon" type="mace" { stats might=4 wit=3 }
+item "ember-mail" name="Firewatch Mail" about="Scorched on one side, and frosted on the other." kind="armour" type="heavy" price=70 { stats guard=4 hp=4 }
+item "fleece-coat" name="Fleece Coat" about="Everybody in Lastlight has one. Nobody in Lastlight has a sheep. Best not to ask." kind="armour" type="light" price=50 { stats hp=8 guard=2 }
+item "dragonshield" name="The Dragonshield" about="Bryn's work. Black iron, rimmed with silver, and quite cold, even under a dragon." kind="charm" icon="shield" { stats guard=4 hp=6 }
+item "saints-lantern" name="The Saint's Lantern" about="A small iron lantern with no oil in it. By its light, things look the way they are." kind="charm" icon="lantern" { stats wit=3 focus=5 }
+item "dragon-egg" name="The Dragon's Egg" about="As heavy as a child, as warm as a hand, and it moves when you talk to it." kind="key" icon="flame"
+item "abbey-key" name="Colm's Key" about="It opens the crypt under the abbey. He has not let go of it in forty years." kind="key" icon="key"
+item "strong-potion" name="Strong Potion" about="Black, and tastes of smoke. Restores 28 health." kind="use" heal=28 price=18 icon="potion" icon-color="cloth-violet"
+
+shop "tamsin" name="Tamsin's Rack" who="tamsin" say="Nothing here is stolen. There is nobody left to steal it from." {
+    sell "horn-bow" once=#true
+    sell "ember-maul" once=#true
+    sell "wolf-fang" once=#true
+    sell "ember-mail" once=#true
+    sell "fleece-coat" once=#true
+    sell "strong-potion"
+    sell "potion"
+    sell "holy-water"
+    sell "phoenix-feather"
+}
+mentor "maud" name="What Maud knows" who="maud" say="We have all had to learn to fight. I have had to learn to teach it." {
+    lesson "oath" ability="dragon-eye" price=30 minutes=60 { classes "fighter" }
+    lesson "wall" ability="shield-wall" price=25 minutes=60 { classes "guardian" }
+    lesson "hamstring" ability="hamstring" price=25 minutes=60 { classes "thief" }
+    lesson "blessing" ability="blessing" price=25 minutes=60 { classes "cleric" }
+    lesson "ranger-wind" ability="second-wind" price=20 minutes=60 { classes "ranger" "black-knight" }
+}
+
+// --- The battles
+// On the moor, by chance. One is a crowd that gets up, and the other is quick, and all round you.
+battle "moor-dead" name="Under the Snow" map="arena-moor" music="battle" goal="Defeat every foe" gold=8 gold-more=8 {
+    foe "a" "frost-dead" "left"
+    foe "b" "barrow-archer" "back"
+    foe "c" "frost-dead" "mound-1" later=#true rises=#true
+    beat "turn>=0" after=4 warn="The snow is moving." { do "summon" "c" }
+    loot "strong-potion" chance=0.25
+}
+battle "moor-wolves" name="Wolves on the Moor" map="arena-moor" music="battle" goal="Drive them off" gold=4 gold-more=4 {
+    foe "a" "moor-wolf" "left"
+    foe "b" "moor-wolf" "right"
+    foe "c" "moor-wolf" "far"
+    loot "potion" chance=0.3
+}
+// Three gaps in the wall, and never quite enough people to stand in all of them.
+battle "last-fire" name="Keep the Fire" map="arena-fire" music="battle" goal="Defeat every foe" win="after-last-fire" gold=10 gold-more=10 {
+    foe "a" "frost-dead" "left"
+    foe "b" "barrow-guard" "right"
+    foe "c" "frost-dead" "gap-1" later=#true rises=#true
+    foe "d" "frost-dead" "gap-2" later=#true rises=#true
+    foe "e" "barrow-archer" "gap-3" later=#true rises=#true
+    foe "f" "moor-wolf" "gap-4" later=#true rises=#true
+    foe "g" "frost-dead" "gap-5" later=#true rises=#true
+    beat "turn>=0" after=5 warn="They are at the gaps in the wall. Stand in one, and nothing comes through it." { do "shake" n=0.4; do "summon" "c"; do "summon" "d"; do "summon" "e" }
+    beat "turn>=8" after=5 warn="They have found the two gaps at the sides." { do "summon" "f"; do "summon" "g" }
+}
+// One man, who would like you to hit him from the front.
+battle "black-knight" name="The Knight on the Bridge" map="arena-bridge" music="boss" goal="Beat the Black Knight" target="knight" win="after-black-knight" silence="\"Save your breath,\" says the knight. \"It's a long bridge.\"" {
+    foe "knight" "knight-foe" "back"
+    beat "hp:knight<50" { do "say" "garrick" "Good. *Good.* You would not believe how long it has been since somebody was good." }
+    plea "finn" foe="knight" status="shaken" text="\"The boy? He was asleep on his feet.\" The sword drops an inch. \"I let them by. I had my orders. I let them *by*.\""
+    plea "heroes" foe="knight" status="shaken" hurt=8 text="\"Don't tell me about heroes. I know where one of them is.\""
+}
+// Stepping stones over a long drop, and things with wings.
+battle "whelps" name="The Broken Stair" map="arena-ledge" music="battle" goal="Defeat every foe" win="after-whelps" gold=10 gold-more=10 {
+    foe "a" "whelp" "left"
+    foe "b" "whelp" "right"
+    foe "c" "whelp" "back" when="party:maren|party:durgan|party:nix|party:ithiel"
+    foe "d" "whelp" "side" later=#true
+    beat "turn>=6" after=3 warn="Another one is circling down." { do "summon" "d" }
+}
+// Her breath goes in a straight line, and it takes her a while to draw it.
+battle "dragon" name="Ashkarra" map="arena-lair" music="boss" goal="Bring down the dragon" target="dragon" win="after-dragon" gold=80 gold-more=40 silence="She has heard longer words than that, from people who tasted better." {
+    foe "dragon" "dragon" "back"
+    foe "a" "whelp" "left" when="party:durgan|party:nix" later=#true
+    beat "hp:dragon<70" { do "say" "ashkarra" "Children! Supper has brought its own knives."; do "summon" "a" }
+    beat "hp:dragon<50" after=5 warn="The roof is coming down in the middle of the hall." { do "shake" n=1; do "ground" "floor" "hole" }
+    plea "dragon-egg" foe="dragon" status="shaken" text="The great head swings up, and the fire goes out between her teeth. \"*What do you know about that?*\""
+    plea "heroes" foe="dragon" hurt=6 text="\"Halvard came here with that sword. I have a scar. I have always wanted another look at it.\""
+}
+// Steel goes through them, until they stumble.
+battle "choir" name="The Choir" map="arena-abbey" music="battle" goal="Lay the monks to rest" win="after-choir" gold=6 gold-more=6 silence="They do not hear you. They are counting the verses." {
+    foe "a" "wraith" "left"
+    foe "b" "wraith" "right"
+    foe "c" "wraith" "back"
+    foe "d" "wraith" "side" when="party:durgan|party:nix|party:garrick"
+    plea "vigil" hurt=14 foe="a" text="\"The vigil is over, brother. You can sit down.\" One hood turns. It looks, for a moment, extremely relieved."
+}
+battle "abbess" name="What Lies Under the Lid" map="arena-vault" music="boss" goal="Get past Mother Anselm" target="abbess" win="after-abbess" silence="\"That is not an answer,\" she says." {
+    foe "abbess" "abbess" "back"
+    foe "a" "wraith" "left"
+    foe "b" "wraith" "right" later=#true
+    beat "hp:abbess<60" { do "say" "anselm" "You are not the first to come for the lantern. Who was *left behind*? Say it, or go."; do "summon" "b" }
+    plea "fourth-plinth" foe="abbess" status="shaken" hurt=10 text="\"Yes,\" she says, very quietly. \"Go on. There were four. Go on.\""
+    plea "vigil" foe="abbess" status="shaken" text="\"It is not over,\" she says. \"Not while she is still a saint.\""
+}

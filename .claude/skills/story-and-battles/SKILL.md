@@ -56,6 +56,8 @@ what order, and the mistakes that have already been made once.
 - Each row is a string. Keep a spot's sign different from every tile's sign, and let the lint count the columns.
 - A tree or a wall one row below somebody hides them: keep two rows clear below where people stand and fight, or use bushes.
 - Two people at one spot, a door behind a roof and a fire under an eave are only seen in the pictures.
+- A place where the sun never rises has `hour="19:50"`. Later than that, people are hard to see away from a lamp.
+- A trigger that must not be missed goes across a doorway, not across a room with a way round it.
 - Nobody may be shut in: read "the party can never reach it" as a mistake in the map.
 
 ## Battles
@@ -70,6 +72,9 @@ what order, and the mistakes that have already been made once.
   or in fewer turns. 8 to 15 turns for an ordinary battle, and 15 to 30 for a boss. "First gear" late in a game is nobody's real party, so mind it less.
 - If the clever player does worse than the novice, the battle punishes good play, or the bot is being foolish: watch a play before you change a number.
 - Battles met by chance are short, easy, and not all the same.
+
+- The camera follows whoever's turn it is, and shows about five rows above them: start a large foe that near, or nobody sees it.
+- Large scenery, such as a bonfire, hides two rows behind it. Put it behind the party, not between them and the foes.
 
 ## Before you call it done
 

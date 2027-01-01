@@ -359,7 +359,7 @@ scene "through-gate" {
     do "say" "maren" "I have a great deal to say to whoever is calling my dead. I would prefer to say it in person."
     do "say" "durgan" "I ran from a dark hole once. It didn't suit me." when="party:durgan"
     do "say" "nix" "There's two more relics on my map, and no law at all on that side. Obviously I'm coming." when="party:nix"
-    do "ending" "act-two"
+    do "set" "gate-crossed"
 }
 
 // --- Fernmill

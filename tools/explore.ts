@@ -37,7 +37,7 @@ function numbers(seed: number): () => number {
 }
 
 /** Plays once. `tried` counts what earlier plays did, so that each one leans to what the others left. */
-export function play(content: Content, seed: number, tried: Map<string, number> = new Map(), most = 6000): Play {
+export function play(content: Content, seed: number, tried: Map<string, number> = new Map(), most = 10000): Play {
   const sim = headless(content, seed), b = new Bot(sim), world = sim.world, random = numbers(seed), facts = new Set<string>();
   const story = world.resource(Story), field = world.resource(Field), talk = world.resource(Talk), shop = world.resource(Shop), script = world.resource(Script), fight = world.resource(Fight);
   const { clock } = content.get(CampaignKind, content.ids(CampaignKind)[0]!);

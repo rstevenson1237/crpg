@@ -1,20 +1,20 @@
 // The Hollow King. Its plan is in plans/hollow-king. docs/MAKING-A-GAME.md explains every line.
-// Acts 1 and 2 are built. Act 2 stops at a rough ending, which the road into Caldmoor will replace.
+// Acts 1 to 3 are built. Act 3 stops at a rough ending, before the Black Citadel, which act 4 will replace.
 
-campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him away. Someone is letting him out." start-map="oakhollow" start-spot="start" party-max=4 gold=20 opening="opening" clock=#true starts="06:00" style="crown-crystal" silence="The word means nothing to the dead." unknown="I don't know anything about that." {
+campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him away. Someone is letting him out." start-map="oakhollow" start-spot="start" party-max=4 bench=#true gold=20 opening="opening" clock=#true starts="06:00" style="crown-crystal" silence="The word means nothing to the dead." unknown="I don't know anything about that." {
     party "cass"
     title-party "cass" "maren"
     carry "potion" n=2
 }
 
-ending "act-two" title="The Gate Stands Open" {
-    page "The gate had been shut for a hundred years. It did not make a sound as it opened."
-    page "On the other side there was a road, and a wood, and a country that nobody living had ever drawn on a map. It was the middle of the morning, and there was no sun."
-    page "Durgan hummed something, and stopped. \"Well,\" he said. \"That's not right.\""
-    page "Nix had put the map away. \"Two relics that way,\" she said. \"And him. And your lad.\"" when="party:nix"
-    page "Cass thought of a kind old man, and a story told every night by the fire, and how he had always stopped before the end."
-    page "\"I promised,\" said Cass, and went through."
-    page "*Here ends act two.*"
+ending "act-three" title="Three Relics" {
+    page "There were geese here, once. Ithiel said so. It was hard to imagine."
+    page "The Black Citadel stood at the end of the road with every window lit, and nobody at any of them."
+    page "Cass had the sword that could cut him, the shield that could stop him, and the lamp that had seen him plainly. And, for the first time in a hundred years, somebody was coming up the road who knew his name."
+    page "\"Kitchen door,\" said Garrick. \"Round to the left. I am so sorry.\"" when="party:garrick"
+    page "High over the moor something turned on its great grey wings, and looked down, and stayed." when="egg-returned"
+    page "\"Right,\" said Cass. \"Let's get everybody home. *Everybody.*\""
+    page "*Here ends act three.*"
 }
 
 quest "missing" name="Missing in the Night" {
@@ -31,6 +31,21 @@ quest "relics" name="The Three Relics" {
     stage "sword" "You have the Dawnblade. Take it home to Elder Edric in Oakhollow."
     stage "traitor" "Elder Edric is the masked priest. He has taken Finn, and is making for the Mountain Gate, in the north-east of the Greenmarch."
     stage "gate" "The Mountain Gate is open. Two relics, and Finn, are somewhere beyond it."
+    stage "caldmoor" "This is Caldmoor, where the sun does not rise. There is one light, in the east. Find out who keeps it."
+    stage "two" "The Dragonshield is on Wyrmspire, in the west, under a dragon. The Saint's Lantern is in the abbey, over the Long Bridge. You need both."
+    stage "all" "You have all three relics. The Black Citadel is in the north, and so is Finn."
+}
+quest "egg" name="The Egg in the Fire" {
+    stage "start" "Somebody took Ashkarra's egg, twenty-two years ago. It is somewhere warm, and there is only one warm place in Caldmoor."
+    stage "taken" "You have the dragon's egg. Take it home to her on Wyrmspire, and do not drop it."
+    stage "done" "Ashkarra has her child back, and Lastlight has a dragon." done=#true
+    stage "orphan" "Ashkarra is dead. Maud will look after what is in the egg." done=#true
+}
+quest "vigil" name="The Last Vigil" {
+    stage "start" "The monks of the abbey do not know that they are dead. Somebody has to tell them that the vigil is over."
+    stage "key" "Brother Colm has given you the key to the saint's tomb. The door is in the abbey, beside the altar."
+    stage "rest" "The monks have sat down. Brother Colm, in Lastlight, would want to hear about it."
+    stage "done" "The singing has stopped. Brother Colm is going back, with fresh candles." done=#true
 }
 quest "clan" name="What the Mine Kept" {
     stage "start" "Durgan's brothers went into Deepdelve two years ago. He came out alone. Find out what became of them."
@@ -55,6 +70,13 @@ word "map" "The Relic Map" about="Somebody paid Nix a great deal of money to ste
 word "mountain-gate" "The Mountain Gate" about="The only way through the northern mountains. The heroes sealed it behind them." { also "gate" }
 word "finn" "Finn" about="The youngest of the watch. He did not come back from his evening round."
 word "edric-secret" "Edric's Secret" about="The masked priest is Elder Edric. The Hollow King has promised to give him back his daughter." { also "traitor" }
+word "lastlight" "Lastlight" about="The last free village in Caldmoor. Sixty-one people, and one fire that has never gone out." { also "fire" "village" }
+word "wyrmspire" "Wyrmspire" about="A mountain in the west of Caldmoor. The Dragonshield is at the top of it, and so is Ashkarra." { also "dragon" "ashkarra" }
+word "dragon-egg" "The Stolen Egg" about="Somebody climbed Wyrmspire, twenty-two years ago, and took the dragon's only egg." { also "egg" }
+word "black-knight" "The Black Knight" about="He has held the Long Bridge for the Hollow King for eleven years." { also "knight" "garrick" "bridge" }
+word "vigil" "The Long Vigil" about="The monks prayed over the saint's tomb, every hour of every night. To end it, somebody must tell them that it is over." { also "monks" "abbey" }
+word "black-citadel" "The Black Citadel" about="The Hollow King's seat, in the far north of Caldmoor. Edric went there, and so did Finn." { also "citadel" }
+word "lucan" "Lucan" about="The fourth hero. He put on the crown to hold back the dead while the others ran, and they shut the gate on him. He is the Hollow King." { also "fourth hero" }
 word "fourth-plinth" "The Fourth Plinth" about="There are four plinths in Oakhollow, and three statues. Nobody will say why." { also "plinth" "nobody" }
 
 faction "fernmill" name="Fernmill" about="Millers, traders, and one tired sheriff." {
@@ -69,3 +91,25 @@ prop "great-gate" shape="citadel" color="stone-dark"
 prop "anvil" shape="anvil" color="stone-dark"
 prop "anvil-sword" shape="anvil" color="stone-dark" accent="gold" light="lamp" light-size=4
 prop "plinth" shape="plinth" color="stone-pale"
+
+// Act 3
+prop "great-fire" shape="bonfire" light="lamp" light-size=11
+prop "empty-nest" shape="nest"
+prop "egg-nest" shape="nest" accent="#8c98a8" light="lamp" light-size=4
+prop "hoard" shape="hoard"
+prop "tomb" shape="altar" color="stone-pale"
+prop "tomb-lantern" shape="altar" color="stone-pale" light="lamp" light-size=6
+prop "black-citadel" shape="citadel" color="stone-dark" accent="cloth-black"
+prop "spire" shape="peak" color="#5c5660"
+prop "ruin" shape="citadel" color="stone" accent="stone-dark"
+prop "lastlight" shape="hamlet" color="stone" light="lamp" light-size=7
+texture "frost" "earth" "stone-pale" "cloth-white"
+texture "moor" "grass" "#5c6a5a" "#74806a"
+texture "ice" "flag" "#8fb0c4" "#c4dce8"
+tile "frost" top="frost" side="earth"
+tile "moor" top="moor" side="earth"
+tile "moor-ground" top="moor" side="earth" walk=#false
+tile "moor-tree" top="moor" side="earth" prop="deadtree"
+tile "moor-bush" top="moor" side="earth" prop="bush"
+tile "moor-fence" top="moor" side="earth" prop="fence"
+tile "ice" top="ice" side="water"
