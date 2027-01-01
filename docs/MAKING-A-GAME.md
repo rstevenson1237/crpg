@@ -1,7 +1,7 @@
 # Making a game
 
 A game is a folder of KDL files in `games/`. The engine knows nothing about bells or marshes: everything about
-The Ninth Bell is in `games/ninth-bell/`, and you can change it or start another beside it. No code is needed.
+The Hollow King is in `games/hollow-king/` and a shorter game, The Ninth Bell, in `games/ninth-bell/`. You can change it or start another beside it. No code is needed.
 
 ## Start in two commands
 
@@ -232,7 +232,7 @@ item "black-tome" name="A Black Tome" kind="use" { teaches "void-step"; grows hp
 |---|---|
 | `any-name` | a script did `do "set" "any-name"` |
 | `word:storm` | the party knows the word |
-| `item:rope`, `item:tonic>=2` | it is in the bag |
+| `item:rope`, `item:tonic>=2` | the party has it, in the bag or worn |
 | `gold>=30` | there is that much gold |
 | `party:oda`, `class:tinker` | that person, or somebody of that class, is in the party |
 | `knows:lockpick`, `taught:mirela/bash` | somebody in the party has that ability, or has taken that lesson |
@@ -257,7 +257,7 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "set" "<flag>"` | Sets a flag. |
 | `do "clear" "<flag>"` | Clears a flag. |
 | `do "give" "<item>" n=1` | Adds n of an item to the bag. |
-| `do "take" "<item>" n=1` | Removes n of an item. |
+| `do "take" "<item>" n=1` | Removes n of an item, from the bag first and then off whoever wears it. |
 | `do "gold" n=1` | Adds n gold; n below 0 spends it. |
 | `do "learn" "<word>"` | The party learns a word it can ask about. |
 | `do "quest" "<quest>" "<stage>"` | Moves a quest to a stage. |
@@ -383,5 +383,5 @@ An item or a skill picks its own picture. Name another with `icon`, such as `ico
 
 ## Sound
 
-Every sound and tune is written in KDL too, as chords and patterns: see `games/ninth-bell/audio.kdl` and
+Every sound and tune is written in KDL too, as chords and patterns: see `games/hollow-king/audio.kdl` and
 `content/world/sounds.kdl`. `npm run dev` serves a page at `/review/` that plays them all.

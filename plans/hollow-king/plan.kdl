@@ -127,3 +127,27 @@ secret "still-holding" truth="Lucan is still holding back the dead. Kill him wit
     clue "scene:king-speaks" about="He tells the party to run, and then seems not to know he said it."
     clue "thing:throne/chains" about="The chains on the throne are fastened from the inside."
 }
+
+// --- What the battles are for. Each has one idea, and teaches one thing that the next can rely on.
+
+battle "graveyard" act="missing" optional=#true about="Two skeletons, and then the graves beside you begin to move." teaches="Standing on a grave keeps it shut." { uses "rising" "warned" }
+battle "keep-gate" act="missing" about="A dead garrison still holds its courtyard, with an archer up on the steps." teaches="Go up, or go round: high ground hits harder." { uses "heights" "ranged" "charge" }
+battle "crypt-hall" act="missing" about="A guard braced between pillars, on a floor that will not hold." teaches="Go round somebody who is braced." { uses "stances" "crumbling" }
+battle "crypt-ritual" act="missing" about="The Masked Priest builds a spell, and calls for help when he is hurt." teaches="A blow spoils a spell that is being built up." { uses "target" "build-up" "words" "late" }
+battle "road-goblins" act="greenmarch" optional=#true about="Quick, weak and cheeky, with an archer up the bank." teaches="Quick foes come round again before a slow blow lands." { uses "heights" "ranged" }
+battle "road-dead" act="greenmarch" optional=#true about="The dead are walking north, and some are still digging." { uses "rising" "warned" }
+battle "mine-hall" act="greenmarch" about="A chasm with one good bridge, and two that bear somebody once." teaches="Two people can hold a narrow place against a crowd." { uses "holes" "crumbling" "ranged" }
+battle "goblin-king" act="greenmarch" optional=#true about="Grubnak brings the roof down, and then the floor." teaches="Leave the marked ground before it goes." { uses "target" "build-up" "warned" "crumbling" "words" }
+battle "edric-dead" act="greenmarch" optional=#true about="Four graves, and not enough feet to stand on them all." teaches="Choose which trouble to let in." { uses "rising" "warned" "stances" }
+battle "gate-guard" act="greenmarch" about="Two guards fill the steps, and something is running down the mountain." teaches="Break a guard's poise, and the whole line opens." { uses "stances" "crumbling" "warned" "late" }
+
+// --- What the player decides
+
+choice "the-mine" title="Who gets Deepdelve?" act="greenmarch" about="Durgan's grandmother is buried in the hall the goblins want." {
+    option "Snikka keeps the top halls" when="goblin-deal" { later "scene:king-falls" about="Nobody has to fight the king." }
+    option "It is Ironbrow stone" when="refused-deal" about="Durgan never forgets it."
+}
+choice "the-thief" title="How does Nix get out?" act="greenmarch" {
+    option "Pay the fine" when="nix-fined"
+    option "Break the jail" when="open:fernmill/jail"
+}

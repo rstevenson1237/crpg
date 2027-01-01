@@ -1,10 +1,10 @@
 // `npm run balance -- <battle> [seeds] [game]`: one battle, fought by every party that could turn up, with what they start in and with
-// the best that can be had before it. "novice" hits the nearest foe from the nearest tile. "plain" picks the best blow each turn and uses no words, duets or items; "clever" uses them all. Prints first tries won.
+// the best gear and lessons that can be had before it. "novice" hits the nearest foe from the nearest tile. "plain" picks the best blow each turn and uses no words, duets or items; "clever" uses them all. Prints first tries won.
 // What can be had before it is what the story checker can still reach when the battle never begins. Gold is not counted, so a real
 // party is somewhere between the two: `npm run playtest` shows how real ones did.
 import { headless } from '../src/headless.ts';
 import { Bot, worthOf } from '../src/bot.ts';
-import { BattleKind, CampaignKind, CharacterKind, ItemKind } from '../src/sim/kinds.ts';
+import { BattleKind, CampaignKind, CharacterKind, ItemKind, MentorKind } from '../src/sim/kinds.ts';
 import { canWear, carry, learnWord, makeMember, setFlag, statsOf } from '../src/sim/story.ts';
 import { fightStats, startFight } from '../src/sim/fight.ts';
 import { Fight, Story } from '../src/sim/state.ts';
@@ -18,6 +18,7 @@ const campaign = content.get(CampaignKind, content.ids(CampaignKind)[0]!), seeds
 const before = possible(content, [`battle:${battle}`]).facts, items = content.ids(ItemKind).filter((i) => before.has(`item:${i}`));
 const others = content.ids(CharacterKind).filter((c) => content.get(CharacterKind, c).class !== null && before.has(`party:${c}`) && !campaign.party.includes(c)), parties: string[][] = [];
 for (let bits = 0; bits < 2 ** others.length; bits++) { const p = [...campaign.party, ...others.filter((_, i) => bits & (1 << i))]; if (p.length <= campaign.partyMax) parties.push(p); }
+const lessons = content.ids(MentorKind).flatMap((m) => content.get(MentorKind, m).lessons.filter((l) => before.has(`taught:${m}/${l.id}`)));
 for (const party of parties) for (const geared of [false, true]) {
   const line: string[] = [];
   for (const player of ['novice', 'plain', 'clever'] as const) {
@@ -29,6 +30,7 @@ for (const party of parties) for (const geared of [false, true]) {
       s.party = party.map((m) => makeMember(content, m));
       for (const m of s.party) {
         m.bond = 2;
+        if (geared) m.learned = lessons.filter((l) => l.classes.length === 0 || l.classes.includes(content.get(CharacterKind, m.id).class ?? '')).flatMap((l) => l.ability ?? []);
         if (geared) for (const kind of ['weapon', 'armour', 'charm'] as const) m[kind] = items.filter((i) => content.get(ItemKind, i).kind === kind && canWear(content, m.id, i)).sort((x, y) => worthOf(content, y) - worthOf(content, x))[0] ?? m[kind];
         m.hp = statsOf(content, m.id, m).hp;
       }

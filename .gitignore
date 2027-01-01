@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 shots/
 src/gen/.*/
+dist-ninth-bell/

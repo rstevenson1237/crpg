@@ -29,6 +29,8 @@ jobs:
         run: npm run playtest
       - name: Build
         run: npm run build
+      - name: Build The Ninth Bell
+        run: GAME=ninth-bell npm run build -- --outDir dist-ninth-bell
       - name: Build the starter game
         run: GAME=starter npm run build -- --outDir dist-starter
       - name: Generated files are as committed

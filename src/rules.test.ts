@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from 'display-engine/content';
 import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
-import { carried, carry, holds, makeMember, runScript, setFlag, startTalk } from './sim/story.ts';
+import { carried, takeAway, carry, holds, makeMember, runScript, setFlag, startTalk } from './sim/story.ts';
 import { AbilityKind } from './sim/kinds.ts';
 import { addStatus, canGoBack, catcher, fightGrid, heldBy, soon, currentUnit, forecast, order, reach, startFight, turnTime, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
 import { Act, Ask, Buy, Choose, contentIn, Equip, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, LeaveShop, modeOf, Sell, Shop, Story, UseItem } from './sim/state.ts';
@@ -29,6 +29,12 @@ describe('conditions', () => {
     expect(holds(w, 'gold<35')).toBe(false);
     expect(holds(w, 'party:pell !party:tobin item:tonic quest:bell=start')).toBe(true);
     expect(holds(w, 'bond:pell>=2')).toBe(false);
+  });
+  it('counts what somebody wears as the party\'s, and can take it off them', () => {
+    const game = headless(content), { world } = game, pell = world.resource(Story).party.find((m) => m.weapon !== '')!, item = pell.weapon;
+    expect([holds(world, `item:${item}`), carried(world, item)]).toEqual([true, 0]);
+    takeAway(world, item, 1);
+    expect([holds(world, `item:${item}`), pell.weapon]).toEqual([false, '']);
   });
 });
 

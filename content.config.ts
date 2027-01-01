@@ -8,7 +8,7 @@ import { inputContent } from 'display-engine/input';
 import { uiContent } from 'display-engine/ui';
 import { game } from './src/sim/game.ts';
 
-export const DEFAULT_GAME = 'ninth-bell';
+export const DEFAULT_GAME = 'hollow-king';
 export const GAMES = readdirSync(new URL('./games', import.meta.url)).sort();
 
 /** The set-up of one game: the shared content, then the game's own, which wins. */

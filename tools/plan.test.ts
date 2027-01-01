@@ -80,9 +80,23 @@ describe('plans', () => {
     const out = told((r) => { r.secret['the-ringer'].clues.splice(1); r.secret['the-gate'].clues[0].at = 'talk:fisher/gates'; });
     expect(out).toEqual(['to build, secret "the-gate": its clue at "talk:fisher/gates" is not in the game', 'mistake, secret "the-ringer": the game needs it, and it has 1 clue. Plan at least 3']);
   });
+  it('compares each battle with the idea it was given', () => {
+    const fights = (r: any): void => { r.battle = { warden: { act: 'chapel', about: 'The last ringer.', uses: ['target', 'rising'] }, 'marsh-leeches': { act: 'chapel' } }; };
+    const out = told(fights);
+    expect(out).toContain('to build, battle "warden": it has no "rising" yet');
+    expect(out).not.toContain('to build, battle "warden": it has no "target" yet');
+    expect(out).toContain('to build, battle "marsh-leeches": nothing says what makes it different: give it an about');
+    expect(told((r) => { fights(r); r.battle.warden.optional = true; }).join()).toContain('no ending can be reached without winning it');
+  });
+  it('sees a choice that changes nothing, and a consequence that comes either way', () => {
+    const out = told((r) => { r.choice = { bell: { options: [{ name: 'Ring it', when: 'won:warden', laters: [{ at: 'talk:fisher/hello' }, { at: 'scene:nowhere' }] }] } }; });
+    expect(out).toContain('mistake, choice "bell": it has one option, so it is no choice');
+    expect(out).toContain('mistake, choice "bell": "talk:fisher/hello" can come without "Ring it"');
+    expect(out).toContain('to build, choice "bell": what comes of "Ring it", at "scene:nowhere", is not in the game');
+  });
   it('are explained in the guide', () => {
     const guide = readFileSync(`${ROOT}docs/PLANNING-A-GAME.md`, 'utf8');
-    for (const kind of ['act', 'plot', 'person', 'place', 'secret']) expect(guide).toContain(`\n${kind} "`);
+    for (const kind of ['act', 'plot', 'person', 'place', 'secret', 'battle', 'choice']) expect(guide).toContain(`\n${kind} "`);
   });
 });
 

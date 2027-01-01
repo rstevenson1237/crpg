@@ -1,7 +1,7 @@
 name: Deploy
 
-# Builds the game and publishes it to GitHub Pages at https://<owner>.github.io/<repo>/, and The Hollow King under it at
-# hollow-king/.
+# Builds The Hollow King and publishes it to GitHub Pages at https://<owner>.github.io/<repo>/, and The Ninth Bell under it at
+# ninth-bell/. The Hollow King was at hollow-king/ before, so that address leads to the new one.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 
 on:
@@ -36,11 +36,15 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
       # Into the first build's folder, so it is served beside it. Saves are kept apart by game.
-      - name: Build The Hollow King
-        run: npm run build -- --outDir dist/hollow-king
+      - name: Build The Ninth Bell
+        run: npm run build -- --outDir dist/ninth-bell
         env:
-          GAME: hollow-king
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/hollow-king/
+          GAME: ninth-bell
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/ninth-bell/
+      - name: Keep the old address
+        run: |
+          mkdir -p dist/hollow-king
+          cp tools/moved.html dist/hollow-king/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
