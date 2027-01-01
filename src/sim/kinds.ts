@@ -27,7 +27,7 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   set: { a: 'flag', b: '', says: 'Sets a flag.' },
   clear: { a: 'flag', b: '', says: 'Clears a flag.' },
   give: { a: 'item', b: '', says: 'Adds n of an item to the bag.' },
-  take: { a: 'item', b: '', says: 'Removes n of an item.' },
+  take: { a: 'item', b: '', says: 'Removes n of an item, from the bag first and then off whoever wears it.' },
   gold: { a: '', b: '', says: 'Adds n gold; n below 0 spends it.' },
   learn: { a: 'word', b: '', says: 'The party learns a word it can ask about.' },
   quest: { a: 'quest', b: 'stage', says: 'Moves a quest to a stage.' },

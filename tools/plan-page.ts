@@ -148,6 +148,17 @@ function secrets(p: Plan): string {
   }).join('')}</div>`;
 }
 
+function battles(p: Plan): string {
+  if (p.battles.length === 0) return '<p class="empty">No battles yet. Add a <code>battle</code> to the plan for each one, with the one idea it is about.</p>';
+  const act = (id: string): string => p.acts.find((a) => a.id === id)?.title ?? 'In no act yet', order = (id: string): number => { const i = p.acts.findIndex((a) => a.id === id); return i < 0 ? 99 : i; };
+  return `<p class="lead">What each battle is about and what it teaches, in the order of the acts. What it is made of is read from the game.</p><div class="scroll"><table><thead><tr><th>Battle</th><th>Act</th><th>Its idea</th><th>Teaches</th><th>Made of</th></tr></thead><tbody>${[...p.battles].sort((a, b) => order(a.act) - order(b.act)).map((x) => `<tr class="${x.built ? 'built' : 'to-build'}"><th>${esc(x.name)}<small>${[x.built ? '' : WORDS['to build'], x.planned ? '' : 'Not in the plan', x.optional ? 'Optional' : ''].filter((s) => s !== '').join(', ')}</small></th><td>${esc(act(x.act))}</td><td>${esc(x.about)}</td><td>${esc(x.teaches)}</td><td class="quiet">${esc([...x.is, ...x.uses.filter((u) => !x.is.includes(u)).map((u) => `${u} (to build)`)].join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function choices(p: Plan): string {
+  if (p.choices.length === 0) return '<p class="empty">No choices yet. Add a <code>choice</code> to the plan for anything the player decides, and say what comes of it later.</p>';
+  return `<p class="lead">What the player decides, and what comes of it later.</p><div class="cards">${p.choices.map((c) => `<article class="box"><h4>${esc(c.title)}</h4>${c.about === '' ? '' : `<p class="note">${esc(c.about)}</p>`}<ul>${c.options.map((o) => `<li class="${kindOf(o.state)}">${esc(o.name)}${o.laters.map((l) => `<small>${l.built ? 'Later' : 'To build'}: ${esc(l.about || l.at)}</small>`).join('')}</li>`).join('')}</ul></article>`).join('')}</div>`;
+}
+
 function todo(p: Plan): string {
   const lists = ([['mistake', 'Does not fit the plan'], ['to build', 'Still to build'], ['note', 'Not in the plan']] as const).flatMap(([level, title]) => {
     const some = p.findings.filter((f) => f.level === level);
@@ -199,7 +210,7 @@ addEventListener('hashchange', show); show();
 export function planPage(id: string): string {
   const content = loadGame(id), plan = loadPlan(id), p = readPlan(content, plan ?? noPlan()), campaign = content.get(CampaignKind, content.ids(CampaignKind)[0]!);
   const built = (all: readonly { state: State }[]): string => `${all.filter((x) => x.state === 'built').length} of ${all.length}`, todos = p.findings.length;
-  const parts = [['plot', 'Plot', plot(p)], ['places', 'Places', places(p, campaign.startMap)], ['people', 'People', people(p, content)], ['secrets', 'Secrets', secrets(p)], ['todo', `To do${todos > 0 ? ` (${todos})` : ''}`, todo(p)]] as const;
+  const parts = [['plot', 'Plot', plot(p)], ['places', 'Places', places(p, campaign.startMap)], ['people', 'People', people(p, content)], ['secrets', 'Secrets', secrets(p)], ['battles', 'Battles', battles(p)], ['choices', 'Choices', choices(p)], ['todo', `To do${todos > 0 ? ` (${todos})` : ''}`, todo(p)]] as const;
   return shell(`${campaign.title}: the plan`, `<header><p class="games">${GAMES.map((g) => (g === id ? `<b>${g}</b>` : `<a href="?game=${g}">${g}</a>`)).join('')}</p><h1>${esc(campaign.title)}</h1><p class="sum">${plan === undefined ? `There is no plan yet. This is what the game itself holds. Write one in <code>plans/${id}/plan.kdl</code>.` : `${built(p.plots)} plot points built, and ${built(p.secrets)} secrets.`}</p><nav aria-label="Parts of the plan">${parts.map(([part, name]) => `<a href="#${part}">${name}</a>`).join('')}</nav></header><main>${parts.map(([part, , html]) => `<section data-part="${part}">${html}</section>`).join('')}</main><script>${SCRIPT}</script>`);
 }
 const shell = (title: string, body: string): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${STYLE}</style></head><body>${body}</body></html>`;

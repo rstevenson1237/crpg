@@ -3,7 +3,7 @@
 
 import { type Sim } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { BattleKind, ItemKind, STATS } from './sim/kinds.ts';
+import { BattleKind, ItemKind, RulesKind, StatusKind, STATS } from './sim/kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Point } from './sim/map.ts';
 import { Act, Ask, Buy, Choose, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train, type Unit, UseItem } from './sim/state.ts';
 import { asking, canLearnFrom, canWear, choicesNow, holds } from './sim/story.ts';
@@ -17,6 +17,9 @@ export class NoWin extends Error {}
 
 /** How good a thing is to wear: all it adds, together. */
 export const worthOf = (content: Content, item: string): number => { const it = content.get(ItemKind, item); return STATS.reduce((n, k) => n + it.stats[k], it.grants.length); };
+
+/** How much a careful player minds a blow, beside giving one. */
+const CARE = 0.5;
 
 export class Bot {
   readonly sim: Sim;
@@ -181,6 +184,33 @@ export class Bot {
     return bestPlan(world, u);
   }
 
+  /** The stance each of ours took last turn. */
+  readonly #stance = new Map<string, string>();
+
+  /** What a careful player adds to each choice: the blows a place invites, worst for whoever is weak, and what a stance would save there. */
+  #care(u: Unit): (to: Point, ability: string) => number {
+    const world = this.world, f = world.resource(Fight), content = contentIn(world), rules = content.get(RulesKind, content.ids(RulesKind)[0]!), mine = fightStats(world, u);
+    const foes = f.units.filter((o) => o.foe && !o.down).map((o) => {
+      const s = fightStats(world, o), blows = unitAbilities(world, o).map((id) => skillOf(world, o, id)).filter((a) => a.power > 0 && a.kind !== 'mend');
+      const hit = (a: (typeof blows)[number]): number => Math.max(1, a.power + (a.kind === 'strike' ? s.might - mine.guard : s.wit - Math.floor(mine.wit / 2)));
+      return { o, harm: Math.max(0, ...blows.map(hit)), close: Math.max(0, ...blows.filter((a) => a.kind === 'strike' && a.range === 1).map(hit)), far: s.move + Math.max(1, ...blows.map((a) => a.range)), answer: Math.max(1, rules.answerPower + mine.might - s.guard) };
+    });
+    const friends = f.units.filter((o) => !o.foe && !o.down && o !== u);
+    return (to, ability) => {
+      const near = foes.filter((x) => distance(to, x.o) <= x.far);
+      // A foe has one blow, and others may be in its way.
+      const harm = near.reduce((n, x) => n + (x.harm * 0.85) / (1 + friends.filter((o) => distance(o, x.o) <= x.far).length), 0);
+      let score = -harm * CARE * Math.min(2, 30 / Math.max(6, u.hp));
+      // Twice running, a stance only gives the other side time.
+      if (ability !== '' && ability === this.#stance.get(u.id)) return -99;
+      const a = ability === '' ? undefined : skillOf(world, u, ability), stance = a?.status === null || a === undefined ? undefined : content.get(StatusKind, a.status);
+      const beside = near.filter((x) => x.close > 0).sort((x, y) => distance(to, x.o) - distance(to, y.o));
+      if (a?.kind === 'aid' && stance?.parry && beside[0] !== undefined) score += (beside[0].close + beside[0].answer) * (distance(to, beside[0].o) === 1 ? 0.6 : 0.4);
+      if (a?.kind === 'aid' && stance?.brace) score += beside.filter((x) => distance(to, x.o) > 1).slice(0, 1).reduce((n, x) => n + x.answer * 0.7, 0);
+      return score;
+    };
+  }
+
   #turn(): void {
     const world = this.world, f = world.resource(Fight), u = currentUnit(world)!, content = contentIn(world);
     const wait = (): void => { for (let i = 0; i < 2000 && (f.phase === 'moving' || f.phase === 'acting' || this.mode === 'line' || this.mode === 'script'); i++) { if (this.mode === 'line') this.#act(); else this.#tick(); } };
@@ -202,7 +232,16 @@ export class Bot {
       }
     }
     if (mine() && !u.acted) {
-      const plan = this.novice ? this.#simplest(u) : bestPlan(world, u);
+      const care = this.#care(u);
+      let plan = this.novice ? this.#simplest(u) : this.clever ? bestPlan(world, u, care) : bestPlan(world, u);
+      // Nobody in reach: a careful player lets them come, and does not run in ahead of the others. Not for ever: some foes wait too.
+      if (this.clever && !this.novice && plan?.ability === '' && f.rounds < 24) {
+        const foes = f.units.filter((o) => o.foe && !o.down), at = (p: Point): number => care(p, '') - Math.min(...foes.map((o) => distance(p, o))) * 0.5;
+        const to = reach(world, u).filter((r) => fightGrid(world).tile(r.x, r.y).becomes === '').reduce((a, b) => (at(b) > at(a) ? b : a), plan.to);
+        plan = { ...plan, to };
+      }
+      const guard = plan === undefined || plan.ability === '' ? undefined : skillOf(world, u, plan.ability);
+      if (guard?.kind === 'aid' && guard.range === 0) this.#stance.set(u.id, plan!.ability); else this.#stance.delete(u.id);
       if (plan !== undefined && !u.moved && (plan.to.x !== u.x || plan.to.y !== u.y)) { this.sim.send(FightMove, { x: plan.to.x, y: plan.to.y }); this.#tick(); wait(); }
       if (plan !== undefined && plan.ability !== '' && mine()) { this.sim.send(FightAct, { ability: plan.ability, x: plan.x, y: plan.y }); this.#tick(); wait(); }
     }

@@ -1,8 +1,8 @@
-# CRPG, and The Ninth Bell
+# CRPG, and The Hollow King
 
-A CRPG engine whose games are KDL folders in `games/`, and The Ninth Bell, its first. A browser game on [display-engine](https://github.com/rstevenson1237/display_engine) 0.4.0: three.js drawing,
+A CRPG engine whose games are KDL folders in `games/`, and The Hollow King, the main one. The Ninth Bell is a shorter demo. A browser game on [display-engine](https://github.com/rstevenson1237/display_engine) 0.4.0: three.js drawing,
 a fixed-tick simulation that runs the same in Node, and content in KDL. For how to add anything (a system, a prefab, a
-level, a menu, a kit, art), load the `game-development` skill.
+level, a menu, a kit, art), load the `game-development` skill. Before writing a game's plan, story, talk, quests, maps or battles, load `story-and-battles`.
 
 ## Checks
 
@@ -14,8 +14,8 @@ npm test                # the game played in Node, and its state hash repeats
 npm run content:check   # every KDL file, the generated files, and the copies of the engine's contracts are current
 ```
 
-After changing maps, talk or battles, also run `npm run playtest -- <game>`, `npm run plan -- <game>` to see that the story still fits its plan, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try` and look at
-`npm run shots` (both need `NODE_PATH=$(npm root -g)` where Playwright is installed globally).
+After changing maps, talk or battles, also run `npm run playtest -- <game>`, `npm run plan -- <game>` to see that the story still fits its plan, and `npm run balance -- <battle>` for a battle. After changing the page, run `npm run try`. After changing maps, looks or the page, look at the sheets that
+`npm run shots -- <game> --only=map:<map>,battle:<battle>,talk:<talk>` makes (both need `NODE_PATH=$(npm root -g)` where Playwright is installed globally).
 
 `npm run dev` serves the game with content reload: save a `.kdl` file and the running game takes it. Let the checks
 find mistakes instead of re-reading files. After a failure, re-run only what failed.
@@ -38,8 +38,8 @@ find mistakes instead of re-reading files. After a failure, re-run only what fai
 
 | Path | What it is |
 |---|---|
-| `games/<name>/` | One game: maps, people, talk, battles, words, scenes, music. `GAME=<name>` picks it; `ninth-bell` is the default |
-| `plans/<name>/` | That game's plan: acts, plot, people, places, secrets. Only the tools read it. See `docs/PLANNING-A-GAME.md` |
+| `games/<name>/` | One game: maps, people, talk, battles, words, scenes, music. `GAME=<name>` picks it; `hollow-king` is the default |
+| `plans/<name>/` | That game's plan: acts, plot, people, places, secrets, battles, choices. Only the tools read it. See `docs/PLANNING-A-GAME.md` |
 | `content/` | Shared by every game: tiles, props, sounds, styles, input, menus, interface text, the frame budget |
 | `src/sim/kinds.ts` | Every record and script verb a game can use. Add vocabulary here, then its meaning in `src/sim/` |
 | `src/sim/` | The rules: field, talk, battle, scripts |

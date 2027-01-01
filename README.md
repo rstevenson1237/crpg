@@ -1,9 +1,9 @@
 # CRPG
 
-An old-school CRPG engine whose games are written in plain text, and **The Ninth Bell**, the first game made with it. Grid battles
+An old-school CRPG engine whose games are written in plain text, and **The Hollow King**, the game being made with it. Grid battles
 with height and facing, conversations with choices and keywords, and companions who come to trust you.
 
-![The town of Merrow](docs/art/town.png)
+![Oakhollow, where The Hollow King begins](docs/art/oakhollow.png)
 
 Built on [display-engine](https://github.com/rstevenson1237/display_engine) 0.4.0. Needs Node 22.18 or later.
 
@@ -15,12 +15,14 @@ npm ci
 npm run dev
 ```
 
-Then open <http://localhost:5173>. It is a short game, start to finish.
+Then open <http://localhost:5173>. The first two acts of four can be played.
 
 **Keys:** arrows or WASD to walk, Enter or Space to talk and choose, Tab for the party, Escape to pause. A mouse or a gamepad does
 everything too.
 
-Another small game, `GAME=wayfarer npm run dev`, shows open country, chance battles and loot.
+[Play it in the browser](https://rstevenson1237.github.io/crpg/). A shorter game, whole from start to finish, is
+[The Ninth Bell](https://rstevenson1237.github.io/crpg/ninth-bell/): `GAME=ninth-bell npm run dev`. A small one, `GAME=wayfarer npm run dev`,
+shows open country, chance battles and loot.
 
 ## Read next
 
@@ -46,7 +48,7 @@ Another small game, `GAME=wayfarer npm run dev`, shows open country, chance batt
 | `npm run playtest -- <game>` | A bot plays the whole game many times over, and reports where it got stuck, what never happened and how close each battle was |
 | `npm run art:contact` | Paints every person, prop and texture on one sheet for each style |
 | `npm run art:intake -- <picture.png> --look <id>` | Turns an image tool's picture into game art |
-| `npm run shots` | Takes screenshots of every scene into `shots/` (needs Playwright) |
+| `npm run shots -- <game>` | Takes pictures of every place, battle and speaker into `shots/<game>/`. `--only=map:fernmill,battle:mine` picks some (needs Playwright) |
 | `npm run try` | Plays the first minutes in a real browser with real keys (needs Playwright) |
 | `npm run content:check` | Checks every KDL file and that the generated files are current |
 | `npm run content:build` | Writes the generated content files |

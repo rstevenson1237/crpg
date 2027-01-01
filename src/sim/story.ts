@@ -44,7 +44,7 @@ function one(world: World, part: string): boolean {
     case 'time': return partOf(world) === id;
     case 'weather': return world.resource(Clock).weather === id;
     case 'word': return s.words.includes(id);
-    case 'item': return test(carried(world, id));
+    case 'item': return test(owned(world, id));
     case 'party': return s.party.some((m) => m.id === id);
     case 'class': return s.party.some((m) => contentIn(world).get(CharacterKind, m.id).class === id);
     case 'knows': return s.party.some((m) => abilitiesOf(contentIn(world), m.id, m).includes(id));
@@ -62,6 +62,11 @@ export const memberOf = (world: World, id: string): Member | undefined => {
   return s.party.find((m) => m.id === id) ?? s.away.find((m) => m.id === id);
 };
 export const carried = (world: World, item: string): number => world.resource(Story).bag.find((b) => b.item === item)?.n ?? 0;
+/** How many the party has, in the bag and on anybody: what somebody wears is still theirs. */
+export const owned = (world: World, item: string): number => {
+  const s = world.resource(Story);
+  return carried(world, item) + [...s.party, ...s.away].reduce((n, m) => n + [m.weapon, m.armour, m.charm].filter((x) => x === item).length, 0);
+};
 export const setFlag = (world: World, flag: string): void => {
   const s = world.resource(Story);
   if (!s.flags.includes(flag)) s.flags.push(flag);
@@ -96,6 +101,14 @@ export function carry(world: World, item: string, n: number): void {
   const slot = s.bag.find((b) => b.item === item);
   if (slot === undefined) { if (n > 0) s.bag.push({ item, n }); } else slot.n += n;
   s.bag = s.bag.filter((b) => b.n > 0);
+}
+
+/** Takes from the bag first, and then off whoever wears it. */
+export function takeAway(world: World, item: string, n: number): void {
+  const s = world.resource(Story), fromBag = Math.min(n, carried(world, item));
+  if (fromBag > 0) carry(world, item, -fromBag);
+  let left = n - fromBag;
+  for (const m of [...s.party, ...s.away]) for (const slot of ['weapon', 'armour', 'charm'] as const) if (left > 0 && m[slot] === item) { m[slot] = ''; left--; }
 }
 
 export function learnWord(world: World, word: string): void {
@@ -360,7 +373,7 @@ function run(world: World, step: Step): boolean {
     case 'set': setFlag(world, a); return true;
     case 'clear': s.flags = s.flags.filter((x) => x !== a); return true;
     case 'give': carry(world, a, n); news(world, 'item', a, n); return true;
-    case 'take': carry(world, a, -n); return true;
+    case 'take': takeAway(world, a, n); return true;
     case 'gold': s.gold = Math.max(0, s.gold + n); if (n !== 0) news(world, 'gold', '', n); return true;
     case 'learn': learnWord(world, a); return true;
     case 'quest': {

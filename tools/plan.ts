@@ -2,10 +2,12 @@
 // does not fit. The answers are worked out from the game each time, so nobody keeps a list of what is done.
 
 import { type Content } from 'display-engine/content';
-import { BattleKind, CharacterKind, EndingKind, ItemKind, MapKind, SceneKind, TalkKind, WordKind, type Step } from '../src/sim/kinds.ts';
+import { AbilityKind, BattleKind, CharacterKind, EndingKind, ItemKind, MapKind, SceneKind, StatusKind, TalkKind, TileKind, WordKind, type Step } from '../src/sim/kinds.ts';
 import { GAME } from '../content.config.ts';
+import { gridOf } from '../src/sim/map.ts';
+import { allSteps } from '../src/sim/fight.ts';
 import { loadGame } from './load.ts';
-import { ActKind, loadPlan, PersonKind, PlaceKind, PlotKind, SecretKind } from './plan-kinds.ts';
+import { ActKind, ChoiceKind, FightKind, loadPlan, PARTS, PersonKind, PlaceKind, PlotKind, SecretKind } from './plan-kinds.ts';
 import { partsOf, possible, type Possible } from './story.ts';
 
 /** The clues a secret should have when the game cannot be finished without it: a player misses one and misreads another. */
@@ -21,6 +23,9 @@ export interface Plan {
   places: { id: string; name: string; act: string; about: string; built: boolean; planned: boolean; leads: { to: string; planned: boolean; built: boolean }[]; words: number; people: string[]; secrets: number }[];
   /** `opens` counts what can only happen once it is known. */
   secrets: { id: string; truth: string; act: string; about: string; needed: boolean; state: State; opens: number; clues: { at: string; about: string; built: boolean; places: string[] }[] }[];
+  /** `is` lists what the battle is made of, and `uses` what the plan wants it to be. */
+  battles: { id: string; name: string; act: string; about: string; teaches: string; optional: boolean; built: boolean; planned: boolean; uses: string[]; is: string[] }[];
+  choices: { id: string; title: string; act: string; about: string; options: { name: string; about: string; state: State; laters: { at: string; about: string; built: boolean }[] }[] }[];
   findings: { level: 'mistake' | 'to build' | 'note'; where: string; message: string }[];
 }
 
@@ -43,6 +48,19 @@ function wordsOf(content: Content): Map<string, number> {
 /** What could still happen if a condition never came true. A condition is false as soon as one part of it is. */
 function withoutEach(content: Content, when: string): Possible[] {
   return partsOf(when).filter((p) => !p.includes('!')).map((p) => possible(content, p.split('|')));
+}
+
+/** What a battle is made of, in the words of a plan's `uses`. */
+export function madeOf(content: Content, id: string): string[] {
+  const b = content.get(BattleKind, id), g = gridOf(content, b.map), steps = allSteps(content, [...b.beats, ...b.pleas].flatMap((x) => x.steps));
+  const can = b.foes.flatMap((f) => content.get(CharacterKind, f.character).abilities).map((a) => content.get(AbilityKind, a)), pits = (t: string): boolean => t !== '' && content.get(TileKind, t).pit;
+  const stands = [...g.tiles.keys()].map((i) => ({ x: i % g.width, y: Math.floor(i / g.width) })).filter((p) => g.open(p.x, p.y)).map((p) => g.ground(p.x, p.y));
+  const has: Record<(typeof PARTS)[number], boolean> = {
+    target: b.target !== '', late: b.foes.some((f) => f.later && !f.rises), rising: b.foes.some((f) => f.rises), warned: b.beats.some((x) => x.after > 0), words: b.pleas.length > 0,
+    crumbling: steps.some((s) => s.verb === 'ground') || g.tiles.some((t) => t !== '' && content.get(TileKind, t).becomes !== ''), holes: g.tiles.some(pits), heights: stands.some((h) => h > Math.min(...stands)),
+    'build-up': can.some((a) => a.build > 0), stances: can.some((a) => a.status !== null && a.kind === 'aid' && (content.get(StatusKind, a.status).parry || content.get(StatusKind, a.status).brace)),
+    charge: can.some((a) => a.charge > 0), ranged: can.some((a) => a.power > 0 && a.range > 1 && a.charge === 0) };
+  return PARTS.filter((p) => has[p]);
 }
 
 export function readPlan(content: Content, plan: Content, story = possible(content)): Plan {
@@ -144,15 +162,51 @@ export function readPlan(content: Content, plan: Content, story = possible(conte
       secrets: secrets.reduce((n, s) => n + s.clues.filter((c) => c.places.includes(id)).length, 0) };
   });
 
+  // --- Battles
+  const fought = plan.ids(FightKind);
+  const battles = [...fought, ...content.ids(BattleKind).filter((b) => !fought.includes(b))].map((id): Plan['battles'][number] => {
+    const inPlan = fought.includes(id), p = inPlan ? plan.get(FightKind, id) : undefined, built = content.has(BattleKind, id), where = `battle "${id}"`, is = built ? madeOf(content, id) : [];
+    if (!built) say('to build', where, 'there is no battle with this id');
+    else for (const part of p?.uses ?? []) if (!is.includes(part)) say('to build', where, `it has no "${part}" yet`);
+    if (inPlan && p!.about === '') say('to build', where, 'nothing says what makes it different: give it an about');
+    if (!inPlan && fought.length > 0) say('note', where, 'the plan does not mention it');
+    if (inPlan && built && story.facts.has(`battle:${id}`) && endings.some((e) => story.facts.has(e))) {
+      const without = possible(content, [`won:${id}`]), needed = !endings.some((e) => without.facts.has(e));
+      if (needed === p!.optional) say('mistake', where, needed ? 'the plan says optional=#true, and no ending can be reached without winning it' : 'the game can be finished without it. Change the game, or give it optional=#true');
+    }
+    return { id, name: built ? content.get(BattleKind, id).name : id, act: p?.act ?? firstAct(`battle:${id}`) ?? '', about: p?.about ?? '', teaches: p?.teaches ?? '', optional: p?.optional ?? false, built, planned: inPlan, uses: [...(p?.uses ?? [])], is };
+  });
+  // Two in a row that come to the same thing are one battle too many.
+  for (const a of acts) { const own = battles.filter((b) => b.planned && b.act === a && b.teaches !== ''); for (const [i, b] of own.entries()) if (own.slice(0, i).some((x) => x.teaches === b.teaches)) say('mistake', `battle "${b.id}"`, `another battle of act "${a}" teaches the same`); }
+
+  // --- Choices
+  const choices = plan.ids(ChoiceKind).map((id): Plan['choices'][number] => {
+    const c = plan.get(ChoiceKind, id), where = `choice "${id}"`;
+    if (c.options.length < 2) say('mistake', where, 'it has one option, so it is no choice');
+    if (c.options.every((o) => o.laters.length === 0)) say('to build', where, 'nothing comes of it: give an option a `later`');
+    const options = c.options.map((o) => {
+      const state = stateOf(o.when), worlds = state === 'built' ? withoutEach(content, o.when) : [];
+      if (state === 'to build') say('to build', where, `nothing in the game makes the option "${o.name}" so`);
+      const laters = o.laters.map((l) => {
+        const fact = factOf(l.at), built = story.facts.has(fact);
+        if (!built) say('to build', where, `what comes of "${o.name}", at "${l.at}", is not in the game`);
+        else if (worlds.length > 0 && worlds.every((w) => w.facts.has(fact))) say('mistake', where, `"${l.at}" can come without "${o.name}"`);
+        return { at: l.at, about: l.about, built };
+      });
+      return { name: o.name, about: o.about, state, laters };
+    });
+    return { id, title: c.title || id, act: c.act, about: c.about, options };
+  });
+
   // --- Sizes
   const sized = acts.map((id): Plan['acts'][number] => {
     const a = plan.get(ActKind, id);
     return { id, title: a.title || id, about: a.about,
       words: { is: [...all].reduce((n, [fact, w]) => n + ((fact.startsWith('thing:') ? actOf(fact.slice(6).split('/')[0]!) : firstAct(fact)) === id ? w : 0), 0), plan: a.words },
-      battles: { is: content.ids(BattleKind).filter((b) => firstAct(`battle:${b}`) === id).length, plan: a.battles },
+      battles: { is: battles.filter((b) => b.built && b.act === id).length, plan: a.battles },
       places: { is: maps.filter((m) => actOf(m) === id).length, plan: a.places } };
   });
-  return { acts: sized, plots, people, places, secrets, findings };
+  return { acts: sized, plots, people, places, secrets, battles, choices, findings };
 }
 
 /** The plan as lines of text. */
@@ -160,11 +214,13 @@ export function tell(p: Plan): string[] {
   const out: string[] = [], size = (s: Sized, what: string): string => `${s.is}${s.plan > 0 ? ` of ${s.plan}` : ''} ${what}`, mark = { built: '[x]', 'to build': '[ ]', idea: '[?]' };
   const built = p.plots.filter((x) => x.state === 'built').length;
   out.push(`${built} of ${p.plots.length} plot points built. ${p.people.filter((x) => x.built && x.planned).length} of ${p.people.filter((x) => x.planned).length} people. ${p.places.filter((x) => x.built && x.planned).length} of ${p.places.filter((x) => x.planned).length} places. ${p.secrets.filter((x) => x.state === 'built').length} of ${p.secrets.length} secrets.`);
-  const loose = [...p.plots, ...p.secrets].some((x) => x.act === '') ? [{ id: '', heading: 'In no act yet' }] : [];
+  const loose = [...p.plots, ...p.secrets, ...p.battles.filter((x) => x.planned), ...p.choices].some((x) => x.act === '') ? [{ id: '', heading: 'In no act yet' }] : [];
   for (const a of [...p.acts.map((x) => ({ id: x.id, heading: `${x.title}: ${size(x.words, 'words')}, ${size(x.battles, 'battles')}, ${size(x.places, 'places')}` })), ...loose]) {
     out.push('', a.heading);
     for (const x of p.plots.filter((y) => y.act === a.id)) out.push(`  ${mark[x.state]} ${x.title}${x.optional ? ' (optional)' : ''}`, ...x.ways.map((w) => `        ${mark[w.state]} ${w.name}`));
     for (const x of p.secrets.filter((y) => y.act === a.id)) out.push(`  ${mark[x.state]} Secret: ${x.id}, ${x.clues.filter((c) => c.built).length} of ${x.clues.length} clues, opens ${x.opens}`);
+    for (const x of p.battles.filter((y) => y.act === a.id && y.planned)) out.push(`  ${mark[x.built ? 'built' : 'to build']} Battle: ${x.name}${x.optional ? ' (optional)' : ''}${x.teaches === '' ? '' : `. Teaches: ${x.teaches}`}`);
+    for (const x of p.choices.filter((y) => y.act === a.id)) out.push(`  Choice: ${x.title}`, ...x.options.map((o) => `        ${mark[o.state]} ${o.name}, ${o.laters.filter((l) => l.built).length} of ${o.laters.length} consequences`));
   }
   for (const [level, title] of [['mistake', 'Does not fit the plan'], ['to build', 'Still to build'], ['note', 'Not in the plan']] as const) {
     const some = p.findings.filter((f) => f.level === level);

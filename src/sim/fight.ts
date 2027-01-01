@@ -657,8 +657,8 @@ export function order(world: World, choice: { ability?: string; walk?: number } 
 
 interface Plan { to: Reach; ability: string; x: number; y: number; score: number }
 
-/** Picks the best thing to do from everywhere the unit can reach. */
-export function bestPlan(world: World, u: Unit): Plan | undefined {
+/** Picks the best thing to do from everywhere the unit can reach. `also` adds what else a player would weigh about a place and an ability there. */
+export function bestPlan(world: World, u: Unit, also: (to: Point, ability: string) => number = () => 0): Plan | undefined {
   const content = contentIn(world), f = world.resource(Fight), rules = rulesOf(content);
   let best: Plan | undefined;
   const tiles = reach(world, u);
@@ -692,7 +692,7 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
         // What takes long has to be worth it, and what builds up may be spoiled.
         score *= (rules.restTime + rules.usualTime) / (rules.restTime + a.time + a.build) * (a.build > 0 ? 0.85 : 1);
         // Reach is safety; walking far for nothing is not.
-        score += (a.returns ? 1.5 : a.range > 1 ? near * 0.4 : 0) - to.cost * 0.15 - a.cost * 0.2;
+        score += (a.returns ? 1.5 : a.range > 1 ? near * 0.4 : 0) - to.cost * 0.15 - a.cost * 0.2 + also(to, id);
         if (best === undefined || score > best.score) best = { to, ability: id, x: p.x, y: p.y, score };
       }
     }

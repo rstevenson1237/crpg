@@ -6,36 +6,36 @@ import data from './content.gen.json' with { type: 'json' };
 export const content = loadContent(data as CompiledContent);
 
 export const Abilities = {
-  "bite": "bite",
+  "bone-arrow": "bone-arrow",
+  "bone-wall": "bone-wall",
+  "brace": "brace",
   "charge": "charge",
-  "cold-fire": "cold-fire",
-  "cut": "cut",
-  "cutpurse-feint": "cutpurse-feint",
-  "drag-under": "drag-under",
-  "ember": "ember",
-  "flare": "flare",
-  "flarewall": "flarewall",
-  "grasp": "grasp",
-  "hamstring": "hamstring",
-  "handbell": "handbell",
-  "hold-the-line": "hold-the-line",
+  "crush": "crush",
+  "dawn-strike": "dawn-strike",
+  "earthshaker": "earthshaker",
+  "grave-chill": "grave-chill",
+  "guard-stance": "guard-stance",
+  "hammer": "hammer",
+  "heal": "heal",
+  "holy-light": "holy-light",
   "in-and-out": "in-and-out",
-  "knife": "knife",
-  "lamplight": "lamplight",
-  "latch": "latch",
+  "little-arrow": "little-arrow",
   "mace": "mace",
-  "mend": "mend",
+  "maul": "maul",
   "parry": "parry",
-  "pincer": "pincer",
-  "raise-claws": "raise-claws",
-  "rope-lash": "rope-lash",
-  "scuttle": "scuttle",
+  "pounce": "pounce",
+  "roof-fall": "roof-fall",
+  "rusty-blade": "rusty-blade",
+  "second-wind": "second-wind",
   "shield-bash": "shield-bash",
-  "staff-rap": "staff-rap",
-  "thrown-knife": "thrown-knife",
-  "toll": "toll",
-  "undertow": "undertow",
-  "vigil": "vigil",
+  "shiv": "shiv",
+  "slash": "slash",
+  "smoke": "smoke",
+  "soul-bolt": "soul-bolt",
+  "stab": "stab",
+  "stolen-hammer": "stolen-hammer",
+  "sweep": "sweep",
+  "throw-knife": "throw-knife",
 } as const;
 export type AbilityId = keyof typeof Abilities;
 
@@ -69,10 +69,16 @@ export const Axis2s = {
 export type Axis2Id = keyof typeof Axis2s;
 
 export const Battles = {
-  "marsh-crabs": "marsh-crabs",
-  "marsh-leeches": "marsh-leeches",
-  "undercroft-hall": "undercroft-hall",
-  "warden": "warden",
+  "crypt-hall": "crypt-hall",
+  "crypt-ritual": "crypt-ritual",
+  "edric-dead": "edric-dead",
+  "gate-guard": "gate-guard",
+  "goblin-king": "goblin-king",
+  "graveyard": "graveyard",
+  "keep-gate": "keep-gate",
+  "mine-hall": "mine-hall",
+  "road-dead": "road-dead",
+  "road-goblins": "road-goblins",
 } as const;
 export type BattleId = keyof typeof Battles;
 
@@ -93,36 +99,51 @@ export const CameraShakes = {
 export type CameraShakeId = keyof typeof CameraShakes;
 
 export const Campaigns = {
-  "ninth-bell": "ninth-bell",
+  "hollow-king": "hollow-king",
 } as const;
 export type CampaignId = keyof typeof Campaigns;
 
 export const Characters = {
-  "corin": "corin",
-  "crab": "crab",
-  "drowned": "drowned",
-  "drowned-ringer": "drowned-ringer",
-  "fisher": "fisher",
-  "guard": "guard",
-  "ines": "ines",
-  "leech": "leech",
-  "maud": "maud",
-  "oda": "oda",
-  "pell": "pell",
-  "reeve": "reeve",
+  "agnes": "agnes",
+  "bone-archer": "bone-archer",
+  "bone-guard": "bone-guard",
+  "brokk": "brokk",
+  "captive": "captive",
+  "cass": "cass",
+  "durgan": "durgan",
+  "edric": "edric",
+  "finn": "finn",
+  "gerda": "gerda",
+  "goblin": "goblin",
+  "goblin-archer": "goblin-archer",
+  "goblin-brute": "goblin-brute",
+  "goblin-king": "goblin-king",
+  "grave-hound": "grave-hound",
+  "gravedigger": "gravedigger",
+  "grubnak": "grubnak",
+  "hilda": "hilda",
+  "innkeeper": "innkeeper",
+  "lucan": "lucan",
+  "maren": "maren",
+  "masked-priest": "masked-priest",
+  "nix": "nix",
+  "peddler": "peddler",
+  "pip": "pip",
+  "roe": "roe",
+  "sheriff": "sheriff",
+  "skeleton": "skeleton",
   "smith": "smith",
-  "tobin": "tobin",
-  "warden": "warden",
-  "wick": "wick",
-  "wisp": "wisp",
+  "snikka": "snikka",
+  "tom": "tom",
+  "wynn": "wynn",
 } as const;
 export type CharacterId = keyof typeof Characters;
 
 export const Class = {
-  "hedge-scholar": "hedge-scholar",
-  "lantern-keeper": "lantern-keeper",
-  "road-warden": "road-warden",
-  "tinker": "tinker",
+  "cleric": "cleric",
+  "fighter": "fighter",
+  "guardian": "guardian",
+  "thief": "thief",
 } as const;
 export type ClassId = keyof typeof Class;
 
@@ -183,10 +204,14 @@ export const Echos = {
 export type EchoId = keyof typeof Echos;
 
 export const Endings = {
-  "named": "named",
-  "silenced": "silenced",
+  "act-two": "act-two",
 } as const;
 export type EndingId = keyof typeof Endings;
+
+export const Factions = {
+  "fernmill": "fernmill",
+} as const;
+export type FactionId = keyof typeof Factions;
 
 export const Flows = {
   "default": "default",
@@ -212,25 +237,33 @@ export const Intensities = {
 export type IntensityId = keyof typeof Intensities;
 
 export const Items = {
-  "ash-staff": "ash-staff",
-  "bell-bronze-sword": "bell-bronze-sword",
-  "broth": "broth",
-  "clay-bell": "clay-bell",
-  "gate-order": "gate-order",
-  "habit": "habit",
-  "hour-mace": "hour-mace",
-  "iron-key": "iron-key",
-  "keepers-mace": "keepers-mace",
-  "lamp-oil": "lamp-oil",
-  "lockpicks-edge": "lockpicks-edge",
-  "mail": "mail",
-  "patched-coat": "patched-coat",
-  "register-page": "register-page",
-  "roadwarden-mail": "roadwarden-mail",
-  "scholars-coat": "scholars-coat",
-  "tonic": "tonic",
-  "warden-blade": "warden-blade",
-  "warm-stone": "warm-stone",
+  "bridge-mail": "bridge-mail",
+  "cellar-key": "cellar-key",
+  "chapel-mace": "chapel-mace",
+  "dawnblade": "dawnblade",
+  "dwarf-mail": "dwarf-mail",
+  "holy-water": "holy-water",
+  "keep-key": "keep-key",
+  "knights-mail": "knights-mail",
+  "leathers": "leathers",
+  "old-hammer": "old-hammer",
+  "phoenix-feather": "phoenix-feather",
+  "potion": "potion",
+  "relic-map": "relic-map",
+  "ribbon": "ribbon",
+  "saints-mace": "saints-mace",
+  "silver-knife": "silver-knife",
+  "silver-ring": "silver-ring",
+  "steel-sword": "steel-sword",
+  "stew": "stew",
+  "stone-hammer": "stone-hammer",
+  "two-knives": "two-knives",
+  "vestments": "vestments",
+  "war-horn": "war-horn",
+  "warded-coat": "warded-coat",
+  "watch-mail": "watch-mail",
+  "watch-sword": "watch-sword",
+  "white-mask": "white-mask",
 } as const;
 export type ItemId = keyof typeof Items;
 
@@ -245,44 +278,77 @@ export const Levels = {
 export type LevelId = keyof typeof Levels;
 
 export const Looks = {
-  "corin": "corin",
-  "crab": "crab",
-  "drowned": "drowned",
-  "drowned-ringer": "drowned-ringer",
-  "fisher": "fisher",
-  "guard": "guard",
-  "ines": "ines",
-  "leech": "leech",
-  "maud": "maud",
-  "oda": "oda",
-  "pell": "pell",
-  "reeve": "reeve",
+  "agnes": "agnes",
+  "bone-archer": "bone-archer",
+  "bone-guard": "bone-guard",
+  "brokk": "brokk",
+  "cass": "cass",
+  "durgan": "durgan",
+  "edric": "edric",
+  "finn": "finn",
+  "gerda": "gerda",
+  "goblin": "goblin",
+  "goblin-archer": "goblin-archer",
+  "goblin-brute": "goblin-brute",
+  "grave-hound": "grave-hound",
+  "gravedigger": "gravedigger",
+  "grubnak": "grubnak",
+  "hilda": "hilda",
+  "innkeeper": "innkeeper",
+  "lucan": "lucan",
+  "maren": "maren",
+  "masked-priest": "masked-priest",
+  "nell": "nell",
+  "nix": "nix",
+  "peddler": "peddler",
+  "pip": "pip",
+  "roe": "roe",
+  "sheriff": "sheriff",
+  "skeleton": "skeleton",
   "smith": "smith",
-  "tobin": "tobin",
-  "warden": "warden",
-  "wick": "wick",
-  "wisp": "wisp",
+  "snikka": "snikka",
+  "stonefolk": "stonefolk",
+  "tom": "tom",
+  "townsman": "townsman",
+  "wynn": "wynn",
 } as const;
 export type LookId = keyof typeof Looks;
 
 export const Maps = {
-  "arena-bell": "arena-bell",
-  "arena-hall": "arena-hall",
-  "arena-marsh": "arena-marsh",
-  "chapel": "chapel",
-  "inn": "inn",
-  "merrow": "merrow",
-  "saltmarsh": "saltmarsh",
-  "undercroft": "undercroft",
+  "arena-crypt": "arena-crypt",
+  "arena-forge": "arena-forge",
+  "arena-gate": "arena-gate",
+  "arena-keep": "arena-keep",
+  "arena-mine": "arena-mine",
+  "arena-ritual": "arena-ritual",
+  "arena-road": "arena-road",
+  "arena-wood": "arena-wood",
+  "arena-yard": "arena-yard",
+  "chapel-yard": "chapel-yard",
+  "deepdelve": "deepdelve",
+  "deepdelve-forge": "deepdelve-forge",
+  "fernmill": "fernmill",
+  "greenmarch": "greenmarch",
+  "keep-crypt": "keep-crypt",
+  "mountain-gate": "mountain-gate",
+  "oakhollow": "oakhollow",
+  "oakhollow-inn": "oakhollow-inn",
+  "old-keep": "old-keep",
+  "stonebridge": "stonebridge",
 } as const;
 export type MapId = keyof typeof Maps;
+
+export const Mentors = {
+  "roe": "roe",
+} as const;
+export type MentorId = keyof typeof Mentors;
 
 export const Musics = {
   "battle": "battle",
   "boss": "boss",
-  "chapel": "chapel",
   "crypt": "crypt",
-  "marsh": "marsh",
+  "mine": "mine",
+  "open-road": "open-road",
   "title": "title",
   "town": "town",
 } as const;
@@ -290,6 +356,8 @@ export type MusicId = keyof typeof Musics;
 
 export const Props = {
   "altar": "altar",
+  "anvil": "anvil",
+  "anvil-sword": "anvil-sword",
   "barrel": "barrel",
   "bed": "bed",
   "bell": "bell",
@@ -313,6 +381,7 @@ export const Props = {
   "grate": "grate",
   "grave": "grave",
   "grave-blank": "grave-blank",
+  "great-gate": "great-gate",
   "grove": "grove",
   "hamlet": "hamlet",
   "hearth": "hearth",
@@ -320,11 +389,13 @@ export const Props = {
   "lever": "lever",
   "lever-down": "lever-down",
   "mark": "mark",
+  "mine-door": "mine-door",
   "none": "none",
   "peak": "peak",
   "pew": "pew",
   "pillar": "pillar",
   "pine": "pine",
+  "plinth": "plinth",
   "reeds": "reeds",
   "rubble": "rubble",
   "shrine": "shrine",
@@ -347,10 +418,10 @@ export const Qualities = {
 export type QualityId = keyof typeof Qualities;
 
 export const Quests = {
-  "bell": "bell",
-  "crabs": "crabs",
-  "oda": "oda",
-  "tobin": "tobin",
+  "clan": "clan",
+  "missing": "missing",
+  "relics": "relics",
+  "thief": "thief",
 } as const;
 export type QuestId = keyof typeof Quests;
 
@@ -365,34 +436,58 @@ export const Rules = {
 export type RulesId = keyof typeof Rules;
 
 export const Scenes = {
-  "after-crabs": "after-crabs",
-  "after-hall": "after-hall",
-  "after-leeches": "after-leeches",
-  "after-warden": "after-warden",
-  "camp": "camp",
-  "crypt-door": "crypt-door",
-  "crypt-opens": "crypt-opens",
-  "dart-trap": "dart-trap",
-  "end-named": "end-named",
-  "end-silenced": "end-silenced",
-  "find-page": "find-page",
-  "free-tobin": "free-tobin",
-  "grate": "grate",
-  "hall-before": "hall-before",
+  "accuse": "accuse",
+  "after-crypt-hall": "after-crypt-hall",
+  "after-edric-dead": "after-edric-dead",
+  "after-gate-guard": "after-gate-guard",
+  "after-goblin-king": "after-goblin-king",
+  "after-graveyard": "after-graveyard",
+  "after-keep-gate": "after-keep-gate",
+  "after-mine-hall": "after-mine-hall",
+  "after-ritual": "after-ritual",
+  "cairn": "cairn",
+  "caught": "caught",
+  "cellar": "cellar",
+  "confession": "confession",
+  "crypt-arrive": "crypt-arrive",
+  "fernmill-arrive": "fernmill-arrive",
+  "fire-durgan": "fire-durgan",
+  "fire-first": "fire-first",
+  "fire-nix": "fire-nix",
+  "fire-sword": "fire-sword",
+  "forge-arrive": "forge-arrive",
+  "free-brokk": "free-brokk",
+  "free-captives": "free-captives",
+  "gate-arrive": "gate-arrive",
+  "gate-opens": "gate-opens",
+  "gate-stand": "gate-stand",
+  "gate-wakes": "gate-wakes",
+  "hall-ambush": "hall-ambush",
   "hall-wakes": "hall-wakes",
-  "learn-feint": "learn-feint",
-  "learn-flarewall": "learn-flarewall",
-  "learn-vigil": "learn-vigil",
-  "leave-town": "leave-town",
-  "marsh-arrive": "marsh-arrive",
-  "meet-warden": "meet-warden",
-  "merrow-arrive": "merrow-arrive",
-  "oda-joins": "oda-joins",
+  "homecoming": "homecoming",
+  "jail-break": "jail-break",
+  "keep-arrive": "keep-arrive",
+  "king-falls": "king-falls",
+  "king-fights": "king-fights",
+  "king-speaks": "king-speaks",
+  "leave-north": "leave-north",
+  "leave-south": "leave-south",
+  "lift-gate": "lift-gate",
+  "meet-king": "meet-king",
+  "meet-priest": "meet-priest",
+  "mine-arrive": "mine-arrive",
+  "night-watch": "night-watch",
+  "nix-joins": "nix-joins",
   "opening": "opening",
-  "pull-lever": "pull-lever",
-  "undercroft-arrive": "undercroft-arrive",
-  "warden-before": "warden-before",
-  "warden-half": "warden-half",
+  "rockfall": "rockfall",
+  "rockfall-safe": "rockfall-safe",
+  "set-out": "set-out",
+  "shrine-night": "shrine-night",
+  "spikes-safe": "spikes-safe",
+  "stonebridge-arrive": "stonebridge-arrive",
+  "take-dawnblade": "take-dawnblade",
+  "through-gate": "through-gate",
+  "ward-opens": "ward-opens",
 } as const;
 export type SceneId = keyof typeof Scenes;
 
@@ -420,6 +515,9 @@ export const Settings = {
 export type SettingId = keyof typeof Settings;
 
 export const Shops = {
+  "gerda": "gerda",
+  "inn": "inn",
+  "peddler": "peddler",
   "smith": "smith",
 } as const;
 export type ShopId = keyof typeof Shops;
@@ -439,23 +537,18 @@ export type SoundId = keyof typeof Sounds;
 
 export const SoundStyles = {
   "default": "default",
-  "marsh-minor": "marsh-minor",
-  "town-mode": "town-mode",
+  "hollow-minor": "hollow-minor",
+  "home-major": "home-major",
 } as const;
 export type SoundStyleId = keyof typeof SoundStyles;
 
 export const Status = {
-  "bleeding": "bleeding",
   "braced": "braced",
   "burning": "burning",
+  "chilled": "chilled",
   "guarded": "guarded",
-  "hollow": "hollow",
-  "kindled": "kindled",
-  "listening": "listening",
   "parrying": "parrying",
-  "remembered": "remembered",
-  "slowed": "slowed",
-  "staggered": "staggered",
+  "shaken": "shaken",
 } as const;
 export type StatusId = keyof typeof Status;
 
@@ -468,20 +561,27 @@ export const Styles = {
 export type StyleId = keyof typeof Styles;
 
 export const Talks = {
-  "camp": "camp",
-  "corin": "corin",
-  "crypt-door": "crypt-door",
-  "fisher": "fisher",
-  "guard": "guard",
-  "maud": "maud",
-  "oda": "oda",
-  "reeve": "reeve",
+  "agnes": "agnes",
+  "brokk": "brokk",
+  "captive": "captive",
+  "durgan": "durgan",
+  "edric": "edric",
+  "finn": "finn",
+  "gerda": "gerda",
+  "gravedigger": "gravedigger",
+  "hilda": "hilda",
+  "innkeeper": "innkeeper",
+  "maren": "maren",
+  "nix": "nix",
+  "peddler": "peddler",
+  "pip": "pip",
+  "roe": "roe",
+  "sheriff": "sheriff",
   "smith": "smith",
-  "tobin": "tobin",
-  "wick": "wick",
-  "with-oda": "with-oda",
-  "with-pell": "with-pell",
-  "with-tobin": "with-tobin",
+  "snikka": "snikka",
+  "with-maren": "with-maren",
+  "wynn": "wynn",
+  "yew": "yew",
 } as const;
 export type TalkId = keyof typeof Talks;
 
@@ -567,12 +667,12 @@ export const Tiles = {
 export type TileId = keyof typeof Tiles;
 
 export const Tunes = {
-  "hours": "hours",
-  "merrow": "merrow",
-  "saltmarsh": "saltmarsh",
-  "skirmish": "skirmish",
-  "the-ninth": "the-ninth",
-  "undercroft": "undercroft",
+  "crown": "crown",
+  "deepdelve": "deepdelve",
+  "graves": "graves",
+  "greenmarch": "greenmarch",
+  "oakhollow": "oakhollow",
+  "swords": "swords",
 } as const;
 export type TuneId = keyof typeof Tunes;
 
@@ -587,20 +687,22 @@ export const Weathers = {
 export type WeatherId = keyof typeof Weathers;
 
 export const Words = {
-  "blank-stone": "blank-stone",
-  "causeway": "causeway",
-  "corin": "corin",
-  "crabs": "crabs",
-  "gate": "gate",
-  "hallam": "hallam",
-  "harrow-ford": "harrow-ford",
-  "let-me-in": "let-me-in",
-  "ninth-bell": "ninth-bell",
-  "register": "register",
-  "ringer": "ringer",
-  "road-wardens": "road-wardens",
-  "storm": "storm",
-  "tinker": "tinker",
+  "alys": "alys",
+  "brothers": "brothers",
+  "deepdelve": "deepdelve",
+  "edric-secret": "edric-secret",
+  "finn": "finn",
+  "fourth-plinth": "fourth-plinth",
+  "graves": "graves",
+  "heroes": "heroes",
+  "hollow-king": "hollow-king",
+  "horn": "horn",
+  "map": "map",
+  "masked-priest": "masked-priest",
+  "missing": "missing",
+  "mountain-gate": "mountain-gate",
+  "old-keep": "old-keep",
+  "relics": "relics",
 } as const;
 export type WordId = keyof typeof Words;
 

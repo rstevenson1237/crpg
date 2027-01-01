@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "A classic CRPG engine whose games are written in KDL, and The Ninth Bell, its first.",
+  "description": "A classic CRPG engine whose games are written in KDL, and The Hollow King, the game made with it.",
   "engines": {
     "node": ">=22.18"
   },

@@ -4,7 +4,8 @@ A short game fits in your head. A full one does not. A plan writes the story dow
 game: what is there, what is missing, and what no longer fits.
 
 A plan is a folder of KDL in `plans/`, with the same name as the game in `games/`. Only the tools read it, so its spoilers are never in a
-published game. `npm run new-game` starts one for you. [The Ninth Bell's](../plans/ninth-bell/plan.kdl) is a whole example.
+published game. `npm run new-game` starts one for you. [The Hollow King's](../plans/hollow-king/plan.kdl) is a full one, and [The Ninth Bell's](../plans/ninth-bell/plan.kdl) a short
+one. Both spoil their games.
 
 ```bash
 npm run plan -- my-game
@@ -80,6 +81,39 @@ secret "the-gate" truth="The town heard him, and kept the gate shut." act="road"
 - `needed=#true` is for a secret that nobody can finish the game without. It should have at least three clues, because a player will miss one
   and misread another.
 - `known-when` is what is true once the party knows it. The report counts what that opens, and says when it opens nothing.
+
+## Battles
+
+```kdl
+battle "bridge" act="road" about="Three of them hold the bridge, and the planks are rotten." teaches="Two people can hold a narrow place." {
+    uses "crumbling" "ranged"
+}
+```
+
+The id is the `battle` in the game. `about` is its one idea: if you cannot say it in a sentence, or it is the same as the last one, it is
+not worth fighting. `teaches` is what somebody knows after winning it, and no two battles of an act may teach the same. `uses` is checked
+against the battle itself:
+
+| `uses` | The battle has |
+|---|---|
+| `target`, `words` | one foe whose fall wins it, a word that changes it |
+| `late`, `rising`, `warned` | a foe that arrives later, one that comes out of the ground, a countdown on screen |
+| `crumbling`, `holes`, `heights` | ground that gives way, holes to push somebody into, high ground |
+| `build-up`, `stances`, `charge`, `ranged` | a foe that builds up a blow, one that parries or braces, one that charges, one that strikes from afar |
+
+`optional=#true` says that the game can be finished without winning it, and is checked as it is for a plot point.
+
+## Choices
+
+```kdl
+choice "the-toll" title="Does Maud get paid?" act="road" about="She has been robbed once today." {
+    option "Pay her" when="toll-paid" { later "talk:maud/thanks" about="She lies to the guards for you." }
+    option "Walk past" when="toll-skipped" { later "scene:guards-wait" about="She does not." }
+}
+```
+
+`later` says what comes of an option and where: a name as for a clue, or `ending:<ending>`. The report lists what is not in the game yet, and
+says when a consequence comes whatever was chosen. Give every choice one that is felt in a later act.
 
 ## How the story is followed
 

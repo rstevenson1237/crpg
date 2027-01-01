@@ -9,4 +9,6 @@ plot "wheel-turns" title="The wheel turns" act="one" done-when="quest:mill=done"
 
 person "miller" wants="The wheel turning." voice="Plain, and a little put upon." { acts "one" }
 
+battle "pond" act="one" about="Slimes in the shallows, and nothing between you and them." teaches="Walk up to it, and hit it from behind."
+
 place "meadow" act="one" about="A mill, a road and a pond."

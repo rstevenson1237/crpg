@@ -53,10 +53,35 @@ export const SecretKind = defineKind('secret', {
   clues: t.list(t.struct({ at: t.str(), about: t.str() }, { args: ['at'] }), { each: 'clue' }),
 });
 
+/** What a battle can be made of, each of which the tool finds in the battle itself. */
+export const PARTS = ['target', 'late', 'rising', 'warned', 'crumbling', 'holes', 'heights', 'build-up', 'stances', 'charge', 'ranged', 'words'] as const;
+
+/** A fight, by the id of its battle: why it is not like the others. */
+export const FightKind = defineKind('battle', {
+  act: t.ref('act'),
+  /** Its one idea, as you would tell it to a friend. */
+  about: t.str(),
+  /** What somebody learns by winning it. */
+  teaches: t.str(),
+  /** What it is made of. */
+  uses: t.list(t.oneOf(...PARTS)),
+  /** The game can be finished without it. */
+  optional: t.bool(false),
+});
+
+/** Something the player decides, and what comes of it. */
+export const ChoiceKind = defineKind('choice', {
+  title: t.str(), act: t.ref('act'), about: t.str(),
+  options: t.list(t.struct({ name: t.str(),
+    /** What is true once it is taken. */ when: t.str(), about: t.str(),
+    /** What happens later because of it, and where: as for a clue, or `ending:<ending>`. */
+    laters: t.list(t.struct({ at: t.str(), about: t.str() }, { args: ['at'] }), { each: 'later' }) }, { args: ['name'] }), { each: 'option' }),
+});
+
 export type Act = DataOf<typeof ActKind.schema>;
 export type Plot = DataOf<typeof PlotKind.schema>;
 
-const planRecords: Plugin = { name: 'plan', kinds: [ActKind, PlotKind, PersonKind, PlaceKind, SecretKind] };
+const planRecords: Plugin = { name: 'plan', kinds: [ActKind, PlotKind, PersonKind, PlaceKind, SecretKind, FightKind, ChoiceKind] };
 
 export const PLANS = existsSync(`${ROOT}plans`) ? readdirSync(`${ROOT}plans`).sort() : [];
 

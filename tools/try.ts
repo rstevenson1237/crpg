@@ -13,7 +13,7 @@ import { loadGame, ROOT } from './load.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright') as { chromium: any };
 // The first battle, as Node has it: the page restores it like a save.
-const sim = headless(loadGame('ninth-bell'));
+const sim = headless(loadGame());
 new Bot(sim).settle();
 startFight(sim.world, contentIn(sim.world).ids(BattleKind)[0]!);
 sim.tick(2);
