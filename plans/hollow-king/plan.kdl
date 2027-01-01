@@ -84,6 +84,10 @@ person "edric" wants="His daughter back." hides="He is the masked priest." voice
 person "gravedigger" wants="To be paid, and left alone." hides="He has been paid not to look." voice="Mutters. Jumps at noises." { acts "missing" }
 person "lucan" wants="Somebody to say what they did to him." hides="He is still in there, and still holding the dead back." voice="Courteous and cold, until somebody says his name." about="The Hollow King." { acts "missing" "caldmoor" "citadel" }
 
+person "maud" wants="Sixty-one people in the morning." hides="The fire that never goes out is a dragon's stolen egg, and she stole it." voice="Brisk and hoarse. Counts." about="Keeper of Lastlight's fire." { acts "caldmoor" }
+person "ashkarra" wants="Her egg." hides="She would give up the shield for the asking, if anybody asked what she had lost." voice="Amused, and very bored." about="The dragon of Wyrmspire." { acts "caldmoor" }
+person "colm" wants="Somebody else to end the vigil." hides="It was his hour, and he was cold." voice="Dry, and ashamed." about="The last monk of the abbey." { acts "caldmoor" }
+person "wren" wants="To beat everybody at counting sparks." hides="Nothing. She is nine." voice="Takes everything literally." about="Edric stopped to cure her cough." { acts "caldmoor" }
 // --- Where it happens
 
 place "oakhollow" act="missing" name="Oakhollow" about="Home: an inn, a smith, a chapel, and three statues on four plinths." { leads "oakhollow-inn" "chapel-yard" "old-keep" "greenmarch" }
@@ -141,6 +145,15 @@ battle "goblin-king" act="greenmarch" optional=#true about="Grubnak brings the r
 battle "edric-dead" act="greenmarch" optional=#true about="Four graves, and not enough feet to stand on them all." teaches="Choose which trouble to let in." { uses "rising" "warned" "stances" }
 battle "gate-guard" act="greenmarch" about="Two guards fill the steps, and something is running down the mountain." teaches="Break a guard's poise, and the whole line opens." { uses "stances" "crumbling" "warned" "late" }
 
+// Act 3
+battle "moor-dead" act="caldmoor" optional=#true about="The snow beside the road is a little too even." { uses "rising" "warned" "ranged" "heights" }
+battle "moor-wolves" act="caldmoor" optional=#true about="Fast, and all round you. Put the one in robes in the middle." { uses "charge" "heights" }
+battle "last-fire" act="caldmoor" about="Five gaps in a wall, and not enough people to stand in all of them." teaches="Somebody standing in the way is worth more than a blow." { uses "rising" "warned" "stances" "ranged" }
+battle "black-knight" act="caldmoor" about="One man, who turns aside the first blow from the front, every time." teaches="Spoil a stance from the side, and from behind." { uses "target" "stances" "charge" "heights" "words" }
+battle "whelps" act="caldmoor" about="Ledges over a long drop, and things that hunt by pushing." teaches="Mind what is behind you, and use what is behind them." { uses "heights" "holes" "crumbling" "warned" "late" }
+battle "dragon" act="caldmoor" optional=#true about="She draws one long breath, and lets it go in a straight line. Be somewhere else, or make her cough." teaches="Strike hardest while something big is building up." { uses "target" "build-up" "warned" "crumbling" "words" "heights" }
+battle "choir" act="caldmoor" about="Steel goes through a ghost, until it stumbles." teaches="Take the poise first, and the health after." { uses "words" "ranged" "heights" }
+battle "abbess" act="caldmoor" optional=#true about="She asks one question, and goes on asking it." teaches="A word can be worth three blows." { uses "target" "build-up" "words" "late" }
 // --- What the player decides
 
 choice "the-mine" title="Who gets Deepdelve?" act="greenmarch" about="Durgan's grandmother is buried in the hall the goblins want." {
@@ -150,4 +163,17 @@ choice "the-mine" title="Who gets Deepdelve?" act="greenmarch" about="Durgan's g
 choice "the-thief" title="How does Nix get out?" act="greenmarch" {
     option "Pay the fine" when="nix-fined"
     option "Break the jail" when="open:fernmill/jail"
+}
+choice "the-knight" title="What becomes of the Black Knight?" act="caldmoor" about="He held a bridge for eleven years so that his village would be left alone. There is no village." {
+    option "Spare him" when="garrick-spared" {
+        later "talk:garrick/crown" about="He knows the name that Mother Anselm is waiting for, so nobody has to fight her."
+        later "scene:citadel-kitchen" about="He knows the way in, and what the crown does to whoever wears it."
+    }
+    option "End it on the bridge" when="garrick-dead" about="His sword and his mail, and nobody to say who is under the crown."
+}
+choice "the-egg" title="The dragon's egg, or Lastlight's fire?" act="caldmoor" about="The fire has burned for twenty-two years because there is a stolen egg in it." {
+    option "Take it home to her" when="egg-returned" {
+        later "scene:dragon-comes" about="Ashkarra keeps the fire, and comes to the citadel when she is needed."
+    }
+    option "Slay the dragon" when="won:dragon" { later "talk:maud/orphan" about="Maud is left to bring up what hatches." }
 }

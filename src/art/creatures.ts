@@ -8,7 +8,7 @@ const W = 48, H = 56, FOOT = 52, INK = '#141019';
 /** `k` is the size: 1 fills a map cell. `drop` lowers a portrait's subject, to frame its face. */
 export function creature(l: Look, row: 'down' | 'up' | 'side', frame: number, k = 1, big?: Pix): Pix {
   const p = big ?? new Pix(Math.round((W * k) / 2) * 2, Math.round((H * k) / 4) * 4);
-  const cx = p.w / 2, foot = big === undefined ? p.h - Math.round((H - FOOT) * k) : p.h - (l.body === 'warden' ? -10 : 6);
+  const cx = p.w / 2, foot = big === undefined ? p.h - Math.round((H - FOOT) * k) : p.h - (l.body === 'warden' ? -10 : l.body === 'dragon' ? -16 : l.body === 'wraith' ? 0 : 6);
   const step = frame === 1 ? 1 : frame === 2 ? -1 : 0, attack = frame === 4, side = row === 'side', up = row === 'up';
   const c = l.color, a = l.accent;
   /** Everything below is laid out from the foot, in the units of a full cell. */
@@ -95,6 +95,65 @@ export function creature(l: Look, row: 'down' | 'up' | 'side', frame: number, k 
         for (const x of [-5, 5]) leg(x, step === Math.sign(x) ? 0.6 : 0, x < 0 ? 0 : -0.12, up ? 5 : 3); p.layer = 4; oval(0, 13, 8, 8, c, 0); for (let i = 0; i < 7; i++) { p.layer = 5; curve([-6 + i * 2, 17, -7 + i * 2.3, 20, -8 + i * 2.6, 21 + (i % 2)], 1.6, 0.4, a, 0); }
         if (up) { p.layer = 8; curve([0, 14, 4 + step, 20, 2 + step * 2, 26], 1.8, 0.6, c, 0.04); break; }
         p.layer = 7; oval(0, 20, 7, 6.2, c, 0.05); for (const s of [-1, 1]) { curve([s * 5, 24, s * 7, 28, s * 7, 31], 2.2, 0.4, c, s < 0 ? 0.04 : -0.08); oval(s * 3, 21.4, 1.5, 1.1, '!lamp', 0.5); } p.layer = 8; oval(0, 16.6, 3.8, 3.4, c, 0.08); oval(0, 18.4, 1.7, 1.2, INK, -0.2); p.line(X(-2.4), Y(15), X(2.4), Y(15), INK, 0.2); for (const x of [-2, 2]) speck(x, 14, 'cloth-white', 0.96);
+      }
+      break;
+    }
+    case 'dragon': {
+      // Wings half raised, a plated chest, and a neck that carries the head above all of it. A whelp is the same beast, drawn small.
+      const spikes = (pts: readonly (readonly [number, number])[]): void => { for (const [x, y] of pts) curve([x, y, x, y + 2, x - (side ? 1.4 : 0), y + 3.6], 1.3, 0.3, a, 0); };
+      const claw = (x: number, layer: number, bias: number): void => { p.layer = layer; oval(x, 1.8, 3.6, 2, c, bias); for (const d of [-2.2, 0, 2.2]) curve([x + d, 1.6, x + d * 1.2, 0.8, x + d * 1.3, 0], 0.8, 0.4, 'cloth-white', 0.1); };
+      const wing = (root: readonly [number, number], wrist: readonly [number, number], tips: readonly (readonly [number, number])[], layer: number, shade: number): void => {
+        p.layer = layer; const web: [number, number][] = [[X(root[0]), Y(root[1])], [X(wrist[0]), Y(wrist[1])]];
+        tips.forEach(([x, y], i) => { const n = tips[i + 1] ?? root; web.push([X(x), Y(y)], [X((x + n[0]) / 2 + (wrist[0] - (x + n[0]) / 2) * 0.16), Y((y + n[1]) / 2 + (wrist[1] - (y + n[1]) / 2) * 0.16)]); });
+        p.poly(web, a, (x, y) => 0.44 + shade - (Math.hypot(x - X(wrist[0]), y - Y(wrist[1])) / (30 * k)) * 0.24);
+        p.layer = layer + 1; for (const [x, y] of tips) curve([wrist[0], wrist[1], (wrist[0] + x) / 2, (wrist[1] + y) / 2 + 1, x, y], 0.9, 0.4, c, shade);
+        curve([root[0], root[1], (root[0] + wrist[0]) / 2, (root[1] + wrist[1]) / 2 + 1.5, wrist[0], wrist[1]], 2, 1.2, c, shade); curve([wrist[0], wrist[1], wrist[0], wrist[1] + 2, wrist[0] + 0.6, wrist[1] + 3.6], 0.8, 0.3, 'cloth-white', 0.1);
+      };
+      const beat2 = step * 2 + (attack ? 3 : frame === 3 ? 2 : 0);
+      if (side) {
+        const dip = attack ? -7 : frame === 3 ? 1 : 0, reach = attack ? 3 : 0;
+        wing([1, 21], [-7, 38 + beat2], [[-21, 36 + beat2], [-22, 27], [-15, 19]], 1, -0.16);
+        p.layer = 3; curve([-10, 11, -18, 5, -23, 4], 4.4, 1, c, -0.04); curve([-22, 4, -23.4, 5, -23.4, 8], 1, 0.4, a, 0);
+        claw(-3 + step * 2, 4, -0.2); p.layer = 4; curve([-4, 12, -6, 7, -3 + step * 2, 3], 3.6, 2, c, -0.18); claw(10 - step * 2, 4, -0.2); curve([8, 13, 10, 8, 10 - step * 2, 3], 3, 1.8, c, -0.18);
+        p.layer = 6; curve([-9, 13, 0, 15, 7, 16], 7, 7.4, c, 0.02); for (let i = 0; i < 6; i++) line(-6 + i * 2.8, 8.6 + i * 0.4, -5 + i * 2.8, 11 + i * 0.5, 1);
+        claw(-9 - step * 2, 8, 0); p.layer = 8; oval(-8, 10, 5, 5.6, c, 0.05); curve([-8, 8, -11, 5, -9 - step * 2, 3], 3, 2, c, 0); claw(6 + step * 2, 8, 0); curve([5, 12, 7, 7, 6 + step * 2, 3], 3, 1.8, c, 0);
+        p.layer = 9; spikes([[-12, 15], [-8, 18.4], [-4, 20.6], [0, 22]]);
+        p.layer = 10; curve([6, 18, 14, 22 + dip, 10 + reach * 0.4, 33 + dip], 5.6, 3.6, c, 0.04); spikes([[5, 24 + dip * 0.4], [7.6, 29 + dip * 0.8], [6.4 + reach * 0.4, 34 + dip]]);
+        const hx = 11.6 + reach * 0.4, hy = 37 + dip; p.layer = 12; for (const d of [0, 2]) curve([hx - 2, hy + 2, hx - 6, hy + 4 + d, hx - 9, hy + 3 + d * 2], 1.4, 0.3, 'cloth-white', -0.1); oval(hx, hy, 5, 4.2, c, 0.06);
+        p.layer = 13; if (attack) { curve([hx + 3, hy - 1, hx + 6, hy - 3, hx + 8, hy - 5], 1.8, 1, c, -0.1); oval(hx + 7, hy - 1.6, 2.6, 1.8, '!lamp', 0.2); } curve([hx + 2, hy + 0.4, hx + 6, hy, hx + 9.4, hy - 0.6], 2.9, 1.9, c, 0.08); if (!attack) line(hx + 3, hy - 2, hx + 10, hy - 2, -2);
+        speck(hx + 9.6, hy + 0.6, INK, 0.1); p.layer = 14; oval(hx + 1.8, hy + 1.6, 1.4, 1.1, '!lamp', 0.5); speck(hx + 2.1, hy + 1.6, INK, 0.1); line(hx, hy + 3.2, hx + 4, hy + 2.6, -1.4);
+        wing([-1, 20], [-5, 40 + beat2], [[-18, 42 + beat2], [-22, 32], [-17, 22]], 16, 0.06); break;
+      }
+      for (const s of [-1, 1]) wing([s * 6, 22], [s * 13, 39 + beat2], [[s * 23.4, 35 + beat2], [s * 22, 24], [s * 15, 15]], up ? 20 : 1, s < 0 ? 0.06 : -0.06);
+      p.layer = 3; curve([8, 7, 17, 1, 20, 6], 4, 1.8, c, -0.1); curve([20, 6, 22, 9, 19.6, 11 + step], 1.8, 0.7, c, -0.06); curve([19.6, 11 + step, 20, 13, 21, 14 + step], 1.5, 0.3, a, 0);
+      for (const s of [-1, 1]) { claw(s * 10, 4, s < 0 ? 0 : -0.14); p.layer = 4; oval(s * 8.4, 8, 4.8, 6, c, s < 0 ? 0.02 : -0.14); }
+      p.layer = 6; oval(0, 13.6, 9.4, 10.4, c, 0.03);
+      if (up) { p.layer = 24; spikes([[0, 6], [0, 11], [0, 16], [0, 21]]); p.layer = 22; curve([0, 20, 0, 28, 0, 35], 5, 4, c, 0.04); p.layer = 25; oval(0, 37, 5.4, 5, c, 0.04); for (const s of [-1, 1]) curve([s * 3, 40, s * 7, 43, s * 7, 48], 1.5, 0.3, 'cloth-white', -0.1); spikes([[0, 26], [0, 31], [0, 36]]); break; }
+      // Plates, from the throat to the belly.
+      p.layer = 7; for (let i = 0; i < 6; i++) { const y = 5 + i * 3; oval(0, y, 5.6 - Math.abs(i - 2) * 0.5, 2, a, 0.1 - (i % 2) * 0.03); line(-4, y - 1.4, 4, y - 1.4, -1); }
+      for (const s of [-1, 1]) { claw(s * 5 + (step === s ? s : 0), 9, s < 0 ? 0.04 : -0.08); p.layer = 9; curve([s * 7.6, 16, s * 8.6, 9, s * 5 + (step === s ? s : 0), 3], 2.8, 1.9, c, s < 0 ? 0.05 : -0.1); }
+      const low = attack ? -6 : frame === 3 ? 1 : 0; p.layer = 11; curve([0, 19, step, 25, 0, 32 + low], 5.4, 4.4, c, 0.02); p.layer = 12; for (let i = 0; i < 4; i++) { oval(0, 20 + i * 2.6 + low * i * 0.2, 2.8, 1.6, a, 0.1); line(-2, 19 + i * 2.6 + low * i * 0.2, 2, 19 + i * 2.6 + low * i * 0.2, -1); }
+      const hy = 37 + low; p.layer = 13; for (const s of [-1, 1]) { curve([s * 3.4, hy + 3, s * 9, hy + 4, s * 8, hy + 11], 1.9, 0.3, 'cloth-white', s < 0 ? 0 : -0.14); curve([s * 5, hy, s * 9, hy + 1, s * 10.4, hy - 1], 1.5, 0.4, a, 0); }
+      p.layer = 14; oval(0, hy, 6, 5.2, c, 0.06); if (attack) { p.layer = 15; oval(0, hy - 6, 3.6, 3.4, c, -0.1); oval(0, hy - 5.4, 2.8, 2.6, '!lamp', 0.15); for (const s of [-2.2, 2.2]) curve([s, hy - 3.6, s, hy - 5, s, hy - 6], 0.7, 0.3, 'cloth-white', 0.3); }
+      p.layer = 16; oval(0, hy - 2.8, 4.4, 3.3, c, 0.12); for (const s of [-1, 1]) { speck(s * 1.8, hy - 3.4, INK, 0.1); p.layer = 17; oval(s * 3.5, hy + 1, 1.5, 1.2, '!lamp', 0.5); p.line(X(s * 3.5), Y(hy + 1.6), X(s * 3.5), Y(hy + 0.4), INK, 0.1); line(s * 5.4, hy + 3, s * 1.6, hy + 1.6, -2); }
+      if (!attack) { line(-3.4, hy - 4.6, 3.4, hy - 4.6, -1.6); for (const s of [-2.6, 2.6]) speck(s, hy - 5, 'cloth-white', 0.95); } spikes([[0, hy + 4]]);
+      break;
+    }
+    case 'wraith': {
+      // A habit with nobody in it: a hood, two long sleeves, and a hem that frays before it reaches the floor.
+      const y = step * 1.2 + (attack ? 2 : 0), hem = 5 + y, sway = step * 1.4;
+      p.layer = 1;
+      for (let v = 0; v <= 1; v += 0.016 / k) { const half = 5.4 + v * 5.6, h = 33 + y - v * (33 + y - hem); for (let x = -half; x <= half; x += 0.5 / k) { const fray = ((Math.floor(x + 40) * 7) % 5) * 1.7; if (h < hem + fray) continue; speck(x + sway * v * v, h, c, 0.56 - (x / half) * 0.16 + Math.sin(x * 0.8 + v * 3) * 0.12 - v * 0.16); } }
+      for (const [x, d] of [[-9, 0], [-3, 3], [4, 1], [9, 4]] as const) curve([x + sway, hem + 3, x + sway * 1.4, hem, x + sway * 2, hem - 5 + d], 1.2, 0.3, `!${a}`, -0.3);
+      for (const s of side ? [1] : [-1, 1]) {
+        const hx = side ? (attack ? 17 : 11) : s * (attack ? 12 : 13), hy = (attack ? 27 : 17) + y; p.layer = 4;
+        curve([side ? 1 : s * 5, 30 + y, side ? 7 : s * 11, 27 + y, hx, hy + 2], 3, 4, c, s < 0 ? 0.05 : -0.06); for (const d of [-3, 0, 3]) curve([hx + d, hy, hx + d, hy - 3, hx + d * 1.3, hy - 6 - Math.abs(d) * 0.4], 1, 0.3, c, -0.1);
+        if (!up) { p.layer = 5; for (let i = 0; i < 4; i++) curve([hx + (i - 1.5) * 1.5, hy + 1, hx + (i - 1.5) * 1.9, hy - 2, hx + (i - 1.5) * 1.6, hy - 4.6], 0.9, 0.4, l.skin, 0.02); }
+      }
+      p.layer = 7; oval(0, 30 + y, 7, 4, c, 0.04); p.layer = 8; oval(side ? 1 : 0, 38 + y, 7, 8, c, 0.06); curve([side ? -4 : 0, 44 + y, side ? -7 : 0, 46 + y, side ? -9 : 1, 44 + y], 2.4, 0.8, c, 0);
+      if (!up) {
+        const fx = side ? 3.4 : 0; p.layer = 9; oval(fx, 37 + y, side ? 4 : 5, 6.2, INK, -0.3); p.layer = 10; oval(fx, 36.4 + y, side ? 2.8 : 3.6, 4.6, l.skin, -0.16);
+        for (const s of side ? [1] : [-1, 1]) { oval(fx + s * 1.7, 37.6 + y, 1.2, 1.5, INK, -0.3); speck(fx + s * 1.7, 37.6 + y, `!${a}`, 0.9); } oval(fx, 33.8 + y, attack ? 1.4 : 0.9, attack ? 2.2 : 0.9, INK, -0.3);
       }
       break;
     }

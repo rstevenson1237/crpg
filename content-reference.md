@@ -669,6 +669,7 @@ Written `campaign "<id>"`.
 | `start-spot` | text | "start" | config | property |
 | `party` | a list of the id of a character | (empty) | config | child node |
 | `party-max` | a whole number | 4 | config | property |
+| `bench` | #true or #false | #false | config | property |
 | `gold` | a whole number | 0 | config | property |
 | `opening` | the id of a scene | "" | config | property |
 | `style` | the id of a style | "" | config | property |
@@ -726,7 +727,7 @@ Written `prop "<id>"`.
 
 | Name | Type | Default | Kind | Written as |
 |---|---|---|---|---|
-| `shape` | one of "tree", "pine", "bush", "reeds", "flowers", "lamp", "brazier", "barrel", "crate", "sign", "grave", "well", "stocks", "bell", "chest", "chest-open", "lever", "lever-down", "door", "door-open", "statue", "plinth", "boat", "altar", "bed", "table", "candles", "bookcase", "campfire", "stall", "fence", "pillar", "grate", "rubble", "mark", "deadtree", "counter", "pew", "hearth", "window", "anvil", "peak", "grove", "hamlet", "citadel", "shrine", "none" | "tree" | config | property |
+| `shape` | one of "tree", "pine", "bush", "reeds", "flowers", "lamp", "brazier", "barrel", "crate", "sign", "grave", "well", "stocks", "bell", "chest", "chest-open", "lever", "lever-down", "door", "door-open", "statue", "plinth", "boat", "altar", "bed", "table", "candles", "bookcase", "campfire", "stall", "fence", "pillar", "grate", "rubble", "mark", "deadtree", "counter", "pew", "hearth", "window", "anvil", "peak", "grove", "hamlet", "citadel", "shrine", "none", "bonfire", "nest", "hoard" | "tree" | config | property |
 | `color` | text | "" | config | property |
 | `accent` | text | "" | config | property |
 | `image` | text | "" | config | property |
@@ -757,6 +758,7 @@ Written `map "<id>"`.
 | `row › line` | text | "" | config | property, or argument 1 |
 | `lifts` | a list of a child node | (empty) | config | one `lift` child node per item |
 | `lift › line` | text | "" | config | property, or argument 1 |
+| `hour` | text | "" | config | property |
 | `minutes` | a whole number | 1 | config | property |
 | `climate` | a list of a child node | (empty) | config | one `climate` child node per item |
 | `climate › weather` | the id of a weather | "" | config | property, or argument 1 |
@@ -812,7 +814,7 @@ Written `look "<id>"`.
 
 | Name | Type | Default | Kind | Written as |
 |---|---|---|---|---|
-| `body` | one of "person", "drowned", "skeleton", "goblin", "warden", "leech", "crab", "wisp", "hound", "slime", "bat" | "person" | config | property |
+| `body` | one of "person", "drowned", "skeleton", "goblin", "warden", "leech", "crab", "wisp", "hound", "slime", "bat", "dragon", "wraith" | "person" | config | property |
 | `build` | one of "slim", "broad", "small", "old" | "slim" | config | property |
 | `skin` | text | "skin-2" | config | property |
 | `hair` | text | "hair-brown" | config | property |
@@ -834,6 +836,7 @@ Written `look "<id>"`.
 | `color` | text | "cloth-blue" | config | property |
 | `accent` | text | "cloth-gold" | config | property |
 | `legs` | text | "leather" | config | property |
+| `plate` | text | "metal" | config | property |
 | `hat` | one of "none", "hood", "wide", "cap", "helm", "circlet", "veil", "pointed" | "none" | config | property |
 | `hat-color` | text | "" | config | property |
 | `cape` | text | "" | config | property |

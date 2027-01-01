@@ -13,7 +13,7 @@ const SIZES: Partial<Record<Prop['shape'], [number, number]>> = {
   tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], plinth: [40, 30], anvil: [44, 62], boat: [76, 46],
   stall: [72, 66], altar: [52, 50], bookcase: [38, 56], pillar: [34, 76], door: [40, 56], 'door-open': [40, 56], grate: [40, 52], hearth: [56, 60],
   lamp: [32, 64], bed: [38, 50], window: [36, 42], table: [44, 44], counter: [40, 46],
-  peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62],
+  peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62], bonfire: [96, 92], nest: [64, 48], hoard: [84, 50],
 };
 
 export function propImage(prop: Prop, pal: Palette, seed = 0): Image {
@@ -191,6 +191,21 @@ function draw(p: Pix, t: Prop, cx: number, f: number, seed: number): void {
       p.layer = 2; p.oval(cx, f - 2, 10, 3, 'cloth-black', -0.2); for (const [x0, x1] of [[-9, 7], [9, -7]] as const) { p.layer++; p.limb(cx + x0, f, cx + x1, f - 7, 2, 1.8, 'wood-dark', 0.06); p.oval(cx + x0, f, 1.6, 1.8, 'wood', 0.2); }
       p.layer = 5; flame(p, cx, f - 3, 2.5); for (let i = 0; i < 12; i++) { const g = (i / 12) * Math.PI * 2; if (Math.sin(g) >= 0) { p.layer = 6 + i; p.oval(cx + Math.cos(g) * 13, f - 1 + Math.sin(g) * 4, 2.8, 2.4, 'stone', 0.02); } }
       break;
+    case 'bonfire':
+      // A fire that a whole village sits round: a ring of stones, logs as long as a man, and a flame higher than the roofs.
+      for (let i = 0; i < 20; i++) { const g = (i / 20) * Math.PI * 2; p.layer = Math.sin(g) < 0 ? 1 : 40 + i; p.oval(cx + Math.cos(g) * 38, f - 10 + Math.sin(g) * 11, 5, 4, 'stone', hash(i, 3, 9) * 0.1 - 0.05); }
+      p.layer = 2; p.oval(cx, f - 9, 32, 9, 'cloth-black', -0.2); p.oval(cx, f - 9, 24, 6, '!lamp', -0.3);
+      for (const [x0, x1, y] of [[-28, 12, 30], [28, -12, 30], [-18, 4, 38], [18, -4, 38], [-4, 2, 40]] as const) { p.layer++; p.limb(cx + x0, f - 6, cx + x1, f - y, 3.6, 3, 'wood-dark', 0.06); p.oval(cx + x0, f - 6, 3, 3.2, 'wood', 0.2); }
+      p.layer = 12; flame(p, cx - 11, f - 14, 5); p.layer = 13; flame(p, cx + 12, f - 13, 5); p.layer = 14; flame(p, cx, f - 12, 8); for (const [x, y] of [[-20, 50], [14, 62], [-8, 74], [22, 44], [5, 80]] as const) p.dot(cx + x, f - y, '!lamp', 0.8); break;
+    case 'nest': {
+      // Scorched boughs, woven by something with no hands. With an accent there is an egg in it.
+      for (let i = 0; i < 26; i++) { const g = (i / 26) * Math.PI * 2 + hash(i, seed) * 0.2, x = Math.cos(g) * 22, y = Math.sin(g) * 7; p.layer = Math.sin(g) < 0 ? 1 + (i % 3) : 30 + i; p.limb(cx + x - Math.sin(g) * 9, f - 9 + y + Math.cos(g) * 3 - hash(i, seed, 2) * 4, cx + x + Math.sin(g) * 9, f - 9 + y - Math.cos(g) * 3 - hash(i, seed, 3) * 5, 2, 1.2, i % 4 ? 'wood-dark' : 'wood', 0); }
+      p.layer = 5; p.oval(cx, f - 9, 20, 6, 'cloth-black', -0.1);
+      if (a !== '') { p.layer = 8; p.oval(cx, f - 20, 10, 14, a, 0.05); for (let i = 0; i < 16; i++) { const x = -7 + ((i * 5) % 15), y = 9 + ((i * 7) % 22); if (((x / 9) ** 2 + ((y - 20) / 13) ** 2) < 1) { p.tint(cx + x, f - y, -1); p.tint(cx + x + 1, f - y, -1); } } p.oval(cx - 3, f - 27, 2.4, 3, `!${t.light === '' ? 'lamp' : t.light}`, 0.1); } break;
+    }
+    case 'hoard':
+      for (let x = -38; x <= 38; x++) { const top = 26 * Math.cos((x / 38) * 1.5) ** 0.8 * (0.85 + noise(x / 7, 3, 61) * 0.3) || 0; for (let y = 0; y < top; y++) { const h = hash(x >> 1, y >> 1, 62); p.dot(cx + x, f - y, h > 0.96 ? 'cloth-red' : h > 0.93 ? 'cloth-blue' : 'gold', 0.3 + (y / 30) * 0.35 + (hash(x >> 1, y, 63) > 0.6 ? 0.2 : 0) - (x / 38) * 0.12); } }
+      p.layer = 2; p.limb(cx - 14, f - 18, cx - 24, f - 34, 1.4, 1, 'metal', 0.1); p.line(cx - 22, f - 25, cx - 14, f - 29, 'gold', 0.7, 2); p.layer = 3; p.oval(cx + 15, f - 20, 6, 4.6, 'metal', 0.05); p.oval(cx + 15, f - 22, 4.4, 2, 'cloth-black', -0.1); p.layer = 4; p.tube(cx - 2, f - 34, f - 26, 4.6, 2.4, 'gold', 0.1); p.tube(cx - 2, f - 26, f - 22, 1, 3, 'gold', 0); break;
     case 'candles': [[-9, 9], [-3, 15], [3, 7], [8, 11]].forEach(([x, h], i) => { p.layer = 1 + i; p.oval(cx + x!, f, 3.4, 1.4, 'cloth-white', -0.16); p.tube(cx + x!, f - h!, f - 1, 1.6, 2, 'cloth-white', -0.05); p.tint(cx + x! + 1, f - h! + 2, 1); p.line(cx + x!, f - h! - 1, cx + x!, f - h!, 'cloth-black', 0.2); flame(p, cx + x!, f - h! - 1, 0.75); }); break;
     case 'barrel':
       for (let y = -23; y <= 0; y++) { const half = 8 + Math.sin(((y + 23) / 23) * Math.PI) * 2.2; p.tube(cx, f + y, f + y, half, half, wood, 0.02); }

@@ -33,6 +33,23 @@ character "nix" talk="nix" name="Nix" title="Innocent, for the record" look="nix
     bonds "Allies" "Friends" "Partners"
 }
 
+class "ranger" name="Elf Ranger" about="Has had a hundred years to practise, and does not miss." {
+    stats hp=29 focus=9 might=7 wit=4 guard=2 speed=11 move=4 jump=3
+    abilities "longbow" "pinning-shot" "boot-knife" "volley"
+    wields "bow" "light"
+}
+class "black-knight" name="Black Knight" about="Lets you swing first. It is a courtesy, and a trap." {
+    stats hp=42 focus=8 might=8 wit=2 guard=5 speed=7 move=3 jump=1
+    abilities "greatsword" "parry" "lance-charge" "sweep"
+    wields "sword" "heavy"
+}
+character "ithiel" talk="ithiel" name="Ithiel" title="Ranger of Caldmoor" look="ithiel" class="ranger" weapon="old-bow" armour="grey-cloak" about="Rode with the heroes a hundred years ago, and came back to keep watch on a door. Has not strung her bow since." {
+    bonds "Allies" "Friends" "Oathbound"
+}
+character "garrick" talk="garrick" name="Sir Garrick" title="The Black Knight" look="garrick" class="black-knight" weapon="black-sword" armour="black-mail" about="Held the Long Bridge for the Hollow King for eleven years. Nobody ever told him what was on the other side of it." {
+    bonds "Allies" "Friends" "Sworn swords"
+}
+
 character "edric" name="Elder Edric" title="Elder of Oakhollow" look="edric"
 character "roe" name="Captain Roe" title="Captain of the watch" look="roe"
 character "innkeeper" name="Marta Bellows" title="Keeps The Three Heroes" look="innkeeper"
@@ -51,6 +68,14 @@ character "wynn" name="Wynn" title="Miller of Fernmill" look="wynn"
 character "peddler" name="Sallow Jack" title="Everything must go" look="peddler"
 character "snikka" name="Snikka" title="Second-loudest goblin in Deepdelve" look="snikka"
 character "grubnak" name="King Grubnak" title="By his own account" look="grubnak"
+
+// Lastlight, and what is round it.
+character "maud" name="Maud" title="Keeper of the fire" look="maud"
+character "tamsin" name="Tamsin Reed" title="Hunter, and shop" look="tamsin"
+character "wren" name="Wren" title="Nine, and allowed up late" look="wren"
+character "colm" name="Brother Colm" title="The last monk of the abbey" look="colm"
+character "anselm" name="Mother Anselm" title="Abbess, and late" look="anselm"
+character "ashkarra" name="Ashkarra" title="The Grey Queen of Wyrmspire" look="dragon"
 
 character "lucan" name="The Hollow King" title="King of the dead" look="lucan"
 
@@ -76,7 +101,7 @@ look "bone-archer" face="gaunt" nose="small" tall=1 girth=-2 body="skeleton" bui
 look "bone-guard" face="gaunt" nose="small" tall=2 shoulders=1.5 body="skeleton" build="broad" skin="#cfc6a4" hair="hair-grey" hair-style="bald" outfit="armour" color="stone-dark" accent="gold" hat="helm" weapon="mace" shield=#true
 look "grave-hound" body="hound" color="#b8b096"
 look "masked-priest" face="long" mark="mask" gaze="narrow" tall=2 girth=-0.6 manner="stern" build="slim" skin="#e6e0d0" hair="hair-white" hair-style="bald" eyes="#c03030" outfit="robe" color="cloth-black" accent="cloth-red" hat="hood" hat-color="cloth-black" cape="cloth-red" weapon="staff"
-look "lucan" face="gaunt" nose="straight" gaze="narrow" tall=3 shoulders=1.5 body="drowned" skin="skin-dead" hair="hair-white" hair-style="long" eyes="#60d0ff" outfit="armour" color="cloth-black" accent="gold" hat="circlet" hat-color="gold" cape="cloth-black" weapon="sword"
+look "lucan" face="gaunt" nose="straight" gaze="narrow" tall=3 shoulders=1.5 body="drowned" skin="skin-dead" hair="hair-white" hair-style="long" eyes="#60d0ff" outfit="armour" plate="#54506a" color="cloth-black" accent="gold" hat="circlet" hat-color="gold" cape="cloth-black" weapon="sword"
 
 // Act 2: the party.
 look "durgan" face="square" nose="broad" gaze="heavy" brows=1.7 tall=-3 shoulders=2.5 girth=3 manner="kind" build="broad" skin="skin-2" hair="hair-red" hair-style="braid" beard=#true eyes="#4a6a80" outfit="armour" color="cloth-blue" accent="gold" weapon="hammer"
@@ -100,3 +125,23 @@ look "goblin-archer" face="heart" nose="long" gaze="narrow" tall=-1 girth=-0.6 b
 look "goblin-brute" face="square" nose="broad" gaze="narrow" shoulders=2.5 girth=3 body="goblin" manner="stern" build="broad" skin="#6c8a3c" hair="hair-black" hair-style="bald" eyes="#e0c030" outfit="armour" color="leather" accent="cloth-red" weapon="mace"
 look "snikka" face="heart" nose="hooked" gaze="heavy" tall=0 body="goblin" manner="grin" build="small" skin="#93ab58" hair="hair-red" hair-style="ponytail" eyes="#e0c030" outfit="coat" color="cloth-red" accent="gold" weapon="dagger"
 look "grubnak" face="round" nose="broad" gaze="narrow" mark="scar" tall=1 shoulders=3 girth=3 body="goblin" manner="stern" build="broad" skin="#5f7c34" hair="hair-black" hair-style="bald" eyes="#f0a020" outfit="armour" color="cloth-violet" accent="gold" hat="circlet" hat-color="gold" cape="cloth-violet" weapon="hammer"
+
+// Act 3: the party.
+look "ithiel" face="long" nose="straight" gaze="narrow" tall=3 shoulders=-0.4 girth=-0.6 manner="calm" build="slim" skin="skin-1" hair="hair-white" hair-style="long" eyes="#6a9a8a" outfit="coat" color="cloth-green" accent="stone-pale" hat="circlet" hat-color="metal" cape="cloth-green" weapon="bow"
+look "garrick" face="square" nose="straight" gaze="heavy" mark="scar" brows=1.3 tall=3 shoulders=2 manner="sad" build="broad" skin="skin-2" hair="hair-grey" hair-style="short" beard=#true eyes="#5a6070" outfit="armour" plate="#54506a" color="cloth-black" accent="metal" cape="cloth-violet" weapon="sword"
+look "black-knight" face="square" tall=3 shoulders=2 manner="stern" build="broad" skin="skin-2" hair="hair-grey" hair-style="bald" eyes="#c03030" outfit="armour" plate="#54506a" color="cloth-black" accent="metal" hat="helm" hat-color="cloth-black" cape="cloth-violet" weapon="sword" shield=#true
+
+// Lastlight.
+look "maud" face="square" nose="broad" gaze="narrow" mark="burn" brows=1.3 tall=1 shoulders=1.5 girth=1.5 manner="stern" build="broad" skin="skin-3" hair="hair-grey" hair-style="braid" outfit="coat" color="leather" accent="cloth-red" weapon="staff"
+look "tamsin" face="heart" nose="hooked" gaze="narrow" mark="scar" tall=1 manner="grin" build="slim" skin="skin-2" hair="hair-blond" hair-style="ponytail" outfit="tunic" color="stone-dark" accent="leather" hat="hood" hat-color="stone-dark" weapon="bow"
+look "wren" face="round" nose="small" gaze="round" mark="freckles" tall=-2 manner="calm" build="small" skin="skin-1" hair="hair-brown" hair-style="braid" outfit="dress" color="cloth-red" accent="cloth-white"
+look "colm" face="long" nose="long" gaze="heavy" mark="stubble" stoop=3 girth=-0.6 manner="sad" build="old" skin="skin-2" hair="hair-grey" hair-style="bald" outfit="robe" color="mud" accent="cloth-white"
+look "lastlighter" face="oval" nose="broad" gaze="heavy" mark="stubble" manner="calm" build="broad" skin="skin-3" hair="hair-black" hair-style="short" outfit="coat" color="cloth-blue" accent="leather" hat="cap" hat-color="cloth-blue" weapon="spear"
+
+// What lives in the dark.
+look "frost-dead" face="gaunt" nose="small" tall=1 body="drowned" skin="#9fb6c0" hair="hair-white" hair-style="shaggy" eyes="#a0e8ff" outfit="rags" color="stone-dark" accent="#a8c4d0" weapon="sword"
+look "moor-wolf" body="hound" color="#8a8f9c" accent="#d8dce4"
+look "whelp" body="dragon" color="#6f8a90" accent="#c07848"
+look "dragon" body="dragon" color="#7c8490" accent="#a84c34" scale=2.3
+look "wraith" body="wraith" color="#5c6a8c" accent="ghost" skin="skin-dead"
+look "anselm" body="wraith" color="cloth-white" accent="lamp" skin="skin-dead" scale=1.2

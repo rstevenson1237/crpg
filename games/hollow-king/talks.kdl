@@ -151,6 +151,9 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
         say "Home. And then I want to know who in Oakhollow keeps late hours." when="quest:relics=sword"
         say "North-east, to the Mountain Gate, as fast as we can go." when="quest:relics=traitor"
         say "Through the gate. I would rather like to get it over with before I think about it." when="quest:relics=gate"
+        say "There is a light, off in the east. I never thought that I should be so pleased to see somebody's *bonfire*." when="quest:relics=caldmoor"
+        say "Wyrmspire, in the west, or the abbey, over the bridge. I would like to say that I have no preference. I have a strong preference for the one without the dragon." when="quest:relics=two"
+        say "North. You can see where. I think that we have run out of other directions." when="quest:relics=all"
     }
     node "graves" to="hello" { say "Somebody is calling them. You cannot call the dead without a name for each one. Whoever it is *knew* them, Cass." }
     node "alys" to="hello" { say "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it." }
@@ -163,6 +166,21 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
     topic "deepdelve" "mine"
     topic "fourth-plinth" "fourth"
     topic "finn" "finn"
+    topic "lastlight" "lastlight"
+    topic "vigil" "vigil"
+    topic "dragon-egg" "egg"
+    topic "lucan" "lucan"
+    topic "black-knight" "knight"
+    node "lastlight" to="hello" { say "I told a child that the sun comes up by itself, every day, without anybody doing anything. She asked me who pays for it." }
+    node "vigil" to="hello" { say "Every hour of every night, for thirty years. And it was one man, and one hour. I would like to have a word with whoever decided that it should be *that* hour." }
+    node "egg" to="hello" { say "She took it to keep a hundred people alive, and she has hated herself for it ever since. I do not have a penance for that. I think she has already done it." }
+    node "knight" to="hello" { say "I have buried a good many people who were only following orders. I have never met one who said so before he was dead." when="!party:garrick"; say "He folds his blanket every morning as if somebody were coming to inspect it. I think that we should be kind to him, and not mention it." when="party:garrick" }
+    node "lucan" to="hello" {
+        say "'The three, and the one.' It was a confession, Cass. We have been *singing* it, for a hundred years. In four parts."
+        say "She founded my order because she could not bear to speak. And I asked about it, and they gave me a floor to scrub."
+        say who="cass" "Do you still believe in her?"
+        say "Rather more, I think. I never knew what to say to a saint."
+    }
     node "edric" to="hello" {
         say "I held his hand when she died, and I told him there would be comfort. I have said that to a hundred people. He is the one it was not true for, and I did not notice."
         say "He sat down when you showed him what you knew, as if it were a relief." when="edric-accused"
@@ -432,6 +450,16 @@ talk "durgan" who="durgan" unknown="Don't ask me. I'm only here for the heavy th
     topic "edric-secret" "edric"
     topic "fourth-plinth" "fourth"
     topic "mountain-gate" "gate"
+    topic "lastlight" "lastlight"
+    topic "wyrmspire" "spire"
+    topic "dragon-egg" "egg"
+    topic "lucan" "lucan"
+    topic "black-knight" "knight"
+    node "lastlight" { say "Good wall. Whoever built that knew what they were doing. Whoever built those *gaps* wants a talking-to." }
+    node "spire" { say "A dragon, sat on a great-aunt's shield. Mam would say, you ask politely, and if that doesn't work, you hit it on the toe." when="!item:dragonshield"; say "Bryn's own work. You can see where she's planished it. I keep wanting to *wash my hands* before I look at it." when="item:dragonshield" }
+    node "egg" { say "It's a bairn. I don't care how big its mother is. You put it back where you got it." }
+    node "lucan" { say "So that's why she never made another thing. She'd be at the anvil, and she'd be thinking about a door. I know that one. I know exactly how that one goes." }
+    node "knight" { say "Eleven years on a bridge. Dwarves would've made him a saint. Or got him a chair." }
     node "hello" ask=#true {
         say "*Oh, three went down and the lamps burned brown, and the...* Who's that? You're blocking the fire."
         say who="cass" "Are you Durgan Ironbrow? They say that you know the way into Deepdelve."
@@ -594,6 +622,18 @@ talk "nix" who="nix" unknown="Never heard of it. Is it worth anything?" {
     topic "hollow-king" "king"
     topic "mountain-gate" "gate"
     topic "finn" "finn"
+    topic "lastlight" "lastlight"
+    topic "wyrmspire" "spire"
+    topic "dragon-egg" "egg"
+    topic "lucan" "lucan"
+    topic "black-knight" "knight"
+    topic "vigil" "vigil"
+    node "lastlight" { say "Sixty-one people, no locks on any of the doors, and nothing worth taking. I gave that Wren a *button*. Don't look at me like that." }
+    node "spire" { say "I said it was decorative. I *said*. Nobody tell me if it's not decorative." when="!been:wyrm-lair"; say "All that gold. I had one foot in it. I want everybody to remember that I took my foot back *out*." when="been:wyrm-lair" }
+    node "egg" { say "I've stolen a lot of things. None of them had a mum." }
+    node "lucan" { say "So they robbed him, and then they wrote a song about it, and missed out a verse. I've worked with people like that." }
+    node "knight" { say "He said 'after you' to me, at the door. I checked my pockets. I *still* don't know what his game is." when="party:garrick"; say "I could have got round him. There's always a way round somebody who only looks forward." when="!party:garrick" }
+    node "vigil" { say "You stay in your seat for thirty years, and the one night you nip out... That's not sin. That's just *luck*." }
     node "hello" ask=#true {
         say "Psst. You. With the chin. You look like somebody who hates injustice."
         say who="cass" "What are you in for?"

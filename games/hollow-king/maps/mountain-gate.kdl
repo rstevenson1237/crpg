@@ -40,7 +40,7 @@ map "mountain-gate" name="The Mountain Gate" music="crypt" arrive="gate-arrive" 
 
     thing "road-out" step=#true to="greenmarch" spot="gate-road"
     thing "gate" prop="door" when="!gate-open" { do "narrate" "There is no handle, no hinge and no lock. Put your ear to it, and you can hear somebody breathing on the other side. Or the wind." }
-    thing "gate-way" at="gate" prop="door-open" step=#true when="gate-open" { do "scene" "through-gate" }
+    thing "gate-way" at="gate" prop="door-open" step=#true when="gate-open" { do "scene" "through-gate" when="!gate-crossed"; do "go" "caldmoor" "gate-road" }
     thing "stand" step=#true once=#true when="edric-unmasked !gate-open" { do "scene" "gate-stand" }
     thing "edric" look="edric" when="edric-unmasked !gate-open" facing="up"
     thing "finn" look="finn" when="edric-unmasked !gate-open" facing="up"

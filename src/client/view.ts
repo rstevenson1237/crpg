@@ -7,7 +7,7 @@ import { BattleKind, CampaignKind, CharacterKind, DaylightKind, LookKind, MapKin
 import { gridOf } from '../sim/map.ts';
 import { Clock, contentIn, Field, Fight, Script, Story, type Walker } from '../sim/state.ts';
 import { propNow, spent, thingsHere, WALK } from '../sim/field.ts';
-import { hourOf, ticking } from '../sim/clock.ts';
+import { hourOf, minutesOf, ticking } from '../sim/clock.ts';
 import { currentUnit, fightGrid, fightStats } from '../sim/fight.ts';
 import { type ActorPose, type Fx, type Mark, type PropPose, type Sky, type Stage } from './stage.ts';
 
@@ -18,12 +18,13 @@ const ON_WALL = new Set(['door', 'door-open', 'window', 'grate', 'hearth', 'book
 
 const white = new Color('#ffffff');
 /** The light of this minute under this weather, or undefined where neither changes anything. */
-function skyOf(world: World): Sky | undefined {
+function skyOf(world: World, always = ''): Sky | undefined {
   const content = contentIn(world), { weather } = world.resource(Clock);
-  if (!ticking(world) && weather === '') return undefined;
+  const fixed = minutesOf(always);
+  if (!ticking(world) && weather === '' && fixed === undefined) return undefined;
   const light = white.clone();
-  if (ticking(world)) {
-    const hour = hourOf(world), all = content.get(DaylightKind, 'day').hours;
+  if (ticking(world) || fixed !== undefined) {
+    const hour = fixed === undefined ? hourOf(world) : fixed / 60, all = content.get(DaylightKind, 'day').hours;
     const next = all.findIndex((h) => h.hour > hour), b = all[next < 0 ? 0 : next], a = all[next < 0 ? all.length - 1 : Math.max(0, next - 1)];
     if (a !== undefined && b !== undefined) {
       const k = b.hour > a.hour ? Math.max(0, (hour - a.hour) / (b.hour - a.hour)) : 0;
@@ -83,7 +84,7 @@ export class View {
     const map = inFight ? content.get(BattleKind, fight.id).map : world.resource(Field).map;
     const cut = map !== this.#map || fight.id !== this.#battle;
     if (cut) { this.#wipeAt = time; this.#map = map; this.#battle = fight.id; }
-    stage.sky = content.get(MapKind, map).indoor ? undefined : skyOf(world);
+    stage.sky = content.get(MapKind, map).indoor ? undefined : skyOf(world, content.get(MapKind, map).hour);
     const grid = inFight ? fightGrid(world) : gridOf(content, map), ground = (x: number, y: number): number => grid.ground(x, y);
     stage.show(grid);
     const actors = new Map<string, ActorPose>(), effects: Fx[] = [];

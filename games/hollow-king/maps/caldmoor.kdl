@@ -1,0 +1,83 @@
+map "caldmoor" name="Caldmoor" music="caldmoor" travel=#true arrive="caldmoor-arrive" quiet=14 minutes=10 hour="19:50" sight=4 {
+    key "." "moor"
+    key "," "frost"
+    key "P" "pine-floor"
+    key "=" "road"
+    key "v" "boardwalk"
+    key "m" "mountain"
+    key "w" "water"
+    key "H" "moor-ground"
+    spot "g" "gate" on="road"
+    spot "1" "gate-road" on="road"
+    spot "e" "lastlight" on="road"
+    spot "2" "lastlight-road" on="road"
+    spot "y" "wyrmspire" on="road"
+    spot "3" "wyrmspire-road" on="road"
+    spot "n" "knight" on="boardwalk"
+    spot "q" "bridge-foot" on="road"
+    spot "a" "abbey" on="road"
+    spot "4" "abbey-road" on="road"
+    spot "C" "citadel" on="road"
+    spot "5" "citadel-road" on="road"
+    spot "x" "waystone" on="moor"
+    spot "z" "north-stone" on="moor"
+    spot "u" "sign" on="moor"
+    spot "d" "harrow" on="moor"
+    spot "i" "cart" on="moor"
+    row "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+    row "m..m..m..m..m..m..m.HHHHH..m.www.m..m..m..m..m"
+    row "m........mmmmmmm....HHHHH....www.............m"
+    row "m.......mmmmmmmmm.....C......www...HHH.,,,,,.m"
+    row "m........mmmmmmm......=..,,...www..HHH,,,,,,,m"
+    row "m..mmmmmm.............5,,,,,,.www...a..,,,,,.m"
+    row "m.mmmmmmmmm...........=,,,,,,.www...=........m"
+    row "mmmmmmmmmmm........PP.=,,,,,..www..P4PPPPP...m"
+    row "mmmmmmmmmmmm.....PPPPP=P,,,....wwwPP=PzPPPP..m"
+    row "mmmmmmmmmm.y.....PPPPP=P.......www.P=PPPPP...m"
+    row "m.mmmmmmm..=.....PPPPP=P.......www..=........m"
+    row "mmmmmmmmmm.3.......PP.=........wwwwwvwww.....m"
+    row "m..mmmmmmm.=..........=........wwwwwvwwwwwwwww"
+    row "m..mmmmmm..=..,,,,,,..=........wwwwwnwwwwwwwww"
+    row "m....mm....=.,,,,,,,,.=.............q...wwwwww"
+    row "m....,,,,,.=.,,,,,,,u.=......................m"
+    row "m...,,,,,,,============....PP..,,,,..........m"
+    row "m..mm,,,,,,,.........=.xPPPPPPP,,,,..........m"
+    row "mmmmmm......PiPPPPPP.=..PPPPPPP,,,,,=,,HHH...m"
+    row "mmmmmm....PPPPPPPPPPP===============2=eHHH...m"
+    row "mmmmmmm...PPPPPPPPPPP=....PPP..,,,,,,,,HHH...m"
+    row "mmmmmm.....PPPPPPPPP.=,,,,,.....,,,,,,,,,....m"
+    row "mmmmmm......PPPPPPP,,=,,,,,,,....,,,,,,,.....m"
+    row "m.mmm..............,,=,,,,,,,,...d....PPPPP..m"
+    row "m......PPPPPP.......,1,,,,,,,........PPPPPmmmm"
+    row "m.....PPPPPPPPP......=..,,............PPmmmmmm"
+    row "m.......PPPPP......mmgmm..mmmmmmmmm....mmmmmmm"
+    row "mm..m..m..m..m..m..mmmmm.mmmmmmmmmmm.m..mmmmmm"
+    row "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+    row "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+
+    climate "clear" 3
+    climate "snow" 2
+    climate "fog" 1
+
+    wild "moor" "moor-dead" chance=0.03
+    wild "pine-floor" "moor-wolves" chance=0.08
+    wild "frost" "moor-wolves" chance=0.03
+
+    thing "gate" name="The Mountain Gate" prop="great-gate" to="mountain-gate" spot="stand"
+    thing "lastlight" name="Lastlight" prop="lastlight" to="lastlight" spot="from-road"
+    thing "wyrmspire" name="Wyrmspire" prop="spire" to="wyrmspire" spot="foot" lock="fire-kept" locked="The path goes up into the dark, and there is nothing behind you to come back to. First, the light in the east."
+    thing "abbey" name="The abbey" prop="ruin" to="haunted-abbey" spot="from-road"
+    thing "citadel" name="The Black Citadel" prop="black-citadel" lock="item:dragonshield item:saints-lantern word:lucan" locked="The road goes on to the north, where there are no stars. Without the shield and the lantern, it would be a very short visit." { do "scene" "citadel-view" }
+    thing "knight" look="black-knight" when="!knight-down" facing="down" { do "scene" "knight-bars" }
+    thing "waystone" name="A waystone" prop="shrine" { do "scene" "waystone-night" }
+    thing "north-stone" name="A waystone" prop="shrine" { do "scene" "waystone-night" }
+    thing "sign" prop="sign" { do "narrate" "A signpost, with ten arms. Nine of them have had the names planed off. The tenth says *LASTLIGHT*, and points east, and somebody has repainted it every year." }
+    thing "harrow" prop="well" {
+        do "narrate" "A well, and a green, and the lines of where the houses were. There is a row of empty beehives along the south wall."
+        do "scene" "harrow" when="party:garrick !harrow-seen"
+        do "give" "strong-potion" when="!harrow-found"
+        do "narrate" "There is a flask in the bucket, hidden by somebody who meant to come back for it." when="!harrow-found"
+        do "set" "harrow-found"
+    }
+    thing "cart" prop="crate" once=#true { do "narrate" "A handcart with a broken wheel. There is a blanket in it, a flask that smells of cherries, and a small wooden spear. It has FINN burned into the handle."; do "say" "cass" "Two sets of footprints. He's walking. He's still *walking*."; do "learn" "finn"; do "learn" "black-citadel" }
+}

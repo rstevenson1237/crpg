@@ -1,0 +1,81 @@
+map "lastlight" name="Lastlight" music="lastlight" arrive="lastlight-arrive" hour="19:50" {
+    key "." "moor"
+    key "," "frost"
+    key "=" "road"
+    key "T" "moor-tree"
+    key "c" "cobble"
+    key "h" "house"
+    key "S" "house-slate"
+    key "B" "house-brick"
+    key "W" "town-wall"
+    key "f" "moor-fence"
+    spot "1" "road-out" on="road"
+    spot "2" "from-road" on="road"
+    spot "F" "fire" on="cobble"
+    spot "q" "square" on="cobble"
+    spot "M" "maud" on="cobble"
+    spot "t" "tamsin" on="cobble"
+    spot "r" "rack" on="moor"
+    spot "N" "wren" on="cobble"
+    spot "C" "colm" on="cobble"
+    spot "e" "ithiel" on="moor"
+    spot "d" "bed" on="moor"
+    spot "D" "store" on="moor"
+    spot "j" "house" on="moor"
+    spot "E" "tamsin-door" on="moor"
+    spot "a" "villager-a" on="cobble"
+    spot "Z" "villager-b" on="cobble"
+    spot "n" "tally" on="moor"
+    spot "y" "ladder" on="moor"
+    spot "x" "graves" on="moor"
+    spot "i" "chest" on="moor"
+    row "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    row "W,..........................,W"
+    row "W,..........SSSSSS..........,W"
+    row "W,.hhhhhhh..SSSSSS...BBBBBB.,W"
+    row "W,.hhhhhhh..SSSSSS...BBBBBB.,W"
+    row "W,.hhhhhhh....D......BBBBBB.,W"
+    row "W,.hhhhhhh...........BBBBBB.,W"
+    row "W,....d..cccccccccccc..E....,W"
+    row "W,.......cccccccccZct.r.e...,W"
+    row "W,.......ccNccccccccc.......,W"
+    row "W,.n.....cccccFcccccc.....y.,W"
+    row "1,2======cccccccccccc.......,W"
+    row "1,=======cccccccMcccc.......,W"
+    row "W,.......cccccqcccccc.hhhhhh,W"
+    row "W,.......cacccccccccc.hhhhhh,W"
+    row "W,.SSSSS.cccccccccCcc.hhhhhh,W"
+    row "W,.SSSSS..............hhhhhh,W"
+    row "W,.SSSSS................j...,W"
+    row "W,.SSSSS....,..............,,W"
+    row "W,......x...i...............,W"
+    row "W,...f........T.............,W"
+    row "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+
+    thing "road-out" step=#true to="caldmoor" spot="lastlight-road"
+    thing "fire" prop="great-fire" when="!item:dragon-egg !won:dragon|egg-kept" { do "scene" "fire-look" }
+    thing "fire-low" at="fire" prop="campfire" when="item:dragon-egg|won:dragon !egg-kept" { do "scene" "fire-look" }
+    thing "maud" look="maud" talk="maud"
+    thing "tamsin" look="tamsin" talk="tamsin"
+    thing "rack" prop="stall"
+    thing "wren" look="wren" talk="wren" facing="right"
+    thing "colm" look="colm" talk="colm" facing="right"
+    thing "ithiel" look="ithiel" talk="ithiel" when="!party:ithiel" facing="right"
+    thing "bed" prop="door" { do "scene" "maud-bed" }
+    thing "store" prop="door" { do "narrate" "The wood store. There is less in it than there ought to be. There is a very small chair, with a label on it: *NOT THIS ONE*." }
+    thing "house" prop="door" { do "narrate" "Four families live in here. You can hear all of them." }
+    thing "tamsin-door" prop="door" { do "narrate" "Tamsin's. There are nineteen pairs of antlers over the door, and one wolf skull, with horns." }
+    thing "villager-a" look="lastlighter" facing="right" {
+        do "narrate" "\"Is it true it's *warm*, over there?\" says the woodcutter. \"For nothing?\"" when="!fire-kept"
+        do "narrate" "\"My boy wants to be Cass when he grows up,\" says the woodcutter. \"Last week he wanted to be an otter. So it's a step up.\"" when="fire-kept !egg-returned"
+        do "narrate" "\"It looked at me,\" says the woodcutter. \"The dragon. And then it *moved over*.\"" when="egg-returned"
+    }
+    thing "villager-b" look="stonefolk" facing="down" {
+        do "narrate" "\"My people came for a week's work, a hundred years ago,\" says the mason. \"On the gate. And then somebody shut it.\""
+        do "say" "durgan" "...You've got the Ironbrow nose." when="party:durgan"
+    }
+    thing "tally" prop="sign" { do "narrate" "Chalk marks, in fives, on a board. Today's row is sixty-one. Yesterday's was sixty-one. If you go back a year, the rows get longer." }
+    thing "ladder" prop="crate" { do "narrate" "The way up to the wall. There is a stool at the top, a cold cup, and about four hundred arrows."; do "say" "ithiel" "It helps to have something to do with one's hands." when="party:ithiel" }
+    thing "graves" prop="grave" { do "narrate" "They burn their dead in Lastlight, and put up a stone. The stones have all got the same thing on them: *STILL HERE*." }
+    thing "chest" prop="chest" after="chest-open" once=#true when="fire-kept" { do "narrate" "FOR WHOEVER NEEDS IT, says the lid. Maud sees you looking, and nods."; do "give" "holy-water" n=2; do "give" "phoenix-feather" }
+}

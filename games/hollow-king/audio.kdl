@@ -42,3 +42,29 @@ music "battle" tune="swords" volume=0.75 fade=0.4
 music "boss" tune="crown" volume=0.85 fade=0.4
 music "open-road" tune="greenmarch" volume=0.75
 music "mine" tune="deepdelve" volume=0.85
+
+// Act 3
+tune "caldmoor" style="hollow-minor" tempo=66 bars=8 chords="i VII VI v" level=-21 {
+    layer "drone" instrument="drone" octave=2 gain=0.6
+    layer "pad" instrument="pad" octave=3 gain=0.35
+    layer "pluck" instrument="pluck" pattern="x.....x....x...." notes="scale" octave=4 gain=0.5 pan=0.25
+}
+tune "lastlight" style="home-major" tempo=72 bars=8 chords="vi IV I V" level=-20 {
+    layer "pad" instrument="pad" octave=3 gain=0.45
+    layer "pluck" instrument="pluck" pattern="x..x.x.." notes="chord" octave=4 gain=0.6 pan=-0.2
+    layer "bass" instrument="bass" pattern="x......." notes="root" octave=2 gain=0.5
+}
+tune "wyrmspire" style="hollow-minor" tempo=84 bars=8 chords="i i iv VI" level=-20 {
+    layer "drone" instrument="drone" octave=1 gain=0.7
+    layer "drums" instrument="drum" pattern="X.......x......." gain=0.5
+    layer "bass" instrument="bass" pattern="x.....x." notes="root" octave=2 gain=0.7
+}
+tune "abbey" style="hollow-minor" tempo=54 bars=8 chords="i iv i VI" level=-21 {
+    layer "pad" instrument="pad" octave=4 gain=0.4
+    layer "drone" instrument="drone" octave=2 gain=0.5
+    layer "bell" instrument="bell" pattern="x...........x..." notes="chord" octave=4 gain=0.35 pan=-0.2
+}
+music "caldmoor" tune="caldmoor" volume=0.8
+music "lastlight" tune="lastlight" volume=0.8
+music "wyrmspire" tune="wyrmspire" volume=0.85
+music "abbey" tune="abbey" volume=0.8

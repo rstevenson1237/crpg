@@ -1,0 +1,328 @@
+// Act 3: what happens beyond the mountains.
+
+scene "caldmoor-arrive" {
+    do "scene" "caldmoor-first" when="!caldmoor-seen"
+}
+scene "caldmoor-first" {
+    do "narrate" "The road goes down into the dark. It was mid-morning on the other side of the door. Here there are stars, and all of them are in the wrong places."
+    do "say" "cass" "When does it get light?"
+    do "say" "maren" "I do not believe that it does."
+    do "say" "durgan" "*Well, the lamps are low and we've far to go...* Sorry. Sorry." when="party:durgan"
+    do "say" "nix" "It's so *quiet*. There's always something. Crickets. Where are the crickets?" when="party:nix"
+    do "narrate" "Far off, in the east, there is one small orange light. It is the only warm colour in the whole country."
+    do "quest" "relics" "caldmoor"
+    do "set" "caldmoor-seen"
+}
+
+// --- Lastlight
+scene "lastlight-arrive" {
+    do "narrate" "A wall, patched with doors and cart-wheels. And inside it, a fire as big as a house, with an entire village sitting round it." when="!lastlight-seen"
+    do "say" "cass" "They've all stopped talking." when="!lastlight-seen"
+    do "say" "maren" "They are looking at our *shoes*, Cass. I do not think that they have ever seen a stranger with shoes." when="!lastlight-seen"
+    do "set" "lastlight-seen"
+}
+scene "last-fire-night" {
+    do "fade" n=1
+    do "go" "lastlight" "square"
+    do "wait" n=0.6
+    do "fade" n=0
+    do "narrate" "The crickets never started. But now the fire itself goes quiet, and every head in the village comes up."
+    do "say" "wren" "That's them."
+    do "say" "maud" "Gaps! You, you and you. And if you can't hold it, *shout*. Nobody's ever been told off for shouting."
+    do "say" "cass" "That's five gaps, and not nearly enough of us."
+    do "narrate" "There is a sound, from up on the wall, that nobody in Lastlight has ever heard before. It is a bow being strung."
+    do "say" "ithiel" "I find that I have counted you. It is a bad habit, and now I shall have to keep the number the same."
+    do "join" "ithiel"
+    do "narrate" "*Four can fight at once, and the rest wait behind. The Party page is where you change who is in front.*" when="party:nix"
+    do "battle" "last-fire"
+    do "narrate" "One by one, the people of Lastlight sit down again. Maud goes round, and touches each of them on the head."
+    do "say" "maud" "...fifty-nine. Sixty. Sixty-one. *Sixty-one.* Well, I'm blowed."
+    do "say" "tamsin" "You dropped your elbow."
+    do "say" "ithiel" "I did not."
+    do "camp"
+    do "set" "fire-kept"
+    do "say" "maud" "Come and talk to me when you've got your breath back. Whatever it is you came for, you can have it, if I know where it is."
+}
+scene "after-last-fire" {
+    do "narrate" "The last of them goes down an arm's length from the fire. Beyond the wall, in the dark, a great many feet turn round, and walk away."
+}
+scene "maud-bed" {
+    do "narrate" "Maud's longhouse. They have left you the places nearest to the fire, and will not discuss it."
+    do "fade" n=1
+    do "camp"
+    do "pass" n=480
+    do "fade" n=0
+    do "narrate" "It is still dark when you wake. It is surprising how much you mind."
+}
+scene "egg-out" {
+    do "fade" n=1
+    do "wait" n=0.8
+    do "fade" n=0
+    do "narrate" "It takes two of you, and the long tongs. What comes out from under the logs is grey, and the size of a barrel, and it is *humming*."
+    do "say" "cass" "It likes you."
+    do "say" "maud" "Don't. Don't say that."
+    do "give" "dragon-egg"
+    do "quest" "egg" "taken"
+    do "narrate" "Behind you, the great fire settles lower. People look up. Nobody says anything."
+}
+scene "fire-look" {
+    do "narrate" "The heat of it pushes at your face. It burns day and night, if there were any day. Right at the bottom, under the logs, something is *glowing* that is not wood." when="!item:dragon-egg !egg-returned"
+    do "narrate" "It is an ordinary fire now, and it is burning like one." when="item:dragon-egg"
+    do "narrate" "The fire is higher than the roofs, and has a good deal of blue in it. Dragon's work." when="egg-returned"
+    do "scene" "egg-stolen" when="party:nix word:dragon-egg egg-secret !item:dragon-egg !egg-returned !won:dragon"
+}
+scene "egg-stolen" {
+    do "say" "nix" "She's asleep. Sort of. Give me that bucket, and your gloves, and don't say *anything*."
+    do "say" "cass" "You said that you never rob anybody who'd miss it."
+    do "say" "nix" "I'm not robbing *her*. I'm robbing her of something she nicked. That's practically the law."
+    do "fade" n=1
+    do "wait" n=0.8
+    do "fade" n=0
+    do "narrate" "It is heavier than it looked. It hums all the way to the gate."
+    do "set" "egg-stolen"
+    do "give" "dragon-egg"
+    do "quest" "egg" "taken"
+}
+
+// --- The Long Bridge
+scene "knight-bars" {
+    do "say" "garrick" "Good evening. It is always evening. I regret that the bridge is closed."
+    do "say" "cass" "We need to get to the abbey."
+    do "say" "garrick" "There is a light over there, in the east. You have the look of people who have been walking for some time. Go and sit by it. That is not an order. I am not sure what it is." when="!fire-kept"
+    do "scene" "knight-duel" when="fire-kept"
+}
+scene "knight-duel" {
+    do "say" "garrick" "You are carrying the sword. I had hoped that you would not be. I have orders about the sword."
+    do "say" "nix" "You could *not* follow them. It's easy. I do it all the time." when="party:nix"
+    do "say" "garrick" "One does wonder what one would do with the rest of the day. I shall let you strike first."
+    do "battle" "black-knight"
+    do "talk" "garrick"
+}
+scene "after-black-knight" {
+    do "narrate" "The black helm rings on the stones, and rolls, and goes over the edge. It is a long time before there is a splash. The man underneath is about fifty, and very tired."
+    do "set" "knight-down"
+    do "learn" "black-knight"
+}
+scene "garrick-joins" {
+    do "say" "garrick" "I had a speech ready, for the end. I was rather pleased with it. I don't suppose that it is any use now."
+    do "say" "ithiel" "Keep it. We are going to the citadel." when="party:ithiel"
+    do "set" "garrick-spared"
+    do "join" "garrick"
+    do "narrate" "*Four can fight at once, and the rest wait behind. The Party page is where you change who is in front.*" when="!party:nix"
+    do "narrate" "He stands for a moment with one foot on the bridge, and one foot off it. Then he picks it up, and puts it down next to the other one."
+}
+scene "garrick-dies" {
+    do "say" "garrick" "Yes. I think that is quite fair. Would you mind very much if I looked at the water?"
+    do "narrate" "It is quick. Afterwards Maren says the words, and Cass holds the lamp, and the river goes on underneath."
+    do "say" "maren" "I have buried worse men, who had far better excuses. Come along."
+    do "set" "garrick-dead"
+    do "give" "black-sword"
+    do "give" "black-mail"
+}
+
+// --- Wyrmspire
+scene "spire-arrive" {
+    do "narrate" "Wyrmspire. Nothing grows on it. The stones are warm, and some of them have run, like candles." when="!spire-seen"
+    do "say" "maren" "I should like it noted that I have a strong preference for the abbey." when="!spire-seen !item:saints-lantern"
+    do "set" "spire-seen"
+}
+scene "stair-ambush" {
+    do "narrate" "Something lands on the stair above you. It is about as big as a pony, and it is all elbows and teeth. Then there are more of them."
+    do "say" "durgan" "Oh, they're only *wee* ones!" when="party:durgan"
+    do "say" "ithiel" "They hunt by pushing things off. Mind your feet." when="party:ithiel"
+    do "battle" "whelps"
+}
+scene "after-whelps" {
+    do "set" "stair-clear"
+    do "narrate" "The last of the whelps decides that it has somewhere else to be. It is sick over the edge, out of temper, and flaps away."
+}
+scene "lair-arrive" {
+    do "narrate" "It is a hall, or it was. There is enough gold on the floor to buy Oakhollow. And there is a breath, in and out, as slow as the tide." when="!lair-seen"
+    do "set" "lair-seen"
+}
+scene "dragon-stirs" {
+    do "shake" n=0.8 when="!met:ashkarra"
+    do "narrate" "Part of the hillside opens its eyes." when="!met:ashkarra"
+    do "talk" "ashkarra"
+}
+scene "dragon-fights" {
+    do "say" "ashkarra" "Oh, *good*. I was so afraid that you would be reasonable."
+    do "battle" "dragon"
+    do "scene" "take-shield"
+}
+scene "after-dragon" {
+    do "shake" n=1.2
+    do "narrate" "She goes down like a landslide. Her head comes to rest beside the empty nest, and she moves it, a very little, until it is touching."
+    do "say" "ashkarra" "It's warm. Wherever it is. Somebody has been keeping it warm..." when="word:dragon-egg"
+    do "narrate" "Then there is only the gold, and nobody feels much like touching it."
+}
+scene "egg-home" {
+    do "narrate" "Cass puts it down in the nest, and steps away, and keeps on stepping."
+    do "narrate" "The dragon lowers her head until one nostril is against the shell. She breathes out. And from the inside something *knocks*."
+    do "say" "ashkarra" "Who had it?"
+    do "say" "cass" "Somebody who was cold. She had a hundred and ten people, and no wood. She's never forgiven herself."
+    do "say" "ashkarra" "...The bonfire. All those nights. It was the *bonfire*."
+    do "say" "ithiel" "I saw it happen. I said nothing to you. I am saying it now." when="party:ithiel"
+    do "say" "ashkarra" "Hm. I have eaten people for less than that. I have eaten people for *shouting*. Is it a good fire?"
+    do "say" "cass" "It's going out."
+    do "say" "ashkarra" "*Is* it. Well. We can't have that. It will want something to look at. Take your shield, morsel, and mind your heads."
+    do "take" "dragon-egg"
+    do "set" "egg-returned"
+    do "quest" "egg" "done"
+    do "shake" n=1
+    do "narrate" "The wind of it knocks everybody flat. When you get up there is a hole in the roof, and stars in it, and a great grey shape going east, with something held very carefully in its claws."
+    do "scene" "take-shield"
+}
+scene "take-shield" {
+    do "narrate" "The Dragonshield is at the bottom of the heap, where she slept on it. It is black, and plain, and as cold as well water."
+    do "give" "dragonshield"
+    do "say" "durgan" "There's a word on the back. By the strap, where you'd only see it if you were holding it. It says *SORRY*." when="party:durgan"
+    do "say" "cass" "Sorry for what?" when="party:durgan !word:lucan"
+    do "say" "maren" "For a door, I think." when="party:durgan word:lucan"
+    do "scene" "three-relics"
+}
+
+// --- The abbey
+scene "abbey-arrive" {
+    do "narrate" "The roof has gone, and the walls have not. Somewhere inside, people are singing. It is one line of a psalm, over and over, as if the page were stuck." when="!abbey-seen"
+    do "learn" "vigil"
+    do "quest" "vigil" "start"
+    do "set" "abbey-seen"
+}
+scene "meet-choir" {
+    do "narrate" "They are all in their places. Hoods, and sleeves, and sheets of music that rotted away forty years ago. One by one they turn to see who is late."
+    do "say" "maren" "Steel will go straight through them. But it still gives them a fright. Startle them first, and *then* hit them."
+    do "battle" "choir"
+}
+scene "after-choir" {
+    do "say" "maren" "The vigil is over. Brothers, sit down."
+    do "narrate" "There is a long creak, as twenty people who are not there sit down in twenty pews. And then it is so quiet that you can hear the candles."
+    do "set" "choir-done"
+    do "quest" "vigil" "rest"
+}
+scene "vault-arrive" {
+    do "narrate" "A small room, and a very plain tomb. There is a light on it, and there is somebody standing in front of the light." when="!vault-seen"
+    do "set" "vault-seen"
+}
+scene "after-abbess" {
+    do "say" "anselm" "Enough. *Enough.* You fight like people who have somewhere to be. Go and read it, then. And when you have read it, *tell* somebody. That is all I ever wanted."
+    do "narrate" "She folds her hands into her sleeves, and is not there."
+    do "set" "anselm-gone"
+}
+scene "abbess-stands-aside" {
+    do "narrate" "She folds her hands into her sleeves, and steps to one side, and goes on stepping until she is not there."
+    do "set" "anselm-gone"
+}
+scene "take-lantern" {
+    do "narrate" "The lantern is small, and ugly, and there is no oil in it. When Cass picks it up, it lights."
+    do "give" "saints-lantern"
+    do "narrate" "There are scratches all over the lid of the tomb. In the light of the candles they looked like damage. In *this* light, they are words."
+    do "narrate" "*I, Elsbeth, whom they call a saint, and who is not. There were four of us.*"
+    do "narrate" "*Lucan put on the crown, to hold them back while we ran. He said that he would be along. We waited one hour, and then we saw him coming, and we were afraid of what he wore, and we shut the gate.*"
+    do "narrate" "*We told everyone that he had died. Halvard could not sleep. Bryn could not work. I could not speak. His name was LUCAN. Somebody say it to him.*"
+    do "learn" "lucan"
+    do "say" "cass" "The Hollow King. He's the fourth hero."
+    do "say" "maren" "'Ask them who holds the door.' He did *tell* us. He has been telling everybody, for a hundred years."
+    do "say" "ithiel" "I had the best eyes. They asked me whether he was coming." when="party:ithiel"
+    do "narrate" "Nobody can think of anything to say to that. Ithiel does not seem to need them to." when="party:ithiel"
+    do "say" "garrick" "He asked me how I knew his name. I think it was the only time I ever saw him hope for something." when="garrick-crown party:garrick"
+    do "scene" "three-relics"
+}
+scene "three-relics" {
+    do "scene" "have-three" when="item:dragonshield item:saints-lantern"
+}
+scene "have-three" {
+    do "quest" "relics" "all"
+    do "learn" "black-citadel"
+    do "say" "cass" "That's all three. A sword, a shield and a lamp. I thought that I'd feel more like Halvard."
+    do "say" "ithiel" "I knew Halvard. That is precisely what it felt like." when="party:ithiel"
+}
+
+// --- The road north
+scene "citadel-view" {
+    do "narrate" "The road runs north, as straight as a rule, until it reaches the place where there are no stars."
+    do "say" "lucan" "You have been busy, little watchman. I felt the lantern go by. It is very *bright*. I had forgotten that about it."
+    do "say" "cass" "We're coming for Finn."
+    do "say" "lucan" "The boy is asleep. Nobody has hurt him. I am not a... I do keep my word. The old man is having supper with his daughter. You might let him finish."
+    do "say" "cass" "Lucan."
+    do "narrate" "The wind stops. All along the road, in the ditches and under the snow, everything that had been getting up stays exactly where it is."
+    do "say" "lucan" "...What did you say?"
+    do "say" "cass" "We're coming for you, too."
+    do "ending" "act-three"
+}
+
+// --- By the fire, at the waystones
+scene "waystone-night" {
+    do "narrate" "A waystone, with a hollow in it for a fire. Somebody has left dry wood. Somebody has been leaving dry wood for a hundred years."
+    do "scene" "camp-first" when="!camp-first"
+    do "scene" "camp-ithiel" when="camp-first party:ithiel !camp-ithiel !camp-tonight"
+    do "scene" "camp-wren" when="camp-first wren-told !camp-wren !camp-tonight"
+    do "scene" "camp-garrick" when="camp-first party:garrick !camp-garrick !camp-tonight"
+    do "scene" "camp-lucan" when="camp-first word:lucan !camp-lucan !camp-tonight"
+    do "clear" "camp-tonight"
+    do "fade" n=1
+    do "camp"
+    do "pass" n=480
+    do "fade" n=0
+    do "narrate" "Nothing comes near the fire. It does not get light. You get up anyway."
+}
+scene "camp-first" {
+    do "say" "cass" "How do we know when it's morning?"
+    do "say" "durgan" "You don't. You get up when your back hurts. It's just like the mine." when="party:durgan"
+    do "say" "maren" "In my order we say the dawn prayer at the hour when it ought to be dawn. I suppose that I shall have to guess."
+    do "narrate" "She says it facing east, out loud, to a completely black sky. By the end of it everybody has stood up."
+    do "set" "camp-first"
+    do "set" "camp-tonight"
+    do "bond" "maren"
+}
+scene "camp-ithiel" {
+    do "narrate" "Ithiel does not sit. She walks once round the fire, and her lips move."
+    do "say" "cass" "All here?"
+    do "say" "ithiel" "All here."
+    do "say" "cass" "You can sit down. I'll do the next one. I'm good at staying awake, these days."
+    do "say" "ithiel" "Halvard used to say that. He was always asleep within the minute."
+    do "narrate" "It is a long watch, and a cold one. In the middle of it, Cass counts them. It does help."
+    do "set" "camp-ithiel"
+    do "set" "camp-tonight"
+    do "bond" "ithiel"
+}
+scene "camp-wren" {
+    do "say" "cass" "He stopped for her. He had everything he wanted in that cart, and he heard a child coughing, and he *stopped*."
+    do "say" "maren" "Does that make it better?"
+    do "say" "cass" "It makes it worse! If he was just wicked I could... He knew the heron song. He used to do the heron."
+    do "narrate" "After a while, Cass does the heron. It is not a very good heron."
+    do "say" "nix" "...Do it again." when="party:nix"
+    do "say" "durgan" "That's a fine heron. I'd know it anywhere." when="!party:nix party:durgan"
+    do "set" "camp-wren"
+    do "set" "camp-tonight"
+    do "bond" "maren"
+}
+scene "camp-garrick" {
+    do "narrate" "Garrick has put his bedroll down outside the light, where a sentry would stand."
+    do "say" "durgan" "There's room here, you know. You great daft coat-stand." when="party:durgan"
+    do "say" "garrick" "I would not wish to presume."
+    do "say" "maren" "Sir Garrick, I have been cold since Tuesday. You are large, and you are made of metal, which has been next to a fire. Presume."
+    do "narrate" "He comes in as if the ground might object. Somebody hands him a cup. He holds it for a long time before he remembers that one drinks from them."
+    do "set" "camp-garrick"
+    do "set" "camp-tonight"
+    do "bond" "garrick"
+}
+scene "camp-lucan" {
+    do "say" "cass" "I always wanted to be Halvard. Edric did all the voices. And he always stopped, just before the end, and said it was bedtime."
+    do "say" "maren" "Do you think that he knew?"
+    do "say" "cass" "I think somebody told him. In the night, in a very kind voice. 'They left me too.'"
+    do "narrate" "The lantern burns on the grass between you. In the light of it everybody looks exactly as tired as they are."
+    do "say" "cass" "So we don't leave anybody. That's all. That's the whole plan."
+    do "set" "camp-lucan"
+    do "set" "camp-tonight"
+}
+
+scene "harrow" {
+    do "say" "garrick" "This was Harrow."
+    do "say" "garrick" "That was the inn. That was the other inn. Ours was the one with the... Well. You can see where it was."
+    do "say" "cass" "Do you want us to wait?"
+    do "say" "garrick" "No. Thank you. I only wanted to see whether anyone had looked after the hives."
+    do "narrate" "Somebody has. There is a new lid on the end one, in the patched, ugly style of Lastlight. He stands there for quite some time."
+    do "set" "harrow-seen"
+    do "bond" "garrick"
+}

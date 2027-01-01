@@ -1,0 +1,475 @@
+// Act 3: who there is to talk to beyond the mountains.
+
+talk "maud" who="maud" unknown="No idea. Is it firewood? Then I can't help you." {
+    open "relit" when="egg-returned"
+    open "low" when="item:dragon-egg"
+    open "kept" when="fire-kept"
+    open "again" when="met:maud"
+    open "hello"
+    topic "lastlight" "lastlight"
+    topic "hollow-king" "king"
+    topic "dragon-egg" "egg" when="fire-kept !item:dragon-egg !egg-returned !won:dragon"
+    topic "dragon-egg" "orphan" when="won:dragon !egg-kept"
+    topic "black-knight" "knight"
+    topic "wyrmspire" "spire"
+    topic "heroes" "heroes"
+    topic "edric-secret" "edric"
+    topic "lucan" "lucan"
+    node "spire" { say "I don't go up there. I went once." }
+    node "hello" ask=#true {
+        say "Shut that gate! Were you born in a... Who *are* you? You're not one of mine. You've got a sunburn."
+        say who="cass" "We came over the mountains. Through the gate."
+        say "Nobody comes through the gate. My grandmother used to tell us there was a *day* on the other side of it. I thought that she was being kind."
+        do "learn" "lastlight"
+        choice "What is this place?" "lastlight"
+        choice "Is there somewhere we can sleep?" "sleep"
+    }
+    node "again" ask=#true {
+        say "Sixty-one of us, and now some of you. Make yourselves useful."
+        choice "How can we help?" "sleep"
+        choice "What is this place?" "lastlight"
+        choice "We'll look around first." "end"
+    }
+    node "lastlight" {
+        say "[lastlight|Lastlight]. There were forty villages in Caldmoor once. He put the sun out, and then he put the villages out, one at a time. We have a wall, and a fire."
+        say "As long as it burns, they can't come in past the light. It's never once gone out. I have sat up with it for twenty-two years, to be sure."
+        do "learn" "lastlight"
+    }
+    node "sleep" {
+        say "You can sleep when it's over. They try the wall most nights. It's *all* night, here, so you will see how that adds up."
+        say "There are five gaps, and I've got people for three. Can you fight?"
+        choice "Yes. Show us where to stand." "end" { do "scene" "last-fire-night" }
+        choice "Give us a moment to get ready." "end"
+    }
+    node "kept" ask=#true {
+        say "Sixty-one. I counted twice. That's the first time in a year that I've had the same number in the morning. If it *is* morning."
+        choice "We're looking for a shield, and a lantern." "relics"
+        choice "There's a small footprint in the rock, up on Wyrmspire." "footprint" when="saw-footprint !word:dragon-egg"
+        choice "Could you teach us anything?" "end" { do "train" "maud" }
+        choice "Get some sleep, Maud." "end"
+    }
+    node "footprint" to="kept" { say "Is there."; say "I expect that it's a goat's."; say who="cass" "It had *toes*."; say "Then I expect it's a goat that somebody ought to leave alone." }
+    node "relics" {
+        say "The heroes' things? You don't want much. The shield's on [wyrmspire|Wyrmspire], in the west, with a dragon asleep on top of it."
+        say "And the lantern's in the abbey, over the Long Bridge. There's a knight on the bridge, and there are monks in the abbey. The knight is alive."
+        say who="durgan" "And the monks?" when="party:durgan"
+        say "Ask Brother Colm. He's the one over there who isn't looking at us."
+        do "learn" "wyrmspire"
+        do "learn" "black-knight"
+        do "quest" "relics" "two"
+    }
+    node "king" { say "We don't call him that. We call him the Neighbour. If you can laugh at it, you can sleep next to it." }
+    node "knight" { say "He's been there eleven years. He could have come over that bridge and finished us any time he liked. He never has. I've always wondered whether anybody *asked* him to." }
+    node "heroes" { say "They rode through here. My great-grandmother gave them soup. Four bowls, she always said. We used to tell her that she'd miscounted." }
+    node "edric" { say "An old man, with a limp and a handcart? He came in out of the dark as if he'd been here before. Talk to Wren. She's the one he was so good to." }
+    node "lucan" { say "Four bowls. I owe that woman an apology. You'd better make it out of there, or I'll have nobody to go and apologise with." }
+    node "egg" {
+        say "..."
+        say "Keep your voice down. Who told you?"
+        say who="cass" "The dragon."
+        say "The wood ran out, the winter I was nineteen. All of it. Chairs, doors. The cradles. And I was a good climber. I thought it was a *stone*. It was warm, that's all, and I had a hundred and ten people who weren't."
+        say "It's in the fire. It *is* the fire. And then one day it moved, and I've had twenty-two years of knowing exactly what I did."
+        choice "Give it back. You've got people to defend you now." "give"
+        choice "If it leaves, what happens to Lastlight?" "risk"
+        choice "Nobody needs to know." "quiet"
+    }
+    node "risk" to="egg-ask" { say "It burns on wood and hope, like anybody's. A week of it, perhaps. Then it's sixty-one people in the dark, and I'll have done that as well." }
+    node "egg-ask" ask=#true {
+        say "So. You tell me. What would *you* do?"
+        choice "I'd give her back her child." "give"
+        choice "I'd keep them alive, and live with it." "quiet"
+    }
+    node "give" {
+        say "She's sat up there for twenty-two years, next to an empty nest. And I've sat down here. We could nearly see each other."
+        say "Help me with the tongs. And don't let Wren watch."
+        do "scene" "egg-out"
+        choice "We'll carry it carefully." "end"
+    }
+    node "quiet" {
+        say "No. Nobody does. Least of all me."
+        say "If you change your mind, I'll be here. I am *always* here."
+        do "set" "egg-secret"
+        choice "I'm sorry, Maud." "end"
+    }
+    node "orphan" {
+        say "You killed her. Well. I'd thought I would feel better."
+        say "It kicked, last night, about when you'd have been up there. Somebody's going to have to tell it. I suppose that I had better start learning what they eat."
+        do "set" "egg-kept"
+        do "quest" "egg" "orphan"
+        choice "You'll be good at it. You've had practice." "end"
+    }
+    node "low" ask=#true {
+        say "It's sinking already. I've put my own door on it. Go *on*, before I think about it." when="!egg-stolen"
+        say "I know who's got it. I was awake. I am *always* awake." when="egg-stolen"
+        say "I lay there, and I thought, shout. And I didn't. Go on. Before I do." when="egg-stolen"
+        choice "We're going." "end"
+    }
+    node "relit" ask=#true {
+        say "She came down on the wall like a *barn* falling over. I thought, well, that's fair. And she looked at me, for about a year, and then she leaned over, and breathed on the logs."
+        say "She brings it here, to show it the fire. I think it's homesick. I've a dragon who gets *homesick* for me."
+        choice "Could you teach us anything?" "end" { do "train" "maud" }
+        choice "Keep well, Maud." "end"
+    }
+}
+
+talk "tamsin" who="tamsin" unknown="Never shot one. What does it taste like?" {
+    open "again" when="met:tamsin"
+    open "hello"
+    topic "dragon-egg" "egg"
+    topic "wyrmspire" "spire"
+    topic "black-knight" "knight"
+    topic "lastlight" "town"
+    node "hello" ask=#true {
+        say "You're the day people! Say something. Go on. Maud says that you lot have a big light in the sky, and you don't even *look* at it."
+        say who="maren" "It is rather bright."
+        say "You're having me on. Anyway. I hunt, and I find things, and I sell them. Gold's no use here, but it's pretty, and my sister likes it."
+        choice "Show me what you've found." "end" { do "shop" "tamsin" }
+        choice "Maybe later." "end"
+    }
+    node "again" ask=#true {
+        say "Still alive! That's two of us."
+        choice "What have you got?" "end" { do "shop" "tamsin" }
+        choice "Have you met the elf on the wall?" "ithiel" when="!fire-kept"
+        choice "Good hunting." "end"
+    }
+    node "ithiel" { say "She taught me to shoot. She'll tell you that you're dropping your elbow. She's never once picked up a bow to show me. I asked her why, and she went and fixed the roof." }
+    node "spire" { say "Go up quietly, and don't stand in front of her. I mean *directly* in front. She takes a good long breath first. If you're behind something when it comes, you'll only be hot." }
+    node "knight" { say "He lets the deer go over. I've watched him. He steps back, and he sort of *bows*." }
+    node "egg" { say "What egg?"; say "..."; say "No, I've never noticed that it has a heartbeat. Why would I have noticed that?" }
+    node "town" { say "Born here. So was Mum. It's the only place there is, so I suppose it's my favourite." }
+}
+
+talk "wren" who="wren" unknown="You should ask Maud. Or make something up. That's what Tamsin does." {
+    open "again" when="met:wren"
+    open "hello"
+    topic "edric-secret" "edric"
+    topic "finn" "finn"
+    topic "lastlight" "dark"
+    topic "dragon-egg" "egg"
+    node "hello" ask=#true {
+        say "Is it true that you can see your own feet all the time?"
+        say who="cass" "Most of the day. Yes."
+        say "That's what the cough-medicine man said. I didn't believe him either."
+        choice "What cough-medicine man?" "edric"
+        choice "It's true. I promise." "end"
+    }
+    node "again" ask=#true {
+        say "I'm counting the sparks. You can't win. It's just to do."
+        choice "Tell me about the man with the medicine." "edric"
+        choice "Keep counting." "end"
+    }
+    node "edric" {
+        say "He had a cart with a boy asleep in it. He was going to go right past. But I had my cough, and he heard it, and he stopped."
+        say "He sat up with me until it went. It tasted of cherries. He knew *all* the words to the heron song."
+        say who="cass" "He would."
+        say "He asked me how old I was, and I said nine. And then he had to go outside for a bit."
+        do "set" "wren-told"
+        choice "Which way did he go?" "way"
+        choice "I'm glad you're better." "end"
+    }
+    node "way" {
+        say "North. Where you can see the sky's got a *hole* in it. I told him nobody goes there."
+        say "He said his little girl was waiting. He said I'd like her."
+        do "learn" "black-citadel"
+        choice "Thank you, Wren." "end"
+    }
+    node "finn" { say "The asleep boy? I put my blanket on him. He said 'halt', but very quietly." }
+    node "dark" { say "I'm not scared of the dark. It's just outdoors. I don't like the *quiet*. The quiet's when they're coming." }
+    node "egg" { say "It likes it when you sing to it. Don't tell Maud I know." }
+}
+
+talk "colm" who="colm" unknown="I have forgotten a great deal, on purpose." {
+    open "peace" when="won:choir"
+    open "again" when="met:colm"
+    open "hello"
+    topic "vigil" "vigil"
+    topic "relics" "abbey"
+    topic "heroes" "saint"
+    topic "fourth-plinth" "saint"
+    topic "black-knight" "knight"
+    topic "lucan" "lucan"
+    node "hello" ask=#true {
+        say "If you are collecting for the wall, I have given. If you are collecting for the soul, I have not got one to spare."
+        say who="maren" "You are wearing the habit of Saint Elsbeth's own house."
+        say "I am wearing a blanket with sleeves, Sister. It has been forty years since it was anything else."
+        choice "We need to get into the abbey." "abbey"
+        choice "We'll leave you be." "end"
+    }
+    node "again" ask=#true {
+        say "You are still here. People generally get the message."
+        choice "Tell us about the abbey." "abbey"
+        choice "What happened there?" "vigil" when="word:vigil !item:abbey-key"
+        choice "Good night, Brother." "end"
+    }
+    node "abbey" {
+        say "There were twenty of us. We kept the [vigil|Long Vigil], over the saint's tomb. Somebody praying, every hour of every night, since the day they buried her."
+        say who="cass" "And then?"
+        say "And then it was my hour, and I was cold. And I had heard that there was a fire, in a village over the bridge."
+        do "learn" "vigil"
+        choice "You left." "vigil"
+        choice "Is there a way down to the tomb?" "key"
+    }
+    node "vigil" {
+        say "For an hour. I meant to go back. When I did, the candles were out, and they were all in their places. Singing. They were not alive, and nobody had *told* them."
+        say "They are still on the same psalm. I hear it when the wind is in the north."
+        say who="cass" "I fell asleep on watch. In the spring. Three people were taken."
+        say "..."
+        say "And what did you do?"
+        say who="cass" "I went to get them."
+        do "set" "colm-told"
+        choice "What would make them stop?" "stop"
+        choice "Is there a way down to the tomb?" "key"
+    }
+    node "stop" {
+        say "The abbot ends a vigil. You say, 'The vigil is over. Brother, sit down.' That's all it is. It doesn't even rhyme."
+        say "I have practised it. I have got as far as the bridge, eleven times."
+        choice "We'll say it for you." "key"
+    }
+    node "key" {
+        say "Here. I have slept with it in my hand for forty years. I expect that you'll have to prise it out. There."
+        say "She's down there, with her lantern. And *Mother Anselm*, who buried her. I shouldn't lie to Mother Anselm, if I were you. Nobody ever managed it."
+        do "give" "abbey-key" when="!item:abbey-key !open:haunted-abbey/vault-door"
+        do "quest" "vigil" "key"
+        choice "Thank you, Brother Colm." "end"
+    }
+    node "knight" { say "He let me past, every time. And every time I came back, he would say, 'Perhaps tomorrow, Brother.' He's the only person I've ever wanted to hit." }
+    node "saint" { say "She never spoke, they told us. Not for thirty years. But at the end she asked Mother Anselm for a chisel. I have never gone down to look at what she wrote." }
+    node "lucan" { say "So that was it. She kept silent for thirty years, and it was *that*. I do wish she had told somebody. It might have been me. I'd have understood completely." }
+    node "peace" ask=#true {
+        say "It's stopped. The singing. I was having my soup, and it stopped, and I didn't know what the noise was. It was nothing. It was just *quiet*."
+        say who="cass" "They sat down, Brother."
+        say "I told you that I ran, and you told me that you slept. I have been thinking of it as company." when="colm-told"
+        say "I think I'll walk over there. When it's lighter. Somebody ought to put out fresh candles."
+        do "quest" "vigil" "done"
+        do "bond" "maren" when="!colm-peace"
+        do "set" "colm-peace"
+        choice "We'll make it lighter." "end"
+    }
+}
+
+// On the wall before the fight, and from the book after it.
+talk "ithiel" who="ithiel" unknown="I have lived three hundred years, and I do not know that." {
+    open "friend" when="party:ithiel"
+    open "again" when="met:ithiel"
+    open "hello"
+    topic "heroes" "heroes"
+    topic "fourth-plinth" "fourth"
+    topic "hollow-king" "king"
+    topic "mountain-gate" "gate"
+    topic "lastlight" "village"
+    topic "wyrmspire" "dragon"
+    topic "dragon-egg" "egg"
+    topic "black-knight" "knight"
+    topic "relics" "relics"
+    topic "lucan" "lucan"
+    topic "edric-secret" "edric"
+    topic "black-citadel" "citadel"
+    topic "vigil" "vigil"
+    node "hello" ask=#true {
+        say "You are carrying Halvard's sword. You hold it lower than he did. It is an improvement."
+        say who="cass" "You *knew* Halvard?"
+        say "He owed me four silver pieces. I have given up expecting them."
+        choice "Will you fight beside us?" "fight"
+        choice "What was he like?" "heroes"
+        choice "I should go." "end"
+    }
+    node "again" ask=#true {
+        say "I watch. It is what I am for. Do go on with whatever it is you were doing."
+        choice "Will you fight beside us?" "fight"
+        choice "What were the heroes like?" "heroes"
+        choice "Nothing." "end"
+    }
+    node "fight" {
+        say "No. I did something with that bow once, a long time ago. I have not liked the weight of it since."
+        say who="nix" "So what are all the arrows for?" when="party:nix"
+        say who="durgan" "So why d'you keep it oiled?" when="!party:nix"
+        say "..."
+        say "You are very observant. It is a pity about your manners."
+    }
+    node "friend" ask=#true {
+        say "I am here."
+        choice "What did you do, a hundred years ago?" "gate-truth" when="word:lucan !ithiel-truth"
+        choice "You keep counting us." "counting" when="!ithiel-counts"
+        choice "How far can you actually see?" "see"
+        choice "Let's go." "end"
+    }
+    node "see" { say "Far enough to know that he is looking back." }
+    node "counting" {
+        say "You noticed. I count whenever we stop. And when we start, and at doors."
+        say who="cass" "In case of what?"
+        say "In case the number is different. It was, once, and it was I who said that everybody was through."
+        do "set" "ithiel-counts"
+        do "bond" "ithiel"
+    }
+    node "gate-truth" {
+        say "We came down the mountain at a run. Forty thousand of the dead behind us. I was the last but one. I looked back, and Lucan had stopped."
+        say "He had the crown in his hands. He said, 'They will listen to whoever wears it. *Go on.* I'll hold them, and I'll be along.' And he put it on."
+        say "We waited. One hour. And then Halvard looked at me, because I had the best eyes, and asked me whether he was coming."
+        say who="cass" "Was he?"
+        say "Yes."
+        say "He was walking, quite slowly, with the whole of them stopped behind him like a tide. He waved. And I said, 'I cannot see him.' And we shut it."
+        do "set" "ithiel-truth"
+        do "bond" "ithiel"
+        choice "Why are you telling me?" "why"
+    }
+    node "why" { say "Because you told me that you fell asleep on watch. Just like that, as if it were a thing that one could *say*." }
+    node "heroes" {
+        say "Halvard sang before breakfast. Bryn cheated at dice. Elsbeth was afraid of horses, and told nobody, and rode one for a year. They were twenty-five. I have mended boots that were older."
+        say "Four of them rode in through that gate. I counted."
+        say who="cass" "*Four?*"
+        say "Ask me again when you have found the lantern. I swore an oath to Elsbeth. She should be the one who breaks it."
+        do "learn" "fourth-plinth"
+    }
+    node "fourth" { say "A plinth. With nothing on it. They were always going to talk about what to carve. I suppose that they ran out of evenings." }
+    node "king" { say "He is very polite. He was always very polite. Forget I said that." when="!word:lucan"; say "I have listened to him from that wall for a hundred years. Some nights he forgets himself, and hums. I know the tune." when="word:lucan" }
+    node "gate" { say "I do not care to discuss the gate." when="!ithiel-truth"; say "It took all three of them to close it. It was not heavy. They were all trying not to be the one who pushed." when="ithiel-truth" }
+    node "village" { say "Six generations. They keep dying, and being replaced by people with the same ears. It is very hard not to become attached." }
+    node "dragon" { say "Ashkarra. She was the size of a cow when I first came. She ate one of our horses. Elsbeth was *delighted*." }
+    node "egg" { say "I saw Maud come down the mountain with it. I see most things. I thought: I am hardly the person to speak about it." }
+    node "knight" { say "He stands guard over something that he knows is wrong, and does it beautifully. I try not to look at him too often." }
+    node "relics" { say "The sword cuts, and the shield covers. But it was the lantern that won the day. He could have been anything, before she lit it. He was an old man with a cold." }
+    node "lucan" { say "You say it very easily. I have not said it out loud in a century. Lucan. *Lucan.* There." }
+    node "edric" { say "He held a door open for someone that he loved. I held one shut. I do not see that I have any advice for him." }
+    node "citadel" { say "It used to be white. There were geese." }
+    node "vigil" { say "Colm ran away once, for one hour, forty years ago. In this company it hardly seems worth mentioning." }
+}
+
+// The black knight: beaten on his bridge, and after it.
+talk "garrick" who="garrick" unknown="I was not told. I was seldom told." {
+    open "yield" when="knight-down !garrick-spared !garrick-dead"
+    open "friend"
+    topic "hollow-king" "king"
+    topic "lucan" "lucan"
+    topic "finn" "finn"
+    topic "edric-secret" "finn"
+    topic "black-citadel" "citadel"
+    topic "relics" "relics"
+    topic "lastlight" "village"
+    topic "heroes" "heroes"
+    node "yield" ask=#true {
+        say "That was well done. Your feet are a disgrace, but it was well done. Somewhere about the collarbone, if you please. I would rather it were quick."
+        choice "Get up." "up"
+        choice "Why do you serve him?" "serve"
+        choice "You let him take Finn." "finn-now"
+    }
+    node "serve" to="yield" {
+        say "My village was called Harrow. I was told that if I held this bridge, it would be left alone. So I held it."
+        say who="maren" "And was it left alone?"
+        say "I believe so. There is nothing there at all. I went back, in the third year, and then I came here again. I could not think of anywhere else to stand."
+    }
+    node "finn-now" to="yield" { say "Yes. A boy, asleep, in a cart. I saluted. I have been thinking about it ever since. I saluted a *cart*." }
+    node "up" {
+        say "I beg your pardon?"
+        say who="cass" "Get up. I'm going to fetch him out of there, and I need somebody who knows the way in."
+        say "You would turn your back on me?"
+        say who="durgan" "I'll keep an eye on you, lad. It's about level with your belt." when="party:durgan"
+        choice "Come with us, Garrick." "end" { do "scene" "garrick-joins" }
+        choice "No. You held this bridge for him. It ends here." "end" { do "scene" "garrick-dies" }
+    }
+    node "friend" ask=#true {
+        say "At your service. I mean that. It is rather novel."
+        choice "What does the crown do?" "crown" when="garrick-spared !garrick-crown"
+        choice "Do you ever talk about Harrow?" "harrow" when="garrick-crown !garrick-harrow"
+        choice "Show me how you turn a blow." "parry" when="!garrick-parry"
+        choice "Carry on." "end"
+    }
+    node "crown" {
+        say "It holds them. The dead. All of them, like a hand closed on a rope. But it has to be *worn*. I saw him take it off once, for a moment, to scratch his head. Every grave in the citadel yard opened."
+        say "He was quite embarrassed about it."
+        say who="cass" "You make him sound like a person."
+        say "He told me his name once, late at night. *Lucan.* The next day he asked me how I knew it, and he was very frightened, and then he was very angry."
+        do "set" "garrick-crown"
+        do "set" "knows-name"
+        do "bond" "garrick"
+    }
+    node "harrow" {
+        say "There was a green, and a bad inn. My wife kept bees. I have told that to nobody, and now that I have, I find it is not very much to say."
+        say who="maren" "What was her name?"
+        say "Isolde. The bees had names as well. She claimed that she could tell."
+        do "set" "garrick-harrow"
+        do "bond" "garrick"
+    }
+    node "parry" {
+        say "You wait. Everybody wishes to be *doing* something. Let them come to you, and be somewhere slightly different. There. Now you."
+        do "narrate" "It takes Cass six tries, and a bruise. On the seventh, the black sword goes past without touching anything."
+        do "teach" "cass" "parry"
+        do "set" "garrick-parry"
+    }
+    node "king" { say "He asks after one's health. He remembers the answer. And then he sends one's neighbours to dig up one's other neighbours. I found it very hard to know how to feel." }
+    node "lucan" { say "The fourth. Yes. I think I had always rather hoped that it was something like that. It is easier to have been wrong about a man than to have been right about a monster." }
+    node "finn" { say "The old gentleman was weeping. He told me to mind the cold. I have been given orders by the dead for eleven years, and I do not think anyone had ever told me to mind the cold." }
+    node "citadel" { say "North gate for guests, and there have been no guests. There is a kitchen door. I shall be ashamed of myself." }
+    node "relics" { say "I had orders to stop anybody who was carrying one. I ought to have asked *why* he was afraid of a lamp." }
+    node "village" { say "They used to wave at me, when I was first posted. The children. I ought to have waved back. I thought that it might be a trick." }
+    node "heroes" { say "I wanted to be Halvard. Everybody wanted to be Halvard. I understand now that *Halvard* did not particularly want to be Halvard." }
+}
+
+talk "anselm" who="anselm" unknown="I asked you a question first." {
+    open "hello"
+    node "hello" ask=#true {
+        say "Stand still. I am Mother Anselm. I buried her, I locked the door, and then I died, and I have not let any of it interfere with my duties."
+        say "Everybody who comes here wants to carry off something holy. So I will ask you what I ask all of them. *Who was left behind?*"
+        choice "There was a fourth hero." "fourth" when="word:fourth-plinth"
+        choice "I don't know what you mean." "wrong"
+        choice "We don't have time for this." "wrong"
+    }
+    node "fourth" ask=#true {
+        say "..."
+        say "Go on. And his *name*?"
+        choice "Lucan." "right" when="knows-name"
+        choice "Nobody would tell us." "wrong-kind"
+    }
+    node "right" {
+        say "Yes."
+        say "Seventy years. I made a promise to her that I would let in the first person who *said* it. I had begun to think I had set the thing too hard."
+        say "Go on. She is through there. Wipe your feet."
+        choice "Thank you, Mother." "end" { do "scene" "abbess-stands-aside" }
+    }
+    node "wrong-kind" {
+        say "No. They wouldn't, would they? But I did swear an oath, and I am a stickler. Defend yourselves, please."
+        choice "Then I'm sorry, Mother." "end" { do "battle" "abbess" }
+    }
+    node "wrong" {
+        say "Then you are a thief, or a fool. I have had both. Defend yourselves, please."
+        choice "Cass raises the sword." "end" { do "battle" "abbess" }
+    }
+}
+
+talk "ashkarra" who="ashkarra" unknown="You use a lot of words, for something so small." {
+    open "back" when="item:dragon-egg"
+    open "waiting" when="met:ashkarra"
+    open "hello"
+    node "hello" ask=#true {
+        say "*More* of them. Put down the sword, morsel, it's giving me a headache. Halvard used to wave that at me."
+        say who="cass" "We came for the shield."
+        say "Everybody comes for the shield. Nobody ever comes to bring anything *back*."
+        choice "What did you lose?" "lost"
+        choice "Give us the shield, and we'll go." "end" { do "scene" "dragon-fights" }
+    }
+    node "waiting" ask=#true {
+        say "You have come back with your hands empty. I can see that from here. I can see most things from here."
+        choice "What did you lose?" "lost" when="!word:dragon-egg"
+        choice "We know where it is. Give us time." "time" when="word:dragon-egg"
+        choice "Then we'll take the shield." "end" { do "scene" "dragon-fights" }
+    }
+    node "lost" {
+        say "One egg. I lay one in a hundred years. I went out to eat, and I came home, and there was a *little muddy footprint* in the nest."
+        say "I can feel it. It is somewhere warm. Every night I fly out over the moor, and there is nothing warm in this whole dead country, except for that *bonfire*."
+        say who="cass" "..."
+        say who="ithiel" "..." when="party:ithiel"
+        do "learn" "dragon-egg"
+        do "quest" "egg" "start"
+        choice "If we brought it back, would you give us the shield?" "deal"
+        choice "We're not here about an egg." "end" { do "scene" "dragon-fights" }
+    }
+    node "deal" {
+        say "If you brought it back, I would give you the *mountain*. I don't even like the shield. It's cold, and it digs in."
+        choice "Wait here." "end"
+        choice "I can't promise that. Draw your breath." "end" { do "scene" "dragon-fights" }
+    }
+    node "time" { say "I have had twenty-two years of *time*. Go, then. Run. I like to watch the running." }
+    node "back" ask=#true {
+        say "What is that? What are you *holding*? Don't move. Don't any of you move."
+        choice "She's been kept warm. All this time." "end" { do "scene" "egg-home" }
+    }
+}
