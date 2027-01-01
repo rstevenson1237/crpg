@@ -10,6 +10,13 @@ ability "heal" name="Heal" about="Restores a friend within three tiles." kind="m
 ability "holy-light" name="Holy Light" about="Dawn, in the palm of a hand. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 cue="fire" fx="light" { practice 12 power=1 }
 ability "dawn-strike" name="Dawn Strike" about="With Maren. She lights the blade, and Cass brings it down." kind="strike" power=9 cost=3 partner="maren" bond=2 status="burning" cue="duet" fx="light"
 
+// Act 2's battles and fighters are stand-ins: plain numbers, to be tuned when the combat system is settled.
+ability "hammer" name="Hammer" about="The end of most arguments." kind="strike" power=5 cue="smash" fx="smash" { practice 12 power=1 }
+ability "earthshaker" icon="hammer" name="Earthshaker" about="Hits the ground. Everybody standing on it finds out." kind="strike" power=3 area=1 cost=3 push=1 cue="smash" fx="smash"
+ability "stab" name="Stab" about="Best from behind, like most things Nix does." kind="strike" power=4 cue="blade" fx="slash" { practice 12 power=1 }
+ability "throw-knife" name="Throw Knife" about="There is always another knife." kind="strike" power=3 range=4 min-range=2 climb=6 cost=1 cue="blade" fx="arrow"
+ability "smoke" icon="flame" name="Smoke Bomb" about="Blinds whoever is standing in it for a turn." kind="spell" power=0 range=3 area=1 cost=4 climb=9 status="shaken" chance=0.6 cue="ward" fx="shade"
+
 // --- What faces them
 ability "rusty-blade" name="Rusty Blade" about="" kind="strike" power=3 cue="blade" fx="slash"
 ability "bone-arrow" name="Bone Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 cue="blade" fx="arrow"
@@ -17,6 +24,10 @@ ability "crush" name="Crushing Blow" about="" kind="strike" power=4 cost=2 push=
 ability "maul" name="Maul" about="" kind="strike" power=3 cue="bite" fx="slash"
 ability "soul-bolt" name="Soul Bolt" about="" kind="spell" power=2 range=4 climb=9 cue="toll" fx="shade"
 ability "grave-chill" name="Grave Chill" about="" kind="spell" power=1 range=3 area=1 cost=4 climb=9 status="chilled" cue="toll" fx="shade"
+
+ability "shiv" name="Shiv" about="" kind="strike" power=3 cue="blade" fx="slash"
+ability "little-arrow" name="Little Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 cue="blade" fx="arrow"
+ability "stolen-hammer" name="Stolen Hammer" about="" kind="strike" power=5 push=1 cue="smash" fx="smash"
 
 status "guarded" name="Guarded" about="Takes less from blows." turns=2 good=#true guard=3 color="#a0c8f0"
 status "burning" name="Burning" about="Loses health each turn." turns=2 hurt=3 color="#ffc060"
@@ -29,7 +40,26 @@ character "bone-guard" name="Bone Guard" look="bone-guard" { stats hp=26 focus=4
 character "grave-hound" name="Grave Hound" look="grave-hound" { stats hp=14 focus=0 might=5 wit=0 guard=0 speed=11 move=5 jump=2; abilities "maul" }
 character "masked-priest" name="The Masked Priest" look="masked-priest" { stats hp=50 focus=12 might=4 wit=6 guard=2 speed=8 move=3 jump=1; abilities "soul-bolt" "grave-chill" }
 
+character "goblin" name="Goblin" look="goblin" { stats hp=16 focus=0 might=6 wit=0 guard=1 speed=11 move=4 jump=2; abilities "shiv" }
+character "goblin-archer" name="Goblin Archer" look="goblin-archer" { stats hp=14 focus=0 might=6 wit=0 guard=0 speed=10 move=4 jump=2; abilities "little-arrow" "shiv" }
+character "goblin-brute" name="Goblin Brute" look="goblin-brute" { stats hp=34 focus=0 might=8 wit=0 guard=3 speed=5 move=3 jump=1; abilities "crush" "shiv" }
+character "goblin-king" name="King Grubnak" look="grubnak" { stats hp=72 focus=0 might=9 wit=0 guard=4 speed=6 move=3 jump=1; abilities "stolen-hammer" }
+
 // --- Things to carry
+item "old-hammer" name="Durgan's Hammer" about="He has not put it down in two years. He has not swung it, either." kind="weapon" type="hammer" { stats might=1 }
+item "stone-hammer" name="Stonebridge Maul" about="Gerda's pride. It has a name. It is a rude one." kind="weapon" type="hammer" price=40 { stats might=3 }
+item "two-knives" name="Two Knives" about="One to show people." kind="weapon" type="dagger" { stats might=1 }
+item "silver-knife" name="Silver Knife" about="The dead do not like silver, and Nix likes it very much." kind="weapon" type="dagger" price=36 { stats might=3 }
+item "dawnblade" name="The Dawnblade" about="Halvard's sword. It is warm, like a stone at the end of a summer day, and it gives off a little light." kind="weapon" type="sword" { stats might=6 }
+item "dwarf-mail" name="Ironbrow Mail" about="Three brothers had a set each." kind="armour" type="heavy" { stats guard=1 }
+item "bridge-mail" name="Bridgewarden's Mail" about="Dwarf work. It was made to stand on a bridge and not move." kind="armour" type="heavy" price=45 { stats guard=3 }
+item "leathers" name="Soft Leathers" about="They do not creak. That is the whole point of them." kind="armour" type="light" { stats hp=2 }
+item "warded-coat" name="Warded Coat" about="Small suns are stitched inside the lining." kind="armour" type="light" price=32 { stats hp=4 guard=1 }
+item "war-horn" name="The King's Horn" about="Whoever blows this is king of Deepdelve. Grubnak has been saying for a month that he knows exactly where it is." kind="key" icon="bell"
+item "white-mask" name="A White Mask" about="It was hanging on a nail in Elder Edric's cellar, behind his good coat." kind="key" icon="page"
+item "cellar-key" name="A Small Key" about="It was hidden under the fourth plinth, where nobody ever looks." kind="key" icon="key"
+item "relic-map" name="Map of the Three Relics" about="A sword in Deepdelve. A shield and a lantern, a long way north of any road. The notes in the margin are in a neat, kind, familiar hand." kind="key" icon="scroll"
+
 item "potion" name="Healing Potion" about="Red, and tastes of cherries and iron. Restores 14 health." kind="use" heal=14 price=8 icon="potion" icon-color="cloth-red"
 item "stew" name="Marta's Stew" about="Restores 8 health." kind="use" heal=8 price=3 icon="bowl"
 item "holy-water" name="Holy Water" about="Restores 5 focus." kind="use" focus=5 price=10 icon="potion" icon-color="cloth-blue"
@@ -53,6 +83,19 @@ shop "inn" name="The Three Heroes" who="innkeeper" say="Potions, stew, and no qu
     sell "potion"
     sell "stew"
     sell "holy-water"
+}
+shop "gerda" name="Gerda's Anvil" who="gerda" say="If it breaks, bring it back. It won't break." {
+    sell "stone-hammer" once=#true
+    sell "bridge-mail" once=#true
+    sell "potion"
+    sell "stew" price=4
+}
+shop "peddler" name="Sallow Jack's" who="peddler" faction="fernmill" say="Fell off a cart. Several carts." {
+    sell "silver-knife" once=#true
+    sell "warded-coat" once=#true
+    sell "potion" price=9
+    sell "holy-water"
+    sell "phoenix-feather"
 }
 mentor "roe" name="Lessons from Captain Roe" who="roe" say="Feet apart. Again." {
     lesson "guard-stance" ability="guard-stance" price=10 minutes=60 { classes "fighter" }
@@ -84,4 +127,43 @@ battle "crypt-ritual" name="The Masked Priest" map="arena-ritual" music="boss" g
     beat "hp:priest<60" { do "say" "masked-priest" "Rise. *Rise!* He is waiting!"; do "summon" "b" }
     plea "alys" foe="priest" status="shaken" hurt=4 text="The staff stops in the air. Behind the mask, somebody draws a breath as if they had been struck."
     plea "missing" foe="priest" status="shaken" text="They will come back. They all come back. That is what he promised."
+}
+
+// --- Act 2
+battle "road-goblins" name="Goblins on the Road" map="arena-wood" music="battle" goal="Drive them off" gold=4 gold-more=5 {
+    foe "a" "goblin" "left"
+    foe "b" "goblin" "right"
+    foe "c" "goblin-archer" "back" when="party:durgan|party:nix"
+    loot "potion" chance=0.25
+}
+battle "road-dead" name="The Dead Go North" map="arena-wood" music="battle" goal="Defeat every foe" gold=3 gold-more=5 {
+    foe "a" "skeleton" "left"
+    foe "b" "skeleton" "right"
+    foe "c" "grave-hound" "back" when="party:durgan|party:nix"
+}
+battle "mine-hall" name="The Counting Hall" map="arena-mine" music="battle" goal="Defeat every foe" win="after-mine-hall" gold=10 gold-more=8 {
+    foe "a" "goblin" "left"
+    foe "b" "goblin" "right"
+    foe "c" "goblin-archer" "back"
+    foe "d" "goblin-brute" "side"
+}
+battle "goblin-king" name="King Grubnak" map="arena-forge" music="boss" goal="Bring down the goblin king" target="king" win="after-goblin-king" gold=25 gold-more=10 silence="GRUBNAK DOES NOT KNOW THAT WORD. GRUBNAK IS FINE WITH THAT." {
+    foe "king" "goblin-king" "back"
+    foe "a" "goblin" "left"
+    foe "b" "goblin-archer" "side"
+    foe "c" "goblin" "right" later=#true
+    beat "hp:king<60" { do "say" "grubnak" "GUARDS! More guards! Where are all my guards?"; do "summon" "c" }
+    plea "brothers" foe="king" status="shaken" text="The king looks up at the three stone beards over the gate, and for a moment does not look very much like a king."
+}
+battle "edric-dead" name="What Edric Raised" map="arena-yard" music="battle" goal="Defeat every foe" win="after-edric-dead" gold=6 gold-more=6 {
+    foe "a" "bone-guard" "back"
+    foe "b" "skeleton" "left"
+    foe "c" "skeleton" "right"
+    foe "d" "bone-archer" "side" when="party:nix"
+}
+battle "gate-guard" name="Before the Gate" map="arena-gate" music="boss" goal="Defeat every foe" win="after-gate-guard" gold=12 gold-more=10 {
+    foe "a" "bone-guard" "left"
+    foe "b" "bone-guard" "right"
+    foe "c" "bone-archer" "back"
+    foe "d" "grave-hound" "side"
 }

@@ -5,6 +5,16 @@ class "fighter" name="Fighter" about="Sword and shield. Stands in front, and sta
     abilities "slash" "shield-bash" "second-wind"
     wields "sword" "heavy"
 }
+class "guardian" name="Dwarf Guardian" about="Slow to start, and very hard to stop." {
+    stats hp=40 focus=6 might=8 wit=2 guard=5 speed=6 move=3 jump=1
+    abilities "hammer" "earthshaker" "second-wind"
+    wields "hammer" "heavy"
+}
+class "thief" name="Thief" about="Quick, and never where you are looking." {
+    stats hp=25 focus=8 might=6 wit=4 guard=2 speed=12 move=5 jump=3
+    abilities "stab" "throw-knife" "smoke"
+    wields "dagger" "light"
+}
 class "cleric" name="Cleric" about="Heals the living, and burns the dead." {
     stats hp=27 focus=10 might=5 wit=6 guard=3 speed=7 move=3 jump=1
     abilities "mace" "heal" "holy-light"
@@ -14,6 +24,13 @@ class "cleric" name="Cleric" about="Heals the living, and burns the dead." {
 character "cass" name="Cass Harlow" title="Of the village watch" look="cass" class="fighter" weapon="watch-sword" armour="watch-mail" about="Raised by Elder Edric after the winter fever took both parents. Would walk into a dragon's mouth for this village, and has promised as much, out loud, in the inn."
 character "maren" talk="with-maren" name="Sister Maren" title="Cleric of the Dawn" look="maren" class="cleric" weapon="chapel-mace" armour="vestments" about="Keeps the chapel, the graveyard and most of the village's secrets. Gentle, until somebody disturbs her dead." {
     bonds "Allies" "Friends" "Sworn"
+}
+
+character "durgan" talk="durgan" name="Durgan Ironbrow" title="Of Stonebridge, lately of a barstool" look="durgan" class="guardian" weapon="old-hammer" armour="dwarf-mail" about="The best hammer in Stonebridge, and the only one who came out of Deepdelve. Sings when nervous. Sings quite a lot." {
+    bonds "Allies" "Friends" "Kin"
+}
+character "nix" talk="nix" name="Nix" title="Innocent, for the record" look="nix" class="thief" weapon="two-knives" armour="leathers" about="Opens locks, pockets and old wounds. Has one rule, and will not tell you what it is." {
+    bonds "Allies" "Friends" "Partners"
 }
 
 character "edric" name="Elder Edric" title="Elder of Oakhollow" look="edric"
@@ -26,6 +43,15 @@ character "captive" name="Nell Fenner" title="The smith's daughter" look="nell"
 character "agnes" name="Agnes Pike" title="Walter's widow, Jory's mother" look="agnes"
 character "finn" name="Finn" title="Youngest of the watch" look="finn"
 character "tom" name="Tom Bellows" title="The innkeeper's husband" look="tom"
+character "hilda" name="Thane Hilda" title="Thane of Stonebridge" look="hilda"
+character "brokk" name="Brokk Ironbrow" title="Durgan's brother" look="brokk"
+character "gerda" name="Gerda" title="Sells hammers, mostly" look="gerda"
+character "sheriff" name="Sheriff Oake" title="Sheriff of Fernmill" look="sheriff"
+character "wynn" name="Wynn" title="Miller of Fernmill" look="wynn"
+character "peddler" name="Sallow Jack" title="Everything must go" look="peddler"
+character "snikka" name="Snikka" title="Second-loudest goblin in Deepdelve" look="snikka"
+character "grubnak" name="King Grubnak" title="By his own account" look="grubnak"
+
 character "lucan" name="The Hollow King" title="King of the dead" look="lucan"
 
 // The party.
@@ -51,3 +77,26 @@ look "bone-guard" face="gaunt" nose="small" tall=2 shoulders=1.5 body="skeleton"
 look "grave-hound" body="hound" color="#b8b096"
 look "masked-priest" face="long" mark="mask" gaze="narrow" tall=2 girth=-0.6 manner="stern" build="slim" skin="#e6e0d0" hair="hair-white" hair-style="bald" eyes="#c03030" outfit="robe" color="cloth-black" accent="cloth-red" hat="hood" hat-color="cloth-black" cape="cloth-red" weapon="staff"
 look "lucan" face="gaunt" nose="straight" gaze="narrow" tall=3 shoulders=1.5 body="drowned" skin="skin-dead" hair="hair-white" hair-style="long" eyes="#60d0ff" outfit="armour" color="cloth-black" accent="gold" hat="circlet" hat-color="gold" cape="cloth-black" weapon="sword"
+
+// Act 2: the party.
+look "durgan" face="square" nose="broad" gaze="heavy" brows=1.7 tall=-3 shoulders=2.5 girth=3 manner="kind" build="broad" skin="skin-2" hair="hair-red" hair-style="braid" beard=#true eyes="#4a6a80" outfit="armour" color="cloth-blue" accent="gold" weapon="hammer"
+look "nix" face="heart" nose="small" gaze="narrow" mark="freckles" tall=-1 shoulders=-0.4 manner="grin" build="slim" skin="skin-3" hair="hair-black" hair-style="shaggy" eyes="#4a9a6a" outfit="coat" color="cloth-violet" accent="cloth-gold" hat="hood" hat-color="cloth-violet" weapon="dagger"
+
+// Stonebridge.
+look "hilda" face="square" nose="hooked" gaze="narrow" brows=1.4 tall=-3 shoulders=2 girth=2 manner="stern" build="broad" skin="skin-1" hair="hair-grey" hair-style="braid" outfit="robe" color="cloth-red" accent="gold" hat="circlet" hat-color="gold" cape="cloth-black"
+look "brokk" face="long" nose="broad" gaze="heavy" tall=-3 shoulders=1 manner="nervous" build="slim" skin="skin-2" hair="hair-red" hair-style="long" beard=#true outfit="rags" color="leather" accent="mud"
+look "gerda" face="round" nose="broad" mark="burn" tall=-3 shoulders=2 girth=3 manner="grin" build="broad" skin="skin-2" hair="hair-brown" hair-style="bun" outfit="tunic" color="leather" accent="cloth-white" weapon="hammer"
+look "stonefolk" face="round" nose="broad" tall=-3 shoulders=2 girth=2 manner="sad" build="broad" skin="skin-2" hair="hair-brown" hair-style="short" beard=#true outfit="tunic" color="cloth-blue" accent="leather"
+
+// Fernmill.
+look "sheriff" face="long" nose="straight" gaze="narrow" mark="stubble" tall=2 shoulders=1 manner="stern" build="slim" skin="skin-3" hair="hair-black" hair-style="short" outfit="coat" color="leather" accent="gold" hat="wide" hat-color="leather" weapon="sword"
+look "wynn" face="oval" nose="small" gaze="round" girth=1 manner="kind" build="slim" skin="skin-3" hair="hair-black" hair-style="curly" outfit="dress" color="cloth-gold" accent="cloth-white"
+look "peddler" face="gaunt" nose="long" gaze="round" tall=1 stoop=2 manner="grin" build="slim" skin="skin-1" hair="hair-grey" hair-style="long" outfit="coat" color="cloth-green" accent="cloth-red" hat="pointed" hat-color="cloth-green"
+look "townsman" face="round" nose="broad" mark="stubble" girth=2 manner="calm" build="broad" skin="skin-2" hair="hair-blond" hair-style="short" outfit="tunic" color="cloth-green" accent="leather"
+
+// Goblins.
+look "goblin" face="heart" nose="long" gaze="round" tall=-1 girth=-0.6 body="goblin" manner="grin" build="small" skin="#7f9a46" hair="hair-black" hair-style="bald" eyes="#e0c030" outfit="rags" color="leather" accent="mud" weapon="dagger"
+look "goblin-archer" face="heart" nose="long" gaze="narrow" tall=-1 girth=-0.6 body="goblin" manner="grin" build="small" skin="#8fa050" hair="hair-black" hair-style="ponytail" eyes="#e0c030" outfit="tunic" color="mud" accent="cloth-red" weapon="bow"
+look "goblin-brute" face="square" nose="broad" gaze="narrow" shoulders=2.5 girth=3 body="goblin" manner="stern" build="broad" skin="#6c8a3c" hair="hair-black" hair-style="bald" eyes="#e0c030" outfit="armour" color="leather" accent="cloth-red" weapon="mace"
+look "snikka" face="heart" nose="hooked" gaze="heavy" tall=0 body="goblin" manner="grin" build="small" skin="#93ab58" hair="hair-red" hair-style="ponytail" eyes="#e0c030" outfit="coat" color="cloth-red" accent="gold" weapon="dagger"
+look "grubnak" face="round" nose="broad" gaze="narrow" mark="scar" tall=1 shoulders=3 girth=3 body="goblin" manner="stern" build="broad" skin="#5f7c34" hair="hair-black" hair-style="bald" eyes="#f0a020" outfit="armour" color="cloth-violet" accent="gold" hat="circlet" hat-color="gold" cape="cloth-violet" weapon="hammer"

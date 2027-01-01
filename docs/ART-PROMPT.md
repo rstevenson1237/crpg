@@ -51,6 +51,7 @@ Your original is kept in `art/source/`, and `npm run art:intake -- --all` makes 
 | `wick` | A child of nine with black shaggy hair, a mustard tunic with a red collar. |
 | `drowned` | A drowned walker: green-grey skin, long wet black hair, rags, glowing pale eyes. Sad, not gory. |
 | `skeleton` | Bare bone in rags or armour: deep sockets with a pale light in them, ribs, too many teeth. |
+| `goblin` | Green, small and quick: ears wider than its shoulders, yellow eyes, two lower teeth that will not stay in. |
 | `leech` | A marsh leech as tall as a waist, banded green and grey, round toothed mouth. |
 | `crab` | An orange crab as big as a stool, with small bells grown into its shell. |
 

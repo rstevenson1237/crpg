@@ -1,5 +1,5 @@
 // The Hollow King. Its plan is in plans/hollow-king. docs/MAKING-A-GAME.md explains every line.
-// Act 1 is built. It stops at a rough ending, which the road into the Greenmarch will replace.
+// Acts 1 and 2 are built. Act 2 stops at a rough ending, which the road into Caldmoor will replace.
 
 campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him away. Someone is letting him out." start-map="oakhollow" start-spot="start" party-max=4 gold=20 opening="opening" clock=#true starts="06:00" style="crown-crystal" silence="The word means nothing to the dead." unknown="I don't know anything about that." {
     party "cass"
@@ -7,12 +7,14 @@ campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him 
     carry "potion" n=2
 }
 
-ending "act-one" title="The Road to the Greenmarch" {
-    page "The gate of Oakhollow closed behind them, and for the first time in a hundred years somebody barred it from the inside."
-    page "Nell Fenner stood on the wall and waved until they were out of sight."
-    page "Somewhere north, behind the mountains, something that had once been a man turned its head to listen."
-    page "Three relics. One king. And one person in Oakhollow who had opened the way for him."
-    page "*Here ends act one.*"
+ending "act-two" title="The Gate Stands Open" {
+    page "The gate had been shut for a hundred years. It did not make a sound as it opened."
+    page "On the other side there was a road, and a wood, and a country that nobody living had ever drawn on a map. It was the middle of the morning, and there was no sun."
+    page "Durgan hummed something, and stopped. \"Well,\" he said. \"That's not right.\""
+    page "Nix had put the map away. \"Two relics that way,\" she said. \"And him. And your lad.\"" when="party:nix"
+    page "Cass thought of a kind old man, and a story told every night by the fire, and how he had always stopped before the end."
+    page "\"I promised,\" said Cass, and went through."
+    page "*Here ends act two.*"
 }
 
 quest "missing" name="Missing in the Night" {
@@ -25,6 +27,19 @@ quest "missing" name="Missing in the Night" {
 quest "relics" name="The Three Relics" {
     stage "start" "The masked priest serves the Hollow King. Ask Elder Edric what the old stories say about him."
     stage "road" "Three relics can stop the Hollow King. The first is the Dawnblade, lost in Deepdelve Mine. Take the south road into the Greenmarch."
+    stage "mine" "Deepdelve is shut with a dwarf lock, and only an Ironbrow can open it. Go down with Durgan."
+    stage "sword" "You have the Dawnblade. Take it home to Elder Edric in Oakhollow."
+    stage "traitor" "Elder Edric is the masked priest. He has taken Finn, and is making for the Mountain Gate, in the north-east of the Greenmarch."
+    stage "gate" "The Mountain Gate is open. Two relics, and Finn, are somewhere beyond it."
+}
+quest "clan" name="What the Mine Kept" {
+    stage "start" "Durgan's brothers went into Deepdelve two years ago. He came out alone. Find out what became of them."
+    stage "found" "Brokk is alive, and free. Thane Hilda in Stonebridge will want to hear it from his brother."
+    stage "done" "The Ironbrows are home, the two who are left." done=#true
+}
+quest "thief" name="One Honest Thief" {
+    stage "start" "A thief called Nix is locked up in Fernmill, and says she has a map to all three relics. Pay the fine, or find another way to open the door."
+    stage "done" "Nix is out, and owes you one. She says she does not like how that feels." done=#true
 }
 
 word "graves" "The Empty Graves" about="Seven graves in the chapel yard are open and empty. The earth was pushed up from below." { also "grave" "graveyard" "empty graves" }
@@ -34,4 +49,23 @@ word "heroes" "The Three Heroes" about="Halvard the knight, Bryn the smith and S
 word "alys" "Alys" about="Elder Edric's daughter. She died last winter, of a fever, at nine years old." { also "edric's daughter" }
 word "masked-priest" "The Masked Priest" about="He raises the dead in the crypt under the Old Keep. He got away." { also "priest" "mask" }
 word "hollow-king" "The Hollow King" about="The king of the dead. The seal on him is breaking." { also "king" "dead king" }
+word "deepdelve" "Deepdelve Mine" about="The Ironbrow clan's mine in the southern hills. Goblins have held it for two years." { also "mine" "the mine" }
+word "brothers" "The Ironbrow Brothers" about="Orrin, Brokk and Durgan. Three went into Deepdelve. One came out." { also "orrin" "brokk" "ironbrow" }
+word "map" "The Relic Map" about="Somebody paid Nix a great deal of money to steal a map that shows where all three relics are." { also "relic map" }
+word "mountain-gate" "The Mountain Gate" about="The only way through the northern mountains. The heroes sealed it behind them." { also "gate" }
+word "finn" "Finn" about="The youngest of the watch. He did not come back from his evening round."
+word "edric-secret" "Edric's Secret" about="The masked priest is Elder Edric. The Hollow King has promised to give him back his daughter." { also "traitor" }
+word "fourth-plinth" "The Fourth Plinth" about="There are four plinths in Oakhollow, and three statues. Nobody will say why." { also "plinth" "nobody" }
+
+faction "fernmill" name="Fernmill" about="Millers, traders, and one tired sheriff." {
+    rank 0 "Wanted"
+    rank 35 "Watched"
+    rank 50 "Welcome"
+    rank 70 "Friends"
+}
+
+prop "mine-door" shape="door" color="stone-dark"
+prop "great-gate" shape="citadel" color="stone-dark"
+prop "anvil" shape="anvil" color="stone-dark"
+prop "anvil-sword" shape="anvil" color="stone-dark" accent="gold" light="lamp" light-size=4
 prop "plinth" shape="plinth" color="stone-pale"

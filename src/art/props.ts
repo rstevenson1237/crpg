@@ -10,7 +10,7 @@ export type Prop = Readonly<DataOf<typeof PropKind.schema>>;
 export const PROP_BASE = 6;
 
 const SIZES: Partial<Record<Prop['shape'], [number, number]>> = {
-  tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], plinth: [40, 30], boat: [76, 46],
+  tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], plinth: [40, 30], anvil: [44, 62], boat: [76, 46],
   stall: [72, 66], altar: [52, 50], bookcase: [38, 56], pillar: [34, 76], door: [40, 56], 'door-open': [40, 56], grate: [40, 52], hearth: [56, 60],
   lamp: [32, 64], bed: [38, 50], window: [36, 42], table: [44, 44], counter: [40, 46],
   peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62],
@@ -247,6 +247,13 @@ function draw(p: Pix, t: Prop, cx: number, f: number, seed: number): void {
       // A robed ringer, hands folded on a bell rope.
       p.layer = 3; p.tube(cx, f - 46, f - 19, 5.4, 9, stone, 0); for (const [x0, x1] of [[-3, -6], [1, 1], [4, 6]] as const) p.tintLine(cx + x0, f - 38, cx + x1, f - 19, -1.4); p.layer = 4; p.curve([cx - 6, f - 44], [cx - 8, f - 36], [cx, f - 33], 2.4, 1.8, stone, 0.06); p.curve([cx + 6, f - 44], [cx + 8, f - 36], [cx + 1, f - 33], 2.4, 1.8, stone, -0.1); p.layer = 5; p.line(cx, f - 34, cx, f - 22, stone, 0.9);
       p.layer = 6; p.oval(cx, f - 52, 4.6, 5.6, stone, -0.06); p.layer = 7; p.oval(cx, f - 53, 6.8, 7.6, stone, 0.04, (x, y) => ((x - cx) / 4) ** 2 + ((y - f + 50) / 5.4) ** 2 > 1); p.curve([cx - 6, f - 48], [cx, f - 42], [cx + 6, f - 48], 1.6, 1.6, stone, 0); for (let i = 0; i < 7; i++) p.dot(cx - 8 + ((i * 7) % 16), f - 18 - ((i * 5) % 22), 'foliage-2', 0.4); break;
+    case 'anvil':
+      // An anvil on its block. With an accent, a sword stands in it, and shines.
+      p.tube(cx, f - 12, f, 9, 10, 'wood-dark', 0); p.tintLine(cx - 8, f - 8, cx + 8, f - 8, -1); p.layer = 2; box(cx - 8, f - 17, 16, 5, stone, 0); p.layer = 3; box(cx - 15, f - 25, 28, 8, stone, 0, 0.6); p.poly([[cx + 13, f - 25], [cx + 21, f - 24], [cx + 13, f - 18]], stone, 0.5);
+      if (a !== '') {
+        p.layer = 4; p.rect(cx - 2, f - 47, 4, 23, '!cloth-white', 0.9); p.line(cx + 1, f - 47, cx + 1, f - 25, `!${a}`, 0.7);
+        p.layer = 5; p.rect(cx - 7, f - 50, 14, 3, a, 0.7); p.rect(cx - 1, f - 57, 3, 7, 'leather', 0.5); p.oval(cx + 0.5, f - 58, 2.4, 2.4, a, 0.2);
+      } break;
     case 'plinth':
       // What a statue stands on, with nothing standing on it.
       box(cx - 14, f - 11, 28, 12, stone, 5); p.tintLine(cx - 9, f - 6, cx + 8, f - 6, -2); p.layer = 2; box(cx - 11, f - 18, 22, 5, stone, 3);

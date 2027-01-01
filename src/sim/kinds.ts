@@ -107,7 +107,7 @@ export const PropKind = defineKind('prop', {
   shape: t.oneOf('tree', 'pine', 'bush', 'reeds', 'flowers', 'lamp', 'brazier', 'barrel', 'crate', 'sign', 'grave', 'well',
     'stocks', 'bell', 'chest', 'chest-open', 'lever', 'lever-down', 'door', 'door-open', 'statue', 'plinth', 'boat', 'altar', 'bed',
     'table', 'candles', 'bookcase', 'campfire', 'stall', 'fence', 'pillar', 'grate', 'rubble', 'mark', 'deadtree', 'counter',
-    'pew', 'hearth', 'window',
+    'pew', 'hearth', 'window', 'anvil',
     // For open country, drawn smaller than life: a mountain, a clump of firs, and the places a road leads to.
     'peak', 'grove', 'hamlet', 'citadel', 'shrine', 'none'),
   color: t.str(), accent: t.str(), image: t.str(),
@@ -175,7 +175,7 @@ export const DaylightKind = defineKind('daylight', {
 
 /** How somebody is drawn, on the map and as a portrait. Colours are names from the style, or #rrggbb. */
 export const LookKind = defineKind('look', {
-  body: t.oneOf('person', 'drowned', 'skeleton', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat'),
+  body: t.oneOf('person', 'drowned', 'skeleton', 'goblin', 'warden', 'leech', 'crab', 'wisp', 'hound', 'slime', 'bat'),
   build: t.oneOf('slim', 'broad', 'small', 'old'),
   skin: t.str('skin-2'), hair: t.str('hair-brown'), eyes: t.str('#2a3448'),
   hairStyle: t.oneOf('short', 'long', 'bun', 'bald', 'shaggy', 'braid', 'ponytail', 'curly'),

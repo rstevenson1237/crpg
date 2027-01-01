@@ -16,6 +16,8 @@ map "chapel-yard" name="Chapel of the Dawn" music="town" mood="#dfe6f0" {
     spot "q" "old-graves" on="grass"
     spot "a" "alys-grave" on="grass"
     spot "h" "hidden" on="grass"
+    spot "B" "by-alys" on="grass"
+    spot "E" "edric-vigil" on="grass"
     spot "l" "lamps" on="grass"
     row "PPPPPPPPTTTPPTPPPPTPPTPPPP"
     row "P.....T..b...............P"
@@ -28,7 +30,7 @@ map "chapel-yard" name="Chapel of the Dawn" music="town" mood="#dfe6f0" {
     row "P...........==..ffffffff.T"
     row "P...........==.........f.T"
     row "1=2===========m..o.o.oaf.T"
-    row "1=============.........f.P"
+    row "1=============.......BEf.P"
     row "P.................o.q.qf.P"
     row "P......................f.T"
     row "P....T...........q..G..f.P"
@@ -42,11 +44,12 @@ map "chapel-yard" name="Chapel of the Dawn" music="town" mood="#dfe6f0" {
     thing "gravedigger" look="gravedigger" talk="gravedigger"
     thing "open-graves" prop="rubble" { do "narrate" "The [graves|grave] is open, and empty. The coffin lid is broken *outward*." }
     thing "old-graves" prop="grave" { do "narrate" "This one is quiet. It is hard not to stand and listen, all the same." }
-    thing "alys-grave" prop="grave-blank" { do "narrate" "[alys|ALYS], daughter of Edric. Nine winters."; do "narrate" "The earth has been turned over and put back, so carefully that you would not see it unless you were looking." }
+    thing "alys-grave" prop="grave-blank" { do "narrate" "The grave is empty. It has been empty since the winter." when="edric-unmasked"; do "narrate" "[alys|ALYS], daughter of Edric. Nine winters."; do "narrate" "The earth has been turned over and put back, so carefully that you would not see it unless you were looking." }
+    thing "edric-vigil" look="edric" facing="up" when="dawnblade-won !edric-unmasked time:night" { do "scene" "caught" }
     thing "yew" prop="deadtree" {
         do "narrate" "An old dead yew, with a low wall behind it. You could see every grave from here, and not be seen." when="!party:maren|followed-dead"
         do "narrate" "It would be a long, cold night to spend alone." when="!party:maren"
-        do "talk" "yew" when="party:maren !followed-dead"
+        do "talk" "yew" when="party:maren !followed-dead|dawnblade-won !edric-unmasked"
     }
     thing "lamps" prop="lamp"
     thing "hidden" prop="chest" after="chest-open" once=#true { do "narrate" "The poor box. Maren has pinned a note to it: *Cass, if you are robbing this, you must need it.*"; do "give" "holy-water"; do "give" "potion" }

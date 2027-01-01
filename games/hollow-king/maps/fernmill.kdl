@@ -1,0 +1,73 @@
+map "fernmill" name="Fernmill" music="town" arrive="fernmill-arrive" mood="#fff0dc" {
+    key "." "grass"
+    key "," "flowers"
+    key "T" "tree"
+    key "P" "pine"
+    key "b" "bush"
+    key "c" "cobble"
+    key "=" "road"
+    key "H" "house"
+    key "B" "house-brick"
+    key "S" "house-slate"
+    key "w" "water"
+    spot "1" "road-out" on="road"
+    spot "2" "from-road" on="road"
+    spot "i" "inn" on="grass"
+    spot "j" "jail" on="grass"
+    spot "N" "nix" on="grass"
+    spot "h" "sheriff" on="cobble"
+    spot "m" "mill" on="cobble"
+    spot "y" "wynn" on="cobble"
+    spot "x" "peddler" on="cobble"
+    spot "t" "stall" on="cobble"
+    spot "u" "well" on="cobble"
+    spot "q" "townsman" on="cobble"
+    spot "v" "sign" on="grass"
+    spot "z" "poster" on="grass"
+    spot "O" "hidden" on="grass"
+    spot "l" "lamps" on="cobble"
+    spot "a" "windows" on="grass"
+    row "PTTTPTTTTTTPTPTTTPTTPPTPTTTTTT"
+    row "T.....b.T..............www...T"
+    row "T....T.................www...T"
+    row "T..........BBBBBB......www...T"
+    row "P..HHHHHH.,BBBBBB.SSSSSwww...P"
+    row "P..HHHHHH..BBBBBB.SSSSSwww...T"
+    row "P..HHHHHH..BBBBBB.SSSSSwww...T"
+    row "T..HHHHHH....j.N.zSSSSSwww...T"
+    row "P....i.a.lchccccccSSSSSwww...P"
+    row "T........cccccccccccm..www...T"
+    row "T...v....ccccccccccyc..www...P"
+    row "1=2======ccccccuccccc==www...T"
+    row "1========cccccccccccc==www...T"
+    row "P........cxcccccccqcc..www...T"
+    row "T........lctccccccccl..www...T"
+    row "P..HHHHHHH....==......bwww...T"
+    row "T..HHHHHHH...b==.......www...P"
+    row "P..HHHHHHH....==.......www...P"
+    row "T..HHHHHHH....==.......www...P"
+    row "P.....O................www...T"
+    row "P..,...................www...T"
+    row "PPPTTPPTTTTTTTTTPPTTTPPTPPTTPP"
+
+    thing "road-out" step=#true to="greenmarch" spot="fernmill-road"
+    thing "inn" prop="door" { do "narrate" "The Full Sack. The beds are made of flour sacks, and they are the best beds you have ever slept in."; do "fade" n=1; do "camp"; do "time" "07:00"; do "fade" n=0 }
+    thing "windows" prop="window"
+    thing "jail" prop="door" lock="jail-plan" locked="The jail. It has a good oak door and a very large lock. FINES PAYABLE TO THE SHERIFF." when="!nix-fined|open:fernmill/jail" after="door-open" once=#true { do "scene" "jail-break" when="!party:nix" }
+    thing "jail-door" at="jail" prop="door" when="nix-fined !open:fernmill/jail" { do "narrate" "The jail is empty. The sheriff has hung a sign on it: TO LET." }
+    thing "nix" look="nix" talk="nix" when="!party:nix"
+    thing "sheriff" look="sheriff" talk="sheriff" facing="right"
+    thing "poster" prop="sign" {
+        do "narrate" "MARKET RULES. No shouting before seven. No goblins. No *pretending not to be* goblins." when="!open:fernmill/jail"
+        do "narrate" "WANTED, for the malicious lifting of a pin. The drawing looks nothing like Cass, apart from the chin." when="open:fernmill/jail"
+    }
+    thing "mill" prop="door" { do "narrate" "The mill. The whole wall shakes gently, like something asleep." }
+    thing "wynn" look="wynn" talk="wynn"
+    thing "peddler" look="peddler" talk="peddler"
+    thing "stall" prop="stall"
+    thing "townsman" look="townsman" wander=#true { do "narrate" "\"My brother's farm's up north,\" he says. \"He hasn't written. He always writes.\"" }
+    thing "well" prop="well" { do "narrate" "Somebody has thrown in a candlestick, for luck." }
+    thing "sign" prop="sign" { do "narrate" "FERNMILL. *Bread, cloth, justice.*" }
+    thing "lamps" prop="lamp"
+    thing "hidden" prop="chest" after="chest-open" hidden=#true notice="party:nix" once=#true { do "narrate" "Somebody has hidden a box behind the Full Sack. Inside is a bag of silver, with a label on it: *For a hard winter.*"; do "say" "nix" "Leave that one." when="party:nix"; do "narrate" "You put it back. Under it, though, there are two potions that nobody seems to be saving for." ; do "give" "potion" n=2 }
+}

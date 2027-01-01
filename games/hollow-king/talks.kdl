@@ -1,7 +1,8 @@
 // Conversations.
 
 talk "edric" who="edric" unknown="I am an old man, Cass, not a library. Ask me another." {
-    open "sent" when="quest:relics=road"
+    open "sword" when="dawnblade-won"
+    open "sent" when="been:greenmarch|quest:relics=road"
     open "relics" when="captives-home word:hollow-king"
     open "again" when="met:edric"
     open "hello"
@@ -54,6 +55,31 @@ talk "edric" who="edric" unknown="I am an old man, Cass, not a library. Ask me a
     }
     topic "relics" "about-relics"
     topic "hollow-king" "king" when="quest:relics=road"
+    topic "map" "about-map" when="dawnblade-won"
+    topic "finn" "about-finn" when="dawnblade-won"
+    topic "fourth-plinth" "about-plinth" when="dawnblade-won"
+    node "sword" ask=#true {
+        say "You found it. Oh, Cass. Let me see it. No... no, don't bring it any closer. My eyes are not what they were."
+        say "You must be worn out, all of you. Sleep. Keep it by you tonight. In the morning we shall decide what is to be done."
+        choice "We found this in your cellar." "end" when="item:white-mask" { do "scene" "accuse" }
+        choice "The masked priest limps. So do you. And Nell knew his voice." "end" when="knows-limp nell-told !item:white-mask" { do "scene" "accuse" }
+        choice "You don't look well, Edric." "unwell"
+        choice "Good night, Edric." "end"
+    }
+    node "unwell" to="sword" {
+        say "I don't sleep. It would have been her birthday this week. I go up and sit with her, after dark, when there is nobody about to be kind to me."
+        do "set" "knows-vigil"
+    }
+    node "about-map" to="sword" {
+        say "A map? To all three? How very... I had no idea that there was such a thing."
+        say who="cass" "The handwriting reminds me of somebody's."
+        say "Does it? I expect I taught half this village its letters."
+    }
+    node "about-finn" to="sword" { say "Poor boy. I gave him my flask only the other evening. He looked so cold." }
+    node "about-plinth" to="sword" {
+        say "You know, in all these years you are the first to ask me that, except for Pip."
+        say "There was a fourth. He did not come home. The others could never agree on what to carve, and so they carved nothing. That is the kindest version."
+    }
     node "about-relics" to="sent" { say "The Dawnblade first. The others are a long way beyond it, over the mountains, and nobody has crossed those since the heroes did." }
     node "king" to="sent" {
         say "He was a man once. The stories leave that out. They say he could give back anything that death had taken."
@@ -103,7 +129,7 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
         say "I am listening."
         choice "Are you all right?" "prayers" when="bond:maren>=2"
         choice "There's something I should tell you." "confess" when="cass-owned-up !maren-knows"
-        choice "What should we do next?" "next" when="!captives-home"
+        choice "What should we do next?" "next" when="!captives-home|been:greenmarch"
         choice "Let's go." "end"
     }
     node "confess" to="hello" {
@@ -119,7 +145,12 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
     node "next" to="hello" {
         say "Watch the graveyard after dark, from behind the yew. Or lean on Old Grim. He digs those graves, and he has not once met my eye this week." when="!followed-dead !asked:gravedigger/graves"
         say "The Old Keep. Through the north gate, if the Captain will let us." when="followed-dead|asked:gravedigger/graves !won:crypt-ritual"
-        say "Open those cells, and take everybody home." when="won:crypt-ritual"
+        say "Open those cells, and take everybody home." when="won:crypt-ritual !captives-home"
+        say "Deepdelve Mine, in the southern hills. Stonebridge is the place to ask. It is the dwarves' own mine, after all." when="quest:relics=road"
+        say "Down to the forge, if Durgan's nerve holds. I think it will. He has stopped singing the one about the cave-in." when="quest:relics=mine"
+        say "Home. And then I want to know who in Oakhollow keeps late hours." when="quest:relics=sword"
+        say "North-east, to the Mountain Gate, as fast as we can go." when="quest:relics=traitor"
+        say "Through the gate. I would rather like to get it over with before I think about it." when="quest:relics=gate"
     }
     node "graves" to="hello" { say "Somebody is calling them. You cannot call the dead without a name for each one. Whoever it is *knew* them, Cass." }
     node "alys" to="hello" { say "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it." }
@@ -128,6 +159,20 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
     topic "relics" "relics"
     topic "old-keep" "keep"
     topic "missing" "missing"
+    topic "edric-secret" "edric"
+    topic "deepdelve" "mine"
+    topic "fourth-plinth" "fourth"
+    topic "finn" "finn"
+    node "edric" to="hello" {
+        say "I held his hand when she died, and I told him there would be comfort. I have said that to a hundred people. He is the one it was not true for, and I did not notice."
+        say "He sat down when you showed him what you knew, as if it were a relief." when="edric-accused"
+        say "He was talking to her, Cass. He was telling her about her day." when="edric-caught"
+        say who="cass" "You couldn't have known."
+        say "I hear confessions for a living. I could have asked."
+    }
+    node "mine" to="hello" { say "I do not care for being underground. It is where I put other people." }
+    node "fourth" to="hello" { say "My order has a prayer for 'the three, and the one'. I asked about the one when I was a novice. I was given a floor to scrub." }
+    node "finn" to="hello" { say "He used to bring me flowers for the altar. Dandelions, chiefly. We are going to get him back." }
     node "relics" to="hello" { say "A sword, a shield and a lantern. Three relics for three heroes. And four plinths in the square. I walked past them every morning for ten years, and I never once counted." }
     node "keep" to="hello" { say "The garrison held it for nine days while the heroes rode north. They are the reason there is an Oakhollow. I say their names every midwinter. All forty." }
     node "missing" to="hello" {
@@ -146,12 +191,15 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
 }
 
 talk "gravedigger" who="gravedigger" unknown="Don't know. Don't want to. I just dig." {
+    open "after-edric" when="edric-unmasked"
     open "after" when="captives-home"
     open "told" when="asked:gravedigger/graves"
     open "again" when="met:gravedigger"
     open "hello"
     topic "graves" "graves"
     topic "missing" "missing"
+    topic "alys" "alys" when="dawnblade-won !edric-unmasked"
+    node "alys" { say "He's up here every night, the Elder. Talking to the stone. I go round the other way. You don't like to listen, do you? Only, last night, he stopped. Like someone was talking *back*."; do "set" "knows-vigil" }
     node "hello" ask=#true { say "Chapel's shut. Graves are shut. Everything's shut. Good morning."; choice "Good morning, Grim." "end" }
     node "again" ask=#true { say "You again. I'm busy. This spade doesn't lean on itself."; choice "I'll leave you to it." "end" }
     node "graves" to="told" {
@@ -166,10 +214,12 @@ talk "gravedigger" who="gravedigger" unknown="Don't know. Don't want to. I just 
     node "keep" to="told" { say "My grandad was in the garrison. He said they buried the whole forty in the crypt, standing up, so they'd be ready. I always thought that was a *joke*." }
     node "told" ask=#true { say "I've said what I've said. Old Keep. Take the Sister. Take *everybody*."; choice "Stay indoors tonight." "end" }
     node "missing" to="again" { say "Nice girl, that Nell. Used to bring me soup. I don't... I didn't know it'd be *people*." }
-    node "after" { say "I gave the gold to the chapel. All ten. Sister said it doesn't work like that. Then she gave me a shovel, and said Jory needed doing right." }
+    node "after-edric" { say "It was him paid me. *Him*. He asked after my knees, with that thing on his face, and I never... I'm filling them all in, Cass. Every one. Proper, this time. It's all I know how to do." }
+    node "after" ask=#true { say "I gave the gold to the chapel. All ten. Sister said it doesn't work like that. Then she gave me a shovel, and said Jory needed doing right."; choice "Good man, Grim." "end" }
 }
 
 talk "innkeeper" who="innkeeper" unknown="You hear all sorts in here, but I've not heard that." {
+    open "after-edric" when="edric-unmasked"
     open "after" when="captives-home"
     open "again" when="met:innkeeper"
     open "hello"
@@ -184,6 +234,9 @@ talk "innkeeper" who="innkeeper" unknown="You hear all sorts in here, but I've n
         choice "I'll bring him back, Marta." "end"
     }
     node "again" ask=#true { say "Eat something. Somebody should."; choice "What have you got?" "again" { do "shop" "inn" }; choice "Look after yourself." "end" }
+    topic "edric-secret" "edric"
+    node "edric" to="after-edric" { say "He had the corner table. Thirty years. Soup on a Thursday, and always asked for a second spoon, and never used it. It was for her. He never stopped asking for it." }
+    node "after-edric" ask=#true { say "I keep thinking I've got it wrong. He held my *hand*, Cass, when Tom was gone. He sat just there."; choice "What have you got?" "after-edric" { do "shop" "inn" }; choice "Lock your door, Marta." "end" }
     node "after" ask=#true { say "He snores. I'd forgotten. I lay awake all night listening to it. Best night of my life."; choice "What have you got?" "after" { do "shop" "inn" }; choice "Look after yourselves." "end" }
     node "missing" to="again" { say "Tom went out to bring in the barrels, and the barrels were still there. Whoever it was, he *knew* them. He'd have shouted for a stranger." }
     node "song" to="again" {
@@ -199,7 +252,9 @@ talk "innkeeper" who="innkeeper" unknown="You hear all sorts in here, but I've n
 talk "captive" who="captive" unknown="I'm sorry. I'm still a bit... I'm sorry." {
     open "again" when="met:captive"
     open "hello"
+    topic "masked-priest" "told" when="dawnblade-won"
     topic "masked-priest" "voice"
+    topic "edric-secret" "after-edric"
     topic "hollow-king" "king"
     node "hello" ask=#true { say "Dad won't let me out of his sight. I'm not complaining."; say "Thank you, Cass. You said you'd come, and I kept telling Tom you would."; choice "Get some rest, Nell." "end" }
     node "again" ask=#true { say "I'm all right. Really. Ask me again tomorrow."; choice "Get some rest, Nell." "end" }
@@ -210,6 +265,14 @@ talk "captive" who="captive" unknown="I'm sorry. I'm still a bit... I'm sorry." 
         say "Nobody's. I was frightened. I was making things up. Please don't ask me that, Cass. Please don't ask me out *here*."
         do "set" "nell-knows"
     }
+    node "told" to="again" {
+        say "You asked me whose voice it was. I've been lying awake, working out how to say it, and there isn't a good way."
+        say "He sang, Cass. To keep us quiet. 'The Three Heroes', all the verses, and he stopped before the last one. There's only one person who always stops there."
+        say who="cass" "Lots of people know that song."
+        say "I know. Say it's lots of people. I'd like it to be."
+        do "set" "nell-told"
+    }
+    node "after-edric" to="again" { say "I'm not glad I was right. He taught me my letters. I keep writing things, and it's *his* handwriting." }
     node "king" to="again" { say "He talked to it all night long. He kept asking the same thing. 'And you'll keep your word? You'll give her back?'" }
 }
 talk "smith" who="smith" unknown="Not now, Cass." {
@@ -217,6 +280,8 @@ talk "smith" who="smith" unknown="Not now, Cass." {
     open "again" when="met:smith"
     open "hello"
     topic "missing" "missing"
+    topic "edric-secret" "edric"
+    node "edric" to="after" { say "I shod his horse. Last week. I *shod his horse*, and he asked me how she was sleeping." }
     node "hello" ask=#true {
         say "I heard the latch. I thought it was the wind. I turned *over*, Cass."
         say "Take a blade. Take what you like. I've to charge you, or the guild has my ears, but I'd give you the whole forge."
@@ -233,6 +298,12 @@ talk "roe" who="roe" unknown="Do I look like I know that? Next." {
     topic "missing" "missing"
     topic "old-keep" "keep"
     topic "graves" "graves"
+    topic "finn" "finn"
+    topic "edric-secret" "edric"
+    topic "mountain-gate" "gate"
+    node "finn" to="again" { say "He's nineteen. I told his mother that the south gate was the safe one." }
+    node "edric" to="again" { say "Forty years I've taken orders from that man. 'Keep people off the hill, Captain. For their own good.' I painted the *sign*." }
+    node "gate" to="again" { say "North-east, past the crossroads, where the road gives out. My grandfather stood guard on it. He said the worst part was the knocking." }
     node "hello" ask=#true { say "Three gone, and nobody on my wall saw a thing. Either they're blind, or it's coming from *inside*."; choice "Any time for a lesson?" "lesson"; choice "I'm on it." "end" }
     node "again" ask=#true { say "Report, Harlow."; choice "Any time for a lesson?" "lesson"; choice "Nothing yet, Captain." "end" when="!captives-home"; choice "All quiet, Captain." "end" when="captives-home" }
     node "lesson" to="again" { say "For you? There's always time to be hit with a stick."; do "train" "roe" }
@@ -245,12 +316,23 @@ talk "pip" who="pip" unknown="Dunno!" {
     topic "heroes" "heroes"
     topic "old-keep" "keep"
     topic "missing" "missing"
+    topic "fourth-plinth" "secret"
+    topic "edric-secret" "edric"
+    node "secret" to="hello" {
+        say "I know a secret about nobody. Elder Edric hides his key under him. I saw. He goes like *this*, and then he looks round, and then he goes down in his cellar."
+        say "I didn't tell. He gave me a toffee."
+        do "give" "cellar-key" when="dawnblade-won !item:cellar-key"
+        do "narrate" "Pip reaches under the edge of the empty plinth, and holds out a small iron key." when="dawnblade-won"
+        say "You can have a go, if you want. You've got to say 'please, nobody'." when="dawnblade-won"
+    }
+    node "edric" to="hello" { say "Everybody's gone funny about Elder Edric. Is he in trouble? He only ever gave me toffees." }
     node "hello" ask=#true { say "I'm guarding the [heroes]. In case the monsters want them."; choice "Good work, soldier." "end" }
-    node "heroes" to="hello" { say "That's Halvard and that's Bryn and that's Elsbeth. And that one's nobody. I asked Elder Edric who nobody was, and he went all quiet." }
+    node "heroes" to="hello" { say "That's Halvard and that's Bryn and that's Elsbeth. And that one's nobody. I asked Elder Edric who nobody was, and he went all quiet."; do "learn" "fourth-plinth" }
     node "keep" to="hello" { say "My dad says you never touched the gate." }
     node "missing" to="hello" { say "I saw a man out of my window. In a white face. I waved, and he waved back." }
 }
 talk "agnes" who="agnes" unknown="I couldn't tell you, love. I don't get about as I did." {
+    open "after-edric" when="edric-unmasked agnes-told"
     open "again-after" when="agnes-told"
     open "after" when="captives-home"
     open "again" when="met:agnes"
@@ -288,6 +370,12 @@ talk "agnes" who="agnes" unknown="I couldn't tell you, love. I don't get about a
         say "Then I shall finish his book, and tell him how it ends. Go on, love. Go and find the one who did it."
         do "set" "agnes-told"
     }
+    node "after-edric" ask=#true {
+        say "He came to sit with me, you know. After Jory. He brought a cake. He said that he knew just how I felt."
+        say "And he did. That's what I can't get past. He *did*, and he'd done it anyway."
+        choice "I'll make him answer for it." "end"
+        choice "I'm so sorry, Agnes." "end"
+    }
     node "again-after" ask=#true { say "It's a silly book. There's a dragon in it. He'd have loved the ending."; choice "Take care of yourself, Agnes." "end" }
 }
 talk "finn" who="finn" unknown="Is that something I should be guarding against?" {
@@ -318,6 +406,378 @@ talk "finn" who="finn" unknown="Is that something I should be guarding against?"
     node "after" ask=#true { say "You did it! You really did it! The Captain smiled! It was *horrible*!"; choice "Mind the gate, Finn." "end" }
 }
 talk "yew" who="maren" {
+    open "vigil" when="dawnblade-won !edric-unmasked"
     open "hello"
+    node "vigil" {
+        say "Somebody has been sitting up here at night. The grass is flat beside Alys's stone." when="!knows-vigil"
+        say "He comes up here after dark. We could wait, and ask him about it where nobody will hear." when="knows-vigil"
+        choice "We wait." "end" { do "fade" n=1; do "time" "22:00"; do "fade" n=0; do "narrate" "A little after ten, a lantern comes up the path, and stops beside the smallest stone." }
+        choice "Not yet." "end"
+    }
     node "hello" { say "We could wait here until dark, and see for ourselves."; choice "We wait." "end" { do "scene" "night-watch" }; choice "Not yet." "end" }
 }
+
+// --- Act 2: Stonebridge
+
+talk "durgan" who="durgan" unknown="Don't ask me. I'm only here for the heavy things." {
+    open "friend" when="party:durgan"
+    open "again" when="met:durgan"
+    open "hello"
+    topic "deepdelve" "mine"
+    topic "brothers" "brothers"
+    topic "relics" "sword"
+    topic "heroes" "heroes"
+    topic "hollow-king" "king"
+    topic "map" "map"
+    topic "edric-secret" "edric"
+    topic "fourth-plinth" "fourth"
+    topic "mountain-gate" "gate"
+    node "hello" ask=#true {
+        say "*Oh, three went down and the lamps burned brown, and the...* Who's that? You're blocking the fire."
+        say who="cass" "Are you Durgan Ironbrow? They say that you know the way into Deepdelve."
+        say "I know the way *out*. I'm famous for it. Ask anybody."
+        choice "I need to get into that mine." "ask"
+        choice "What happened there?" "mine"
+        choice "I'll leave you to your drink." "end"
+    }
+    node "again" ask=#true {
+        say "Still here? So am I. It's a good barstool. We've been through a lot together."
+        choice "Come down to Deepdelve with us." "ask"
+        choice "Another time." "end"
+    }
+    node "mine" {
+        say "Best silver in the south, and the deep forge under it. Then the goblins came up through the floor. Hundreds of them. Well. Forty. They're very *loud*."
+        say "There were three of us on shift. The Ironbrow [brothers]. The roof came down between us. I was on this side of it."
+        do "learn" "deepdelve"
+    }
+    node "brothers" {
+        say "Orrin was the clever one, and Brokk was the good one. And then there was me, to carry things." when="!brokk-free"
+        say "And nobody's been down to look, in two years?" who="cass" when="!brokk-free"
+        say "Nobody. Not even... No. Nobody." when="!brokk-free"
+        say "Two of us, and a good cairn. It's more than I had last week. It's more than I'd earned." when="brokk-free"
+    }
+    node "ask" {
+        say "It's a dwarf door. It only opens for the blood of whoever locked it, and that was me. So you need me. So that's that, because I'm not going."
+        say who="cass" "Three people were taken out of my village. I went into a crypt to get them, and I was scared stiff the whole time."
+        say "And did you get them?"
+        say who="cass" "Two of them."
+        say "..."
+        say "Two's not bad. Two's a good deal better than none. Hand me that hammer, would you? No, the heavy one."
+        do "learn" "deepdelve"
+        do "join" "durgan"
+        do "quest" "clan" "start"
+        do "quest" "relics" "mine" when="quest:relics=road"
+        do "narrate" "He gets down off the barstool. It takes a while. The whole street has gone quiet to watch."
+        choice "Good to have you, Durgan." "end"
+    }
+    node "friend" ask=#true {
+        say "What is it? If it's about the singing, no."
+        choice "Were you really on the other side of the rockfall?" "truth" when="cairn-seen !brokk-free !durgan-truth"
+        choice "Teach me the one about the gold." "song" when="bond:durgan>=2 !durgan-song"
+        choice "How are you holding up?" "fine"
+        choice "Let's go." "end"
+    }
+    node "fine" {
+        say "Nervous. I'm always nervous. It just comes out as a tune." when="!brokk-free"
+        say "D'you know, I slept? All night. I'd forgotten that it goes dark, and then it's morning, and there's nothing in between." when="brokk-free"
+    }
+    node "truth" {
+        say "..."
+        say "No. There wasn't any rockfall. I heard Brokk shout, and I ran, and I got to the door, and I *locked* it. That's why it only opens for me."
+        say "You can think what you like of me. I got there first."
+        say who="cass" "The night the first of ours was taken, I was supposed to be on watch. I was asleep."
+        say "Were you, now."
+        say who="cass" "So I think you're here. That's what I think."
+        do "set" "durgan-truth"
+        do "bond" "durgan"
+    }
+    node "song" {
+        say "*Oh, the gold is deep and the ale is cheap and the roof is holding steady, and if it falls upon us all, we're underground already.*"
+        say who="maren" "That is a *dreadful* song."
+        say "It's a hymn."
+        do "set" "durgan-song"
+        do "bond" "durgan"
+    }
+    node "sword" { say "Halvard's sword was made in our forge. My great-grandfather worked the bellows. He said they had to make it twice, because the first one *screamed*." }
+    node "heroes" { say "Bryn was from here. You'd think we'd never shut up about it, but the old ones change the subject. She came home, and hung up her hammer, and never made another thing as long as she lived." }
+    node "king" { say "We don't say that name below ground. We don't say it above ground either, but below ground we *really* don't." }
+    node "map" { say "Let me see. That's dwarf paper. Somebody paid proper money for that." when="party:nix"; say "A map to all three? I'd like to see that. I'd like to see who drew it, too." when="!party:nix" }
+    node "edric" { say "He's a man who couldn't put down something heavy. I know a bit about that. I'll still stand on him, mind, if you need him stood on." }
+    node "fourth" { say "We've a carving of them at the forge. There's four, if you count the chisel marks." }
+    node "gate" { say "Our work, the gate. Well, the hinges. It wasn't meant to open from *this* side at all." }
+}
+talk "hilda" who="hilda" unknown="That is a matter for the guild. I am also the guild. No." {
+    open "done" when="quest:clan=done"
+    open "news" when="brokk-free party:durgan"
+    open "taken" when="party:durgan"
+    open "again" when="met:hilda"
+    open "hello"
+    topic "deepdelve" "mine"
+    topic "brothers" "brothers"
+    topic "heroes" "bryn"
+    topic "relics" "relics"
+    topic "fourth-plinth" "fourth"
+    node "hello" ask=#true {
+        say "Welcome to Stonebridge. We have a stone, and we have a bridge. We used to have a mine."
+        choice "We're looking for the Dawnblade." "relics"
+        choice "What happened to the mine?" "mine"
+        choice "We'll look around." "end"
+    }
+    node "again" ask=#true { say "If you have come to buy silver, so has everybody. There isn't any."; choice "We need to get into Deepdelve." "mine"; choice "Good day, Thane." "end" }
+    node "mine" {
+        say "Goblins have it. I have lost eleven good people at that door, and the door has not so much as noticed. It was locked by an [brothers|Ironbrow], and only an Ironbrow can open it."
+        say "There is one left. You will find him by the brazier, at the bottom of a mug."
+        do "learn" "deepdelve"
+    }
+    node "brothers" {
+        say "Three went down. Durgan came up, and told us that the roof had fallen. I have been a miner for sixty years. I know what a man looks like when a roof has fallen on his brothers. He did not look like that."
+        say "I have never asked him. I was afraid that he would tell me."
+    }
+    node "bryn" { say "Our Bryn. She made the Dragonshield, and carried it over the mountains, and came home without it. She is on our bridge, in bronze. She asked us not to. We waited until she was dead." }
+    node "relics" { say "The Dawnblade? It is where Halvard left it, in the deep forge, if the goblins have not used it to stir something." }
+    node "fourth" { say "Bryn had a saying, when she had been drinking. 'We were four when it mattered.' Nobody ever liked to ask her what she meant." }
+    node "taken" ask=#true {
+        say "Durgan Ironbrow. On his feet. Before noon."
+        say who="durgan" "I know. I don't like it either."
+        say "Bring them home, lad. Whatever there is to bring."
+        choice "We will." "end"
+    }
+    node "news" {
+        say who="durgan" "Thane. Brokk's alive. Orrin isn't. And there never was any rockfall. I ran. I locked the door behind me, and I ran."
+        say "I know."
+        say who="durgan" "You *know*? How long have you..."
+        say "Two years. You have been punishing yourself a great deal harder than I would have, and for longer, and I had the barrel refilled. Come here."
+        do "quest" "clan" "done"
+        do "gold" n=40
+        do "bond" "durgan"
+        do "narrate" "She puts her forehead against his for a moment, as dwarves do. Then she counts forty gold pieces into Cass's hand, and will not discuss it."
+        choice "Thank you, Thane." "end"
+    }
+    node "done" ask=#true {
+        say "Goblins, in the top halls, paying *rent*. My mother would have had a fit. Snikka is never late with it, though." when="goblin-deal"
+        say "You can hear the hammers again, if you stand on the bridge. I have been standing on the bridge rather a lot." when="!goblin-deal"
+        choice "Good day, Thane." "end"
+    }
+}
+talk "gerda" who="gerda" unknown="Is it made of iron? Then I wouldn't know." {
+    open "hello"
+    topic "deepdelve" "mine"
+    topic "heroes" "bryn"
+    node "hello" ask=#true { say "Gerda's Anvil! It's only the one anvil, but it's very good."; choice "Show me what you've made." "hello" { do "shop" "gerda" }; choice "Just looking." "end" }
+    node "mine" to="hello" { say "I'm melting down spoons. *Spoons!* I made that maul there out of a church bell and two gates. Don't ask me whose gates." }
+    node "bryn" to="hello" { say "She taught my gran. Best smith there ever was, and she'd only mend pots. Gran asked her why, once. She said, 'I made one thing too well.'" }
+}
+talk "brokk" who="brokk" unknown="I've been down a hole for two years. You'll have to tell me." {
+    open "hello"
+    topic "brothers" "orrin"
+    topic "deepdelve" "mine"
+    topic "fourth-plinth" "fourth"
+    node "hello" ask=#true { say "It's the sky I can't get used to. There's such a *lot* of it. Is he looking after you?"; choice "He's looking after us." "end" }
+    node "orrin" to="hello" { say "He held the stair so that the pair of us could run. I tripped. That's all it was. I tripped on a bucket." }
+    node "mine" to="hello" { say "The goblins weren't so bad. They didn't know how to work anything. I told them the forge needed singing to. I had forty goblins doing the harmony." }
+    node "fourth" to="hello" { say "The carving? I looked at it every day for two years. Three of them have got their hands up, like this. Everyone thinks they're cheering. I think they're pushing something *shut*." }
+}
+
+// --- Fernmill
+
+talk "nix" who="nix" unknown="Never heard of it. Is it worth anything?" {
+    open "friend" when="party:nix"
+    open "ready" when="jail-plan"
+    open "again" when="met:nix"
+    open "hello"
+    topic "map" "buyer"
+    topic "relics" "relics"
+    topic "masked-priest" "buyer"
+    topic "deepdelve" "mine"
+    topic "edric-secret" "edric"
+    topic "heroes" "heroes"
+    topic "hollow-king" "king"
+    topic "mountain-gate" "gate"
+    topic "finn" "finn"
+    node "hello" ask=#true {
+        say "Psst. You. With the chin. You look like somebody who hates injustice."
+        say who="cass" "What are you in for?"
+        say "A misunderstanding, about some candlesticks. And a horse. And the [map] to all three [relics|relics of the three heroes], but they don't know about that one, so keep your voice down."
+        do "quest" "thief" "start"
+        choice "A map to all three?" "buyer"
+        choice "Why should I let you out?" "why"
+        choice "I'll think about it." "end"
+    }
+    node "again" ask=#true {
+        say "You came back! They always come back. It's the eyes."
+        choice "Who was the map for?" "buyer"
+        choice "I'll see what the sheriff wants." "end"
+        choice "How good is that lock?" "lock"
+    }
+    node "why" { say "I can open anything that shuts, and I can hear a trap think. And it's very boring in here. I might start to *sing*." }
+    node "buyer" {
+        say "Nobody ever asks me that. Fine. Man in a white mask. Lovely manners. Half the money up front, and half when I delivered. And then the sheriff happened."
+        say who="cass" "What else? Anything. How did he walk?"
+        say "Now that's a good question. He limped. Left leg. And he said 'thank you, my dear', like he'd known me since I was small. It gave me the creeps, if you want to know."
+        do "set" "knows-limp"
+        do "learn" "map"
+    }
+    node "lock" {
+        say "This? It's an insult. I'd have been out on Tuesday, only it opens from *your* side. There's a pin at the top. Lift it, and lean. And then we all walk away, quite slowly, whistling."
+        say who="maren" "I am a priest of the Dawn."
+        say "Then whistle a hymn."
+        choice "All right. Stand back." "end" { do "set" "jail-plan"; do "narrate" "The cell door is a few steps to the left. Nobody seems to be looking." }
+        choice "No. We'll do this properly." "end"
+    }
+    node "ready" ask=#true { say "Top pin. Lift, and lean. I believe in you. I have to."; choice "Keep your voice down." "end" }
+    node "friend" ask=#true {
+        say "I didn't take it. Whatever it was. What was it?"
+        choice "What's your one rule?" "rule" when="bond:nix>=2 !nix-rule"
+        choice "Show me the map again." "map"
+        choice "You never said thank you." "thanks" when="!nix-thanks"
+        choice "Nothing. Let's go." "end"
+    }
+    node "map" { say "Sword, in Deepdelve. Shield, in a place called Wyrmspire, and there's a little drawing of a dragon that I'm choosing to think is decorative. Lantern, in an abbey. Both of those are north of the mountains, where there isn't any north." }
+    node "thanks" {
+        say "No. I didn't. Well spotted."
+        say who="cass" "..."
+        say "People want it so *much*. You give it to them, and then they think you're even. I'd rather owe you. It means I've got to stick around."
+        do "set" "nix-thanks"
+        do "bond" "nix"
+    }
+    node "rule" {
+        say "Never rob anybody who'd miss it. That's all. I know. I've a reputation to think of, so don't spread it about."
+        say "I grew up in a mill. We'd have missed it."
+        do "set" "nix-rule"
+        do "bond" "nix"
+    }
+    node "relics" { say "Whoever's got all three can walk in on the dead king, and walk out again. That's what the notes say. Whoever wrote them wanted to be *very* sure where they were. I don't think it was so that he could use them." }
+    node "mine" { say "Goblins. I like goblins. They steal for the *fun* of it." }
+    node "edric" { say "I've met some bad men. They mostly enjoy it. He said sorry to the candle when he blew it out." }
+    node "heroes" { say "Three people go up a mountain with the best sword, the best shield and the best lamp in the world, and come back without most of it, and nobody asks? I'd have asked." }
+    node "king" { say "King of a country that's not on any map. I *checked*. Somebody's scraped it off. You can feel the rough patch with your thumb." }
+    node "gate" { say "It's the only lock I've ever seen that I didn't want to touch." }
+    node "finn" { say "The jumpy one? He told me to halt. I did, as well. It seemed to mean such a lot to him. We'll get him back." }
+}
+talk "sheriff" who="sheriff" unknown="If it isn't a crime, it isn't my business." {
+    open "angry" when="open:fernmill/jail"
+    open "paid" when="nix-fined"
+    open "again" when="met:sheriff"
+    open "hello"
+    topic "missing" "missing"
+    topic "map" "map"
+    topic "masked-priest" "mask"
+    node "hello" ask=#true {
+        say "Welcome to Fernmill. Finest market in the march, and the finest jail. I built one of them myself."
+        choice "Who's in the jail?" "prisoner"
+        choice "We're just passing through." "end"
+    }
+    node "again" ask=#true { say "Keep to the left, and don't feed the prisoner."; choice "About your prisoner." "prisoner"; choice "Good day, Sheriff." "end" }
+    node "prisoner" ask=#true {
+        say "That's Nix. Eleven candlesticks and a horse. The horse came back by itself. The fine is thirty gold, and I don't mind telling you that I'd be glad of the quiet."
+        choice "Here's thirty gold." "fine" when="gold>=30 !nix-fined !party:nix"
+        choice "That's a lot of money." "end"
+    }
+    node "fine" to="end" {
+        say "Well, now. That's public-spirited. Paid in full, and stamped. I'll want you to count your fingers on the way out."
+        do "gold" n=-30
+        do "set" "nix-fined"
+        do "standing" "fernmill" n=10
+        do "scene" "nix-joins"
+    }
+    node "paid" ask=#true { say "Behaving herself, is she? No, don't tell me. I'd have to write it down."; choice "Good as gold." "end" }
+    node "angry" ask=#true {
+        say "Somebody lifted the top pin on my jail. I've had that door nine years. I was *fond* of that door."
+        choice "Here's thirty gold, for the door." "sorry" when="gold>=30 !nix-fined"
+        choice "Terrible, what people do." "end"
+    }
+    node "sorry" to="end" {
+        say "Hm. I never saw you, and you never saw me. But you can come back to the market."
+        do "gold" n=-30
+        do "set" "nix-fined"
+        do "standing" "fernmill" n=30
+    }
+    node "missing" to="again" { say "We've lost four off the farms since harvest. I thought that they'd gone to the city. Everyone thinks that. I suppose it's a nicer thing to think." }
+    node "map" to="again" { say "Map? What map? Nobody said anything about a map. *Nix!*" }
+    node "mask" to="again" { say "White mask? The ferryman told me one like that. Paid in gold, and asked after his mother. Came from up your way." }
+}
+talk "wynn" who="wynn" unknown="Sorry, my love, I can't hear a thing over the wheel." {
+    open "hello"
+    topic "missing" "missing"
+    topic "deepdelve" "mine"
+    topic "graves" "graves"
+    topic "map" "nix"
+    node "hello" ask=#true { say "Watch your feet, I've just swept. You're from Oakhollow! My cousin married a man from Oakhollow. How is it?"; choice "It's been better." "end" }
+    node "missing" to="hello" { say "My lad says he saw them, out past the top field, walking north in a line. Not a light among them. I gave him a smack for telling stories, and then I went up there, and there were the *footprints*." }
+    node "mine" to="hello" { say "You do get goblins on the road, near the pines. They had a whole cartload of my flour last week. They left a note. It said 'THANKYOU'." }
+    node "graves" to="hello" { say "We burn ours, now. Nobody decided it. We just started." }
+    node "nix" to="hello" { say "I know that one. She was born two doors down. Whenever it's a hard winter there's a bag of silver on my step, and a candlestick gone from somewhere that won't miss it. I've never said a word, and don't you." }
+}
+talk "peddler" who="peddler" unknown="Couldn't say. Could *sell* you something about it." {
+    open "cold" when="standing:fernmill<35"
+    open "hello"
+    topic "masked-priest" "mask"
+    topic "mountain-gate" "gate"
+    node "hello" ask=#true { say "Friends! Travellers! People with pockets!"; choice "What are you selling?" "hello" { do "shop" "peddler" }; choice "No, thank you." "end" }
+    node "cold" ask=#true { say "I hear that somebody's been leaning on doors. I'll still sell to you, mind. It's only that it's all gone up."; choice "What are you selling?" "cold" { do "shop" "peddler" }; choice "Forget it." "end" }
+    node "mask" to="hello" { say "White, was it? With the red? I *sold* him that. Theatre company, gone bust. He said that it was for a little girl's birthday play." }
+    node "gate" to="hello" { say "I tried to sell to the other side of it, once. I knocked. Something knocked *back*. I've never run so fast with so much crockery." }
+}
+
+// --- Deepdelve
+
+talk "snikka" who="snikka" unknown="Snikka does not know. Snikka will say that she does, if it helps." {
+    open "queen" when="king-gone"
+    open "waiting" when="goblin-deal"
+    open "again" when="met:snikka"
+    open "hello"
+    topic "deepdelve" "mine"
+    topic "brothers" "brothers"
+    topic "relics" "sword"
+    topic "hollow-king" "king"
+    topic "horn" "offer"
+    node "hello" ask=#true {
+        say "Stop! No stabbing! Snikka is a *political* goblin."
+        say who="durgan" "I don't like the sound of that." when="party:durgan"
+        say "Grubnak is a bad king. He is all shouting, and no lunch. Snikka would be a good king. Everybody says so. Snikka told them to."
+        choice "What would you do, if you were king?" "offer"
+        choice "We're just here for the sword." "sword"
+        choice "Carry on." "end"
+    }
+    node "again" ask=#true {
+        say "Tall ones! Have you thought about politics?"
+        choice "We found a horn." "horn" when="item:war-horn"
+        choice "Tell me again what you want." "offer"
+        choice "Not now." "end"
+    }
+    node "offer" {
+        say "Top halls for goblins. Goblins do not even *like* the deep bit. It is hot, and there is a dwarf in it, crying. You have the forge, and the sword. Everybody has lunch."
+        say "But goblins will only follow the [horn|King's Horn]. Grubnak lost it. He says that he didn't. He had his tantrum in the old west diggings, and threw things. Look *there*."
+        choice "We have it here." "horn" when="item:war-horn"
+        choice "We'll keep our eyes open." "end"
+    }
+    node "horn" ask=#true {
+        say "The horn! Give, give, give. And Snikka will be king, and nobody has to get hit with a hammer."
+        say who="durgan" "Those are my clan's halls, Cass. My grandmother's buried in the top one." when="party:durgan"
+        choice "You keep the top halls, and the peace." "deal"
+        choice "No deal. That's Ironbrow stone." "refuse"
+    }
+    node "deal" {
+        say "Done! Snikka will look after the grandmother. She will have *flowers*. Go and say hello to Grubnak. Snikka will be right behind you. Listen for the horn."
+        do "take" "war-horn"
+        do "set" "goblin-deal"
+        choice "We're trusting you, Snikka." "end"
+    }
+    node "refuse" {
+        say "Then you will have to do it the loud way. Snikka will stay here, and be sad, and have lunch."
+        do "bond" "durgan" when="!refused-deal"
+        do "set" "refused-deal"
+        choice "So be it." "end"
+    }
+    node "waiting" ask=#true { say "Go on! Go and annoy him! Snikka is doing her hair."; choice "Going." "end" }
+    node "queen" ask=#true {
+        say "King Snikka! It is going very well. There have only been two fires." when="goblin-deal"
+        say "You did it the loud way. Now nobody is king, and everybody is *voting*. It is terrible." when="!goblin-deal"
+        choice "Good luck." "end"
+    }
+    node "mine" { say "Goblins did not want to come. There were bones, walking, in the old tunnels, and they were walking *this way*. So goblins went up. And then there were dwarves. It was a very bad week." }
+    node "brothers" { say "The crying one? He is called Brokk. He taught goblins to sing. Snikka does the low part." }
+    node "sword" { say "It is in the forge, in a big iron lump. Everyone has had a turn. Grubnak pulled for a whole day, and then he said that it was *decoration*." }
+    node "king" { say "Not that king. We do not want that king. He came in a dream, and asked goblins to dig for him, and he was so polite that everybody cried." }
+}
+word "horn" "The King's Horn" about="Whoever blows it is king of the goblins in Deepdelve. It is lost, somewhere in the old west diggings." { also "king's horn" }

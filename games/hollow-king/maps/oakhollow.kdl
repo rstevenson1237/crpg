@@ -1,4 +1,4 @@
-map "oakhollow" name="Oakhollow" music="town" mood="#fff0dc" {
+map "oakhollow" name="Oakhollow" music="town" arrive="homecoming" mood="#fff0dc" {
     key "." "grass"
     key "," "flowers"
     key "T" "tree"
@@ -20,7 +20,7 @@ map "oakhollow" name="Oakhollow" music="town" mood="#fff0dc" {
     spot "8" "inn-steps" on="road"
     spot "9" "smith-door" on="cobble"
     spot "0" "edric-door" on="cobble"
-    spot "a" "edric-cellar-door" on="cobble"
+    spot "a" "edric-cellar" on="cobble"
     spot "d" "watch-door" on="cobble"
     spot "e" "edric" on="cobble"
     spot "m" "smith" on="cobble"
@@ -71,17 +71,20 @@ map "oakhollow" name="Oakhollow" music="town" mood="#fff0dc" {
     thing "chapel-path" step=#true to="chapel-yard" spot="from-village"
     thing "inn-door" prop="door-open" step=#true to="oakhollow-inn" spot="door"
     thing "smith-door" prop="door" { do "narrate" "The lock is not broken. Whoever came for Nell, she let them in." when="!captives-home"; do "narrate" "Hob has fitted three new bolts." when="captives-home" }
-    thing "edric-door" prop="door" { do "narrate" "Elder Edric's house. Cass grew up here. There is a light burning in the study, though it is day." }
-    thing "edric-cellar-door" prop="door" { do "narrate" "The cellar. It has a new padlock, and Edric has never locked anything in his life." }
+    thing "edric-door" prop="door" { do "narrate" "Elder Edric's house. Cass grew up here. There is a light burning in the study, though it is day." when="!edric-unmasked"; do "narrate" "The door is open. Cass's height is still marked on the frame, every birthday, in pencil, and beside it a second, shorter row that stops at nine." when="edric-unmasked" }
+    thing "edric-cellar" prop="door" lock="dawnblade-won item:cellar-key|party:nix" locked="The cellar. It has a new padlock, and Edric has never locked anything in his life." {
+        do "scene" "cellar" when="!item:white-mask"
+        do "narrate" "The cellar. You have seen all that you need to." when="item:white-mask"
+    }
     thing "watch-door" prop="door" { do "narrate" "The watch house. Cass's bunk is the unmade one." }
 
     // People.
-    thing "edric" look="edric" talk="edric"
+    thing "edric" look="edric" talk="edric" when="!edric-unmasked !time:night|!dawnblade-won"
     thing "smith" look="smith" talk="smith"
     thing "roe" look="roe" talk="roe" facing="left"
     thing "pip" look="pip" talk="pip" wander=#true
     thing "agnes" look="agnes" talk="agnes"
-    thing "finn" look="finn" talk="finn" facing="left"
+    thing "finn" look="finn" talk="finn" facing="left" when="!dawnblade-won"
     thing "captive" look="nell" talk="captive" when="captives-home"
 
     // Things to look at.
@@ -91,6 +94,7 @@ map "oakhollow" name="Oakhollow" music="town" mood="#fff0dc" {
     thing "plinth" prop="plinth" {
         do "narrate" "A fourth plinth, the same as the others. There is nothing on it, and no name."
         do "say" "cass" "I always thought they were saving it for somebody."
+        do "learn" "fourth-plinth"
     }
     thing "well" prop="well" { do "narrate" "Deep and cold. The rope is new." }
     thing "sign" prop="sign" { do "narrate" "OAKHOLLOW. North, the Old Keep: CLOSED. East, the chapel. South, the Greenmarch. *Home of the Three Heroes.*" }

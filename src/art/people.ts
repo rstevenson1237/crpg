@@ -33,7 +33,7 @@ export function sheetOf(look: Look, p: Palette): Image {
 }
 
 /** The bodies built as people are. */
-const HUMAN: ReadonlySet<string> = new Set(['person', 'drowned', 'skeleton']);
+const HUMAN: ReadonlySet<string> = new Set(['person', 'drowned', 'skeleton', 'goblin']);
 /** The dead walk with their arms held out, and light where their eyes were. */
 const DEAD: ReadonlySet<string> = new Set(['drowned', 'skeleton']);
 
@@ -177,6 +177,15 @@ function body(p: Pix, l: Look, o: Pose, foot: number): void {
   if (l.outfit !== 'dress' && !rags) { p.layer = 12; for (let y = hip - 2; y < hip; y++) for (let x = Math.ceil(-waist); x <= waist; x++) p.dot(cx + x, y, 'leather', y === hip - 2 ? 0.5 : 0.3); if (!up) { p.rect(cx - 1 + front, hip - 2, 2, 2, 'gold', 0.8); if (!robe) { p.layer = 13; p.oval(cx - (side ? 2 : 4), hip + 1.6, 2, 2.2, 'leather', 0); } } }
 }
 
+/** A goblin's ears, longer than they need to be, and the nose to go with them. */
+function ears(p: Pix, l: Look, { side, up }: Pose, x: number, y: number): void {
+  const was = p.layer, s = l.skin;
+  p.layer = 20;
+  for (const k of side ? [-1] : [-1, 1]) p.poly([[x + k * (side ? 1 : 5), y - 2], [x + k * (side ? 11 : 13), y - 5], [x + k * (side ? 3 : 5.4), y + 3]], s, k < 0 ? 0.55 : 0.4);
+  p.layer = was;
+  if (side) { p.dot(x + 7, y + 2, s, 0.7); p.dot(x + 8, y + 3, s, 0.6); p.dot(x + 7, y + 3, s, 0.5); p.dot(x + 9, y + 3, s, 0.4); } else if (!up) { p.rect(x - 1, y + 2, 2, 2, s, 0.75); p.dot(x - 2, y + 3, s, 0.3); p.dot(x + 1, y + 3, s, 0.3); }
+}
+
 /** Bare bone: deep sockets with a light in them, a hole for a nose, and too many teeth. */
 function skull(p: Pix, l: Look, { side, up, hurt }: Pose, x: number, y: number): void {
   if (up) { p.tintLine(x - 1, y - 5, x + 1, y - 2, -1.4); return; }
@@ -203,6 +212,7 @@ function head(p: Pix, l: Look, o: Pose): void {
   const [jw, jh] = ({ oval: [5, 0], round: [5.9, -0.4], square: [6, 0.4], long: [4.8, 1], heart: [4.2, 0], gaunt: [4.4, 1] } as const)[l.face];
   if (side) { p.oval(x, y - 0.4, 6.2, 6.4, s, 0.02); p.oval(x + 1.6, y + 3 + jh * 0.6, jw - 0.8, 3.4, s, 0); if (l.nose === 'hooked' || l.nose === 'long') { p.dot(x + 7, y + 3, s, 0.6); p.dot(x + 8, y + 3, s, 0.6); } p.dot(x + 7, y + 2, s, 0.7); p.dot(x + 6, y + 3, s, 0.5); }
   else { p.oval(x, y - 0.6, 6.4, 6.2, s, 0.05); p.oval(x, y + 2.4 + jh * 0.6, jw, 4.2 + jh * 0.4, s, 0.05); }
+  if (l.body === 'goblin') ears(p, l, o, x, y);
   if (l.body === 'skeleton') skull(p, l, o, x, y);
   else if (l.mark === 'mask') mask(p, o, x, y);
   else if (!up) {
@@ -299,6 +309,12 @@ function weapon(p: Pix, l: Look, [x, y]: Spot, o: Pose): void {
       break;
     }
     case 'mace': case 'hammer': {
+      if (l.weapon === 'hammer' && swing === 0) {
+        // Carried upright: hanging down, a short hammer reads as a foot. The head stays inside the cell.
+        const cx = Math.max(8, Math.min(CELL.w - 9, x + k * 1.5)), cy = Math.max(6, y - 13);
+        p.line(x, y + 4, cx, cy, 'wood', 0.5, 2); p.limb(cx - 4, cy, cx + 4, cy, 2.8, 2.8, 'metal', 0);
+        break;
+      }
       // The head stays inside the cell, however broad the shoulders or long the reach.
       const half = l.weapon === 'mace' ? 6 : 4 + Math.abs(dy) * 4, n = Math.min(11, ((dx > 0 ? CELL.w - 1 - x : x) - half) / Math.abs(dx));
       shaft(-2, n - 2); const c = at(n);
@@ -340,6 +356,7 @@ export function portraitOf(l: Look, pal: Palette): Image {
   behindBust(p, l, b);
   clothes(p, l, b);
   if (l.body === 'skeleton') bareSkull(p, l, b); else if (l.mark === 'mask') blankMask(p, l, b); else face(p, l, b);
+  if (l.body === 'goblin') goblinBust(p, l, b);
   if (HAIRY(l)) fringe(p, l, b);
   portraitHat(p, l, b);
   return p.finish(pal);
@@ -415,6 +432,17 @@ function blankMask(p: Pix, l: Look, { cx, fx, y }: Bust): void {
     p.tintLine(ex - 4, ey - 6, ex + 4, ey - 6, -0.8);
   }
   p.tintLine(fx + 1, ey + 3, fx + 2, ey + 9, -1); p.tintLine(fx - 1, ey + 4, fx - 1, ey + 8, 1); p.tintLine(fx - 2, ey + 16, fx + 2, ey + 16, -0.8);
+}
+
+/** What a goblin's portrait has that a person's does not: ears out to the edge, and two teeth that will not stay in. */
+function goblinBust(p: Pix, l: Look, { cx, fx, y }: Bust): void {
+  const s = l.skin;
+  for (const k of [-1, 1]) {
+    p.layer = 22; p.poly([[cx + k * 11, y - 5], [cx + k * 33, y - 12], [cx + k * 24, y + 3], [cx + k * 12, y + 10]], s, (_x, Y) => (Y < y - 5 ? 0.62 : 0.42));
+    p.layer = 23; p.poly([[cx + k * 13, y - 2], [cx + k * 28, y - 8.5], [cx + k * 20, y + 2], [cx + k * 13, y + 6]], 'flower', () => 0.25);
+  }
+  p.layer = 29;
+  for (const k of [-1, 1]) p.poly([[fx + k * 4 - 1.5, y + 17], [fx + k * 4 + 1.5, y + 17], [fx + k * 4, y + 12]], 'cloth-white', () => 0.85);
 }
 
 function face(p: Pix, l: Look, b: Bust): void {
