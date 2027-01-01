@@ -7,12 +7,12 @@ class "fighter" name="Fighter" about="Sword and shield. Stands in front, and sta
 }
 class "guardian" name="Dwarf Guardian" about="Slow to start, and very hard to stop." {
     stats hp=40 focus=6 might=8 wit=2 guard=5 speed=6 move=3 jump=1
-    abilities "hammer" "earthshaker" "second-wind"
+    abilities "hammer" "earthshaker" "brace" "second-wind"
     wields "hammer" "heavy"
 }
 class "thief" name="Thief" about="Quick, and never where you are looking." {
     stats hp=25 focus=8 might=6 wit=4 guard=2 speed=12 move=5 jump=3
-    abilities "stab" "throw-knife" "smoke"
+    abilities "stab" "in-and-out" "throw-knife" "smoke"
     wields "dagger" "light"
 }
 class "cleric" name="Cleric" about="Heals the living, and burns the dead." {
