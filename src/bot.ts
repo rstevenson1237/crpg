@@ -152,7 +152,7 @@ export class Bot {
   #battle(): void {
     const f = this.world.resource(Fight), world = this.world;
     let record = this.battles.at(-1);
-    if (record === undefined || record.id !== f.id || record.seconds < 0) this.battles.push((record = { id: f.id, turns: 0, tries: 1, hp: [], most: 0, seconds: 0, won: false }));
+    if (record === undefined || record.id !== f.id || (record.won && f.phase !== 'won')) this.battles.push((record = { id: f.id, turns: 0, tries: 1, hp: [], most: 0, seconds: 0, won: false }));
     const start = world.tick, id = f.id;
     for (let i = 0; i < 60_000 && f.id === id && this.mode === 'battle'; i++) {
       if (f.phase === 'lost') {

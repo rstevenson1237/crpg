@@ -14,7 +14,6 @@ ability "heal" name="Heal" about="Restores a friend within three tiles." kind="m
 ability "holy-light" name="Holy Light" about="Dawn, in the palm of a hand. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 time=4 cue="fire" fx="light" { practice 12 power=1 }
 ability "dawn-strike" name="Dawn Strike" about="With Maren. She lights the blade, and Cass brings it down." kind="strike" power=9 cost=3 partner="maren" bond=2 status="burning" time=7 cue="duet" fx="light"
 
-// Act 2's battles and fighters are stand-ins: plain numbers, to be tuned when the combat system is settled.
 ability "hammer" name="Hammer" about="The end of most arguments." kind="strike" power=6 time=7 cue="smash" fx="smash" { practice 12 power=6 }
 ability "earthshaker" icon="hammer" name="Earthshaker" about="Hits the ground. Everybody standing on it finds out." kind="strike" power=5 area=1 cost=3 push=1 time=4 build=2 cue="smash" fx="smash"
 ability "stab" name="Stab" about="Best from behind, like most things Nix does." kind="strike" power=3 time=3 cue="blade" fx="slash" { practice 12 power=3 }
@@ -36,6 +35,8 @@ ability "shiv" name="Shiv" about="" kind="strike" power=2 time=3 cue="blade" fx=
 ability "little-arrow" name="Little Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 time=4 cue="blade" fx="arrow"
 ability "stolen-hammer" name="Stolen Hammer" about="" kind="strike" power=6 push=1 time=8 shape="arc" controls="corners" cue="smash" fx="smash"
 
+ability "roof-fall" name="Roof Fall" about="" kind="spell" power=5 range=5 area=1 cost=3 climb=9 time=3 build=3 cue="smash" fx="smash"
+
 status "guarded" name="Guarded" about="Takes less from blows." turns=2 good=#true guard=3 color="#a0c8f0"
 status "parrying" name="Parrying" about="Answers the next blow from the front." turns=1 good=#true parry=#true color="#f0e0a0"
 status "braced" name="Braced" about="Strikes whoever steps onto the ground they hold." turns=1 good=#true brace=#true color="#e0c080"
@@ -51,8 +52,8 @@ character "masked-priest" name="The Masked Priest" look="masked-priest" poise=5 
 
 character "goblin" name="Goblin" look="goblin" { stats hp=16 focus=0 might=6 wit=0 guard=1 speed=11 move=4 jump=2; abilities "shiv" }
 character "goblin-archer" name="Goblin Archer" look="goblin-archer" { stats hp=14 focus=0 might=6 wit=0 guard=0 speed=10 move=4 jump=2; abilities "little-arrow" "shiv" }
-character "goblin-brute" name="Goblin Brute" look="goblin-brute" poise=3 { stats hp=34 focus=0 might=8 wit=0 guard=3 speed=5 move=3 jump=1; abilities "crush" "shiv" }
-character "goblin-king" name="King Grubnak" look="grubnak" poise=6 { stats hp=68 focus=0 might=9 wit=0 guard=4 speed=6 move=3 jump=1; abilities "stolen-hammer" }
+character "goblin-brute" name="Goblin Brute" look="goblin-brute" poise=3 { stats hp=30 focus=0 might=7 wit=0 guard=3 speed=5 move=3 jump=1; abilities "crush" "shiv" }
+character "goblin-king" name="King Grubnak" look="grubnak" poise=6 { stats hp=60 focus=6 might=7 wit=0 guard=4 speed=6 move=3 jump=1; abilities "stolen-hammer" "roof-fall" }
 
 // --- Things to carry
 item "old-hammer" name="Durgan's Hammer" about="He has not put it down in two years. He has not swung it, either." kind="weapon" type="hammer" { stats might=1 }
@@ -150,22 +151,26 @@ battle "road-goblins" name="Goblins on the Road" map="arena-wood" music="battle"
     foe "c" "goblin-archer" "back" when="party:durgan|party:nix"
     loot "potion" chance=0.25
 }
-battle "road-dead" name="The Dead Go North" map="arena-wood" music="battle" goal="Defeat every foe" gold=3 gold-more=5 {
+battle "road-dead" name="The Dead Go North" map="arena-road" music="battle" goal="Defeat every foe" gold=3 gold-more=5 {
     foe "a" "skeleton" "left"
-    foe "b" "skeleton" "right"
-    foe "c" "grave-hound" "back" when="party:durgan|party:nix"
+    foe "b" "skeleton" "right" when="party:maren|party:durgan|party:nix"
+    foe "c" "skeleton" "grave-1" later=#true rises=#true
+    foe "d" "skeleton" "grave-2" when="party:durgan|party:nix" later=#true rises=#true
+    beat "turn>=0" after=3 warn="Something is digging its way out, beside the road." { do "summon" "c"; do "summon" "d" }
 }
+// Some foes only come when two others are with Cass.
+// One good bridge, which two people can hold, and two rotten ones, which will take one person each.
 battle "mine-hall" name="The Counting Hall" map="arena-mine" music="battle" goal="Defeat every foe" win="after-mine-hall" gold=10 gold-more=8 {
     foe "a" "goblin" "left"
-    foe "b" "goblin" "right"
-    foe "c" "goblin-archer" "back"
+    foe "b" "goblin" "right" when="party:maren|party:durgan|party:nix"
+    foe "c" "goblin-archer" "back" when="party:maren|party:durgan party:maren|party:nix party:durgan|party:nix"
     foe "d" "goblin-brute" "side"
 }
 battle "goblin-king" name="King Grubnak" map="arena-forge" music="boss" goal="Bring down the goblin king" target="king" win="after-goblin-king" gold=25 gold-more=10 silence="GRUBNAK DOES NOT KNOW THAT WORD. GRUBNAK IS FINE WITH THAT." {
     foe "king" "goblin-king" "back"
     foe "a" "goblin" "left"
     foe "b" "goblin-archer" "side"
-    foe "c" "goblin" "right" later=#true
+    foe "c" "goblin" "right" when="party:maren|party:durgan party:maren|party:nix party:durgan|party:nix" later=#true
     beat "hp:king<60" { do "say" "grubnak" "GUARDS! More guards! Where are all my guards?"; do "summon" "c" }
     beat "hp:king<50" after=6 warn="Grubnak's hammer has cracked the floor below the throne." { do "shake" n=0.8; do "ground" "floor" "hole" }
     plea "brothers" foe="king" status="shaken" text="The king looks up at the three stone beards over the gate, and for a moment does not look very much like a king."
@@ -179,9 +184,11 @@ battle "edric-dead" name="What Edric Raised" map="arena-yard" music="battle" goa
     foe "f" "skeleton" "grave-4" when="party:durgan|party:nix" later=#true rises=#true
     beat "turn>=0" after=4 warn="The graves are opening." { do "shake" n=0.5; do "summon" "c"; do "summon" "d"; do "summon" "e"; do "summon" "f" }
 }
+// Two guards fill the steps. The ways round them will each bear somebody once.
 battle "gate-guard" name="Before the Gate" map="arena-gate" music="boss" goal="Defeat every foe" win="after-gate-guard" gold=12 gold-more=10 {
     foe "a" "bone-guard" "left"
     foe "b" "bone-guard" "right"
     foe "c" "bone-archer" "back"
-    foe "d" "grave-hound" "side"
+    foe "d" "grave-hound" "side" when="party:maren|party:durgan party:maren|party:nix party:durgan|party:nix" later=#true
+    beat "turn>=0" after=7 warn="Something is running down the mountain." { do "summon" "d" }
 }
