@@ -52,7 +52,7 @@ character "masked-priest" name="The Masked Priest" look="masked-priest" poise=5 
 character "goblin" name="Goblin" look="goblin" { stats hp=16 focus=0 might=6 wit=0 guard=1 speed=11 move=4 jump=2; abilities "shiv" }
 character "goblin-archer" name="Goblin Archer" look="goblin-archer" { stats hp=14 focus=0 might=6 wit=0 guard=0 speed=10 move=4 jump=2; abilities "little-arrow" "shiv" }
 character "goblin-brute" name="Goblin Brute" look="goblin-brute" poise=3 { stats hp=34 focus=0 might=8 wit=0 guard=3 speed=5 move=3 jump=1; abilities "crush" "shiv" }
-character "goblin-king" name="King Grubnak" look="grubnak" poise=6 { stats hp=72 focus=0 might=9 wit=0 guard=4 speed=6 move=3 jump=1; abilities "stolen-hammer" }
+character "goblin-king" name="King Grubnak" look="grubnak" poise=6 { stats hp=68 focus=0 might=9 wit=0 guard=4 speed=6 move=3 jump=1; abilities "stolen-hammer" }
 
 // --- Things to carry
 item "old-hammer" name="Durgan's Hammer" about="He has not put it down in two years. He has not swung it, either." kind="weapon" type="hammer" { stats might=1 }
@@ -117,7 +117,9 @@ mentor "roe" name="Lessons from Captain Roe" who="roe" say="Feet apart. Again." 
 battle "graveyard" name="The Dead Get Up" map="arena-yard" music="battle" goal="Defeat every foe" win="after-graveyard" gold=5 gold-more=4 {
     foe "a" "skeleton" "left"
     foe "b" "skeleton" "right"
-    foe "c" "skeleton" "back"
+    foe "c" "skeleton" "grave-1" later=#true rises=#true
+    foe "d" "skeleton" "grave-2" when="party:maren|party:durgan|party:nix" later=#true rises=#true
+    beat "turn>=0" after=5 warn="The graves are moving." { do "summon" "c"; do "summon" "d" }
 }
 battle "keep-gate" name="The Garrison" map="arena-keep" music="battle" goal="Defeat every foe" win="after-keep-gate" gold=8 gold-more=6 {
     foe "a" "skeleton" "left"
@@ -165,13 +167,17 @@ battle "goblin-king" name="King Grubnak" map="arena-forge" music="boss" goal="Br
     foe "b" "goblin-archer" "side"
     foe "c" "goblin" "right" later=#true
     beat "hp:king<60" { do "say" "grubnak" "GUARDS! More guards! Where are all my guards?"; do "summon" "c" }
+    beat "hp:king<50" after=6 warn="Grubnak's hammer has cracked the floor below the throne." { do "shake" n=0.8; do "ground" "floor" "hole" }
     plea "brothers" foe="king" status="shaken" text="The king looks up at the three stone beards over the gate, and for a moment does not look very much like a king."
 }
 battle "edric-dead" name="What Edric Raised" map="arena-yard" music="battle" goal="Defeat every foe" win="after-edric-dead" gold=6 gold-more=6 {
     foe "a" "bone-guard" "back"
-    foe "b" "skeleton" "left"
-    foe "c" "skeleton" "right"
-    foe "d" "bone-archer" "side" when="party:nix"
+    foe "b" "bone-archer" "side" when="party:nix"
+    foe "c" "skeleton" "grave-1" later=#true rises=#true
+    foe "d" "skeleton" "grave-2" later=#true rises=#true
+    foe "e" "skeleton" "grave-3" later=#true rises=#true
+    foe "f" "skeleton" "grave-4" when="party:durgan|party:nix" later=#true rises=#true
+    beat "turn>=0" after=4 warn="The graves are opening." { do "shake" n=0.5; do "summon" "c"; do "summon" "d"; do "summon" "e"; do "summon" "f" }
 }
 battle "gate-guard" name="Before the Gate" map="arena-gate" music="boss" goal="Defeat every foe" win="after-gate-guard" gold=12 gold-more=10 {
     foe "a" "bone-guard" "left"

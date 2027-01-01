@@ -9,7 +9,7 @@ import { iconOf, skillIconOf, type IconShape } from '../art/icons.ts';
 import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Search, Sell, Shop, Story, Talk, Train, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canLearnFrom, canWear, carried, choicesNow, holds, lessonBar, lessonsNow, nextPractice, rankOf, rulesOf, statsOf, usesOf, wares, worth } from '../sim/story.ts';
 import { facingThing, thingsHere, walking } from '../sim/field.ts';
-import { canGoBack, catcher, currentUnit, distance, fightStats, forecast, heldAgainst, heldBy, isHeld, order, reach, skillOf, struck, targetsFrom, throwable, tilesHit, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
+import { canGoBack, catcher, currentUnit, distance, fightGrid, fightStats, forecast, heldAgainst, heldBy, isHeld, order, reach, skillOf, soon, struck, targetsFrom, throwable, tilesHit, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
 import { dayOf, ticking } from '../sim/clock.ts';
 import { gridOf } from '../sim/map.ts';
 import { type Mark, type Stage } from './stage.ts';
@@ -377,12 +377,12 @@ export class Hud {
   #popups(world: World): void {
     const fight = world.resource(Fight), content = this.#h.content();
     if (fight.id === '') { if (this.#pops.childElementCount > 0) this.#pops.replaceChildren(); this.#seen = Math.max(this.#seen, world.tick - 1); return; }
-    const grid = gridOf(content, content.get(BattleKind, fight.id).map);
+    const grid = fightGrid(world);
     let late = 0;
     for (const f of fight.fx) {
       if (f.tick <= this.#seen) continue;
       const text = f.kind === 'number' ? f.text : f.kind === 'mend' ? `+${f.text}` : f.kind === 'miss' ? this.#h.text('fight-miss') : f.kind === 'word' ? `“${f.text}”`
-        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : ['cast', 'spoiled', 'parry', 'brace', 'open'].includes(f.kind) ? this.#h.text(`fight-${f.kind}`) : '';
+        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : ['cast', 'spoiled', 'parry', 'brace', 'open', 'kept'].includes(f.kind) ? this.#h.text(`fight-${f.kind}`) : '';
       if (text === '') continue;
       const at = this.#h.stage.screenOf(f.x + 0.5, grid.ground(f.x, f.y) / 2 + 1.5 + late * 0.5, f.y + 0.5), p = el(`pop ${f.kind}`, escape(text));
       if (f.kind === 'status') p.style.color = `#${content.get(StatusKind, f.text).color.replace('#', '')}`;
@@ -421,12 +421,12 @@ export class Hud {
     const marks: Mark[] = this.#building(world), at = this.#cursor;
     if (u === undefined) return { marks, focus: undefined };
     switch (this.#mode) {
-      case 'move': { const held = heldAgainst(world, u); for (const t of this.#tiles) marks.push({ kind: isHeld(held, t) ? 'held' : 'move', x: t.x, y: t.y }); break; }
+      case 'move': { const held = heldAgainst(world, u); for (const t of this.#tiles) marks.push({ kind: fightGrid(world).tile(t.x, t.y).becomes !== '' ? 'danger' : isHeld(held, t) ? 'held' : 'move', x: t.x, y: t.y }); break; }
       case 'aim': {
         const a = skillOf(world, u, this.#ability), kind = a.kind === 'mend' || a.kind === 'aid' ? 'help' : 'range';
         const aimed = this.#tiles.some((t) => t.x === at.x && t.y === at.y), area = aimed ? tilesHit(world, u, this.#ability, at.x, at.y) : [];
         for (const t of this.#tiles) if (!area.some((p) => p.x === t.x && p.y === t.y)) marks.push({ kind, x: t.x, y: t.y });
-        const grid = gridOf(this.#h.content(), this.#h.content().get(BattleKind, world.resource(Fight).id).map);
+        const grid = fightGrid(world);
         for (const p of area) if (grid.open(p.x, p.y)) marks.push({ kind: kind === 'help' ? 'help' : 'hit', x: p.x, y: p.y });
         break;
       }
@@ -465,16 +465,17 @@ export class Hud {
     return ['up', 'down', 'left', 'right'].includes(key) ? key : u.facing;
   }
 
-  /** Where the foes' spells will land. */
+  /** Where the foes' spells will land, and what has been announced will happen. */
   #building(world: World): Mark[] {
     const f = world.resource(Fight);
     if (f.id === '') return [];
-    const grid = gridOf(this.#h.content(), this.#h.content().get(BattleKind, f.id).map), out = new Map<string, Mark>();
+    const grid = fightGrid(world), out = new Map<string, Mark>();
     for (const u of f.units) {
       if (!u.foe || u.down || u.cast === null) continue;
       const { on, ability } = u.cast, at = f.units.find((t) => t.id === on) ?? u.cast, n = skillOf(world, u, ability).area;
       for (let y = at.y - n; y <= at.y + n; y++) for (let x = at.x - n; x <= at.x + n; x++) if (Math.abs(x - at.x) + Math.abs(y - at.y) <= n && grid.open(x, y)) out.set(`${x},${y}`, { kind: 'cast', x, y });
     }
+    for (const s of soon(world)) for (const { x, y } of s.tiles) out.set(`soon/${x},${y}`, { kind: 'soon', x, y });
     return [...out.values()];
   }
 
@@ -569,7 +570,7 @@ export class Hud {
       const out: HTMLElement[] = [], b = content.get(BattleKind, f.id);
       const strip = el('order');
       if (f.phase !== 'won' && f.phase !== 'lost') for (const o of order(world, u === undefined ? {} : this.#choice())) strip.append(el(`${o.unit.foe ? 'foe' : ''} ${o.cast ? 'cast' : ''}`, this.#face(o.unit.character), 'span'));
-      out.push(strip, el('goal box', escape(b.goal)));
+      out.push(strip, el('goal box', [escape(b.goal), ...soon(world).filter((s) => s.text !== '').map((s) => `<div class="soon">${escape(s.text)} <b>${escape(h.text(s.left === 0 ? 'fight-soon-now' : s.left === 1 ? 'fight-soon-one' : 'fight-soon', { n: s.left }))}</b></div>`)].join('')));
       if (show) out.push(el('banner box', escape(f.banner)));
       const active = currentUnit(world);
       if (active !== undefined && !active.down) out.push(this.#unitBox(world, active, ''));
@@ -628,7 +629,7 @@ export class Hud {
       out.push(cmd);
     } else {
       tip.hidden = false;
-      tip.innerHTML = this.#mode === 'move' ? text(isHeld(heldAgainst(world, u), this.#cursor) && (this.#cursor.x !== u.x || this.#cursor.y !== u.y) ? 'fight-held' : 'fight-pick-tile') : this.#mode === 'face' ? text('fight-face') : this.#mode === 'throw' ? escape(content.get(ItemKind, this.#item).name) : this.#aim(world, u);
+      tip.innerHTML = this.#mode === 'move' ? text(fightGrid(world).tile(this.#cursor.x, this.#cursor.y).becomes !== '' ? 'fight-cracked' : isHeld(heldAgainst(world, u), this.#cursor) && (this.#cursor.x !== u.x || this.#cursor.y !== u.y) ? 'fight-held' : 'fight-pick-tile', { n: rulesOf(content).pitFall }) : this.#mode === 'face' ? text('fight-face') : this.#mode === 'throw' ? escape(content.get(ItemKind, this.#item).name) : this.#aim(world, u);
       const cmd = el('cmd box');
       if (this.#mode === 'face') for (const d of ['up', 'left', 'right', 'down']) cmd.append(this.#button({ up: '▲', left: '◀', right: '▶', down: '▼' }[d]!, () => this.#end(d), { key: d }));
       if (this.#mode !== 'face' || !(u.moved && u.acted)) cmd.append(this.#button(text('fight-back'), () => this.#to('menu')));
@@ -648,7 +649,7 @@ export class Hud {
       if (a.kind === 'mend') return `<div>${who} <span class="big">${text('fight-heals', { n: p.amount })}</span></div>`;
       if (a.kind === 'aid') return `<div>${who} <span class="big">${status}</span></div>`;
       if (p.parried) return `<div>${who} <span class="big">${text('fight-parried', { n: p.answer })}</span></div>`;
-      const notes = [t.open ? text('fight-on-open') : hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, p.opens ? text('fight-opens') : p.poise > 0 ? text('fight-takes-poise', { n: p.poise }) : '', a.returns && u.moved ? text('fight-returns') : '', t.cast === null || p.amount === 0 ? '' : text('fight-spoils', { name: h.content().get(AbilityKind, t.cast.ability).name }), p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
+      const notes = [t.open ? text('fight-on-open') : hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, p.opens ? text('fight-opens') : p.poise > 0 ? text('fight-takes-poise', { n: p.poise }) : '', a.returns && u.moved && u.backX >= 0 ? text('fight-returns') : '', t.cast === null || p.amount === 0 ? '' : text('fight-spoils', { name: h.content().get(AbilityKind, t.cast.ability).name }), p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
       return `<div>${who} <span class="big">${text('fight-damage', { n: p.amount })}</span> ${text('fight-chance', { n: Math.round(p.chance * 100) })}${notes.length > 0 ? ` <small>${notes.join(' · ')}</small>` : ''}</div>`;
     }).join('');
   }

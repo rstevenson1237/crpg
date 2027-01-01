@@ -699,7 +699,7 @@ Written `texture "<id>"`.
 
 | Name | Type | Default | Kind | Written as |
 |---|---|---|---|---|
-| `pattern` | one of "flat", "grass", "earth", "cobble", "brick", "ashlar", "planks", "shingle", "water", "plaster", "flag", "mud", "carpet", "timber", "sand" | "flat" | config | property, or argument 1 |
+| `pattern` | one of "flat", "grass", "earth", "cobble", "brick", "ashlar", "planks", "shingle", "water", "plaster", "flag", "mud", "carpet", "timber", "sand", "cracked" | "flat" | config | property, or argument 1 |
 | `color` | text | "stone" | config | property, or argument 2 |
 | `accent` | text | "" | config | property, or argument 3 |
 | `image` | text | "" | config | property |
@@ -717,6 +717,8 @@ Written `tile "<id>"`.
 | `cost` | a whole number | 1 | config | property |
 | `prop` | the id of a prop | "" | config | property |
 | `water` | #true or #false | #false | config | property |
+| `becomes` | the id of a tile | "" | config | property |
+| `pit` | #true or #false | #false | config | property |
 
 ### `prop`
 
@@ -1100,6 +1102,7 @@ Written `rules "<id>"`.
 | `push-water` | a whole number | 8 | config | property |
 | `fall-from` | a whole number | 2 | config | property |
 | `push-fall` | a whole number | 3 | config | property |
+| `pit-fall` | a whole number | 6 | config | property |
 | `rest-time` | a whole number | 3 | config | property |
 | `walk-time` | a number | 0.5 | config | property |
 | `item-time` | a whole number | 4 | config | property |
@@ -1143,11 +1146,14 @@ Written `battle "<id>"`.
 | `foe › at` | text | "" | config | property, or argument 3 |
 | `foe › when` | text | "" | config | property |
 | `foe › later` | #true or #false | #false | config | property |
+| `foe › rises` | #true or #false | #false | config | property |
 | `before` | the id of a scene | "" | config | property |
 | `win` | the id of a scene | "" | config | property |
 | `lose` | the id of a scene | "" | config | property |
 | `beats` | a list of a child node | (empty) | config | one `beat` child node per item |
 | `beat › when` | text | "" | config | property, or argument 1 |
+| `beat › after` | a whole number | 0 | config | property |
+| `beat › warn` | text | "" | config | property |
 | `beat › steps` | a list of a child node | (empty) | config | one `do` child node per item |
 | `do › verb` | text | "" | config | property, or argument 1 |
 | `do › a` | text | "" | config | property, or argument 2 |

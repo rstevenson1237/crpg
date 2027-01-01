@@ -8,7 +8,7 @@ import {
   Scene, ShaderMaterial, SRGBColorSpace, Vector3, WebGLRenderTarget, type Material, type WebGLRenderer,
 } from 'three';
 import { PropKind, TileKind } from '../sim/kinds.ts';
-import { gridOf, type Grid } from '../sim/map.ts';
+import { type Grid } from '../sim/map.ts';
 import { type Image } from '../art/pix.ts';
 import { bakeFace, bakeTop, bakeWater, facesOf, STEP_H, TILE_H, TILE_W } from '../art/ground.ts';
 import { cellOf, FRAMES } from '../art/people.ts';
@@ -33,7 +33,7 @@ export interface ActorPose {
   flash?: number; ghost?: number; fallen?: boolean; hp?: number | undefined; foe?: boolean; /** A foe's poise left, and the most it has. */ poise?: [number, number] | undefined; lift?: number; grey?: boolean;
 }
 export interface PropPose { prop: string; x: number; y: number; z: number; back: boolean }
-export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold'; x: number; y: number }
+export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold' | 'soon'; x: number; y: number }
 /** What the hour and the weather do to a place out of doors. `fall` counts what falls, in shares of a full rain. */
 export interface Sky { light: Color; fall: 'none' | 'rain' | 'snow'; amount: number; fallColor: number; fog: number; fogColor: number }
 export interface Fx { id: string; kind: string; x: number; y: number; z: number; at: number }
@@ -198,10 +198,10 @@ export class Stage {
     this.#motes = new Points(g, new PointsMaterial({ color: s.motes, size: 1, sizeAttenuation: false, transparent: true, opacity: 0.8, depthTest: false }));
     this.#motes.frustumCulled = false; this.#motes.renderOrder = 21;
     this.#world.add(this.#motes);
-    const map = this.#grid?.id;
+    const grid = this.#grid;
     this.#grid = undefined;
     this.#propKey = undefined;
-    if (map !== undefined) this.show(map);
+    if (grid !== undefined) this.show(grid);
   }
 
   #resize(): void {
@@ -228,8 +228,7 @@ export class Stage {
 
   get map(): string { return this.#grid?.id ?? ''; }
 
-  show(id: string): void {
-    const grid = gridOf(this.#art.content, id);
+  show(grid: Grid): void {
     if (grid === this.#grid) return;
     this.#grid = grid;
     this.#propKey = undefined;
@@ -426,9 +425,9 @@ export class Stage {
       const t = this.#tex(`mark/${k.kind}`, () => markImage(k.kind, this.#art.palette));
       if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; }
       m.material.opacity = k.kind === 'cursor' ? 1 : 0.72 + Math.sin(time * 4) * 0.14;
-      m.renderOrder = k.kind === 'cursor' ? 5 : 3;
+      m.renderOrder = k.kind === 'cursor' ? 5 : k.kind === 'soon' ? 4 : 3;
       m.visible = true;
-      m.position.set(k.x + 0.5, grid.ground(k.x, k.y) / 2 + (k.kind === 'cursor' ? 0.05 : 0.02), k.y + 0.5);
+      m.position.set(k.x + 0.5, grid.ground(k.x, k.y) / 2 + (k.kind === 'cursor' ? 0.05 : k.kind === 'soon' ? 0.035 : 0.02), k.y + 0.5);
     });
     for (let i = list.length; i < this.#marks.length; i++) this.#marks[i]!.visible = false;
     if (this.#arrow === undefined) {

@@ -6962,6 +6962,7 @@
         "itemTime": 4,
         "leastTime": 6,
         "noticeRange": 3,
+        "pitFall": 6,
         "pushFall": 3,
         "pushPoise": 2,
         "pushWall": 3,
@@ -12578,6 +12579,12 @@
         "image": "",
         "pattern": "cobble"
       },
+      "cracked": {
+        "accent": "stone",
+        "color": "stone-dark",
+        "image": "",
+        "pattern": "cracked"
+      },
       "earth": {
         "accent": "",
         "color": "earth",
@@ -12715,8 +12722,10 @@
     },
     "tile": {
       "boardwalk": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "timber",
         "top": "planks-old",
@@ -12724,8 +12733,10 @@
         "water": false
       },
       "bog": {
+        "becomes": "",
         "cost": 2,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "mud",
         "top": "bog",
@@ -12733,8 +12744,10 @@
         "water": false
       },
       "bush": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "bush",
         "side": "earth",
         "top": "grass",
@@ -12742,8 +12755,10 @@
         "water": false
       },
       "carpet": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "carpet",
@@ -12751,8 +12766,10 @@
         "water": false
       },
       "chapel-wall": {
+        "becomes": "",
         "cost": 1,
         "height": 6,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "roof-slate",
@@ -12760,8 +12777,10 @@
         "water": false
       },
       "cobble": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "cobble",
@@ -12769,8 +12788,10 @@
         "water": false
       },
       "cobble-pale": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "cobble-pale",
@@ -12778,17 +12799,32 @@
         "water": false
       },
       "counter": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "counter",
         "side": "timber",
         "top": "planks",
         "walk": true,
         "water": false
       },
+      "cracked": {
+        "becomes": "hole",
+        "cost": 1,
+        "height": 0,
+        "pit": false,
+        "prop": "",
+        "side": "ashlar-dark",
+        "top": "cracked",
+        "walk": true,
+        "water": false
+      },
       "crypt-wall": {
+        "becomes": "",
         "cost": 1,
         "height": 5,
+        "pit": false,
         "prop": "",
         "side": "ashlar-dark",
         "top": "void",
@@ -12796,8 +12832,10 @@
         "water": false
       },
       "deadtree": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "deadtree",
         "side": "mud",
         "top": "bog",
@@ -12805,8 +12843,10 @@
         "water": false
       },
       "earth": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "earth",
         "top": "earth",
@@ -12814,8 +12854,10 @@
         "water": false
       },
       "fence": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "fence",
         "side": "earth",
         "top": "grass",
@@ -12823,8 +12865,10 @@
         "water": false
       },
       "flagstone": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "flagstone",
@@ -12832,8 +12876,10 @@
         "water": false
       },
       "flagstone-dark": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "ashlar-dark",
         "top": "flagstone-dark",
@@ -12841,8 +12887,10 @@
         "water": false
       },
       "flowers": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "flowers",
         "side": "earth",
         "top": "grass",
@@ -12850,17 +12898,32 @@
         "water": false
       },
       "grass": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "earth",
         "top": "grass",
         "walk": true,
         "water": false
       },
+      "hole": {
+        "becomes": "",
+        "cost": 1,
+        "height": -1,
+        "pit": true,
+        "prop": "",
+        "side": "ashlar-dark",
+        "top": "void",
+        "walk": false,
+        "water": false
+      },
       "house": {
+        "becomes": "",
         "cost": 1,
         "height": 5,
+        "pit": false,
         "prop": "",
         "side": "plaster",
         "top": "roof-red",
@@ -12868,8 +12931,10 @@
         "water": false
       },
       "house-brick": {
+        "becomes": "",
         "cost": 1,
         "height": 5,
+        "pit": false,
         "prop": "",
         "side": "brick",
         "top": "roof-slate",
@@ -12877,8 +12942,10 @@
         "water": false
       },
       "house-slate": {
+        "becomes": "",
         "cost": 1,
         "height": 5,
+        "pit": false,
         "prop": "",
         "side": "plaster",
         "top": "roof-slate",
@@ -12886,8 +12953,10 @@
         "water": false
       },
       "inner-wall": {
+        "becomes": "",
         "cost": 1,
         "height": 5,
+        "pit": false,
         "prop": "",
         "side": "plaster",
         "top": "void",
@@ -12895,8 +12964,10 @@
         "water": false
       },
       "low-wall": {
+        "becomes": "",
         "cost": 1,
         "height": 1,
+        "pit": false,
         "prop": "",
         "side": "ashlar-dark",
         "top": "flagstone-dark",
@@ -12904,8 +12975,10 @@
         "water": false
       },
       "meadow": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "earth",
         "top": "meadow",
@@ -12913,8 +12986,10 @@
         "water": false
       },
       "mountain": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "peak",
         "side": "earth",
         "top": "scree",
@@ -12922,8 +12997,10 @@
         "water": false
       },
       "mud": {
+        "becomes": "",
         "cost": 2,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "mud",
         "top": "mud",
@@ -12931,8 +13008,10 @@
         "water": false
       },
       "pew": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "pew",
         "side": "ashlar",
         "top": "flagstone",
@@ -12940,8 +13019,10 @@
         "water": false
       },
       "pillar": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "pillar",
         "side": "ashlar-dark",
         "top": "flagstone-dark",
@@ -12949,8 +13030,10 @@
         "water": false
       },
       "pine": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "pine",
         "side": "earth",
         "top": "grass",
@@ -12958,8 +13041,10 @@
         "water": false
       },
       "pine-floor": {
+        "becomes": "",
         "cost": 2,
         "height": 0,
+        "pit": false,
         "prop": "grove",
         "side": "earth",
         "top": "pine-floor",
@@ -12967,8 +13052,10 @@
         "water": false
       },
       "planks": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "timber",
         "top": "planks",
@@ -12976,8 +13063,10 @@
         "water": false
       },
       "reeds": {
+        "becomes": "",
         "cost": 2,
         "height": 0,
+        "pit": false,
         "prop": "reeds",
         "side": "mud",
         "top": "bog",
@@ -12985,8 +13074,10 @@
         "water": false
       },
       "reeds-mud": {
+        "becomes": "",
         "cost": 2,
         "height": 0,
+        "pit": false,
         "prop": "reeds",
         "side": "mud",
         "top": "mud",
@@ -12994,8 +13085,10 @@
         "water": false
       },
       "road": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "earth",
         "top": "road",
@@ -13003,8 +13096,10 @@
         "water": false
       },
       "rubble": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "rubble",
         "side": "ashlar-dark",
         "top": "flagstone-dark",
@@ -13012,8 +13107,10 @@
         "water": false
       },
       "sand": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "earth",
         "top": "sand",
@@ -13021,8 +13118,10 @@
         "water": false
       },
       "stone-wall": {
+        "becomes": "",
         "cost": 1,
         "height": 5,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "void",
@@ -13030,8 +13129,10 @@
         "water": false
       },
       "table": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "table",
         "side": "timber",
         "top": "planks",
@@ -13039,8 +13140,10 @@
         "water": false
       },
       "town-ground": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "earth",
         "top": "grass",
@@ -13048,8 +13151,10 @@
         "water": false
       },
       "town-wall": {
+        "becomes": "",
         "cost": 1,
         "height": 3,
+        "pit": false,
         "prop": "",
         "side": "ashlar",
         "top": "flagstone",
@@ -13057,8 +13162,10 @@
         "water": false
       },
       "tree": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "tree",
         "side": "earth",
         "top": "grass",
@@ -13066,8 +13173,10 @@
         "water": false
       },
       "water": {
+        "becomes": "",
         "cost": 1,
         "height": 0,
+        "pit": false,
         "prop": "",
         "side": "water",
         "top": "water",
@@ -13527,6 +13636,7 @@
       "fight-casting": "Building up {name}",
       "fight-chance": "{n}%",
       "fight-charge-moved": "A charge takes the place of your move",
+      "fight-cracked": "Cracked ground: cross it and it falls in behind you. Stop on it and you fall, {n} damage",
       "fight-damage": "{n} damage",
       "fight-face": "Choose which way to face",
       "fight-falls": "will fall",
@@ -13538,6 +13648,7 @@
       "fight-high": "high ground",
       "fight-is-open": "Open!",
       "fight-item": "Item",
+      "fight-kept": "Kept down!",
       "fight-load": "Load last save",
       "fight-lost": "Everyone has fallen",
       "fight-low": "low ground",
@@ -13558,12 +13669,16 @@
       "fight-pick-tile": "Choose where to go",
       "fight-poise": "Poise {n}",
       "fight-push-fall": "over the edge, +{n}",
+      "fight-push-pit": "into the pit, +{n}",
       "fight-push-wall": "into a wall, +{n}",
       "fight-push-water": "into the water, +{n}",
       "fight-quick": "Quick: takes {n}",
       "fight-retry": "Try again",
       "fight-returns": "then steps back",
       "fight-side": "from the side",
+      "fight-soon": "in {n} turns",
+      "fight-soon-now": "after this turn",
+      "fight-soon-one": "after the next turn",
       "fight-speak": "Speak a word",
       "fight-spoiled": "Spoiled!",
       "fight-spoils": "spoils {name}",

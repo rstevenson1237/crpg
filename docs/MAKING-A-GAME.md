@@ -287,6 +287,7 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "shop" "<shop>"` | Opens a shop. The script goes on when the party leaves it. |
 | `do "train" "<mentor>"` | Opens the lessons somebody gives. The script goes on when the party leaves them. |
 | `do "summon" "<foe>"` | In a battle: a foe marked later=#true arrives. |
+| `do "ground" "<spot>" "<tile>"` | In a battle: every tile of a spot turns into another kind, such as a hole. Whoever stands there is hurt and scrambles clear. |
 | `do "ending" "<ending>"` | Ends the game with an ending. |
 
 Where a line says a number, `n` is it: `do "give" "tonic" n=2`, `do "gold" n=-30`.
@@ -330,6 +331,23 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
 - `gold=5 gold-more=3` gives 5 to 8 gold for winning, and `loot "tonic" n=1 chance=0.3 when="..."` gives an item by its own chance.
 - A `beat` happens once, between turns, when its condition first holds. `later=#true` keeps a foe back until `do "summon"`.
   A beat that summons somebody as the last foe falls keeps the battle going, and a `target` who is still to come has not been beaten.
+- **Warnings.** With `after=6 warn="The graves are opening."` a beat happens six turns after its condition first holds. Until then the warning counts
+  down on screen and the tiles it touches are marked. A turn is one character's turn, so with three on each side six turns is once round. A battle
+  that is won first is over, and nothing comes. To start the count with the battle, use `when="turn>=0"`.
+- **Rising foes.** A foe with `later=#true rises=#true` comes up out of its spot, unless one of the party is standing there: that keeps it down for good.
+- **Ground that gives way.** A tile with `becomes="hole"`, such as `cracked`, holds for one crossing and then falls in. Whoever ends a turn on it, or is
+  pushed onto it, falls for `pit-fall` damage and climbs out beside it. `do "ground" "floor" "hole"` changes every tile of a spot at once. Leave a way round:
+  `npm run lint:game` says when a battle could end with the two sides cut off.
+
+```kdl
+battle "yard" name="The Graves Open" map="yard" goal="Defeat every foe" {
+    foe "a" "skeleton" "north"
+    foe "b" "skeleton" "grave-1" later=#true rises=#true
+    foe "c" "skeleton" "grave-2" later=#true rises=#true
+    beat "turn>=0" after=6 warn="The graves are opening." { do "summon" "b"; do "summon" "c" }
+    beat "hp:a<50" after=4 warn="The floor is cracking." { do "ground" "floor" "hole" }
+}
+```
 - `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.
   Without it the player may try again, rested and with the bag as it was.
 - What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.

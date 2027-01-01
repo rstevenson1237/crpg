@@ -75,7 +75,11 @@ export const Fight = defineResource('Fight', {
   until: t.int(), rounds: t.int(), /** Scripts above this many belong to the battle, and hold its clock. */ depth: t.int(), spoken: t.list(t.str()), banner: t.str(), bannerUntil: t.int(),
   fx: t.list(t.struct({ kind: t.str(), x: t.int(), y: t.int(), text: t.str(), tick: t.int(), fromX: t.int(), fromY: t.int() })),
   /** Beats that have happened, and what was in the bag at the start, for another try. */
-  beats: t.list(t.int()), bag: t.list(t.struct({ item: t.str(), n: t.int() })),
+  beats: t.list(t.int()),
+  /** Beats that have been announced, and the turn each happens after. */
+  pending: t.list(t.struct({ beat: t.int(), turn: t.int() })),
+  /** Tiles that have changed since the battle began. */
+  ground: t.list(t.struct({ x: t.int(), y: t.int(), tile: t.str() })), bag: t.list(t.struct({ item: t.str(), n: t.int() })),
   /** Abilities that did something for somebody of ours, counted as practice when the battle ends. */
   practised: t.list(t.struct({ id: t.str(), ability: t.str() })),
   /** What was built up is landing now, out of its owner's turn. */

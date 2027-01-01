@@ -19,7 +19,7 @@ const steps = () => t.list(step, { each: 'do' });
 
 /** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
 export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
-| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'mentor' | 'foe' | '';
+| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'mentor' | 'foe' | 'tile' | '';
 
 export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
   say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
@@ -57,6 +57,7 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   shop: { a: 'shop', b: '', says: 'Opens a shop. The script goes on when the party leaves it.' },
   train: { a: 'mentor', b: '', says: 'Opens the lessons somebody gives. The script goes on when the party leaves them.' },
   summon: { a: 'foe', b: '', says: 'In a battle: a foe marked later=#true arrives.' },
+  ground: { a: 'spot', b: 'tile', says: 'In a battle: every tile of a spot turns into another kind, such as a hole. Whoever stands there is hurt and scrambles clear.' },
   ending: { a: 'ending', b: '', says: 'Ends the game with an ending.' },
 };
 
@@ -94,13 +95,17 @@ export const EndingKind = defineKind('ending', {
 /** What the ground is painted with: a pattern in the painter, and colours by name from the style, or as #rrggbb. */
 export const TextureKind = defineKind('texture', {
   pattern: t.oneOf('flat', 'grass', 'earth', 'cobble', 'brick', 'ashlar', 'planks', 'shingle', 'water', 'plaster', 'flag',
-    'mud', 'carpet', 'timber', 'sand'),
+    'mud', 'carpet', 'timber', 'sand', 'cracked'),
   color: t.str('stone'), accent: t.str(), image: t.str(),
 }, { args: ['pattern', 'color', 'accent'] });
 
 export const TileKind = defineKind('tile', {
   top: t.ref('texture'), side: t.ref('texture'), height: t.int(0), walk: t.bool(true), cost: t.int(1),
   prop: t.ref('prop'), water: t.bool(false),
+  /** In a battle, what it turns into once somebody has crossed it. Whoever stops on it, or is pushed onto it, falls. */
+  becomes: t.ref('tile'),
+  /** A hole. Whoever is pushed in climbs out hurt. */
+  pit: t.bool(false),
 });
 
 export const PropKind = defineKind('prop', {
@@ -328,11 +333,13 @@ export const BattleKind = defineKind('battle', {
   name: t.str(), map: t.ref('map'), music: t.ref('music'), goal: t.str(),
   /** The foe whose fall wins it, or empty for all of them. */
   target: t.str(),
-  foes: t.list(t.struct({ id: t.str(), character: t.ref('character'), at: t.str(), when: t.str(), later: t.bool(false) }, { args: ['id', 'character', 'at'] }), { each: 'foe' }),
+  foes: t.list(t.struct({ id: t.str(), character: t.ref('character'), at: t.str(), when: t.str(), later: t.bool(false),
+    /** Comes up out of the ground, unless one of the party is standing there. */ rises: t.bool(false) }, { args: ['id', 'character', 'at'] }), { each: 'foe' }),
   /** `lose` makes a defeat part of the story: the scene runs and the game goes on. Without it, the player may try again. */
   before: t.ref('scene'), win: t.ref('scene'), lose: t.ref('scene'),
-  /** Things that happen once, between turns, when their `when` first holds: `when="hp:warden<50"`, `when="turn>=12"`. */
-  beats: t.list(t.struct({ when: t.str(), steps: steps() }, { args: ['when'] }), { each: 'beat' }),
+  /** Things that happen once, between turns, when their `when` first holds: `when="hp:warden<50"`, `when="turn>=12"`.
+   *  With `after`, they happen that many turns later, and until then `warn` is on screen and the tiles they change are marked. */
+  beats: t.list(t.struct({ when: t.str(), after: t.int(0), warn: t.str(), steps: steps() }, { args: ['when'] }), { each: 'beat' }),
   /** What a word does when somebody speaks it in this battle. */
   pleas: t.list(t.struct({
     word: t.ref('word'), text: t.str(), foe: t.str(), status: t.maybe(t.ref('status')), hurt: t.int(0), when: t.str(), steps: steps(),
@@ -362,6 +369,8 @@ export const RulesKind = defineKind('rules', {
   duetReach: t.int(2), throwReach: t.int(2),
   /** Being pushed: against something, into water, and off a drop of `fallFrom` steps or more, for each step. */
   pushWall: t.int(3), pushWater: t.int(8), fallFrom: t.int(2), pushFall: t.int(3),
+  /** The harm of falling into a hole, pushed or when the ground gives way. */
+  pitFall: t.int(6),
   /** Segments a turn takes: some before anybody is ready again, some for each point of ground walked (rounded up), and some for what was
    *  done. Nobody is ready sooner than `leastTime`. `usualTime` is what the turn order guesses for somebody who has yet to choose. */
   restTime: t.int(3), walkTime: t.num(0.5), itemTime: t.int(4), wordTime: t.int(5), leastTime: t.int(6), usualTime: t.int(5),

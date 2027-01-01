@@ -8,7 +8,7 @@ import { gridOf } from '../sim/map.ts';
 import { Clock, contentIn, Field, Fight, Script, Story, type Walker } from '../sim/state.ts';
 import { propNow, spent, thingsHere, WALK } from '../sim/field.ts';
 import { hourOf, ticking } from '../sim/clock.ts';
-import { currentUnit, fightStats } from '../sim/fight.ts';
+import { currentUnit, fightGrid, fightStats } from '../sim/fight.ts';
 import { type ActorPose, type Fx, type Mark, type PropPose, type Sky, type Stage } from './stage.ts';
 
 const FIGHT_STEP = 10, FX_TICKS = 26, FLIGHT = 9;
@@ -67,7 +67,7 @@ export class View {
     const stage = this.#stage, content = contentIn(world), script = world.resource(Script), now = world.tick + alpha;
     if (this.title) {
       const c = content.get(CampaignKind, content.ids(CampaignKind)[0]!), grid = gridOf(content, c.startMap);
-      stage.show(c.startMap);
+      stage.show(grid);
       const at = grid.spots.get(c.startSpot)?.[0] ?? { x: 1, y: 1 };
       this.#props(world, grid.things.map((p) => ({ prop: p.def.prop, x: p.x, y: grid.ground(p.x, p.y) / 2, z: p.y })), content);
       const people = new Map<string, ActorPose>();
@@ -83,9 +83,9 @@ export class View {
     const map = inFight ? content.get(BattleKind, fight.id).map : world.resource(Field).map;
     const cut = map !== this.#map || fight.id !== this.#battle;
     if (cut) { this.#wipeAt = time; this.#map = map; this.#battle = fight.id; }
-    stage.show(map);
     stage.sky = content.get(MapKind, map).indoor ? undefined : skyOf(world);
-    const grid = gridOf(content, map), ground = (x: number, y: number): number => grid.ground(x, y);
+    const grid = inFight ? fightGrid(world) : gridOf(content, map), ground = (x: number, y: number): number => grid.ground(x, y);
+    stage.show(grid);
     const actors = new Map<string, ActorPose>(), effects: Fx[] = [];
     let focus = { x: this.#x, y: this.#y, z: this.#z };
 
@@ -110,7 +110,7 @@ export class View {
       }
       if (ui.focus !== undefined) focus = { x: ui.focus.x + 0.5, y: ground(ui.focus.x, ui.focus.y) / 2, z: ui.focus.y + 0.5 };
       fight.fx.forEach((f, i) => {
-        if (['number', 'mend', 'miss', 'status', 'fall', 'assist', 'word', 'cast', 'spoiled', 'parry', 'brace', 'open'].includes(f.kind)) return;
+        if (['number', 'mend', 'miss', 'status', 'fall', 'assist', 'word', 'cast', 'spoiled', 'parry', 'brace', 'open', 'kept'].includes(f.kind)) return;
         const age = now - f.tick, flies = FLIES.has(f.kind) && (f.fromX !== f.x || f.fromY !== f.y), wait = flies ? FLIGHT : 6;
         if (age < 0 || age > FX_TICKS + wait) return;
         const k = flies ? Math.min(1, age / FLIGHT) : 1;

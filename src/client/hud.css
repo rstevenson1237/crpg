@@ -59,7 +59,8 @@
 .rpg .order img.beast { margin-top: calc(var(--u) * -8); }
 .rpg .order span:first-child img.beast { margin-top: calc(var(--u) * -5); }
 .rpg .banner { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 14); font-family: var(--title); font-size: 1.5em; color: var(--accent); white-space: nowrap; }
-.rpg .goal { position: absolute; top: calc(var(--u) * 6); right: calc(var(--u) * 6); padding: calc(var(--u) * 1) calc(var(--u) * 5); font-size: 0.9em; }
+.rpg .goal .soon { color: var(--accent); } .rpg .goal .soon b { white-space: nowrap; }
+.rpg .goal { max-width: 38%; text-align: right; position: absolute; top: calc(var(--u) * 6); right: calc(var(--u) * 6); padding: calc(var(--u) * 1) calc(var(--u) * 5); font-size: 0.9em; }
 .rpg .unit { position: absolute; left: calc(var(--u) * 6); bottom: calc(var(--u) * 6); width: calc(var(--u) * 142); box-sizing: border-box; display: flex; gap: calc(var(--u) * 5); }
 /* Faces and icons are shown at one dot to a dot, or exactly half, so that every pixel stays square. */
 .rpg .unit .face { width: calc(var(--u) * 72); height: calc(var(--u) * 58); object-fit: cover; object-position: 50% 0; flex: none; margin: calc(var(--u) * -4) calc(var(--u) * -5) calc(var(--u) * -4) calc(var(--u) * -10); }

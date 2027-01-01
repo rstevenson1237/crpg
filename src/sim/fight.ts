@@ -3,8 +3,8 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { AbilityKind, BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
-import { DIRS, gridOf, OPPOSITE, toward, type Point } from './map.ts';
+import { AbilityKind, BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, TileKind, WordKind, type Stat, type Step } from './kinds.ts';
+import { changedGrid, DIRS, gridOf, OPPOSITE, toward, type Grid, type Point } from './map.ts';
 import { contentIn, Field, Fight, Script, Story, type Unit } from './state.ts';
 import { abilitiesOf, abilityOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, news, practise, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
 
@@ -48,14 +48,23 @@ const make = (uid: string, character: string, foe: boolean, at: Point, hp: numbe
 export function summon(world: World, id: string): void {
   const f = world.resource(Fight), content = contentIn(world);
   if (f.id === '' || f.units.some((u) => u.id === id)) return;
-  const b = content.get(BattleKind, f.id), grid = gridOf(content, b.map), foe = b.foes.find((x) => x.id === id), spot = grid.spots.get(foe?.at ?? '')?.[0];
+  const b = content.get(BattleKind, f.id), grid = fightGrid(world), foe = b.foes.find((x) => x.id === id), spot = grid.spots.get(foe?.at ?? '')?.[0];
   if (foe === undefined || spot === undefined || !holds(world, foe.when)) return;
-  let at: Point | undefined;
-  for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) if (grid.open(x, y) && unitAt(world, x, y) === undefined && (at === undefined || distance(spot, { x, y }) < distance(spot, at))) at = { x, y };
+  // One of ours standing on the spot keeps down what would come up there.
+  if (foe.rises && unitAt(world, spot.x, spot.y)?.foe === false) { fx(world, 'kept', spot); return; }
+  const at = roomNear(world, spot);
   if (at === undefined) return;
   const s = statsOf(content, foe.character);
   f.units.push(make(id, foe.character, true, at, s.hp, s.focus, content.get(CharacterKind, foe.character).poise));
   fx(world, 'shade', at);
+}
+
+/** The nearest tile somebody could stand on and be safe. */
+function roomNear(world: World, spot: Point): Point | undefined {
+  const grid = fightGrid(world);
+  let at: Point | undefined;
+  for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) if (grid.open(x, y) && grid.tile(x, y).becomes === '' && unitAt(world, x, y) === undefined && (at === undefined || distance(spot, { x, y }) < distance(spot, at))) at = { x, y };
+  return at;
 }
 
 export function startFight(world: World, id: string): void {
@@ -79,7 +88,7 @@ export function startFight(world: World, id: string): void {
     const other = units.filter((o) => o.foe !== u.foe).sort((a, c) => distance(u, a) - distance(u, c))[0];
     if (other !== undefined) u.facing = toward(u, other);
   }
-  Object.assign(f, { id, units, turn: -1, phase: 'clock', until: world.tick + 40, rounds: 0, depth: world.resource(Script).stack.length, spoken: [], beats: [], practised: [], landing: false, bag: world.resource(Story).bag.map((x) => ({ ...x })), fx: [], plan: null, banner: b.name, bannerUntil: world.tick + 110 });
+  Object.assign(f, { id, units, turn: -1, phase: 'clock', until: world.tick + 40, rounds: 0, depth: world.resource(Script).stack.length, spoken: [], beats: [], pending: [], ground: [], practised: [], landing: false, bag: world.resource(Story).bag.map((x) => ({ ...x })), fx: [], plan: null, banner: b.name, bannerUntil: world.tick + 110 });
   if (b.before !== '') runScript(world, `scene/${b.before}`);
 }
 
@@ -117,7 +126,7 @@ function endFight(world: World, won: boolean, again = false): void {
     closeTalk(world);
     runScript(world, `scene/${content.get(BattleKind, id).lose}`);
   }
-  Object.assign(f, { id: '', units: [], turn: -1, phase: 'clock', fx: [], plan: null, landing: false, banner: '' });
+  Object.assign(f, { id: '', units: [], turn: -1, phase: 'clock', fx: [], plan: null, landing: false, banner: '', pending: [], ground: [] });
   world.resource(Field).heldDir = '';
 }
 
@@ -134,6 +143,53 @@ export function retryFight(world: World): void {
   world.resource(Script).stack = world.resource(Script).stack.filter((s) => s.src !== `scene/${contentIn(world).get(BattleKind, id).before}`);
 }
 
+// --- The ground -----------------------------------------------------------------------------------------------------
+
+/** The battlefield as it is now. */
+export const fightGrid = (world: World): Grid => { const c = contentIn(world), f = world.resource(Fight); return changedGrid(c, gridOf(c, c.get(BattleKind, f.id).map), f.ground); };
+
+/** Turns a tile into another. Whoever it can no longer hold is hurt, and scrambles to the nearest safe tile. */
+function change(world: World, p: Point, tile: string): void {
+  const f = world.resource(Fight);
+  f.ground = [...f.ground.filter((g) => g.x !== p.x || g.y !== p.y), { x: p.x, y: p.y, tile }];
+  fx(world, 'smash', p);
+  cue(world, 'smash');
+  if (fightGrid(world).open(p.x, p.y)) return;
+  for (const u of f.units.filter((o) => o.x === p.x && o.y === p.y && (!o.down || !o.foe))) {
+    const to = roomNear(world, u);
+    if (to !== undefined) Object.assign(u, { fromX: u.x, fromY: u.y, x: to.x, y: to.y, since: world.tick });
+    if (!u.down) hurt(world, u, rulesOf(contentIn(world)).pitFall);
+  }
+}
+
+/** Cracked ground gives way, if that is what this is. */
+function giveWay(world: World, p: Point): boolean {
+  const { becomes } = fightGrid(world).tile(p.x, p.y);
+  if (becomes !== '') change(world, p, becomes);
+  return becomes !== '';
+}
+
+/** `do "ground"`: every tile of a spot turns into another. */
+export function changeGround(world: World, spot: string, tile: string): void {
+  if (world.resource(Fight).id === '') return;
+  for (const p of fightGrid(world).spots.get(spot) ?? []) change(world, p, tile);
+}
+
+export interface Soon { text: string; /** Turns to go after this one. */ left: number; /** Where foes come up. */ rising: Point[]; /** Ground that will not be there. */ going: Point[]; /** Every tile it touches. */ tiles: Point[] }
+
+/** What has been announced and is still to come. */
+export function soon(world: World): Soon[] {
+  const f = world.resource(Fight), content = contentIn(world);
+  if (f.id === '' || f.pending.length === 0) return [];
+  const b = content.get(BattleKind, f.id), grid = fightGrid(world), at = (s: string): Point[] => grid.spots.get(s) ?? [];
+  return f.pending.map((p) => {
+    const steps = b.beats[p.beat] === undefined ? [] : allSteps(content, b.beats[p.beat]!.steps);
+    const foes = b.foes.filter((x) => steps.some((s) => s.verb === 'summon' && s.a === x.id) && holds(world, x.when)), ground = steps.filter((s) => s.verb === 'ground');
+    const rising = foes.filter((x) => x.rises).flatMap((x) => at(x.at).slice(0, 1)), going = ground.filter((s) => { const t = content.get(TileKind, s.b); return !t.walk || t.becomes !== ''; }).flatMap((s) => at(s.a));
+    return { text: b.beats[p.beat]?.warn ?? '', left: Math.max(0, p.turn - f.rounds), rising, going, tiles: [...foes.flatMap((x) => at(x.at).slice(0, 1)), ...ground.flatMap((s) => at(s.a))] };
+  });
+}
+
 // --- Moving ---------------------------------------------------------------------------------------------------------
 
 /** Whether somebody can stop others from walking by. Not while open, stunned or building up a spell. */
@@ -141,7 +197,7 @@ const watchful = (content: Content, u: Unit): boolean => !u.down && !u.open && u
 
 /** The ground a unit holds: the tile ahead and one at each side, never behind. Some abilities hold more, and so does a height. A foe's walk ends there. */
 export function heldBy(world: World, u: Unit, facing = u.facing, at: Point = u): Point[] {
-  const content = contentIn(world), grid = battleGrid(world);
+  const content = contentIn(world), grid = fightGrid(world);
   if (!watchful(content, u)) return [];
   const d = DIRS[facing] ?? DIRS['down']!, s = { x: -d.y, y: d.x }, here = grid.ground(at.x, at.y);
   const tile = (ahead: number, aside: number): Point => ({ x: at.x + d.x * ahead + s.x * aside, y: at.y + d.y * ahead + s.y * aside });
@@ -164,7 +220,7 @@ export interface Reach extends Point { cost: number; from: Reach | undefined }
 /** Every tile a unit can walk to, with the way there. Friends are passed through, not stopped on. Held ground ends the walk. */
 export function reach(world: World, u: Unit): Reach[] {
   const content = contentIn(world);
-  const grid = gridOf(content, content.get(BattleKind, world.resource(Fight).id).map);
+  const grid = fightGrid(world);
   const s = fightStats(world, u), held = heldAgainst(world, u);
   const best = new Map<number, Reach>();
   const open: Reach[] = [{ x: u.x, y: u.y, cost: 0, from: undefined }];
@@ -208,8 +264,8 @@ function begin(world: World, u: Unit, to: Reach): void {
   world.resource(Fight).phase = 'moving';
 }
 
-/** Whether a move can still be taken back: nothing has been done with the turn, and nobody struck on the way. */
-export const canGoBack = (u: Unit): boolean => u.moved && !u.acted && (u.x !== u.backX || u.y !== u.backY);
+/** Whether a move can still be taken back: nothing has been done with the turn, nobody struck on the way, and the ground did not give way. */
+export const canGoBack = (u: Unit): boolean => u.moved && u.backX >= 0 && !u.acted && (u.x !== u.backX || u.y !== u.backY);
 
 /** Takes back a move, until something has been done with the turn. */
 export function moveBack(world: World): void {
@@ -233,11 +289,10 @@ export function whyNot(world: World, u: Unit, id: string): '' | 'focus' | 'partn
   return '';
 }
 
-const battleGrid = (world: World) => { const c = contentIn(world); return gridOf(c, c.get(BattleKind, world.resource(Fight).id).map); };
 
 /** Tiles an ability may be aimed at from a place. */
 export function targetsFrom(world: World, u: Unit, id: string, from: Point = u): Point[] {
-  const a = skillOf(world, u, id), grid = battleGrid(world), here = grid.ground(from.x, from.y), straight = a.charge > 0 || a.shape === 'line';
+  const a = skillOf(world, u, id), grid = fightGrid(world), here = grid.ground(from.x, from.y), straight = a.charge > 0 || a.shape === 'line';
   // A shot or a spell carries farther from a height.
   const more = a.range > 1 && !straight && !helps(a) ? rulesOf(contentIn(world)).heightRange : 0, far = a.range + more;
   const out: Point[] = [];
@@ -255,7 +310,7 @@ export function targetsFrom(world: World, u: Unit, id: string, from: Point = u):
 
 /** Whether somebody can run from a place to the tile before another, in a straight line. Anyone in the way stops it, and so does held ground. */
 function clearRun(world: World, u: Unit, from: Point, to: Point): boolean {
-  const grid = battleGrid(world), jump = fightStats(world, u).jump, held = heldAgainst(world, u), d = DIRS[toward(from, to)]!, n = distance(from, to) - 1;
+  const grid = fightGrid(world), jump = fightStats(world, u).jump, held = heldAgainst(world, u), d = DIRS[toward(from, to)]!, n = distance(from, to) - 1;
   for (let i = 1; i <= n; i++) {
     const x = from.x + d.x * i, y = from.y + d.y * i;
     if (!grid.open(x, y) || unitAt(world, x, y) !== undefined || Math.abs(grid.ground(x, y) - grid.ground(x - d.x, y - d.y)) > jump || (i < n && isHeld(held, { x, y }))) return false;
@@ -265,7 +320,7 @@ function clearRun(world: World, u: Unit, from: Point, to: Point): boolean {
 
 /** The tiles an ability aimed at a tile would touch. */
 export function tilesHit(world: World, u: Unit, id: string, x: number, y: number, from: Point = u): Point[] {
-  const a = skillOf(world, u, id), grid = battleGrid(world), out: Point[] = [];
+  const a = skillOf(world, u, id), grid = fightGrid(world), out: Point[] = [];
   if (a.shape === 'blast') {
     for (let ty = y - a.area; ty <= y + a.area; ty++) for (let tx = x - a.area; tx <= x + a.area; tx++) if (Math.abs(tx - x) + Math.abs(ty - y) <= a.area) out.push({ x: tx, y: ty });
     return out;
@@ -288,11 +343,11 @@ export interface Forecast { amount: number; chance: number; side: 'front' | 'sid
   /** What a friend who joins in adds. */ assist: number;
   /** The poise it takes, and whether that leaves them open. */ poise: number; opens: boolean;
   /** The blow is turned aside, and this is what the answer does. */ parried: boolean; answer: number;
-  /** Where a push ends, and the harm it does. */ push: '' | 'moves' | 'wall' | 'water' | 'fall'; pushHurt: number }
+  /** Where a push ends, and the harm it does. */ push: '' | 'moves' | 'wall' | 'water' | 'pit' | 'fall'; pushHurt: number }
 
 /** What an ability would do to one target from a place: the numbers the player sees before they commit. */
 export function forecast(world: World, u: Unit, id: string, target: Unit, place: Point = u): Forecast {
-  const content = contentIn(world), a = skillOf(world, u, id), grid = battleGrid(world);
+  const content = contentIn(world), a = skillOf(world, u, id), grid = fightGrid(world);
   const run = a.charge > 0 ? distance(place, target) - 1 : 0, from = run > 0 ? stopOf(place, target) : place;
   const s = fightStats(world, u), o = fightStats(world, target);
   if (helps(a)) {
@@ -430,7 +485,7 @@ function land(world: World, u: Unit, id: string, x: number, y: number): void {
   const plans = new Map(hit.map((t) => [t, forecast(world, u, id, t)]));
   if (a.charge > 0) {
     const to = stopOf(u, { x, y });
-    if (to.x !== u.x || to.y !== u.y) { u.spent += walkTime(world, distance(u, to)); Object.assign(u, { fromX: u.x, fromY: u.y, x: to.x, y: to.y, since: world.tick }); }
+    if (to.x !== u.x || to.y !== u.y) { u.spent += walkTime(world, distance(u, to)); const d = DIRS[toward(u, to)]!, n = distance(u, to), from = { x: u.x, y: u.y }; Object.assign(u, { fromX: u.x, fromY: u.y, x: to.x, y: to.y, since: world.tick }); for (let i = 1; i < n; i++) giveWay(world, { x: from.x + d.x * i, y: from.y + d.y * i }); }
     u.moved = true;
   }
   f.returning = a.returns && u.moved && (u.x !== u.backX || u.y !== u.backY);
@@ -474,12 +529,13 @@ function land(world: World, u: Unit, id: string, x: number, y: number): void {
 }
 
 /** Where a push would take somebody, how it would end, and the harm it would do. */
-function shoved(world: World, t: Unit, dir: string, tiles: number): { x: number; y: number; end: 'moves' | 'wall' | 'water' | 'fall'; hurt: number } {
-  const d = DIRS[dir]!, grid = battleGrid(world), rules = rulesOf(contentIn(world));
+function shoved(world: World, t: Unit, dir: string, tiles: number): { x: number; y: number; end: 'moves' | 'wall' | 'water' | 'pit' | 'fall'; hurt: number } {
+  const d = DIRS[dir]!, grid = fightGrid(world), rules = rulesOf(contentIn(world));
   let x = t.x, y = t.y;
   for (let i = 0; i < tiles; i++) {
     const nx = x + d.x, ny = y + d.y;
     if (grid.tile(nx, ny).water) return { x, y, end: 'water', hurt: rules.pushWater };
+    if (grid.tile(nx, ny).pit || grid.tile(nx, ny).becomes !== '') return { x, y, end: 'pit', hurt: rules.pitFall };
     const rise = grid.ground(nx, ny) - grid.ground(x, y);
     if (!grid.open(nx, ny) || unitAt(world, nx, ny) !== undefined || rise > 1) return { x, y, end: 'wall', hurt: rules.pushWall };
     x = nx; y = ny;
@@ -492,6 +548,7 @@ function shove(world: World, t: Unit, dir: string, tiles: number): void {
   const to = shoved(world, t, dir, tiles);
   if (to.x !== t.x || to.y !== t.y) Object.assign(t, { fromX: t.x, fromY: t.y, x: to.x, y: to.y, since: world.tick });
   if (to.end === 'water') { fx(world, 'water', { x: t.x + DIRS[dir]!.x, y: t.y + DIRS[dir]!.y }); cue(world, 'water'); }
+  if (to.end === 'pit') giveWay(world, { x: t.x + DIRS[dir]!.x, y: t.y + DIRS[dir]!.y });
   if (to.hurt > 0) hurt(world, t, to.hurt);
 }
 
@@ -563,6 +620,8 @@ export function endTurn(world: World, facing = '', lost = false): void {
   const f = world.resource(Fight), u = currentUnit(world);
   if (u === undefined) return;
   if (facing in DIRS) u.facing = facing;
+  // Cracked ground holds for a step, and not for a stop.
+  if (!u.down) giveWay(world, u);
   // A turn lost to a status is a whole clock lost.
   u.ct = lost ? 0 : FULL - SEGMENT * turnTime(world, u);
   Object.assign(u, { moved: false, acted: false, spent: 0 });
@@ -605,9 +664,12 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
   const tiles = reach(world, u);
   const others = f.units.filter((o) => !o.down && o.foe !== u.foe);
   const usable = unitAbilities(world, u).filter((id) => whyNot(world, u, id) === '' && skillOf(world, u, id).partner === null);
-  const here = tiles.find((t) => t.from === undefined)!;
+  const here = tiles.find((t) => t.from === undefined)!, grid = fightGrid(world), coming = soon(world);
+  const same = (a: Point) => (b: Point): boolean => a.x === b.x && a.y === b.y;
   for (const to of tiles) {
     const near = Math.min(...others.map((o) => distance(to, o)));
+    // Nobody stops on ground that is about to go, and ours like to stand where something would come up.
+    const footing = (grid.tile(to.x, to.y).becomes !== '' || coming.some((c) => c.left <= others.length && c.going.some(same(to))) ? -rules.pitFall : 0) + (!u.foe && coming.some((c) => c.rising.some(same(to))) ? 4 : 0);
     for (const id of usable) {
       const a = skillOf(world, u, id);
       if (a.charge > 0 && to !== here) continue;
@@ -626,6 +688,7 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
           else score += Math.min(c.amount, t.hp) * c.chance + (c.falls ? 14 : 0) + (c.opens ? 4 : 0) + c.pushHurt * c.chance + (a.status !== null && !t.statuses.some((s) => s.id === a.status) ? 4 : 0);
         }
         if (score <= 0) continue;
+        score += footing;
         // What takes long has to be worth it, and what builds up may be spoiled.
         score *= (rules.restTime + rules.usualTime) / (rules.restTime + a.time + a.build) * (a.build > 0 ? 0.85 : 1);
         // Reach is safety; walking far for nothing is not.
@@ -636,12 +699,12 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
   }
   if (best !== undefined || others.length === 0) return best;
   // Nobody in reach: close in by the way on foot, so walls are walked round and not stared at.
-  const closest = nearestWay(world, u, tiles);
+  const closest = nearestWay(world, u, tiles.filter((t) => t === here || grid.tile(t.x, t.y).becomes === ''));
   return closest === undefined ? undefined : { to: closest, ability: '', x: 0, y: 0, score: 0 };
 }
 
 function nearestWay(world: World, u: Unit, tiles: Reach[]): Reach | undefined {
-  const grid = battleGrid(world), jump = fightStats(world, u).jump;
+  const grid = fightGrid(world), jump = fightStats(world, u).jump;
   const far = new Map<number, number>();
   const queue: Point[] = world.resource(Fight).units.filter((o) => !o.down && o.foe !== u.foe).map((o) => ({ x: o.x, y: o.y }));
   for (const q of queue) far.set(q.y * 1024 + q.x, 0);
@@ -681,17 +744,19 @@ function beginTurn(world: World, u: Unit): void {
   if (!u.foe) cue(world, 'turn');
 }
 
-/** The foes some steps bring in, with the scenes they play. */
-export function summonedBy(content: Content, steps: readonly Step[], seen: readonly string[] = []): string[] {
-  return steps.flatMap((s) => (s.verb === 'summon' ? [s.a]
-    : s.verb === 'scene' && !seen.includes(s.a) && content.has(SceneKind, s.a) ? summonedBy(content, content.get(SceneKind, s.a).steps, [...seen, s.a]) : []));
+/** Some steps, with those of the scenes they play. */
+export function allSteps(content: Content, steps: readonly Step[], seen: readonly string[] = []): Step[] {
+  return steps.flatMap((s) => (s.verb === 'scene' && !seen.includes(s.a) && content.has(SceneKind, s.a) ? allSteps(content, content.get(SceneKind, s.a).steps, [...seen, s.a]) : [s]));
 }
+/** The foes some steps bring in. */
+export const summonedBy = (content: Content, steps: readonly Step[]): string[] => allSteps(content, steps).filter((s) => s.verb === 'summon').map((s) => s.a);
 
 /** Whether a beat is due that brings in a foe who can still come. */
 function helpComing(world: World): boolean {
   const f = world.resource(Fight), content = contentIn(world), b = content.get(BattleKind, f.id);
   const canCome = (id: string): boolean => b.foes.some((x) => x.id === id && holds(world, x.when)) && !f.units.some((u) => u.id === id);
-  return b.beats.some((x, i) => !f.beats.includes(i) && holds(world, x.when) && summonedBy(content, x.steps).some(canCome));
+  // What is only announced can be beaten to it.
+  return b.beats.some((x, i) => x.after === 0 && !f.beats.includes(i) && holds(world, x.when) && summonedBy(content, x.steps).some(canCome));
 }
 
 function hasWon(world: World): boolean {
@@ -715,9 +780,23 @@ function settled(world: World): boolean {
 
 /** Starts the next thing that happens in this battle, if its time has come. */
 function beat(world: World): boolean {
-  const f = world.resource(Fight), at = contentIn(world).get(BattleKind, f.id).beats.findIndex((b, i) => !f.beats.includes(i) && holds(world, b.when));
+  const f = world.resource(Fight), { beats } = contentIn(world).get(BattleKind, f.id);
+  const due = f.pending.find((p) => f.rounds >= p.turn);
+  if (due !== undefined) {
+    f.pending = f.pending.filter((p) => p !== due);
+    runScript(world, `beat/${f.id}/${due.beat}`);
+    return true;
+  }
+  const at = beats.findIndex((b, i) => !f.beats.includes(i) && holds(world, b.when));
   if (at < 0) return false;
   f.beats.push(at);
+  const { after, warn } = beats[at]!;
+  if (after > 0) {
+    f.pending.push({ beat: at, turn: f.rounds + after });
+    if (warn !== '') Object.assign(f, { banner: warn, bannerUntil: world.tick + 130, until: world.tick + 70 });
+    cue(world, 'ward');
+    return true;
+  }
   runScript(world, `beat/${f.id}/${at}`);
   return true;
 }
@@ -751,6 +830,8 @@ export function fightTick(world: World): void {
         const [x, y] = u.path.splice(0, 2);
         u.facing = toward(u, { x: x!, y: y! });
         Object.assign(u, { fromX: u.x, fromY: u.y, x, y, since: now });
+        // Ground that gives way behind somebody leaves no way back.
+        if (giveWay(world, { x: u.fromX, y: u.fromY })) u.backX = -1;
         return;
       }
       // Whoever is braced strikes first at somebody who steps onto their ground.

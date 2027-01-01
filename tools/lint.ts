@@ -6,8 +6,8 @@ import { type Content } from 'display-engine/content';
 import { CueKind, MusicKind } from 'display-engine/audio';
 import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, EndingKind, ItemKind, LookKind, MapKind, MentorKind, PropKind, QuestKind, SceneKind, ShopKind, STATS, FactionKind,
   StyleKind, TalkKind, TextureKind, TileKind, VERBS, WeatherKind, WordKind, type ArgKind, type Step } from '../src/sim/kinds.ts';
-import { DIRS, gridOf, type Point } from '../src/sim/map.ts';
-import { summonedBy } from '../src/sim/fight.ts';
+import { changedGrid, DIRS, gridOf, type Change, type Point } from '../src/sim/map.ts';
+import { allSteps, summonedBy } from '../src/sim/fight.ts';
 import { minutesOf, PARTS } from '../src/sim/clock.ts';
 import { CONDITION_PREFIXES } from '../src/sim/story.ts';
 import { Palette } from '../src/art/pix.ts';
@@ -30,7 +30,7 @@ export function lint(content: Content): Finding[] {
   const maps = content.ids(MapKind), ids = {
     item: content.ids(ItemKind), word: content.ids(WordKind), quest: content.ids(QuestKind), character: content.ids(CharacterKind), battle: content.ids(BattleKind),
     map: maps, talk: content.ids(TalkKind), scene: content.ids(SceneKind), cue: content.ids(CueKind), music: content.ids(MusicKind),
-    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), mentor: content.ids(MentorKind), faction: content.ids(FactionKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
+    ability: content.ids(AbilityKind), ending: content.ids(EndingKind), shop: content.ids(ShopKind), mentor: content.ids(MentorKind), faction: content.ids(FactionKind), tile: content.ids(TileKind), foe: content.ids(BattleKind).flatMap((b) => content.get(BattleKind, b).foes.map((f) => f.id)),
   };
   const spotsOf = (map: string): string[] => [...gridOf(content, map).spots.keys()];
   const allSpots = maps.flatMap(spotsOf), allThings = maps.flatMap((m) => content.get(MapKind, m).things.map((x) => x.id));
@@ -220,13 +220,18 @@ export function lint(content: Content): Finding[] {
   for (const id of ids.battle) {
     const b = content.get(BattleKind, id), where = `battle "${id}"`, spots = spotsOf(b.map);
     if (b.before !== '') usedScenes.add(b.before); if (b.win !== '') usedScenes.add(b.win); if (b.lose !== '') usedScenes.add(b.lose);
-    b.beats.forEach((x, i) => { if (x.when === '') error(where, `beat ${i + 1} needs a when`); condition(where, x.when); steps(`${where}, beat ${i + 1}`, x.steps); });
+    b.beats.forEach((x, i) => { if (x.when === '') error(where, `beat ${i + 1} needs a when`); condition(where, x.when); steps(`${where}, beat ${i + 1}`, x.steps, b.map);
+      if (x.after < 0) error(where, `beat ${i + 1}: after is 0 turns or more`);
+      if (x.warn !== '' && x.after === 0) warn(where, `beat ${i + 1} has a warn and no after, so nobody sees it`);
+      if (x.warn === '' && x.after > 0) warn(where, `beat ${i + 1} happens later and has no warn, so the player cannot tell what the marks mean`); });
     if (b.foes.length === 0) error(where, 'it has no foes');
     if (b.foes.every((f) => f.when !== '')) error(where, 'every foe has a condition, so there may be nobody to fight');
     b.foes.forEach((f) => { need(where, `spot of map "${b.map}"`, f.at, spots); condition(where, f.when); if (content.get(CharacterKind, f.character).stats.hp <= 0 && content.get(CharacterKind, f.character).class === null) error(where, `"${f.character}" has no health`); });
     for (const l of b.loot) condition(`${where}, loot "${l.item}"`, l.when);
     const summoned = new Set([...b.beats, ...b.pleas].flatMap((x) => summonedBy(content, x.steps)));
     for (const f of b.foes) if (f.later && !summoned.has(f.id)) error(where, `"${f.id}" waits with later=#true, and no beat or plea does "summon" "${f.id}"${f.id === b.target ? ', so the battle can never be won' : ''}`);
+    for (const f of b.foes) if (f.rises && (!f.later || f.id === b.target)) error(where, `"${f.id}" rises, so it needs later=#true, and it cannot be the target: somebody may stand on its spot`);
+    footing(content, id, (m) => error(where, m));
     const twice = b.foes.map((f) => f.at).find((s, i, all) => all.indexOf(s) !== i);
     if (twice !== undefined) error(where, `two foes start on "${twice}"`);
     if (b.target !== '') need(where, 'foe in this battle', b.target, b.foes.map((f) => f.id));
@@ -256,6 +261,20 @@ export function lint(content: Content): Finding[] {
   for (const id of content.ids(PropKind)) file(`prop "${id}"`, content.get(PropKind, id).image);
   for (const id of content.ids(TextureKind)) file(`texture "${id}"`, content.get(TextureKind, id).image);
   return out;
+}
+
+/** Whether everybody could still get to each other once all the ground that can go is gone. */
+function footing(content: Content, id: string, error: (message: string) => void): void {
+  const b = content.get(BattleKind, id), base = gridOf(content, b.map), { spots } = base, changes: Change[] = [];
+  const begin = ['party', ...b.foes.map((f) => f.at)].flatMap((s) => (s === 'party' ? spots.get(s) ?? [] : (spots.get(s) ?? []).slice(0, 1)));
+  for (const p of begin) if (base.tile(p.x, p.y).becomes !== '') error(`somebody starts on ground that gives way, at ${p.x},${p.y} of map "${b.map}"`);
+  for (let y = 0; y < base.height; y++) for (let x = 0; x < base.width; x++) { const { becomes } = base.tile(x, y); if (becomes !== '') changes.push({ x, y, tile: becomes }); }
+  for (const s of allSteps(content, [...b.beats, ...b.pleas].flatMap((x) => x.steps))) if (s.verb === 'ground' && content.has(TileKind, s.b)) for (const p of spots.get(s.a) ?? []) changes.push({ ...p, tile: content.get(TileKind, s.b).becomes || s.b });
+  if (changes.length === 0) return;
+  const g = changedGrid(content, base, changes), left = begin.filter((p) => g.open(p.x, p.y)), seen = new Set<string>(), queue = left.slice(0, 1);
+  for (let i = 0; i < queue.length; i++) { const p = queue[i]!; for (const d of Object.values(DIRS)) { const x = p.x + d.x, y = p.y + d.y; if (!seen.has(`${x},${y}`) && g.open(x, y) && Math.abs(g.ground(x, y) - g.ground(p.x, p.y)) <= 1) { seen.add(`${x},${y}`); queue.push({ x, y }); } } }
+  const cut = left.find((p, i) => i > 0 && !seen.has(`${p.x},${p.y}`));
+  if (cut !== undefined) error(`once the ground has given way, nobody can get from the party to ${cut.x},${cut.y} of map "${b.map}", and the battle may never end`);
 }
 
 /** Things on a map the party can never get to, with every door and gate taken as open. */

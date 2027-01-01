@@ -8,7 +8,7 @@ import { DIRS, gridOf, pathTo, toward, type Point } from './sim/map.ts';
 import { Act, Ask, Buy, Choose, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train, type Unit, UseItem } from './sim/state.ts';
 import { asking, canLearnFrom, canWear, choicesNow, holds } from './sim/story.ts';
 import { facingThing, solid, thingsHere, walking } from './sim/field.ts';
-import { bestPlan, currentUnit, distance, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, skillOf } from './sim/fight.ts';
+import { bestPlan, currentUnit, distance, fightGrid, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, skillOf } from './sim/fight.ts';
 
 /** The bot cannot get to something, which may only mean not yet. */
 export class NoWay extends Error {}
@@ -209,7 +209,7 @@ export class Bot {
     if (mine() && !u.moved && u.acted && !this.novice) {
       // Then steps away, or closer, by what the character is for.
       const foes = f.units.filter((o) => o.foe && !o.down), ranged = unitAbilities(world, u).some((a) => { const x = skillOf(world, u, a); return x.kind === 'spell' && x.range > 2; });
-      const at = reach(world, u).map((r) => ({ r, d: Math.min(...foes.map((o) => distance(r, o))) })).sort((a, b) => (ranged ? b.d - a.d : a.d - b.d))[0];
+      const at = reach(world, u).filter((r) => fightGrid(world).tile(r.x, r.y).becomes === '').map((r) => ({ r, d: Math.min(...foes.map((o) => distance(r, o))) })).sort((a, b) => (ranged ? b.d - a.d : a.d - b.d))[0];
       if (at !== undefined && ranged && at.d <= 5) { this.sim.send(FightMove, { x: at.r.x, y: at.r.y }); this.#tick(); wait(); }
     }
     if (mine()) {
