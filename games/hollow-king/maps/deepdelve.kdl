@@ -1,0 +1,80 @@
+map "deepdelve" name="Deepdelve Mine" music="mine" indoor=#true arrive="mine-arrive" mood="#c0a890" {
+    key "#" "crypt-wall"
+    key "k" "flagstone-dark"
+    key "L" "pillar"
+    key "R" "rubble"
+    key "p" "planks"
+    key "e" "earth"
+    spot "1" "entry" on="earth"
+    spot "2" "exit" on="earth"
+    spot "3" "hall" on="flagstone-dark"
+    spot "v" "lever" on="earth"
+    spot "o" "cairn" on="earth"
+    spot "h" "horn" on="earth"
+    spot "x" "crates" on="earth"
+    spot "t" "rockfall" on="earth"
+    spot "n" "snikka" on="earth"
+    spot "f" "campfire" on="earth"
+    spot "y" "chest" on="earth"
+    spot "g" "goblins" on="earth"
+    spot "9" "forge-gate" on="flagstone-dark"
+    spot "5" "from-forge" on="flagstone-dark"
+    spot "s" "stairs" on="flagstone-dark"
+    spot "w" "board" on="flagstone-dark"
+    spot "l" "braziers" on="earth"
+    spot "r" "torches" on="flagstone-dark"
+    row "##################################"
+    row "##################################"
+    row "##################################"
+    row "##################################"
+    row "#############rkkskkwr#############"
+    row "#############kkkkkkkk#############"
+    row "#############kkk5kkkk#############"
+    row "#############kkkkkkkk#############"
+    row "################kk################"
+    row "#eeeee##########kk##########eeeee#"
+    row "#eevee##########99##########eeRee#"
+    row "#eeeee##rkkkkkkkkkkkkkkkkr##eeeey#"
+    row "#eReee##kkLkkkkkkkkkkkkLkk##eeeee#"
+    row "#eeeee##kkkkkkRkkkkkkkkkkk##eenee#"
+    row "#xeeeeeekkkpppkkkkkkpppkkkteeeeee#"
+    row "#eeeee##kkkpppkkkkkkpppkkk##eeefe#"
+    row "#eeeee##kkkkkkkkkkkkkRkkkk##eeeee#"
+    row "#eoeRe##kkLkkkkkkkkkkkkLkk##eegee#"
+    row "#eeeee##kkkkkkkk33kkkkkkkk##eReee#"
+    row "#eeeeh##########ee##########eeeee#"
+    row "################ee################"
+    row "#############eeeeeeee#############"
+    row "#############leeeeeel#############"
+    row "#############eeeeeeee#############"
+    row "#############eee1eeee#############"
+    row "#############eeeeeeee#############"
+    row "#############eee22eee#############"
+    row "##################################"
+
+    thing "exit" step=#true to="greenmarch" spot="deepdelve-road"
+    thing "braziers" prop="brazier"
+    thing "torches" prop="brazier"
+    thing "hall" step=#true once=#true when="!won:mine-hall" { do "scene" "hall-ambush" }
+
+    // West: the old diggings, with the lever, the cairn and the horn.
+    thing "lever" prop="lever" after="lever-down" once=#true { do "scene" "lift-gate" }
+    thing "cairn" prop="rubble" {
+        do "scene" "cairn" when="!cairn-seen"
+        do "narrate" "Orrin Ironbrow. *He held the stair.* Brokk has scratched it in with a nail." when="cairn-seen"
+    }
+    thing "horn" prop="chest" after="chest-open" hidden=#true notice="party:nix|met:snikka" once=#true { do "narrate" "It is under a heap of things that somebody has thrown: a boot, a stool, most of a chair. It is a great curled horn, bound in brass, and there is a tooth mark in it."; do "give" "war-horn"; do "learn" "horn" }
+    thing "crates" prop="crate" { do "narrate" "Pit lamps, packed in straw. Orrin packed them. You can tell, because there is a list." }
+
+    // East: a tripwire, and a goblin with ideas.
+    thing "rockfall" prop="rubble" step=#true trap=#true hidden=#true once=#true notice="party:nix|party:durgan" disarm="party:nix|party:durgan" disarmed="rockfall-safe" { do "scene" "rockfall" }
+    thing "snikka" look="snikka" talk="snikka" facing="left"
+    thing "goblins" look="goblin" { do "narrate" "\"Snikka for king!\" says the goblin. Then it looks round, to see who heard." }
+    thing "campfire" prop="campfire" { do "narrate" "Mushroom stew. It is surprisingly good. You rest for a while, and nobody steals anything that you notice."; do "camp"; do "pass" n=90 }
+    thing "chest" prop="chest" after="chest-open" once=#true { do "narrate" "A box, labelled SNIKKAS. DO NOT. She watches you open it with real interest, to see how you do it."; do "give" "potion" n=2; do "gold" n=16 }
+
+    // North: the way down.
+    thing "forge-gate" prop="grate" when="!forge-open" { do "narrate" "The forge gate, down and barred. The chains run off through the wall to the west." }
+    thing "stairs" prop="door-open" step=#true to="deepdelve-forge" spot="entry"
+    thing "board" prop="sign" { do "narrate" "DAYS SINCE THE LAST ACCIDENT. Under it, a goblin has tried to write a number, and has had an accident." }
+}

@@ -1,0 +1,58 @@
+map "deepdelve-forge" name="The Deep Forge" music="mine" indoor=#true arrive="forge-arrive" mood="#e0a880" {
+    key "#" "crypt-wall"
+    key "k" "flagstone-dark"
+    key "L" "pillar"
+    key "c" "carpet"
+    spot "1" "entry" on="flagstone-dark"
+    spot "2" "exit" on="flagstone-dark"
+    spot "3" "court" on="flagstone-dark"
+    spot "K" "grubnak" on="carpet"
+    spot "t" "throne" on="carpet"
+    spot "a" "sword" on="flagstone-dark"
+    spot "u" "mural" on="flagstone-dark"
+    spot "h" "forge-fire" on="flagstone-dark"
+    spot "B" "brokk" on="flagstone-dark"
+    spot "y" "hoard" on="flagstone-dark"
+    spot "w" "pack" on="flagstone-dark"
+    spot "r" "torches" on="flagstone-dark"
+    row "##########################"
+    row "##########################"
+    row "##########################"
+    row "##########################"
+    row "###kukkkrkkcctckkrkkkyk###"
+    row "###kkkkkkkkcKcckkkkkkkk###"
+    row "###kkkkLkkkcccckkkLkBkk###"
+    row "###hkkkkkkkcccckkkkkkkk###"
+    row "###kkakkkkkcccckkkkkkkk###"
+    row "###kkkkkkkkcccckkkkkkwk###"
+    row "###kkkkkkkkcccckkkkkkkk###"
+    row "###########3333###########"
+    row "###########kkkk###########"
+    row "###########kkkk###########"
+    row "###########kkkk###########"
+    row "###########kkkk###########"
+    row "###########rkkr###########"
+    row "###########k1kk###########"
+    row "###########kkkk###########"
+    row "###########kkkk###########"
+    row "###########k22k###########"
+    row "##########################"
+
+    thing "exit" step=#true to="deepdelve" spot="from-forge"
+    thing "torches" prop="brazier"
+    thing "court" step=#true once=#true when="!king-gone" { do "scene" "meet-king" }
+    thing "grubnak" look="grubnak" when="!king-gone"
+    thing "throne" prop="bookcase" { do "narrate" "The throne is a wardrobe with the doors pulled off. There is a cushion in it." }
+    thing "forge-fire" prop="hearth" { do "narrate" "The great forge. It has been burning since before there was an Oakhollow." }
+    thing "sword" prop="anvil-sword" after="anvil" once=#true when="king-gone" { do "scene" "take-dawnblade" }
+    thing "sword-guarded" at="sword" prop="anvil-sword" when="!king-gone"
+    thing "mural" prop="statue" {
+        do "narrate" "A carving, as tall as the wall: the heroes at the forge. Halvard with the sword. Bryn with the shield. Elsbeth with the lantern."
+        do "narrate" "There is a fourth figure, in front of the rest, with a hand held out to them. Somebody has taken a chisel to the face."
+        do "say" "durgan" "That's Bryn's chisel work. That's *her* hand. She did that herself." when="party:durgan"
+        do "learn" "fourth-plinth"
+    }
+    thing "brokk" look="brokk" when="king-gone !brokk-free" { do "scene" "free-brokk" }
+    thing "hoard" prop="chest" after="chest-open" once=#true when="king-gone" { do "narrate" "The treasure of King Grubnak: forty gold pieces, a feather that is still warm, and nine hundred spoons."; do "gold" n=40; do "give" "phoenix-feather" }
+    thing "pack" prop="barrel" { do "narrate" "Brokk's things: a blanket, a mug, and a wall of scratches, in fives." }
+}

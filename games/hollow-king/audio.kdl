@@ -24,8 +24,21 @@ tune "crown" style="hollow-minor" tempo=116 bars=8 chords="i iv VI v" level=-16 
     layer "drums" instrument="drum" pattern="X.xXX.x."
 }
 
+tune "greenmarch" style="home-major" tempo=96 bars=8 chords="I V IV V" level=-20 {
+    layer "pad" instrument="pad" octave=3 gain=0.4
+    layer "pluck" instrument="pluck" pattern="x..x..x.x..x.x.." notes="chord" octave=4 gain=0.6 pan=-0.2
+    layer "bass" instrument="bass" pattern="x...x..." notes="root" octave=2 gain=0.6
+}
+tune "deepdelve" style="hollow-minor" tempo=72 bars=8 chords="i iv i v" level=-20 {
+    layer "drone" instrument="drone" octave=1 gain=0.6
+    layer "bass" instrument="bass" pattern="x...x.x." notes="root" octave=2 gain=0.7
+    layer "pluck" instrument="pluck" pattern="....x..x" notes="scale" octave=3 gain=0.5 pan=0.3
+}
+
 music "title" tune="graves" volume=0.8
 music "town" tune="oakhollow" volume=0.8
 music "crypt" tune="graves" volume=0.85
 music "battle" tune="swords" volume=0.75 fade=0.4
 music "boss" tune="crown" volume=0.85 fade=0.4
+music "open-road" tune="greenmarch" volume=0.75
+music "mine" tune="deepdelve" volume=0.85

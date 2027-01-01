@@ -26,15 +26,21 @@ scene "leave-north" {
 }
 scene "leave-south" {
     do "say" "cass" "Not while Nell's still out there." when="!captives-home"
-    do "say" "cass" "Edric will want to hear what we saw. He knows the old stories better than anyone." when="captives-home !quest:relics=road"
-    do "walk" "party" "from-south" when="!quest:relics=road"
-    do "scene" "set-out" when="quest:relics=road"
+    do "say" "cass" "Edric will want to hear what we saw. He knows the old stories better than anyone." when="captives-home !quest:relics=road !been:greenmarch"
+    do "walk" "party" "from-south" when="!quest:relics=road !been:greenmarch"
+    do "scene" "set-out" when="quest:relics=road !been:greenmarch"
+    do "go" "greenmarch" "oakhollow-road" when="been:greenmarch"
 }
 scene "set-out" {
     do "say" "roe" "Harlow. The watch has a whip-round for things like this. Mostly buttons. Come back, will you?"
     do "say" "cass" "All of us. That's the promise."
     do "say" "maren" "You do make a great many of those."
-    do "ending" "act-one"
+    do "fade" n=1
+    do "go" "greenmarch" "oakhollow-road"
+    do "fade" n=0
+    do "narrate" "The Greenmarch. Farms to the west, hills to the south, and the mountains behind you with their heads in the cloud."
+    do "say" "cass" "I've never been further than the mill."
+    do "say" "maren" "Then we shall both have to ask for directions."
 }
 
 scene "night-watch" {
@@ -148,4 +154,298 @@ scene "free-captives" {
     do "narrate" "By the time the sun is up, all of Oakhollow is in the square. Hob Fenner does not say anything. He holds his daughter, and does not let go."
     do "say" "roe" "You did it, Harlow. You daft, brave, insubordinate... You did it."
     do "say" "cass" "Two out of three. And whoever took them got away."
+}
+
+// --- Act 2: the Greenmarch
+
+scene "mine-arrive" {
+    do "say" "durgan" "*Oh, the gold is deep and the ale is...* No. Sorry. Nervous." when="!mine-seen"
+    do "say" "maren" "Please do not stop on our account." when="!mine-seen"
+    do "say" "durgan" "Two years. It still smells the same. Hot iron, and Brokk's socks." when="!mine-seen"
+    do "set" "mine-seen"
+}
+scene "hall-ambush" {
+    do "narrate" "This was the counting hall, where the clan weighed out the silver. Somebody has drawn rude pictures of a king on every wall. Most of them have been crossed out by order of the king."
+    do "say" "durgan" "Ears. Up on the scaffold. *Ears!*"
+    do "battle" "mine-hall"
+}
+scene "after-mine-hall" {
+    do "narrate" "The rest of them go out through a hole that nobody else would call a door."
+    do "say" "durgan" "I swung it. Did you see? I thought perhaps I couldn't, any more."
+    do "say" "cass" "I saw. So did they."
+    do "bond" "durgan"
+}
+scene "rockfall" {
+    do "narrate" "A rope parts with a twang, and part of the ceiling comes down where you are standing."
+    do "hurt" "party" n=8
+}
+scene "rockfall-safe" {
+    do "narrate" "A tripwire, at goblin height, with half a ton of rock on the end of it. Nix ties it off with a bow." when="party:nix"
+    do "narrate" "A tripwire, with half a ton of rock on the end of it. Durgan props the roof with a pit beam, and pats it." when="!party:nix"
+}
+scene "lift-gate" {
+    do "cue" "door"
+    do "narrate" "Chains run, somewhere inside the rock. At the north end of the hall, the forge gate goes up for the first time in two years."
+    do "set" "forge-open"
+}
+scene "cairn" {
+    do "say" "durgan" "That's Orrin's hammer. That's Orrin."
+    do "narrate" "It is a proper cairn. The stones have been chosen, and fitted, and the hammer laid on top. No goblin built it."
+    do "say" "durgan" "Somebody buried him. Somebody was *alive* to bury him."
+    do "say" "maren" "Would you like me to say the words?"
+    do "say" "durgan" "Aye. And then I'd like to hit something."
+    do "set" "cairn-seen"
+    do "bond" "durgan"
+}
+
+scene "forge-arrive" {
+    do "narrate" "The deep forge. Halvard's sword was made here. The fires have not been let out since, and the goblins did not know how." when="!forge-seen"
+    do "say" "grubnak" "WHO LET THE TALL ONES IN? THIS IS A PRIVATE THRONE ROOM!" when="!forge-seen !goblin-deal"
+    do "set" "forge-seen"
+}
+scene "meet-king" {
+    do "scene" "king-falls" when="goblin-deal"
+    do "scene" "king-fights" when="!goblin-deal"
+}
+scene "king-fights" {
+    do "say" "grubnak" "Grubnak is king of this mountain. Grubnak has a throne, and a shiny sword that will not come out of its rock, and one dwarf."
+    do "say" "durgan" "One *what*?"
+    do "say" "grubnak" "He works the bellows. He cries. It is very annoying."
+    do "say" "durgan" "Cass. Hold my flask."
+    do "battle" "goblin-king"
+}
+scene "after-goblin-king" {
+    do "narrate" "Grubnak sits down on the steps of the throne, takes off the crown, and looks inside it, as though for instructions."
+    do "say" "grubnak" "It was too heavy anyway."
+    do "set" "king-gone"
+}
+scene "king-falls" {
+    do "cue" "bell"
+    do "narrate" "Behind you, a horn blows. Every goblin in the forge turns to look, and it is not at the king."
+    do "say" "snikka" "Morning, Grubby. That's my chair."
+    do "say" "grubnak" "GUARDS! Seize... which of you are still my guards?"
+    do "narrate" "There is a long and thoughtful silence."
+    do "say" "grubnak" "Grubnak will get his coat."
+    do "set" "king-gone"
+    do "say" "snikka" "We keep the top halls and the mushrooms. You keep the rest, and the crying one. Snikka said it, and Snikka has the horn."
+    do "say" "durgan" "Goblins in the top halls. My grandmother will rise up out of her grave."
+    do "say" "maren" "Please do not say that sort of thing at the moment."
+}
+scene "free-brokk" {
+    do "say" "brokk" "Durgan? You got fat."
+    do "say" "durgan" "You got thin. I thought... Brokk, I thought you were..."
+    do "say" "brokk" "Orrin is. I built him a good one. They let me have an hour."
+    do "say" "durgan" "I ran. I told everybody the roof came down between us. It didn't. I heard you shout, and I ran."
+    do "say" "brokk" "I know. I was shouting *run*."
+    do "narrate" "Neither of them says anything for some time."
+    do "say" "durgan" "It took me two years to come back."
+    do "say" "brokk" "Aye, well. You always were slow. Come here."
+    do "set" "brokk-free"
+    do "bond" "durgan"
+    do "quest" "clan" "found" when="quest:clan"
+}
+scene "take-dawnblade" {
+    do "narrate" "The sword stands in the anvil, up to a third of its length. All round it the iron is scratched, where a great many goblins have tried."
+    do "say" "durgan" "Halvard brought it back here himself, after. Stuck it in, and said he never wanted to see it again. Nobody knew why. He'd *won*."
+    do "narrate" "Cass takes hold of it. It is warm. It comes out as though it had only been waiting to be asked politely."
+    do "shake" n=0.6
+    do "cue" "bell"
+    do "give" "dawnblade"
+    do "set" "dawnblade-won"
+    do "say" "maren" "Cass. It's *shining*."
+    do "say" "cass" "It's heavier than it looks. I feel like it's listening."
+    do "quest" "relics" "sword"
+    do "say" "cass" "Edric said to bring it home. He'll know what to do next."
+    do "say" "nix" "Will he? That's nice. I do like a man with all the answers." when="party:nix"
+}
+
+// Coming home
+scene "homecoming" {
+    do "say" "roe" "Harlow! You're back. Good. Have you seen Finn?" when="dawnblade-won !home-again"
+    do "say" "cass" "He's on the south gate. Isn't he?" when="dawnblade-won !home-again"
+    do "say" "roe" "He went on his round last night, and there's his lantern on the grass by the chapel path. Still lit. It's started again." when="dawnblade-won !home-again"
+    do "learn" "finn" when="dawnblade-won !home-again"
+    do "say" "maren" "The priest never left. He has been here the whole time." when="dawnblade-won !home-again"
+    do "say" "durgan" "So it's one of your own. That's a bad sort of trouble. I'd sooner have goblins." when="dawnblade-won !home-again"
+    do "set" "home-again" when="dawnblade-won"
+}
+scene "cellar" {
+    do "narrate" "The cellar smells of black, wet earth. There is a pair of good boots by the stair, and grave dirt on them to the ankle."
+    do "say" "cass" "He gardens. He's always gardened."
+    do "narrate" "There are ninety names in a ledger, one for everybody in Oakhollow. Three of them are ticked. There is a small bed, freshly made, with a green ribbon on the pillow."
+    do "say" "maren" "Cass. Behind the coat."
+    do "narrate" "It is hanging from a nail, where another man would keep his hat. It is white. It has two red lines painted under the eyes, like tears."
+    do "give" "white-mask"
+    do "say" "cass" "No."
+    do "say" "nix" "I'm sorry. I am, actually. I'd know that mask anywhere. It still owes me half." when="party:nix"
+    do "say" "durgan" "Lad or lass, whoever you are, you don't have to be the one who does this." when="party:durgan"
+    do "say" "cass" "Yes, I do."
+}
+scene "accuse" {
+    do "set" "edric-accused"
+    do "narrate" "Edric looks at Cass for a long time. Then he lowers himself onto the edge of the fourth plinth, slowly, like the old man that he is."
+    do "say" "edric" "You were always such a clever child. I used to hope that you would grow out of it."
+    do "say" "cass" "Tell me it isn't true. I'll believe you. I'll believe anything you say."
+    do "say" "edric" "I know you would. That is why I cannot. Come with me, Cass. Let me show you, at least."
+    do "fade" n=1
+    do "go" "chapel-yard" "by-alys"
+    do "fade" n=0
+    do "scene" "confession"
+}
+scene "caught" {
+    do "set" "edric-caught"
+    do "narrate" "He is kneeling by the smallest stone in the yard, with a lantern, and a white mask in his hand. He is talking quietly, and stopping now and then as though for an answer."
+    do "say" "edric" "...and Cass has found the sword, my love. So it is nearly finished. You will like Cass. Cass will be so much older than you, now."
+    do "say" "cass" "Edric?"
+    do "narrate" "He does not get up. He looks at the mask, as if he were surprised to find that he was holding it."
+    do "say" "edric" "Ah. I did think you might be a light sleeper, one of these nights."
+    do "scene" "confession"
+}
+scene "confession" {
+    do "say" "edric" "She was nine. She asked me if it would hurt. I said no, and it did."
+    do "say" "edric" "And then a voice came, in the night, and it was so *kind*. It said that nothing is ever really lost. It only wanted a door held open."
+    do "say" "maren" "Jory Pike was somebody's son."
+    do "say" "edric" "Yes. I think about that whenever I am not thinking about her. It is not very often."
+    do "say" "cass" "You brought me up. You taught me to read. You sat with me when I had the fever!"
+    do "say" "edric" "The same fever. You got better. I have never once blamed you for that, Cass. I want you to know how hard I have tried."
+    do "learn" "edric-secret"
+    do "set" "edric-unmasked"
+    do "narrate" "He opens his hand. Under the green turf, something knocks."
+    do "say" "edric" "The sword will not open the gate. But it wakes what sleeps near it, and you have carried it past every grave from Deepdelve to here. Thank you. I am sorry. Go *home*."
+    do "battle" "edric-dead"
+    do "say" "cass" "Where is he? Where did he go?"
+    do "say" "roe" "North road, in a cart, like the devil was driving! He's got Finn in the back. He *waved* at me, Harlow. I waved back!"
+    do "say" "maren" "The Mountain Gate. He needs one more life to open it."
+    do "say" "cass" "He's not having it."
+    do "quest" "relics" "traitor"
+}
+scene "after-edric-dead" {
+    do "narrate" "The smallest grave is open. It was open before tonight, and it is empty."
+}
+
+// The Mountain Gate
+scene "gate-arrive" {
+    do "narrate" "Two doors, as high as a chapel, in the face of the mountain. Nothing grows within thirty feet of them." when="!gate-seen"
+    do "set" "gate-seen"
+}
+scene "gate-stand" {
+    do "narrate" "The cart is standing empty. Finn is on his feet before the doors, fast asleep, with one hand flat against the stone. Under his palm a line of light is running upward."
+    do "say" "cass" "Edric! Let him go!"
+    do "say" "edric" "I can't, Cass. I have added it up every way there is. It always comes out the same."
+    do "say" "edric" "Hold them, please. Gently, if you can."
+    do "battle" "gate-guard"
+    do "scene" "gate-opens"
+}
+scene "after-gate-guard" {
+    do "narrate" "The last of the bones goes down. They had been trying, in their way, to be gentle."
+}
+scene "gate-opens" {
+    do "shake" n=1.5
+    do "cue" "toll"
+    do "narrate" "The line of light reaches the top. The doors open, and a cold comes through that smells of snow, and candles."
+    do "say" "lucan" "There. Was that so very hard? A hundred years they told you it could not be done."
+    do "say" "edric" "I have done everything. I have done *everything* you asked. Where is she?"
+    do "say" "lucan" "Waiting for you, at my table. I keep my word. I am almost the only one who ever did. Bring the boy."
+    do "say" "cass" "Edric, *please*!"
+    do "narrate" "He stops. He looks back, exactly as he used to from the door of Cass's room, before he put out the light."
+    do "say" "edric" "Don't follow me, child. I could not bear it if he wanted you as well."
+    do "narrate" "Then there is only the road on the other side, and two sets of footprints in the frost."
+    do "set" "gate-open"
+    do "learn" "mountain-gate"
+    do "quest" "relics" "gate"
+}
+scene "through-gate" {
+    do "say" "cass" "Anybody who wants to go home should do it now. I won't think any less of you."
+    do "say" "maren" "I have a great deal to say to whoever is calling my dead. I would prefer to say it in person."
+    do "say" "durgan" "I ran from a dark hole once. It didn't suit me." when="party:durgan"
+    do "say" "nix" "There's two more relics on my map, and no law at all on that side. Obviously I'm coming." when="party:nix"
+    do "ending" "act-two"
+}
+
+// --- Fernmill
+scene "jail-break" {
+    do "cue" "door"
+    do "narrate" "Lift, and lean. The pin drops out, and the whole door comes quietly off its hinges into Cass's arms."
+    do "say" "nix" "Oh, I *like* you. Put that down. No, gently. And now we whistle."
+    do "standing" "fernmill" n=-20
+    do "scene" "nix-joins"
+}
+scene "nix-joins" {
+    do "say" "nix" "You *paid*? With money? I don't know what to do with my face." when="nix-fined"
+    do "say" "nix" "So. You want the sword, I've got the map, and somebody in a white mask wants the lot. I'd say that we're all going the same way."
+    do "say" "maren" "We have taken on a burglar."
+    do "say" "nix" "*Acquisitions*."
+    do "join" "nix"
+    do "give" "relic-map"
+    do "learn" "map"
+    do "quest" "thief" "done"
+}
+
+// --- On the road: who says what when the party first comes somewhere, and by the fire at the shrine
+scene "fernmill-arrive" {
+    do "say" "cass" "It's so *loud*. Is there a fire?" when="!fernmill-seen"
+    do "say" "maren" "I believe that it is a Tuesday." when="!fernmill-seen"
+    do "narrate" "Fernmill, on market day. There are fewer stalls than there is room for, and everyone is shopping quickly, and looking at the sun." when="!fernmill-seen"
+    do "set" "fernmill-seen"
+}
+scene "stonebridge-arrive" {
+    do "narrate" "Dwarves built Stonebridge, and they built it to stay. It has stayed. Half of the chimneys are cold." when="!stonebridge-seen"
+    do "say" "cass" "Why is nobody working?" when="!stonebridge-seen"
+    do "say" "maren" "A mining town without a mine. I have seen the same look on people at funerals, when the food has run out." when="!stonebridge-seen"
+    do "set" "stonebridge-seen"
+}
+scene "shrine-night" {
+    do "narrate" "A small stone sun, worn smooth by hands. You make a fire beside it."
+    do "scene" "fire-first" when="!fire-first"
+    do "scene" "fire-durgan" when="fire-first party:durgan !fire-durgan !fire-tonight"
+    do "scene" "fire-nix" when="fire-first party:nix !fire-nix !fire-tonight"
+    do "scene" "fire-sword" when="fire-first dawnblade-won !edric-unmasked !fire-sword !fire-tonight"
+    do "clear" "fire-tonight"
+    do "fade" n=1
+    do "camp"
+    do "time" "07:00"
+    do "fade" n=0
+    do "narrate" "Nothing comes near you in the night."
+}
+scene "fire-first" {
+    do "say" "maren" "Saint Elsbeth put these up, on her way home. One for each night of the journey. There are more of them than there ought to be."
+    do "say" "cass" "Perhaps she walked slowly."
+    do "say" "maren" "Perhaps she did not want to arrive."
+    do "say" "cass" "When I couldn't sleep, Edric used to tell me about the three of them. He did all the voices. Halvard was very deep, and Bryn was just him, holding his nose."
+    do "say" "maren" "I should have liked to hear that."
+    do "say" "cass" "I'll get him to do it for you, when we're back."
+    do "set" "fire-first"
+    do "set" "fire-tonight"
+    do "bond" "maren"
+}
+scene "fire-durgan" {
+    do "narrate" "Durgan looks up at the sky for a good while, and then moves his bedroll under the hedge, so that there is something over his head."
+    do "say" "durgan" "I know it's not going to fall on me. I *know* that. It's just that there's nothing holding it up."
+    do "say" "cass" "What did your brothers do, when you got scared?"
+    do "say" "durgan" "Orrin told me the odds. Brokk sang. I've forgotten the odds."
+    do "narrate" "After a while, quite badly, and with most of the words wrong, Cass starts to sing. Durgan takes the low part."
+    do "set" "fire-durgan"
+    do "set" "fire-tonight"
+    do "bond" "durgan"
+}
+scene "fire-nix" {
+    do "say" "nix" "You've all got your backs to the dark. Look at you. Like a row of purses."
+    do "say" "maren" "And you have yours to a tree. Who taught you that?"
+    do "say" "nix" "Nobody *taught* me. You sleep with your back to something, or you wake up without your boots."
+    do "say" "cass" "You could take the middle. We'll be on both sides of you."
+    do "say" "nix" "That's a stupid idea. Who'd watch the trees?"
+    do "narrate" "In the morning she is in the middle, fast asleep, with everybody's boots lined up beside her."
+    do "set" "fire-nix"
+    do "set" "fire-tonight"
+    do "bond" "nix"
+}
+scene "fire-sword" {
+    do "narrate" "Cass lays the Dawnblade on the grass. It gives about as much light as a candle would. Moths come to it."
+    do "say" "cass" "He wanted us to bring it straight to him. He said it twice."
+    do "say" "maren" "Yes. I noticed that as well."
+    do "say" "cass" "He's just worried."
+    do "narrate" "Maren opens her mouth, and looks at Cass's face, and closes it again."
+    do "say" "maren" "Get some sleep. We are nearly home."
+    do "set" "fire-sword"
+    do "set" "fire-tonight"
 }
