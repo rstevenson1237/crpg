@@ -19,7 +19,7 @@ const steps = () => t.list(step, { each: 'do' });
 
 /** What a verb's arguments point at. `tools/lint.ts` checks them, so a mistyped id is an error and not a silence. */
 export type ArgKind = 'text' | 'who' | 'flag' | 'item' | 'word' | 'quest' | 'stage' | 'character' | 'battle' | 'map'
-| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'mentor' | 'foe' | 'tile' | '';
+| 'clock' | 'faction' | 'weather' | 'spot' | 'talk' | 'scene' | 'cue' | 'music' | 'ability' | 'stat' | 'facing' | 'ending' | 'shop' | 'mentor' | 'foe' | 'tile' | 'harmed' | '';
 
 export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: string }>> = {
   say: { a: 'who', b: 'text', says: 'A character speaks. Who is a character, or a thing on this map.' },
@@ -53,7 +53,7 @@ export const VERBS: Readonly<Record<string, { a: ArgKind; b: ArgKind; says: stri
   pass: { a: '', b: '', says: 'Lets n minutes pass.' },
   weather: { a: 'weather', b: '', says: 'Changes the weather for some hours.' },
   camp: { a: '', b: '', says: 'Recovers the party and marks a rest.' },
-  hurt: { a: 'who', b: '', says: 'A party member, or "party", loses n health, but never the last of it.' },
+  hurt: { a: 'harmed', b: '', says: 'A party member, or "party", loses n health, but never the last of it. In a battle: a foe, or "foes", loses n health, and may fall.' },
   shop: { a: 'shop', b: '', says: 'Opens a shop. The script goes on when the party leaves it.' },
   train: { a: 'mentor', b: '', says: 'Opens the lessons somebody gives. The script goes on when the party leaves them.' },
   summon: { a: 'foe', b: '', says: 'In a battle: a foe marked later=#true arrives.' },
@@ -117,7 +117,7 @@ export const PropKind = defineKind('prop', {
     'pew', 'hearth', 'window', 'anvil',
     // For open country, drawn smaller than life: a mountain, a clump of firs, and the places a road leads to.
     'peak', 'grove', 'hamlet', 'citadel', 'shrine', 'none',
-    'bonfire', 'nest', 'hoard'),
+    'bonfire', 'nest', 'hoard', 'throne', 'banner', 'chains', 'goose'),
   color: t.str(), accent: t.str(), image: t.str(),
   light: t.str(), lightSize: t.num(4), solid: t.bool(true),
 });

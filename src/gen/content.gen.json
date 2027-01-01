@@ -28,6 +28,58 @@
         "status": null,
         "time": 5
       },
+      "black-arrow": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 9,
+        "controls": "",
+        "cost": 0,
+        "cue": "blade",
+        "fx": "arrow",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 2,
+        "name": "Black Arrow",
+        "partner": null,
+        "power": 3,
+        "practice": [],
+        "push": 0,
+        "range": 5,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 5
+      },
+      "black-fire": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 3,
+        "chance": 1,
+        "charge": 0,
+        "climb": 9,
+        "controls": "",
+        "cost": 3,
+        "cue": "fire",
+        "fx": "shade",
+        "icon": "flame",
+        "kind": "spell",
+        "minRange": 1,
+        "name": "Black Fire",
+        "partner": null,
+        "power": 9,
+        "practice": [],
+        "push": 0,
+        "range": 7,
+        "returns": false,
+        "shape": "line",
+        "status": "burning",
+        "time": 3
+      },
       "blessing": {
         "about": "A friend, and anybody beside them, hits harder for a while.",
         "area": 1,
@@ -158,6 +210,32 @@
         "status": "braced",
         "time": 3
       },
+      "bryns-ward": {
+        "about": "Cold black iron, for you and for whoever is beside you. Fire goes round it.",
+        "area": 1,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 9,
+        "controls": "",
+        "cost": 2,
+        "cue": "ward",
+        "fx": "ward",
+        "icon": "shield",
+        "kind": "aid",
+        "minRange": 0,
+        "name": "Bryn's Ward",
+        "partner": null,
+        "power": 0,
+        "practice": [],
+        "push": 0,
+        "range": 0,
+        "returns": false,
+        "shape": "blast",
+        "status": "warded",
+        "time": 3
+      },
       "buffet": {
         "about": "",
         "area": 0,
@@ -261,6 +339,32 @@
         "shape": "blast",
         "status": null,
         "time": 4
+      },
+      "crook": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 2,
+        "controls": "",
+        "cost": 0,
+        "cue": "smash",
+        "fx": "smash",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 1,
+        "name": "Long Staff",
+        "partner": null,
+        "power": 3,
+        "practice": [],
+        "push": 1,
+        "range": 1,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 5
       },
       "crush": {
         "about": "",
@@ -391,6 +495,32 @@
         "shape": "blast",
         "status": null,
         "time": 4
+      },
+      "garrison-blade": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 2,
+        "controls": "corners",
+        "cost": 0,
+        "cue": "blade",
+        "fx": "slash",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 1,
+        "name": "Garrison Blade",
+        "partner": null,
+        "power": 4,
+        "practice": [],
+        "push": 0,
+        "range": 1,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 5
       },
       "grave-chill": {
         "about": "",
@@ -650,6 +780,32 @@
         "status": "chilled",
         "time": 5
       },
+      "kings-sword": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 2,
+        "controls": "corners",
+        "cost": 0,
+        "cue": "blade",
+        "fx": "slash",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 1,
+        "name": "The King's Sword",
+        "partner": null,
+        "power": 3,
+        "practice": [],
+        "push": 0,
+        "range": 1,
+        "returns": false,
+        "shape": "arc",
+        "status": null,
+        "time": 6
+      },
       "lance-charge": {
         "about": "Eleven years on one bridge, back and forth. Every tile he runs adds to the blow.",
         "area": 0,
@@ -816,6 +972,32 @@
         "status": null,
         "time": 3
       },
+      "pale-sword": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 0.3,
+        "charge": 0,
+        "climb": 2,
+        "controls": "",
+        "cost": 0,
+        "cue": "blade",
+        "fx": "shade",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 1,
+        "name": "Pale Sword",
+        "partner": null,
+        "power": 2,
+        "practice": [],
+        "push": 0,
+        "range": 1,
+        "returns": false,
+        "shape": "blast",
+        "status": "chilled",
+        "time": 5
+      },
       "parry": {
         "about": "A stance. The first blow from in front of you is turned aside, and answered.",
         "area": 0,
@@ -868,6 +1050,32 @@
         "status": "pinned",
         "time": 4
       },
+      "plain-light": {
+        "about": "Shows things as they are. Whoever stands in it is easier to hurt, and a false one may go out altogether.",
+        "area": 1,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 9,
+        "controls": "",
+        "cost": 3,
+        "cue": "fire",
+        "fx": "light",
+        "icon": "lantern",
+        "kind": "spell",
+        "minRange": 1,
+        "name": "Plain Light",
+        "partner": null,
+        "power": 4,
+        "practice": [],
+        "push": 0,
+        "range": 4,
+        "returns": false,
+        "shape": "blast",
+        "status": "revealed",
+        "time": 4
+      },
       "pounce": {
         "about": "",
         "area": 0,
@@ -889,6 +1097,32 @@
         "practice": [],
         "push": 0,
         "range": 4,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 5
+      },
+      "put-right": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 9,
+        "controls": "",
+        "cost": 2,
+        "cue": "mend",
+        "fx": "shade",
+        "icon": "auto",
+        "kind": "mend",
+        "minRange": 1,
+        "name": "Put Right",
+        "partner": null,
+        "power": 10,
+        "practice": [],
+        "push": 0,
+        "range": 6,
         "returns": false,
         "shape": "blast",
         "status": null,
@@ -1075,6 +1309,32 @@
         "shape": "blast",
         "status": null,
         "time": 3
+      },
+      "silent-spear": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 2,
+        "controls": "",
+        "cost": 0,
+        "cue": "blade",
+        "fx": "slash",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 1,
+        "name": "Silent Spear",
+        "partner": null,
+        "power": 3,
+        "practice": [],
+        "push": 0,
+        "range": 2,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 5
       },
       "slash": {
         "about": "A good, plain swing.",
@@ -1274,6 +1534,32 @@
         "status": null,
         "time": 8
       },
+      "swarm": {
+        "about": "",
+        "area": 1,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 9,
+        "controls": "",
+        "cost": 2,
+        "cue": "toll",
+        "fx": "shade",
+        "icon": "auto",
+        "kind": "spell",
+        "minRange": 1,
+        "name": "Swarm",
+        "partner": null,
+        "power": 2,
+        "practice": [],
+        "push": 0,
+        "range": 4,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 5
+      },
       "sweep": {
         "about": "A wide cut at the three tiles ahead. Whoever knows it holds the corners ahead as well.",
         "area": 0,
@@ -1299,6 +1585,32 @@
         "shape": "arc",
         "status": null,
         "time": 7
+      },
+      "table-knife": {
+        "about": "",
+        "area": 0,
+        "bond": 1,
+        "build": 0,
+        "chance": 1,
+        "charge": 0,
+        "climb": 2,
+        "controls": "",
+        "cost": 0,
+        "cue": "blade",
+        "fx": "slash",
+        "icon": "auto",
+        "kind": "strike",
+        "minRange": 1,
+        "name": "Table Knife",
+        "partner": null,
+        "power": 2,
+        "practice": [],
+        "push": 0,
+        "range": 1,
+        "returns": false,
+        "shape": "blast",
+        "status": null,
+        "time": 4
       },
       "throw-knife": {
         "about": "There is always another knife.",
@@ -1683,6 +1995,45 @@
         "target": "",
         "win": "after-choir"
       },
+      "citadel-gate": {
+        "beats": [],
+        "before": "",
+        "foes": [
+          {
+            "at": "left",
+            "character": "silent-guard",
+            "id": "a"
+          },
+          {
+            "at": "right",
+            "character": "silent-guard",
+            "id": "b"
+          },
+          {
+            "at": "back",
+            "character": "silent-archer",
+            "id": "c"
+          },
+          {
+            "at": "side",
+            "character": "silent-archer",
+            "id": "d",
+            "when": "party:durgan|party:nix|party:ithiel"
+          }
+        ],
+        "goal": "Defeat every foe",
+        "gold": 15,
+        "goldMore": 10,
+        "loot": [],
+        "lose": "",
+        "map": "arena-ward",
+        "music": "battle",
+        "name": "The Silent Ranks",
+        "pleas": [],
+        "silence": "They do not turn their heads.",
+        "target": "",
+        "win": "after-citadel-gate"
+      },
       "crypt-hall": {
         "beats": [],
         "before": "",
@@ -1862,6 +2213,75 @@
         "silence": "She has heard longer words than that, from people who tasted better.",
         "target": "dragon",
         "win": "after-dragon"
+      },
+      "edric": {
+        "beats": [
+          {
+            "steps": [
+              {
+                "a": "edric",
+                "b": "I can mend it. I can mend all of it. Just *stop*, for a moment, and let me...",
+                "verb": "say"
+              },
+              {
+                "a": "c",
+                "verb": "summon"
+              }
+            ],
+            "when": "hp:edric<60"
+          }
+        ],
+        "before": "",
+        "foes": [
+          {
+            "at": "back",
+            "character": "edric-foe",
+            "id": "edric"
+          },
+          {
+            "at": "left",
+            "character": "guest",
+            "id": "a"
+          },
+          {
+            "at": "right",
+            "character": "guest",
+            "id": "b"
+          },
+          {
+            "at": "side",
+            "character": "guest",
+            "id": "c",
+            "later": true,
+            "when": "party:durgan|party:nix|party:ithiel"
+          }
+        ],
+        "goal": "Stop Edric",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
+        "lose": "",
+        "map": "arena-supper",
+        "music": "boss",
+        "name": "Supper Is Served",
+        "pleas": [
+          {
+            "foe": "edric",
+            "hurt": 8,
+            "status": "shaken",
+            "text": "\"She's just there,\" he says. \"She's sitting just... Alys? Say something else, my love. Say anything else.\"",
+            "word": "alys"
+          },
+          {
+            "foe": "edric",
+            "status": "shaken",
+            "text": "\"I put a blanket on him,\" says Edric, as if that settled it. His staff comes down an inch.",
+            "word": "finn"
+          }
+        ],
+        "silence": "\"Not in front of her,\" says Edric. \"*Please.*\"",
+        "target": "edric",
+        "win": "after-edric"
       },
       "edric-dead": {
         "beats": [
@@ -2138,6 +2558,270 @@
         "target": "",
         "win": "after-graveyard"
       },
+      "hold-the-door": {
+        "beats": [
+          {
+            "after": 24,
+            "steps": [
+              {
+                "n": 1,
+                "verb": "shake"
+              },
+              {
+                "a": "lucan",
+                "b": "It's... it's *off*. I've got it off!",
+                "verb": "say"
+              },
+              {
+                "a": "foes",
+                "n": 999,
+                "verb": "hurt"
+              }
+            ],
+            "warn": "Lucan has both hands on the crown. Hold them off until it comes away.",
+            "when": "turn>=0"
+          },
+          {
+            "steps": [
+              {
+                "a": "cass",
+                "b": "More of them! Shoulder to shoulder!",
+                "verb": "say"
+              },
+              {
+                "a": "d",
+                "verb": "summon"
+              },
+              {
+                "a": "e",
+                "verb": "summon"
+              }
+            ],
+            "when": "turn>=6"
+          },
+          {
+            "steps": [
+              {
+                "a": "lucan",
+                "b": "You're still there. You're all still *there*.",
+                "verb": "say"
+              },
+              {
+                "a": "f",
+                "verb": "summon"
+              },
+              {
+                "a": "g",
+                "verb": "summon"
+              }
+            ],
+            "when": "turn>=13"
+          }
+        ],
+        "before": "",
+        "foes": [
+          {
+            "at": "left",
+            "character": "risen",
+            "id": "a"
+          },
+          {
+            "at": "right",
+            "character": "risen",
+            "id": "b"
+          },
+          {
+            "at": "back",
+            "character": "risen",
+            "id": "c"
+          },
+          {
+            "at": "door-a",
+            "character": "risen",
+            "id": "d",
+            "later": true
+          },
+          {
+            "at": "door-b",
+            "character": "risen",
+            "id": "e",
+            "later": true
+          },
+          {
+            "at": "door-c",
+            "character": "risen",
+            "id": "f",
+            "later": true
+          },
+          {
+            "at": "door-d",
+            "character": "silent-guard",
+            "id": "g",
+            "later": true
+          }
+        ],
+        "goal": "Hold them off until Lucan is free",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
+        "lose": "",
+        "map": "arena-door",
+        "music": "last-stand",
+        "name": "Hold the Door",
+        "pleas": [],
+        "silence": "There are forty thousand of them. They cannot hear you.",
+        "target": "",
+        "win": "after-door"
+      },
+      "hollow-king": {
+        "beats": [
+          {
+            "steps": [
+              {
+                "a": "maren",
+                "b": "Our blades are sliding off him. The *lantern*, Cass! It shows things as they are. And when he draws himself up, stand behind Bryn's shield, or somewhere else!",
+                "verb": "say"
+              }
+            ],
+            "when": "turn>=0"
+          },
+          {
+            "steps": [
+              {
+                "a": "lucan",
+                "b": "Which of me would you like? I have been so many people, sitting here.",
+                "verb": "say"
+              },
+              {
+                "a": "a",
+                "verb": "summon"
+              },
+              {
+                "a": "b",
+                "verb": "summon"
+              }
+            ],
+            "when": "hp:king<75"
+          },
+          {
+            "steps": [
+              {
+                "a": "dragon-comes",
+                "verb": "scene",
+                "when": "egg-returned"
+              },
+              {
+                "a": "king",
+                "n": 30,
+                "verb": "hurt",
+                "when": "egg-returned"
+              },
+              {
+                "a": "lucan",
+                "b": "Hold. Hold. *Hold...* Who is that? Who is *saying* that?",
+                "verb": "say",
+                "when": "!egg-returned"
+              }
+            ],
+            "when": "hp:king<55"
+          },
+          {
+            "after": 5,
+            "steps": [
+              {
+                "n": 1,
+                "verb": "shake"
+              },
+              {
+                "a": "floor",
+                "b": "hole",
+                "verb": "ground"
+              }
+            ],
+            "warn": "The floor is breaking, all round the foot of the steps.",
+            "when": "hp:king<50"
+          },
+          {
+            "steps": [
+              {
+                "a": "lucan",
+                "b": "Guard! To me!",
+                "verb": "say"
+              },
+              {
+                "a": "edric-holds",
+                "verb": "scene",
+                "when": "edric-turned"
+              },
+              {
+                "a": "c",
+                "verb": "summon"
+              }
+            ],
+            "when": "hp:king<40"
+          }
+        ],
+        "before": "",
+        "foes": [
+          {
+            "at": "back",
+            "character": "king-foe",
+            "id": "king"
+          },
+          {
+            "at": "left",
+            "character": "king-shade",
+            "id": "a",
+            "later": true
+          },
+          {
+            "at": "right",
+            "character": "king-shade",
+            "id": "b",
+            "later": true
+          },
+          {
+            "at": "door-a",
+            "character": "silent-guard",
+            "id": "c",
+            "later": true,
+            "when": "!edric-turned"
+          }
+        ],
+        "goal": "Bring down the Hollow King",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
+        "lose": "",
+        "map": "arena-throne",
+        "music": "last-stand",
+        "name": "The Hollow King",
+        "pleas": [
+          {
+            "foe": "king",
+            "hurt": 12,
+            "status": "shaken",
+            "text": "The sword stops. \"That was... I had a horse,\" says the King, \"who used to come when I... *Get back. I can't keep it off you.*\"",
+            "word": "lucan"
+          },
+          {
+            "foe": "king",
+            "hurt": 8,
+            "status": "shaken",
+            "text": "His hand goes up to it. He pulls. It does not move at all. \"You see?\" he says.",
+            "word": "crown"
+          },
+          {
+            "foe": "king",
+            "status": "revealed",
+            "text": "\"Nobody would ever tell me what they put on it,\" says the King. \"*Nothing?* ...Well. That is honest, I suppose.\"",
+            "word": "fourth-plinth"
+          }
+        ],
+        "silence": "\"I have heard that one,\" says the King. \"I have heard all of them.\"",
+        "target": "king",
+        "win": "after-king"
+      },
       "keep-gate": {
         "beats": [],
         "before": "",
@@ -2175,6 +2859,76 @@
         "silence": "",
         "target": "",
         "win": "after-keep-gate"
+      },
+      "kings-guard": {
+        "beats": [
+          {
+            "steps": [
+              {
+                "a": "maren",
+                "b": "Cass. The one on the left. I know that coat. I *buried* that coat. They are not soldiers, they are only people whom nobody asked. Talk to them! Say where they are from!",
+                "verb": "say"
+              }
+            ],
+            "when": "turn>=0"
+          }
+        ],
+        "before": "",
+        "foes": [
+          {
+            "at": "left",
+            "character": "joan",
+            "id": "joan"
+          },
+          {
+            "at": "back",
+            "character": "sergeant",
+            "id": "sergeant"
+          },
+          {
+            "at": "right",
+            "character": "isolde",
+            "id": "isolde"
+          }
+        ],
+        "goal": "Lay the guard to rest",
+        "gold": 0,
+        "goldMore": 0,
+        "loot": [],
+        "lose": "",
+        "map": "arena-guard",
+        "music": "battle",
+        "name": "The King's Guard",
+        "pleas": [
+          {
+            "foe": "joan",
+            "hurt": 60,
+            "text": "\"Joan Harlow, of Oakhollow,\" says Cass. \"You did the midnight watch. I've got your coat hook. Mum, it's me. I got tall.\" The staff comes down. She looks up, and up, and does something with her face that she must once have done a great deal.",
+            "word": "graves"
+          },
+          {
+            "foe": "sergeant",
+            "hurt": 60,
+            "text": "\"Nine days,\" says Cass. \"You held it for nine days, and there's an Oakhollow because you did. You're relieved, Sergeant.\" He salutes. It is the best salute that Cass has ever seen.",
+            "word": "old-keep"
+          },
+          {
+            "foe": "isolde",
+            "hurt": 60,
+            "text": "\"Isolde,\" says Garrick. He takes his helm off to say it. \"The hives have been seen to. I went and looked.\" She puts out a hand, and straightens his collar.",
+            "when": "party:garrick",
+            "word": "black-knight"
+          },
+          {
+            "foe": "isolde",
+            "hurt": 60,
+            "text": "\"They look after your hives,\" says Cass. \"At Harrow. Somebody from Lastlight goes out in the dark, and mends the lids.\" She stands quite still, as if she were listening for bees.",
+            "word": "lastlight"
+          }
+        ],
+        "silence": "Nothing. It is not that one's story.",
+        "target": "",
+        "win": "after-kings-guard"
       },
       "last-fire": {
         "beats": [
@@ -2671,6 +3425,31 @@
         "title": "Walter's widow, Jory's mother",
         "weapon": null
       },
+      "alys": {
+        "abilities": [],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "alys",
+        "name": "Alys",
+        "poise": 1,
+        "stats": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "Nine winters",
+        "weapon": null
+      },
       "anselm": {
         "abilities": [],
         "about": "",
@@ -3017,6 +3796,34 @@
         "title": "Elder of Oakhollow",
         "weapon": null
       },
+      "edric-foe": {
+        "abilities": [
+          "put-right",
+          "soul-bolt"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "edric",
+        "name": "Elder Edric",
+        "poise": 4,
+        "stats": {
+          "focus": 16,
+          "guard": 3,
+          "hp": 70,
+          "jump": 1,
+          "might": 3,
+          "move": 2,
+          "speed": 9,
+          "wit": 7
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
       "finn": {
         "abilities": [],
         "about": "",
@@ -3312,6 +4119,33 @@
         "title": "By his own account",
         "weapon": null
       },
+      "guest": {
+        "abilities": [
+          "table-knife"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "guest",
+        "name": "Supper Guest",
+        "poise": 2,
+        "stats": {
+          "focus": 0,
+          "guard": 4,
+          "hp": 34,
+          "jump": 1,
+          "might": 9,
+          "move": 3,
+          "speed": 8,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
       "hilda": {
         "abilities": [],
         "about": "",
@@ -3362,6 +4196,34 @@
         "title": "Keeps The Three Heroes",
         "weapon": null
       },
+      "isolde": {
+        "abilities": [
+          "swarm",
+          "silent-spear"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "isolde",
+        "name": "A Beekeeper",
+        "poise": 3,
+        "stats": {
+          "focus": 10,
+          "guard": 6,
+          "hp": 60,
+          "jump": 1,
+          "might": 8,
+          "move": 3,
+          "speed": 8,
+          "wit": 8
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
       "ithiel": {
         "abilities": [],
         "about": "Rode with the heroes a hundred years ago, and came back to keep watch on a door. Has not strung her bow since.",
@@ -3390,6 +4252,88 @@
         "talk": "ithiel",
         "title": "Ranger of Caldmoor",
         "weapon": "old-bow"
+      },
+      "joan": {
+        "abilities": [
+          "crook"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "joan",
+        "name": "A Watchwoman",
+        "poise": 3,
+        "stats": {
+          "focus": 0,
+          "guard": 7,
+          "hp": 75,
+          "jump": 1,
+          "might": 10,
+          "move": 3,
+          "speed": 6,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
+      "king-foe": {
+        "abilities": [
+          "kings-sword",
+          "black-fire"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "hollow-king",
+        "name": "The Hollow King",
+        "poise": 6,
+        "stats": {
+          "focus": 20,
+          "guard": 6,
+          "hp": 150,
+          "jump": 3,
+          "might": 9,
+          "move": 3,
+          "speed": 8,
+          "wit": 7
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
+      "king-shade": {
+        "abilities": [
+          "pale-sword"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "hollow-king",
+        "name": "The Hollow King?",
+        "poise": 2,
+        "stats": {
+          "focus": 0,
+          "guard": 6,
+          "hp": 18,
+          "jump": 3,
+          "might": 7,
+          "move": 3,
+          "speed": 8,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
       },
       "knight-foe": {
         "abilities": [
@@ -3444,6 +4388,31 @@
         },
         "talk": null,
         "title": "King of the dead",
+        "weapon": null
+      },
+      "lucan-free": {
+        "abilities": [],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "lucan-free",
+        "name": "Lucan",
+        "poise": 1,
+        "stats": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "The fourth hero",
         "weapon": null
       },
       "maren": {
@@ -3635,6 +4604,33 @@
         "title": "Seven and a half",
         "weapon": null
       },
+      "risen": {
+        "abilities": [
+          "cold-blade"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "frost-dead",
+        "name": "The Forty Thousand",
+        "poise": 1,
+        "stats": {
+          "focus": 0,
+          "guard": 4,
+          "hp": 32,
+          "jump": 1,
+          "might": 11,
+          "move": 3,
+          "speed": 9,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
       "roe": {
         "abilities": [],
         "about": "",
@@ -3660,6 +4656,34 @@
         "title": "Captain of the watch",
         "weapon": null
       },
+      "sergeant": {
+        "abilities": [
+          "garrison-blade",
+          "bone-wall"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "sergeant",
+        "name": "A Soldier",
+        "poise": 4,
+        "stats": {
+          "focus": 6,
+          "guard": 8,
+          "hp": 75,
+          "jump": 1,
+          "might": 10,
+          "move": 3,
+          "speed": 7,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
       "sheriff": {
         "abilities": [],
         "about": "",
@@ -3683,6 +4707,62 @@
         },
         "talk": null,
         "title": "Sheriff of Fernmill",
+        "weapon": null
+      },
+      "silent-archer": {
+        "abilities": [
+          "black-arrow",
+          "table-knife"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "silent-archer",
+        "name": "Silent Archer",
+        "poise": 1,
+        "stats": {
+          "focus": 0,
+          "guard": 2,
+          "hp": 26,
+          "jump": 1,
+          "might": 9,
+          "move": 3,
+          "speed": 8,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
+        "weapon": null
+      },
+      "silent-guard": {
+        "abilities": [
+          "silent-spear",
+          "bone-wall"
+        ],
+        "about": "",
+        "armour": null,
+        "big": false,
+        "bonds": [],
+        "charm": null,
+        "class": null,
+        "look": "silent-guard",
+        "name": "Silent Guard",
+        "poise": 3,
+        "stats": {
+          "focus": 4,
+          "guard": 5,
+          "hp": 40,
+          "jump": 1,
+          "might": 9,
+          "move": 3,
+          "speed": 6,
+          "wit": 0
+        },
+        "talk": null,
+        "title": "",
         "weapon": null
       },
       "skeleton": {
@@ -4970,33 +6050,171 @@
       }
     },
     "ending": {
-      "act-three": {
+      "crown": {
         "pages": [
           {
-            "text": "There were geese here, once. Ithiel said so. It was hard to imagine."
+            "text": "Cass had the midnight watch. Nobody came to take over, and that was all right. Cass had said so."
           },
           {
-            "text": "The Black Citadel stood at the end of the road with every window lit, and nobody at any of them."
+            "text": "The dead stopped walking. In the Greenmarch people took the bars off their doors. They were told what it had cost, because Sister Maren stood in the square in Oakhollow and *told* them, and would not stop until everybody had heard."
           },
           {
-            "text": "Cass had the sword that could cut him, the shield that could stop him, and the lamp that had seen him plainly. And, for the first time in a hundred years, somebody was coming up the road who knew his name."
+            "text": "Finn went home. He asked for the midnight watch too, so that there would be two of them."
           },
           {
-            "text": "\"Kitchen door,\" said Garrick. \"Round to the left. I am so sorry.\"",
+            "text": "Edric stayed. He keeps the kitchen fire in, in the Black Citadel, and reads aloud in the evenings. He does all the voices.",
+            "when": "edric-turned"
+          },
+          {
+            "text": "Garrick stands at the door of the throne room. It is the first post he ever asked for.",
             "when": "party:garrick"
           },
           {
-            "text": "High over the moor something turned on its great grey wings, and looked down, and stayed.",
+            "text": "Ithiel sits on the gatehouse roof. When anybody comes up the road, she calls out how many.",
+            "when": "party:ithiel"
+          },
+          {
+            "text": "A dragon sleeps along the north wall. It keeps the draught out.",
             "when": "egg-returned"
           },
           {
-            "text": "\"Right,\" said Cass. \"Let's get everybody home. *Everybody.*\""
+            "text": "Nobody has ever shut the gate. It is somebody's job to see that nobody does. And on the first day of every spring a great many people come up the road from Oakhollow, with far too much food, and somebody always asks if it is heavy."
           },
           {
-            "text": "*Here ends act three.*"
+            "text": "\"Not today,\" says Cass."
+          },
+          {
+            "text": "*The end.*"
           }
         ],
-        "title": "Three Relics"
+        "title": "The Watch"
+      },
+      "dawn": {
+        "pages": [
+          {
+            "text": "The sun came up over Caldmoor for the first time in a hundred years. It was not a special one. There was a bit of cloud."
+          },
+          {
+            "text": "All along the white road the dead lay down where they were, like people who have been asked to stand for much too long."
+          },
+          {
+            "text": "Finn stood guard on the south gate that night, and stayed awake until the sun came up. Then he stayed awake to watch it do it."
+          },
+          {
+            "text": "Edric came home as well. He did not ask to be forgiven. Every morning for a year he left split wood at Agnes Pike's door, and every morning she shut it. In the second spring she left it open.",
+            "when": "edric-turned"
+          },
+          {
+            "text": "They buried Edric beside the smallest stone in the yard. There was an argument about it. Cass won.",
+            "when": "won:edric"
+          },
+          {
+            "text": "Maren planted dandelions along the south side of the chapel. When she prayed there, it felt like a hand on her shoulder."
+          },
+          {
+            "text": "Deepdelve opened again, with a new door. It works from both sides. Visitors are asked to join in with the singing.",
+            "when": "party:durgan"
+          },
+          {
+            "text": "The goblins of the top halls do the harmony.",
+            "when": "party:durgan goblin-deal"
+          },
+          {
+            "text": "Nix did something honest for a week. It was a *dreadful* week, and there is a plaque about it in Fernmill. The plaque has been stolen.",
+            "when": "party:nix"
+          },
+          {
+            "text": "Ithiel went to bed, and slept for nine days. Somebody else did the counting.",
+            "when": "party:ithiel"
+          },
+          {
+            "text": "There is an inn at Harrow now, and a row of hives along the south wall. The keeper is a tall man, rather formal. He talks to the bees, and he knows all of their names.",
+            "when": "party:garrick"
+          },
+          {
+            "text": "In Lastlight they let the fire go out, on purpose, to see what would happen. It was morning. Nothing happened. Maud cried for an hour."
+          },
+          {
+            "text": "The dragon complains that the sun gets in her eyes. She brings the little one down to the village on Thursdays.",
+            "when": "egg-returned"
+          },
+          {
+            "text": "What hatched under Maud's stairs is the size of a pony now. It sleeps across the door, and lets nobody in who shouts.",
+            "when": "won:dragon"
+          },
+          {
+            "text": "There are still three statues in Oakhollow, and four plinths. Cass has asked for a name to be cut on the fourth. It only says *LUCAN*. People have started to ask who he was, and Cass tells them."
+          },
+          {
+            "text": "*The end.*"
+          }
+        ],
+        "title": "Morning"
+      },
+      "fourth": {
+        "pages": [
+          {
+            "text": "He had been twenty-five when he put it on, and a hundred years had been waiting for him. He had one morning. He said it was plenty. He said that he had forgotten about *birds*."
+          },
+          {
+            "text": "They brought him home on the shield, the four roads round, and nobody in Caldmoor or the Greenmarch stayed indoors."
+          },
+          {
+            "text": "Finn stood guard on the south gate that night, and stayed awake until the sun came up. Then he stayed awake to watch it do it."
+          },
+          {
+            "text": "Edric came home as well. He did not ask to be forgiven. Every morning for a year he left split wood at Agnes Pike's door, and every morning she shut it. In the second spring she left it open.",
+            "when": "edric-turned"
+          },
+          {
+            "text": "They buried Edric beside the smallest stone in the yard. There was an argument about it. Cass won.",
+            "when": "won:edric"
+          },
+          {
+            "text": "Maren planted dandelions along the south side of the chapel. When she prayed there, it felt like a hand on her shoulder."
+          },
+          {
+            "text": "Deepdelve opened again, with a new door. It works from both sides. Visitors are asked to join in with the singing.",
+            "when": "party:durgan"
+          },
+          {
+            "text": "The goblins of the top halls do the harmony.",
+            "when": "party:durgan goblin-deal"
+          },
+          {
+            "text": "Nix did something honest for a week. It was a *dreadful* week, and there is a plaque about it in Fernmill. The plaque has been stolen.",
+            "when": "party:nix"
+          },
+          {
+            "text": "Ithiel went to bed, and slept for nine days. Somebody else did the counting.",
+            "when": "party:ithiel"
+          },
+          {
+            "text": "There is an inn at Harrow now, and a row of hives along the south wall. The keeper is a tall man, rather formal. He talks to the bees, and he knows all of their names.",
+            "when": "party:garrick"
+          },
+          {
+            "text": "In Lastlight they let the fire go out, on purpose, to see what would happen. It was morning. Nothing happened. Maud cried for an hour."
+          },
+          {
+            "text": "The dragon complains that the sun gets in her eyes. She brings the little one down to the village on Thursdays.",
+            "when": "egg-returned"
+          },
+          {
+            "text": "What hatched under Maud's stairs is the size of a pony now. It sleeps across the door, and lets nobody in who shouts.",
+            "when": "won:dragon"
+          },
+          {
+            "text": "There are four statues in Oakhollow. The fourth is of a young man looking back over his shoulder, and waving. Bryn's people carved it. They took great care over the face."
+          },
+          {
+            "text": "Marta's song has its last verse back. She has to sing it slowly. *And one held the door, and one held the door, and they waited till he was through.*"
+          },
+          {
+            "text": "*The end.*"
+          }
+        ],
+        "title": "The Fourth Hero"
       }
     },
     "faction": {
@@ -5216,6 +6434,36 @@
         "teaches": [],
         "type": "heavy"
       },
+      "bryns-hammer": {
+        "about": "She dropped it at the gate, and never asked for it back. Somebody has kept it polished.",
+        "classes": [],
+        "cures": false,
+        "focus": 0,
+        "grants": [],
+        "grows": {
+          "focus": 0,
+          "guard": 0,
+          "hp": 0,
+          "jump": 0,
+          "might": 0,
+          "move": 0,
+          "speed": 0,
+          "wit": 0
+        },
+        "heal": 0,
+        "icon": "auto",
+        "iconColor": "",
+        "keep": false,
+        "kind": "weapon",
+        "name": "Bryn's Hammer",
+        "price": 0,
+        "revive": false,
+        "stats": {
+          "might": 7
+        },
+        "teaches": [],
+        "type": "hammer"
+      },
       "cellar-key": {
         "about": "It was hidden under the fourth plinth, where nobody ever looks.",
         "classes": [],
@@ -5355,7 +6603,9 @@
         "classes": [],
         "cures": false,
         "focus": 0,
-        "grants": [],
+        "grants": [
+          "bryns-ward"
+        ],
         "grows": {
           "focus": 0,
           "guard": 0,
@@ -5912,7 +7162,9 @@
         "classes": [],
         "cures": false,
         "focus": 0,
-        "grants": [],
+        "grants": [
+          "plain-light"
+        ],
         "grows": {
           "focus": 0,
           "guard": 0,
@@ -6495,6 +7747,39 @@
         "skin": "skin-2",
         "stoop": 2,
         "tall": 0,
+        "weapon": "none"
+      },
+      "alys": {
+        "accent": "cloth-white",
+        "beard": false,
+        "body": "person",
+        "brows": 1,
+        "build": "small",
+        "cape": "",
+        "color": "cloth-green",
+        "eyes": "#60d0ff",
+        "face": "round",
+        "gaze": "round",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-white",
+        "hairStyle": "ponytail",
+        "hat": "none",
+        "hatColor": "",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "small",
+        "outfit": "dress",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": false,
+        "shoulders": -0.6,
+        "skin": "#c8ccd4",
+        "stoop": 0,
+        "tall": -2,
         "weapon": "none"
       },
       "anselm": {
@@ -7157,6 +8442,39 @@
         "tall": 1,
         "weapon": "hammer"
       },
+      "guest": {
+        "accent": "cloth-white",
+        "beard": false,
+        "body": "drowned",
+        "brows": 1,
+        "build": "slim",
+        "cape": "",
+        "color": "cloth-violet",
+        "eyes": "#a0e8ff",
+        "face": "gaunt",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-grey",
+        "hairStyle": "bun",
+        "hat": "none",
+        "hatColor": "",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "small",
+        "outfit": "dress",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": false,
+        "shoulders": 0,
+        "skin": "#9fb6c0",
+        "stoop": 0,
+        "tall": 0,
+        "weapon": "dagger"
+      },
       "hilda": {
         "accent": "gold",
         "beard": false,
@@ -7189,6 +8507,39 @@
         "stoop": 0,
         "tall": -3,
         "weapon": "none"
+      },
+      "hollow-king": {
+        "accent": "gold",
+        "beard": false,
+        "body": "drowned",
+        "brows": 1,
+        "build": "slim",
+        "cape": "cloth-violet",
+        "color": "cloth-black",
+        "eyes": "#60d0ff",
+        "face": "gaunt",
+        "gaze": "narrow",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-white",
+        "hairStyle": "long",
+        "hat": "circlet",
+        "hatColor": "gold",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "straight",
+        "outfit": "armour",
+        "plate": "#54506a",
+        "portrait": "",
+        "scale": 1.35,
+        "sheet": "",
+        "shield": false,
+        "shoulders": 2,
+        "skin": "skin-dead",
+        "stoop": 0,
+        "tall": 3,
+        "weapon": "sword"
       },
       "innkeeper": {
         "accent": "cloth-white",
@@ -7223,6 +8574,39 @@
         "tall": 0,
         "weapon": "none"
       },
+      "isolde": {
+        "accent": "cloth-white",
+        "beard": false,
+        "body": "drowned",
+        "brows": 1,
+        "build": "slim",
+        "cape": "",
+        "color": "cloth-gold",
+        "eyes": "#a0e8ff",
+        "face": "oval",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-blond",
+        "hairStyle": "long",
+        "hat": "veil",
+        "hatColor": "cloth-white",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "small",
+        "outfit": "dress",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": false,
+        "shoulders": 0,
+        "skin": "#9fb6c0",
+        "stoop": 0,
+        "tall": 0,
+        "weapon": "spear"
+      },
       "ithiel": {
         "accent": "stone-pale",
         "beard": false,
@@ -7255,6 +8639,39 @@
         "stoop": 0,
         "tall": 3,
         "weapon": "bow"
+      },
+      "joan": {
+        "accent": "cloth-gold",
+        "beard": false,
+        "body": "drowned",
+        "brows": 1,
+        "build": "slim",
+        "cape": "",
+        "color": "cloth-red",
+        "eyes": "#a0e8ff",
+        "face": "heart",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-brown",
+        "hairStyle": "braid",
+        "hat": "none",
+        "hatColor": "",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "straight",
+        "outfit": "coat",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": false,
+        "shoulders": 0,
+        "skin": "#9fb6c0",
+        "stoop": 0,
+        "tall": 1,
+        "weapon": "staff"
       },
       "lastlighter": {
         "accent": "leather",
@@ -7321,6 +8738,39 @@
         "stoop": 0,
         "tall": 3,
         "weapon": "sword"
+      },
+      "lucan-free": {
+        "accent": "cloth-white",
+        "beard": false,
+        "body": "person",
+        "brows": 1,
+        "build": "slim",
+        "cape": "",
+        "color": "cloth-blue",
+        "eyes": "#5a88a8",
+        "face": "long",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-brown",
+        "hairStyle": "long",
+        "hat": "none",
+        "hatColor": "",
+        "legs": "leather",
+        "manner": "kind",
+        "mark": "none",
+        "nose": "straight",
+        "outfit": "tunic",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": false,
+        "shoulders": 0.5,
+        "skin": "skin-1",
+        "stoop": 0,
+        "tall": 2,
+        "weapon": "none"
       },
       "maren": {
         "accent": "cloth-gold",
@@ -7619,6 +9069,39 @@
         "tall": 0,
         "weapon": "spear"
       },
+      "sergeant": {
+        "accent": "gold",
+        "beard": false,
+        "body": "skeleton",
+        "brows": 1,
+        "build": "broad",
+        "cape": "cloth-red",
+        "color": "cloth-red",
+        "eyes": "#2a3448",
+        "face": "gaunt",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-grey",
+        "hairStyle": "bald",
+        "hat": "helm",
+        "hatColor": "",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "small",
+        "outfit": "armour",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": true,
+        "shoulders": 2,
+        "skin": "#d9d2b8",
+        "stoop": 0,
+        "tall": 2,
+        "weapon": "sword"
+      },
       "sheriff": {
         "accent": "gold",
         "beard": false,
@@ -7651,6 +9134,72 @@
         "stoop": 0,
         "tall": 2,
         "weapon": "sword"
+      },
+      "silent-archer": {
+        "accent": "cloth-violet",
+        "beard": false,
+        "body": "skeleton",
+        "brows": 1,
+        "build": "slim",
+        "cape": "",
+        "color": "cloth-black",
+        "eyes": "#2a3448",
+        "face": "gaunt",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-grey",
+        "hairStyle": "bald",
+        "hat": "hood",
+        "hatColor": "cloth-violet",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "small",
+        "outfit": "coat",
+        "plate": "metal",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": false,
+        "shoulders": 0,
+        "skin": "#c4c8cc",
+        "stoop": 0,
+        "tall": 2,
+        "weapon": "bow"
+      },
+      "silent-guard": {
+        "accent": "cloth-violet",
+        "beard": false,
+        "body": "skeleton",
+        "brows": 1,
+        "build": "broad",
+        "cape": "",
+        "color": "cloth-black",
+        "eyes": "#2a3448",
+        "face": "gaunt",
+        "gaze": "open",
+        "girth": 0,
+        "glasses": false,
+        "hair": "hair-grey",
+        "hairStyle": "bald",
+        "hat": "helm",
+        "hatColor": "#54506a",
+        "legs": "leather",
+        "manner": "calm",
+        "mark": "none",
+        "nose": "small",
+        "outfit": "armour",
+        "plate": "#54506a",
+        "portrait": "",
+        "scale": 1,
+        "sheet": "",
+        "shield": true,
+        "shoulders": 2,
+        "skin": "#c4c8cc",
+        "stoop": 0,
+        "tall": 3,
+        "weapon": "spear"
       },
       "skeleton": {
         "accent": "#8c8468",
@@ -8726,6 +10275,172 @@
         "travel": false,
         "wilds": []
       },
+      "arena-door": {
+        "arena": true,
+        "arrive": "",
+        "climate": [],
+        "hour": "",
+        "indoor": true,
+        "keys": [
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "#",
+            "tile": "crypt-wall"
+          },
+          {
+            "char": "L",
+            "tile": "pillar"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000111111110000"
+          },
+          {
+            "line": "0000111111110000"
+          },
+          {
+            "line": "0000111111110000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 12896496,
+        "music": "",
+        "name": "The Throne Room",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "################"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kk5kkk3kkkk6kk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#k1kkkkkkkkkk2k#"
+          },
+          {
+            "line": "#kkkLkkkkkkLkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#7kkkkkkkkkkkk8#"
+          },
+          {
+            "line": "#kkkkppkkppkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkJkkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "p",
+            "name": "party",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "1",
+            "name": "left",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "2",
+            "name": "right",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "3",
+            "name": "back",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "5",
+            "name": "door-a",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "6",
+            "name": "door-b",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "7",
+            "name": "door-c",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "8",
+            "name": "door-d",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "J",
+            "name": "lucan",
+            "on": "held-floor"
+          }
+        ],
+        "things": [
+          {
+            "facing": "down",
+            "id": "lucan",
+            "look": "lucan"
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
       "arena-fire": {
         "arena": true,
         "arrive": "",
@@ -9209,6 +10924,148 @@
           {
             "id": "gate",
             "prop": "door"
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
+      "arena-guard": {
+        "arena": true,
+        "arrive": "",
+        "climate": [],
+        "hour": "",
+        "indoor": true,
+        "keys": [
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "#",
+            "tile": "crypt-wall"
+          },
+          {
+            "char": "L",
+            "tile": "pillar"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000001111100000"
+          },
+          {
+            "line": "000001111100000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          },
+          {
+            "line": "000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 12896496,
+        "music": "",
+        "name": "Before the Last Door",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "###############"
+          },
+          {
+            "line": "#Qkkkk#E#kkkkQ#"
+          },
+          {
+            "line": "#kkkkkk3kkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kk1kkkkkkk2kk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#LkkkkkkkkkkkL#"
+          },
+          {
+            "line": "#kkkkkpkpkkkkk#"
+          },
+          {
+            "line": "#kkkkkpkpkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkk#"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "p",
+            "name": "party",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "1",
+            "name": "left",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "2",
+            "name": "right",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "3",
+            "name": "back",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "Q",
+            "name": "banners",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "E",
+            "name": "door",
+            "on": "flagstone-dark"
+          }
+        ],
+        "things": [
+          {
+            "id": "banners",
+            "prop": "banner"
+          },
+          {
+            "id": "door",
+            "prop": "citadel-door"
           }
         ],
         "travel": false,
@@ -10248,6 +12105,330 @@
         "travel": false,
         "wilds": []
       },
+      "arena-supper": {
+        "arena": true,
+        "arrive": "",
+        "climate": [],
+        "hour": "",
+        "indoor": true,
+        "keys": [
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "#",
+            "tile": "crypt-wall"
+          },
+          {
+            "char": "t",
+            "tile": "table"
+          },
+          {
+            "char": "X",
+            "tile": "carpet"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0111111111111110"
+          },
+          {
+            "line": "0111111111111110"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 12632296,
+        "music": "",
+        "name": "The Long Table",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "################"
+          },
+          {
+            "line": "#QkkkkkAkkkkkkQ#"
+          },
+          {
+            "line": "#kkkkkk3kkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kkk1kkXXkk2kkk#"
+          },
+          {
+            "line": "#kkttttXXttttkk#"
+          },
+          {
+            "line": "#kkkkkkXXkkkkkk#"
+          },
+          {
+            "line": "#4kkkkkXXkkkkkk#"
+          },
+          {
+            "line": "#kkttttXXttttkk#"
+          },
+          {
+            "line": "#kkkkkkXXkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkXXkkkkkk#"
+          },
+          {
+            "line": "#kkkkkpXXpkkkkk#"
+          },
+          {
+            "line": "#kkkkkkppkkkkkk#"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "p",
+            "name": "party",
+            "on": "carpet"
+          },
+          {
+            "char": "1",
+            "name": "left",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "2",
+            "name": "right",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "3",
+            "name": "back",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "4",
+            "name": "side",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "A",
+            "name": "alys",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "Q",
+            "name": "banners",
+            "on": "flagstone-dark"
+          }
+        ],
+        "things": [
+          {
+            "id": "alys",
+            "prop": "candles"
+          },
+          {
+            "id": "banners",
+            "prop": "banner"
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
+      "arena-throne": {
+        "arena": true,
+        "arrive": "",
+        "climate": [],
+        "hour": "",
+        "indoor": true,
+        "keys": [
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "#",
+            "tile": "crypt-wall"
+          },
+          {
+            "char": "L",
+            "tile": "pillar"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000222222220000"
+          },
+          {
+            "line": "0000222222220000"
+          },
+          {
+            "line": "0000111111110000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 12896496,
+        "music": "",
+        "name": "The Throne Room",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "################"
+          },
+          {
+            "line": "#QYkkkkTkkkkkYQ#"
+          },
+          {
+            "line": "#kkkkkk3kkkkkkk#"
+          },
+          {
+            "line": "#5kkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#k1kkkkkkkkkk2k#"
+          },
+          {
+            "line": "#kkkyyyyyyyykkk#"
+          },
+          {
+            "line": "#kkLyyyyyyyyLkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          },
+          {
+            "line": "#kkkkkpkkpkkkkk#"
+          },
+          {
+            "line": "#kkkkkkppkkkkkk#"
+          },
+          {
+            "line": "#kkkkkkkkkkkkkk#"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "p",
+            "name": "party",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "1",
+            "name": "left",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "2",
+            "name": "right",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "3",
+            "name": "back",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "5",
+            "name": "door-a",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "y",
+            "name": "floor",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "Q",
+            "name": "banners",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "Y",
+            "name": "chains",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "T",
+            "name": "seat",
+            "on": "flagstone-dark"
+          }
+        ],
+        "things": [
+          {
+            "id": "banners",
+            "prop": "banner"
+          },
+          {
+            "id": "chains",
+            "prop": "chains"
+          },
+          {
+            "id": "seat",
+            "prop": "throne"
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
       "arena-vault": {
         "arena": true,
         "arrive": "",
@@ -10393,6 +12574,154 @@
             "prop": "tomb"
           }
         ],
+        "travel": false,
+        "wilds": []
+      },
+      "arena-ward": {
+        "arena": true,
+        "arrive": "",
+        "climate": [],
+        "hour": "19:50",
+        "indoor": false,
+        "keys": [
+          {
+            "char": ".",
+            "tile": "moor"
+          },
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "f",
+            "tile": "frost"
+          },
+          {
+            "char": "W",
+            "tile": "town-wall"
+          },
+          {
+            "char": "-",
+            "tile": "thin-ice"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0222222222222220"
+          },
+          {
+            "line": "0222222222222220"
+          },
+          {
+            "line": "0000011111100000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          },
+          {
+            "line": "0000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 16053503,
+        "music": "",
+        "name": "The Ward",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "WWWWWWWWWWWWWWWW"
+          },
+          {
+            "line": "Wkkkkkk34kkkkkkW"
+          },
+          {
+            "line": "WkkkkkkkkkkkkkkW"
+          },
+          {
+            "line": "W....kkkkkk....W"
+          },
+          {
+            "line": "W..1........2..W"
+          },
+          {
+            "line": "W....------....W"
+          },
+          {
+            "line": "W...--------...W"
+          },
+          {
+            "line": "Wf..--------..fW"
+          },
+          {
+            "line": "W....------....W"
+          },
+          {
+            "line": "W......--......W"
+          },
+          {
+            "line": "Wf............fW"
+          },
+          {
+            "line": "W.....p..p.....W"
+          },
+          {
+            "line": "W......pp......W"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "p",
+            "name": "party",
+            "on": "moor"
+          },
+          {
+            "char": "1",
+            "name": "left",
+            "on": "moor"
+          },
+          {
+            "char": "2",
+            "name": "right",
+            "on": "moor"
+          },
+          {
+            "char": "3",
+            "name": "back",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "4",
+            "name": "side",
+            "on": "flagstone-dark"
+          }
+        ],
+        "things": [],
         "travel": false,
         "wilds": []
       },
@@ -10964,12 +13293,8 @@
             "locked": "The road goes on to the north, where there are no stars. Without the shield and the lantern, it would be a very short visit.",
             "name": "The Black Citadel",
             "prop": "black-citadel",
-            "steps": [
-              {
-                "a": "citadel-view",
-                "verb": "scene"
-              }
-            ]
+            "spot": "from-road",
+            "to": "citadel"
           },
           {
             "facing": "down",
@@ -11376,6 +13701,879 @@
               },
               {
                 "a": "potion",
+                "verb": "give"
+              }
+            ]
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
+      "citadel": {
+        "arena": false,
+        "arrive": "citadel-arrive",
+        "climate": [],
+        "hour": "19:50",
+        "indoor": false,
+        "keys": [
+          {
+            "char": ".",
+            "tile": "moor"
+          },
+          {
+            "char": ",",
+            "tile": "frost"
+          },
+          {
+            "char": "~",
+            "tile": "ice"
+          },
+          {
+            "char": "K",
+            "tile": "chapel-wall"
+          },
+          {
+            "char": "W",
+            "tile": "town-wall"
+          },
+          {
+            "char": "c",
+            "tile": "cobble"
+          },
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "T",
+            "tile": "moor-tree"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000011111111110000000000"
+          },
+          {
+            "line": "000000000011111111110000000000"
+          },
+          {
+            "line": "000000000011111111110000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          },
+          {
+            "line": "000000000000000000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 15790335,
+        "music": "citadel",
+        "name": "The Black Citadel",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+          },
+          {
+            "line": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+          },
+          {
+            "line": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+          },
+          {
+            "line": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+          },
+          {
+            "line": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+          },
+          {
+            "line": "W...q....WkBkkDkkkBkW........W"
+          },
+          {
+            "line": "W......z.Wkkkk4kkkkkW.,,,....W"
+          },
+          {
+            "line": "W...5....WkkkkkkkkkkW,,,,,,..W"
+          },
+          {
+            "line": "W........W3333333333W,,,,,T..W"
+          },
+          {
+            "line": "W............cccc...,,,,,,,..W"
+          },
+          {
+            "line": "W..........r.cccc.r...,,,....W"
+          },
+          {
+            "line": "W....~~..G,,acccca...........W"
+          },
+          {
+            "line": "WG.~~~~~~,,r,cccc.r....v.v.v.W"
+          },
+          {
+            "line": "W.~~~~~~~~,,acccca...........W"
+          },
+          {
+            "line": "W.~~~~~~~~.r.cccc.r..........W"
+          },
+          {
+            "line": "W.~~~~~~~~...cccc......v.v.v.W"
+          },
+          {
+            "line": "W..~~~~~~....cccc............W"
+          },
+          {
+            "line": "W.G..~~..G...cccc......,,,,..W"
+          },
+          {
+            "line": "W....g.......cccc...,,,v,v,,,W"
+          },
+          {
+            "line": "W............cccc..,,,,,,,,,,W"
+          },
+          {
+            "line": "W,,,,,,,.....cccc..,,,,,,,,,,W"
+          },
+          {
+            "line": "W,,,,,,T.....cccc..,,,,,,,,,,W"
+          },
+          {
+            "line": "W,,,,,,,,....cccc...,,x,,,,,,W"
+          },
+          {
+            "line": "W,,,,,,,.....cccci....,,,,.T.W"
+          },
+          {
+            "line": "W.T,,,,......c2cc...T........W"
+          },
+          {
+            "line": "W............cccc............W"
+          },
+          {
+            "line": "WWWWWWWWWWWWW1111WWWWWWWWWWWWW"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "1",
+            "name": "road-out",
+            "on": "cobble"
+          },
+          {
+            "char": "2",
+            "name": "from-road",
+            "on": "cobble"
+          },
+          {
+            "char": "3",
+            "name": "ranks-line",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "D",
+            "name": "great-door",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "4",
+            "name": "from-hall",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "q",
+            "name": "kitchen-door",
+            "on": "moor"
+          },
+          {
+            "char": "5",
+            "name": "from-kitchen",
+            "on": "moor"
+          },
+          {
+            "char": "r",
+            "name": "ranks",
+            "on": "moor"
+          },
+          {
+            "char": "a",
+            "name": "archers",
+            "on": "moor"
+          },
+          {
+            "char": "G",
+            "name": "geese",
+            "on": "moor"
+          },
+          {
+            "char": "g",
+            "name": "goose",
+            "on": "moor"
+          },
+          {
+            "char": "v",
+            "name": "graves",
+            "on": "moor"
+          },
+          {
+            "char": "B",
+            "name": "banners",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "z",
+            "name": "coal",
+            "on": "moor"
+          },
+          {
+            "char": "x",
+            "name": "cache",
+            "on": "moor"
+          },
+          {
+            "char": "i",
+            "name": "sign",
+            "on": "moor"
+          }
+        ],
+        "things": [
+          {
+            "id": "road-out",
+            "spot": "citadel-road",
+            "step": true,
+            "to": "caldmoor"
+          },
+          {
+            "id": "ranks-line",
+            "once": true,
+            "step": true,
+            "steps": [
+              {
+                "a": "ranks-wake",
+                "verb": "scene"
+              }
+            ],
+            "when": "!ward-clear"
+          },
+          {
+            "id": "great-door",
+            "prop": "citadel-door",
+            "spot": "entry",
+            "to": "citadel-hall"
+          },
+          {
+            "id": "kitchen-door",
+            "prop": "door",
+            "steps": [
+              {
+                "a": "A small, low, ordinary door, bolted on the inside. There is a smell of old soup. Somebody who had lived here would know how to get it open.",
+                "verb": "narrate",
+                "when": "!party:garrick !kitchen-used"
+              },
+              {
+                "a": "citadel-kitchen",
+                "verb": "scene",
+                "when": "party:garrick !kitchen-used"
+              },
+              {
+                "a": "citadel-hall",
+                "b": "from-kitchen",
+                "verb": "go",
+                "when": "kitchen-used"
+              }
+            ]
+          },
+          {
+            "id": "ranks",
+            "look": "silent-guard",
+            "steps": [
+              {
+                "a": "It is looking straight ahead. There is snow on the top of its helm, and a very old bird's nest.",
+                "verb": "narrate"
+              }
+            ],
+            "when": "!ward-clear"
+          },
+          {
+            "id": "archers",
+            "look": "silent-archer",
+            "steps": [
+              {
+                "a": "An archer. The string of the bow has been replaced a good many times. The archer has not.",
+                "verb": "narrate"
+              }
+            ],
+            "when": "!ward-clear"
+          },
+          {
+            "id": "geese",
+            "prop": "stone-goose",
+            "steps": [
+              {
+                "a": "A goose, in white stone. There is a whole ring of them, round the pond. Somebody here used to be *fond* of something.",
+                "verb": "narrate"
+              },
+              {
+                "a": "ithiel",
+                "b": "I told you that there were geese.",
+                "verb": "say",
+                "when": "party:ithiel"
+              }
+            ]
+          },
+          {
+            "id": "goose",
+            "prop": "goose",
+            "steps": [
+              {
+                "a": "This one is not stone. It looks at Cass, sideways, with an eye like a boot button. It is not dead, and it is not raised. It is simply too bad-tempered to have gone anywhere.",
+                "verb": "narrate"
+              },
+              {
+                "a": "nix",
+                "b": "A hundred years, and *that's* what made it?",
+                "verb": "say",
+                "when": "party:nix"
+              }
+            ]
+          },
+          {
+            "id": "graves",
+            "prop": "grave",
+            "steps": [
+              {
+                "a": "The kings of Caldmoor. Every one of them has been pushed open from underneath, and then shut again, tidily. *He took it off for a moment, to scratch his head.*",
+                "verb": "narrate",
+                "when": "garrick-crown"
+              },
+              {
+                "a": "The kings of Caldmoor. Every one of them has been pushed open from underneath, and then shut again, tidily, by somebody who was sorry.",
+                "verb": "narrate",
+                "when": "!garrick-crown"
+              }
+            ]
+          },
+          {
+            "id": "banners",
+            "prop": "banner"
+          },
+          {
+            "id": "coal",
+            "prop": "barrel",
+            "steps": [
+              {
+                "a": "Coal, for a kitchen that has not cooked anything in a hundred years. It is delivered every Tuesday. Nobody has told them to stop.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "id": "sign",
+            "prop": "sign",
+            "steps": [
+              {
+                "a": "*ALL PETITIONS WILL BE HEARD.* Underneath it the box is full, and every one of the letters has been opened, and answered, in a beautiful hand, and never sent.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "after": "chest-open",
+            "id": "cache",
+            "once": true,
+            "prop": "chest",
+            "steps": [
+              {
+                "a": "A pack, dropped by somebody who was running the other way, a hundred years ago. It has an E burned into the flap, and a holy book inside, wrapped round a bottle.",
+                "verb": "narrate"
+              },
+              {
+                "a": "strong-potion",
+                "n": 2,
+                "verb": "give"
+              },
+              {
+                "a": "holy-water",
+                "n": 2,
+                "verb": "give"
+              }
+            ]
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
+      "citadel-hall": {
+        "arena": false,
+        "arrive": "hall-arrive",
+        "climate": [],
+        "hour": "",
+        "indoor": true,
+        "keys": [
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "L",
+            "tile": "pillar"
+          },
+          {
+            "char": "#",
+            "tile": "crypt-wall"
+          },
+          {
+            "char": "X",
+            "tile": "carpet"
+          },
+          {
+            "char": "t",
+            "tile": "table"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00011111111111111111111000"
+          },
+          {
+            "line": "00011111111111111111111000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 12632296,
+        "music": "citadel",
+        "name": "The Long Table",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "##########################"
+          },
+          {
+            "line": "##########################"
+          },
+          {
+            "line": "##########################"
+          },
+          {
+            "line": "##########################"
+          },
+          {
+            "line": "##kqkkHkkBkkyXkBkkkkNkkk##"
+          },
+          {
+            "line": "##kkkkkkkkkEXAkkFkkkkkok##"
+          },
+          {
+            "line": "##k4kkkkkkkkXXkkkkkk3kkk##"
+          },
+          {
+            "line": "##LkkkkkkkkkXXkkkkhkkkkL##"
+          },
+          {
+            "line": "##kkkukkukkkXXkkkukkukkk##"
+          },
+          {
+            "line": "##kkttttttkkXXkkttttttkk##"
+          },
+          {
+            "line": "##kkkkkkkkpkXXkkikkkkkkk##"
+          },
+          {
+            "line": "##kkkkkkkkkkXXkkkkkkkkkk##"
+          },
+          {
+            "line": "##kkukkukkkkXXkmkkukkukk##"
+          },
+          {
+            "line": "##kkttttttkkXXkkttttttkk##"
+          },
+          {
+            "line": "##kikkkkkikkXXkkkkkkkkxk##"
+          },
+          {
+            "line": "##kkkkkkkkkkXXkkkkikkkkk##"
+          },
+          {
+            "line": "##LkkkkkkkLkXXkLkkkkkkkL##"
+          },
+          {
+            "line": "##kkkkkkkkkkXXkkkkkkkkkk##"
+          },
+          {
+            "line": "##kkkkkkkkkkXXkkkkkkkkkk##"
+          },
+          {
+            "line": "###########k2Xk###########"
+          },
+          {
+            "line": "###########kXXk###########"
+          },
+          {
+            "line": "###########1111###########"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "1",
+            "name": "exit",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "2",
+            "name": "entry",
+            "on": "carpet"
+          },
+          {
+            "char": "E",
+            "name": "edric",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "A",
+            "name": "alys",
+            "on": "carpet"
+          },
+          {
+            "char": "F",
+            "name": "finn",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "h",
+            "name": "finn-stand",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "N",
+            "name": "north-door",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "3",
+            "name": "from-throne",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "o",
+            "name": "edric-stand",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "H",
+            "name": "hearth",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "q",
+            "name": "kitchen",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "4",
+            "name": "from-kitchen",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "u",
+            "name": "guests",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "y",
+            "name": "high-table",
+            "on": "carpet"
+          },
+          {
+            "char": "B",
+            "name": "banners",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "p",
+            "name": "place-cards",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "x",
+            "name": "pantry",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "m",
+            "name": "goblet",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "i",
+            "name": "candles",
+            "on": "flagstone-dark"
+          }
+        ],
+        "things": [
+          {
+            "id": "exit",
+            "spot": "from-hall",
+            "step": true,
+            "to": "citadel"
+          },
+          {
+            "id": "kitchen",
+            "lock": "kitchen-used",
+            "locked": "A kitchen door. Somebody on the other side says, \"Coal?\", and will not say anything else.",
+            "prop": "door",
+            "spot": "from-kitchen",
+            "to": "citadel"
+          },
+          {
+            "id": "edric",
+            "look": "edric",
+            "talk": "edric-citadel",
+            "when": "!alys-rest"
+          },
+          {
+            "facing": "up",
+            "id": "edric-stand",
+            "look": "edric",
+            "talk": "edric-door",
+            "when": "edric-turned"
+          },
+          {
+            "id": "alys",
+            "look": "alys",
+            "steps": [
+              {
+                "a": "alys",
+                "b": "Will it hurt?",
+                "verb": "say"
+              }
+            ],
+            "when": "!alys-rest"
+          },
+          {
+            "id": "finn",
+            "look": "finn",
+            "steps": [
+              {
+                "a": "Fast asleep, sitting up, with his chin on his chest. Somebody has tucked a napkin into his collar.",
+                "verb": "narrate"
+              }
+            ],
+            "when": "!finn-safe"
+          },
+          {
+            "id": "finn-stand",
+            "look": "finn",
+            "talk": "finn-safe",
+            "when": "finn-safe"
+          },
+          {
+            "id": "north-door",
+            "lock": "finn-safe",
+            "locked": "The way to the throne. But Finn is right there, asleep in a chair. First things first.",
+            "prop": "citadel-door",
+            "spot": "entry",
+            "to": "throne"
+          },
+          {
+            "id": "hearth",
+            "prop": "hearth",
+            "steps": [
+              {
+                "a": "hall-hearth",
+                "verb": "scene"
+              }
+            ]
+          },
+          {
+            "id": "high-table",
+            "prop": "table"
+          },
+          {
+            "id": "guests",
+            "look": "guest",
+            "steps": [
+              {
+                "a": "A lady in a violet dress, a hundred years out of fashion, is cutting a stone pear into very small pieces.",
+                "verb": "narrate"
+              }
+            ],
+            "when": "!alys-rest"
+          },
+          {
+            "id": "banners",
+            "prop": "banner"
+          },
+          {
+            "id": "candles",
+            "prop": "candles"
+          },
+          {
+            "id": "place-cards",
+            "prop": "crate",
+            "steps": [
+              {
+                "a": "Chairs for the children, with cushions tied on, so that they would be able to reach. He had thought of everything.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "id": "goblet",
+            "prop": "barrel",
+            "steps": [
+              {
+                "a": "Real wine, from Oakhollow. He must have brought it all this way in the cart. It is the one that Marta keeps for weddings.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "after": "chest-open",
+            "id": "pantry",
+            "once": true,
+            "prop": "chest",
+            "steps": [
+              {
+                "a": "The king's pantry. Everything in it is a present from somebody who wanted to be left alone.",
+                "verb": "narrate"
+              },
+              {
+                "a": "strong-potion",
+                "n": 3,
+                "verb": "give"
+              },
+              {
+                "a": "phoenix-feather",
                 "verb": "give"
               }
             ]
@@ -14299,10 +17497,10 @@
             "line": "P..........ccvccccccc========6=5"
           },
           {
-            "line": "T..........ccccxccccc==========5"
+            "line": "T..........c!#$xf%&cc==========5"
           },
           {
-            "line": "T..SSSSSSS.cccccccccc.BBBBBBB..P"
+            "line": "T..SSSSSSS.cccccccc+c.BBBBBBB..P"
           },
           {
             "line": "T..SSSSSSS.cqceccpcuc.BBBBBBB..P"
@@ -14484,6 +17682,41 @@
             "char": "h",
             "name": "hidden",
             "on": "grass"
+          },
+          {
+            "char": "!",
+            "name": "home-a",
+            "on": "cobble"
+          },
+          {
+            "char": "#",
+            "name": "home-b",
+            "on": "cobble"
+          },
+          {
+            "char": "$",
+            "name": "well-side",
+            "on": "cobble"
+          },
+          {
+            "char": "f",
+            "name": "by-start",
+            "on": "cobble"
+          },
+          {
+            "char": "%",
+            "name": "home-c",
+            "on": "cobble"
+          },
+          {
+            "char": "&",
+            "name": "home-d",
+            "on": "cobble"
+          },
+          {
+            "char": "+",
+            "name": "plinth-side",
+            "on": "cobble"
           }
         ],
         "things": [
@@ -14622,6 +17855,55 @@
             "when": "captives-home"
           },
           {
+            "at": "well-side",
+            "facing": "up",
+            "id": "home-maren",
+            "look": "maren",
+            "when": "home-for-good"
+          },
+          {
+            "at": "by-start",
+            "facing": "up",
+            "id": "home-finn",
+            "look": "finn",
+            "when": "home-for-good"
+          },
+          {
+            "at": "plinth-side",
+            "facing": "left",
+            "id": "home-edric",
+            "look": "edric",
+            "when": "home-for-good edric-turned"
+          },
+          {
+            "at": "home-a",
+            "facing": "up",
+            "id": "home-durgan",
+            "look": "durgan",
+            "when": "home-for-good party:durgan"
+          },
+          {
+            "at": "home-b",
+            "facing": "up",
+            "id": "home-nix",
+            "look": "nix",
+            "when": "home-for-good party:nix"
+          },
+          {
+            "at": "home-c",
+            "facing": "up",
+            "id": "home-ithiel",
+            "look": "ithiel",
+            "when": "home-for-good party:ithiel"
+          },
+          {
+            "at": "home-d",
+            "facing": "up",
+            "id": "home-garrick",
+            "look": "garrick",
+            "when": "home-for-good party:garrick"
+          },
+          {
             "id": "halvard",
             "prop": "statue",
             "steps": [
@@ -14664,6 +17946,18 @@
             ]
           },
           {
+            "at": "plinth",
+            "id": "fourth",
+            "prop": "statue-fourth",
+            "steps": [
+              {
+                "a": "Lucan, looking back over his shoulder. *He held the door.*",
+                "verb": "narrate"
+              }
+            ],
+            "when": "fourth-statue"
+          },
+          {
             "id": "plinth",
             "prop": "plinth",
             "steps": [
@@ -14680,7 +17974,8 @@
                 "a": "fourth-plinth",
                 "verb": "learn"
               }
-            ]
+            ],
+            "when": "!fourth-statue"
           },
           {
             "id": "well",
@@ -15550,6 +18845,535 @@
         "travel": false,
         "wilds": []
       },
+      "throne": {
+        "arena": false,
+        "arrive": "throne-arrive",
+        "climate": [],
+        "hour": "",
+        "indoor": true,
+        "keys": [
+          {
+            "char": "k",
+            "tile": "flagstone-dark"
+          },
+          {
+            "char": "L",
+            "tile": "pillar"
+          },
+          {
+            "char": "#",
+            "tile": "crypt-wall"
+          },
+          {
+            "char": "X",
+            "tile": "carpet"
+          }
+        ],
+        "lifts": [
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000011222222211000000"
+          },
+          {
+            "line": "00000011222222211000000"
+          },
+          {
+            "line": "00000011222222211000000"
+          },
+          {
+            "line": "00000011111111111000000"
+          },
+          {
+            "line": "00000011111111111000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          },
+          {
+            "line": "00000000000000000000000"
+          }
+        ],
+        "minutes": 1,
+        "mood": 11580648,
+        "music": "citadel",
+        "name": "The Throne Room",
+        "quiet": 6,
+        "rows": [
+          {
+            "line": "#######################"
+          },
+          {
+            "line": "#######################"
+          },
+          {
+            "line": "#######################"
+          },
+          {
+            "line": "#######################"
+          },
+          {
+            "line": "##kkkBkkkkkSkkkkkBkkk##"
+          },
+          {
+            "line": "##kkkkkkCkkkkkCkkkkkk##"
+          },
+          {
+            "line": "##kkkkkkkkkQkkkkkkkkk##"
+          },
+          {
+            "line": "##kkkkkkkkkXkkkkkkkkk##"
+          },
+          {
+            "line": "##kkLkkkkkXXXkkkkkLkk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##kykkkkkkXXXkkkkukkk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##kkLkkkkkXXXkkkkkLkk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##kikkkkkkXXXkkkkkkxk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##kkLkkkkkXXXkkkkkLkk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##kkkkkkkkXXXkkkkkkkk##"
+          },
+          {
+            "line": "##########kXk##########"
+          },
+          {
+            "line": "##########kXk##########"
+          },
+          {
+            "line": "##########kXk##########"
+          },
+          {
+            "line": "##########333##########"
+          },
+          {
+            "line": "######kkkjkekwkkk######"
+          },
+          {
+            "line": "######JkkkkXkkkkk######"
+          },
+          {
+            "line": "######kLkkkXkkkLk######"
+          },
+          {
+            "line": "######MkkkkXkkkkk######"
+          },
+          {
+            "line": "######kkkkkXkkkkk######"
+          },
+          {
+            "line": "######OkkkkXkkkkk######"
+          },
+          {
+            "line": "######kLkkk2kkkLk######"
+          },
+          {
+            "line": "######kkkkkXkkkkk######"
+          },
+          {
+            "line": "######kkkk111kkkk######"
+          },
+          {
+            "line": "#######################"
+          }
+        ],
+        "sight": 5,
+        "sky": "",
+        "spots": [
+          {
+            "char": "1",
+            "name": "exit",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "2",
+            "name": "entry",
+            "on": "carpet"
+          },
+          {
+            "char": "3",
+            "name": "guard-line",
+            "on": "carpet"
+          },
+          {
+            "char": "j",
+            "name": "joan",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "e",
+            "name": "sergeant",
+            "on": "carpet"
+          },
+          {
+            "char": "w",
+            "name": "isolde",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "J",
+            "name": "rest-joan",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "M",
+            "name": "rest-sergeant",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "O",
+            "name": "rest-isolde",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "S",
+            "name": "seat",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "Q",
+            "name": "king",
+            "on": "carpet"
+          },
+          {
+            "char": "C",
+            "name": "chains",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "B",
+            "name": "banners",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "u",
+            "name": "cups",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "y",
+            "name": "scratches",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "x",
+            "name": "hammer",
+            "on": "flagstone-dark"
+          },
+          {
+            "char": "i",
+            "name": "petition",
+            "on": "flagstone-dark"
+          }
+        ],
+        "things": [
+          {
+            "id": "exit",
+            "spot": "from-throne",
+            "step": true,
+            "to": "citadel-hall"
+          },
+          {
+            "id": "guard-line",
+            "once": true,
+            "step": true,
+            "steps": [
+              {
+                "a": "guard-wakes",
+                "verb": "scene"
+              }
+            ],
+            "when": "!guard-rest"
+          },
+          {
+            "facing": "down",
+            "id": "joan",
+            "look": "joan",
+            "steps": [
+              {
+                "a": "guard-wakes",
+                "verb": "scene"
+              }
+            ],
+            "when": "!guard-rest"
+          },
+          {
+            "facing": "down",
+            "id": "sergeant",
+            "look": "sergeant",
+            "steps": [
+              {
+                "a": "guard-wakes",
+                "verb": "scene"
+              }
+            ],
+            "when": "!guard-rest"
+          },
+          {
+            "facing": "down",
+            "id": "isolde",
+            "look": "isolde",
+            "steps": [
+              {
+                "a": "guard-wakes",
+                "verb": "scene"
+              }
+            ],
+            "when": "!guard-rest"
+          },
+          {
+            "facing": "right",
+            "id": "rest-joan",
+            "look": "joan",
+            "steps": [
+              {
+                "a": "Joan Harlow, of the Oakhollow watch. Cass does up the top button of the coat, and stays there for a moment.",
+                "verb": "narrate"
+              }
+            ],
+            "when": "guard-rest"
+          },
+          {
+            "facing": "right",
+            "id": "rest-sergeant",
+            "look": "sergeant",
+            "steps": [
+              {
+                "a": "A sergeant of the Old Keep. He is sitting to attention.",
+                "verb": "narrate"
+              }
+            ],
+            "when": "guard-rest"
+          },
+          {
+            "facing": "right",
+            "id": "rest-isolde",
+            "look": "isolde",
+            "steps": [
+              {
+                "a": "A beekeeper, from Harrow.",
+                "verb": "narrate"
+              },
+              {
+                "a": "garrick",
+                "b": "Isolde, this is Cass. Cass, this is my wife.",
+                "verb": "say",
+                "when": "party:garrick !isolde-met"
+              },
+              {
+                "a": "cass",
+                "b": "How do you do.",
+                "verb": "say",
+                "when": "party:garrick !isolde-met"
+              },
+              {
+                "a": "isolde-met",
+                "verb": "set",
+                "when": "party:garrick"
+              }
+            ],
+            "when": "guard-rest"
+          },
+          {
+            "id": "seat",
+            "prop": "throne"
+          },
+          {
+            "id": "king",
+            "look": "hollow-king",
+            "talk": "lucan",
+            "when": "!king-down"
+          },
+          {
+            "id": "chains",
+            "prop": "chains",
+            "steps": [
+              {
+                "a": "Iron chains, from the arms of the throne to rings in the floor. They are fastened from the *inside*, where somebody sitting there could reach.",
+                "verb": "narrate"
+              },
+              {
+                "a": "cass",
+                "b": "He chained himself in. So that he couldn't get up and leave.",
+                "verb": "say"
+              },
+              {
+                "a": "maren",
+                "b": "Leave *what*? What is he holding, Cass?",
+                "verb": "say",
+                "when": "!word:crown"
+              },
+              {
+                "a": "crown",
+                "verb": "learn"
+              }
+            ]
+          },
+          {
+            "id": "cups",
+            "prop": "table",
+            "steps": [
+              {
+                "a": "A small table, laid for four. Three of the cups have never been used. They have been dusted every day.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "id": "scratches",
+            "prop": "sign",
+            "steps": [
+              {
+                "a": "The wall is covered with small scratches, in fives, from the floor to higher than anyone could reach. There must be thirty-six thousand of them. The last one is today's.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "id": "petition",
+            "prop": "bookcase",
+            "steps": [
+              {
+                "a": "*A History of the Three Heroes*, in nine volumes. He has corrected it, in the margins, in pencil. Mostly it is the spelling.",
+                "verb": "narrate"
+              }
+            ]
+          },
+          {
+            "after": "chest-open",
+            "id": "hammer",
+            "once": true,
+            "prop": "chest",
+            "steps": [
+              {
+                "a": "A long box, lined with blue velvet. The label says: *Bryn's. She will want it back.*",
+                "verb": "narrate"
+              },
+              {
+                "a": "bryns-hammer",
+                "verb": "give"
+              },
+              {
+                "a": "durgan",
+                "b": "I can't use that. I couldn't possibly... Give it here.",
+                "verb": "say",
+                "when": "party:durgan"
+              }
+            ]
+          },
+          {
+            "id": "banners",
+            "prop": "banner"
+          }
+        ],
+        "travel": false,
+        "wilds": []
+      },
       "wyrm-lair": {
         "arena": false,
         "arrive": "lair-arrive",
@@ -16294,12 +20118,28 @@
         "tune": "caldmoor",
         "volume": 0.8
       },
+      "citadel": {
+        "cue": "",
+        "fade": 1.5,
+        "file": "",
+        "loop": true,
+        "tune": "citadel",
+        "volume": 0.85
+      },
       "crypt": {
         "cue": "",
         "fade": 1.5,
         "file": "",
         "loop": true,
         "tune": "graves",
+        "volume": 0.85
+      },
+      "last-stand": {
+        "cue": "",
+        "fade": 0.4,
+        "file": "",
+        "loop": true,
+        "tune": "last-stand",
         "volume": 0.85
       },
       "lastlight": {
@@ -16317,6 +20157,14 @@
         "loop": true,
         "tune": "deepdelve",
         "volume": 0.85
+      },
+      "morning": {
+        "cue": "",
+        "fade": 1.5,
+        "file": "",
+        "loop": true,
+        "tune": "morning",
+        "volume": 0.8
       },
       "open-road": {
         "cue": "",
@@ -16378,6 +20226,15 @@
         "lightSize": 4,
         "shape": "anvil",
         "solid": true
+      },
+      "banner": {
+        "accent": "gold",
+        "color": "#3c3650",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "banner",
+        "solid": false
       },
       "barrel": {
         "accent": "",
@@ -16478,6 +20335,15 @@
         "shape": "candles",
         "solid": true
       },
+      "chains": {
+        "accent": "",
+        "color": "stone-dark",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "chains",
+        "solid": true
+      },
       "chest": {
         "accent": "",
         "color": "",
@@ -16503,6 +20369,15 @@
         "light": "",
         "lightSize": 4,
         "shape": "citadel",
+        "solid": true
+      },
+      "citadel-door": {
+        "accent": "",
+        "color": "stone-dark",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "door",
         "solid": true
       },
       "counter": {
@@ -16585,6 +20460,15 @@
         "lightSize": 4,
         "shape": "flowers",
         "solid": false
+      },
+      "goose": {
+        "accent": "cloth-gold",
+        "color": "cloth-white",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "goose",
+        "solid": true
       },
       "grate": {
         "accent": "",
@@ -16847,6 +20731,15 @@
         "shape": "statue",
         "solid": true
       },
+      "statue-fourth": {
+        "accent": "",
+        "color": "cloth-white",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "statue",
+        "solid": true
+      },
       "stocks": {
         "accent": "",
         "color": "",
@@ -16856,6 +20749,15 @@
         "shape": "stocks",
         "solid": true
       },
+      "stone-goose": {
+        "accent": "",
+        "color": "stone-pale",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "goose",
+        "solid": true
+      },
       "table": {
         "accent": "",
         "color": "",
@@ -16863,6 +20765,15 @@
         "light": "",
         "lightSize": 4,
         "shape": "table",
+        "solid": true
+      },
+      "throne": {
+        "accent": "cloth-violet",
+        "color": "stone-dark",
+        "image": "",
+        "light": "",
+        "lightSize": 4,
+        "shape": "throne",
         "solid": true
       },
       "tomb": {
@@ -17046,6 +20957,19 @@
           {
             "id": "all",
             "text": "You have all three relics. The Black Citadel is in the north, and so is Finn."
+          },
+          {
+            "id": "citadel",
+            "text": "You are inside the walls of the Black Citadel. Find Finn."
+          },
+          {
+            "id": "king",
+            "text": "Finn is safe. The Hollow King is through the north door of the hall. There is a fire in the hall, if you want to rest first."
+          },
+          {
+            "done": true,
+            "id": "done",
+            "text": "The Hollow King has fallen."
           }
         ]
       },
@@ -17268,6 +21192,18 @@
           }
         ]
       },
+      "after-citadel-gate": {
+        "steps": [
+          {
+            "a": "ward-clear",
+            "verb": "set"
+          },
+          {
+            "a": "The rest of them look at the gap in the line. Then they close it up, and go on facing the other way.",
+            "verb": "narrate"
+          }
+        ]
+      },
       "after-crypt-hall": {
         "steps": [
           {
@@ -17292,6 +21228,14 @@
           }
         ]
       },
+      "after-door": {
+        "steps": [
+          {
+            "a": "The crown comes away in his hands. It rolls once round on the stone, like a dropped plate. Cass puts one foot on it, and brings the Dawnblade down.",
+            "verb": "narrate"
+          }
+        ]
+      },
       "after-dragon": {
         "steps": [
           {
@@ -17311,6 +21255,32 @@
           {
             "a": "Then there is only the gold, and nobody feels much like touching it.",
             "verb": "narrate"
+          }
+        ]
+      },
+      "after-edric": {
+        "steps": [
+          {
+            "a": "His knees go. He gets himself as far as her chair, and sits down on the floor beside it, and takes hold of her hand.",
+            "verb": "narrate"
+          },
+          {
+            "a": "edric",
+            "b": "You were never any trouble, Cass. I don't know if I ever said. You were never one moment's...",
+            "verb": "say"
+          },
+          {
+            "a": "He does not finish it. Maren waits for a while, in case. Then she says the words, for both of them, and Cass cuts the thread.",
+            "verb": "narrate"
+          },
+          {
+            "a": "maren",
+            "b": "He kept your place at the table. He had written your card out twice. I think he spoiled the first one.",
+            "verb": "say"
+          },
+          {
+            "a": "alys-rest",
+            "verb": "set"
           }
         ]
       },
@@ -17394,6 +21364,41 @@
           }
         ]
       },
+      "after-king": {
+        "steps": [
+          {
+            "a": "king-down",
+            "verb": "set"
+          },
+          {
+            "a": "He goes down on one knee, and then on both. The sword rolls away down the steps. Only the crown has not moved at all.",
+            "verb": "narrate"
+          }
+        ]
+      },
+      "after-kings-guard": {
+        "steps": [
+          {
+            "a": "guard-rest",
+            "verb": "set"
+          },
+          {
+            "a": "They do not fall, exactly. They sit down against the wall, one beside another, like people who have been on their feet all day.",
+            "verb": "narrate"
+          },
+          {
+            "a": "cass",
+            "b": "She used to let me hold the lantern. I'd forgotten that. I'd forgotten the whole of it.",
+            "verb": "say",
+            "when": "spoke:kings-guard/graves"
+          },
+          {
+            "a": "maren",
+            "b": "I shall come back for you. All of you. I have got *names*, now.",
+            "verb": "say"
+          }
+        ]
+      },
       "after-last-fire": {
         "steps": [
           {
@@ -17441,6 +21446,44 @@
           {
             "a": "The last of the whelps decides that it has somewhere else to be. It is sick over the edge, out of temper, and flaps away.",
             "verb": "narrate"
+          }
+        ]
+      },
+      "alys-rests": {
+        "steps": [
+          {
+            "a": "Maren says the words. They are short ones. Cass brings the sword down on the thread, and it parts without a sound.",
+            "verb": "narrate"
+          },
+          {
+            "a": "alys",
+            "b": "Will it hurt?",
+            "verb": "say"
+          },
+          {
+            "a": "edric",
+            "b": "No, my love.",
+            "verb": "say"
+          },
+          {
+            "a": "And it does not. Just at the end she puts up a hand, and finds the ribbon, and pulls it out.",
+            "verb": "narrate",
+            "when": "ribbon-tied"
+          },
+          {
+            "a": "edric",
+            "b": "*There* you are. An hour. She could never keep one in for an hour.",
+            "verb": "say",
+            "when": "ribbon-tied"
+          },
+          {
+            "a": "And it does not. She leans on his arm, as anybody might who was nine, and up too late. And then there is only a green dress, and his hand, still holding the sleeve.",
+            "verb": "narrate",
+            "when": "!ribbon-tied"
+          },
+          {
+            "a": "alys-rest",
+            "verb": "set"
           }
         ]
       },
@@ -17747,7 +21790,7 @@
           },
           {
             "a": "edric",
-            "b": "...and Cass has found the sword, my love. So it is nearly finished. You will like Cass. Cass will be so much older than you, now.",
+            "b": "...and Cass has found the sword, my love. So it is nearly finished. You always did like Cass. You will have some catching up to do.",
             "verb": "say"
           },
           {
@@ -17822,10 +21865,70 @@
           }
         ]
       },
+      "citadel-arrive": {
+        "steps": [
+          {
+            "a": "citadel-view",
+            "verb": "scene",
+            "when": "!citadel-seen"
+          }
+        ]
+      },
+      "citadel-kitchen": {
+        "steps": [
+          {
+            "a": "garrick",
+            "b": "One knocks twice, and then says 'coal'. I have never told anybody that. It is a *court martial*.",
+            "verb": "say"
+          },
+          {
+            "a": "Somebody on the other side draws the bolt. It is a very old, very dead scullion. It looks at Garrick, and at everybody behind him, and steps back to hold the door.",
+            "verb": "narrate"
+          },
+          {
+            "a": "garrick",
+            "b": "Thank you, Perrin.",
+            "verb": "say"
+          },
+          {
+            "a": "nix",
+            "b": "Eleven years of *this*, and nobody's ever robbed the place? I could cry.",
+            "verb": "say",
+            "when": "party:nix"
+          },
+          {
+            "a": "cass",
+            "b": "What did you mean, about being ashamed of yourself?",
+            "verb": "say"
+          },
+          {
+            "a": "garrick",
+            "b": "I had supposed that I would be. I find that I am having a lovely time.",
+            "verb": "say"
+          },
+          {
+            "a": "kitchen-used",
+            "verb": "set"
+          },
+          {
+            "a": "garrick",
+            "verb": "bond"
+          },
+          {
+            "a": "citadel-hall",
+            "b": "from-kitchen",
+            "verb": "go"
+          }
+        ]
+      },
       "citadel-view": {
         "steps": [
           {
-            "a": "The road runs north, as straight as a rule, until it reaches the place where there are no stars.",
+            "a": "citadel-seen",
+            "verb": "set"
+          },
+          {
+            "a": "The road runs north, as straight as a rule, until it reaches the place where there are no stars. Every window in the citadel is lit, and there is nobody at any of them.",
             "verb": "narrate"
           },
           {
@@ -17840,7 +21943,7 @@
           },
           {
             "a": "lucan",
-            "b": "The boy is asleep. Nobody has hurt him. I am not a... I do keep my word. The old man is having supper with his daughter. You might let him finish.",
+            "b": "The boy is asleep. Nobody has hurt him. I do keep my word. The old man is having supper with his daughter. You might let him finish.",
             "verb": "say"
           },
           {
@@ -17849,7 +21952,7 @@
             "verb": "say"
           },
           {
-            "a": "The wind stops. All along the road, in the ditches and under the snow, everything that had been getting up stays exactly where it is.",
+            "a": "The wind stops. All along the road, under the snow, everything that had been getting up stays exactly where it is.",
             "verb": "narrate"
           },
           {
@@ -17863,8 +21966,15 @@
             "verb": "say"
           },
           {
-            "a": "act-three",
-            "verb": "ending"
+            "a": "garrick",
+            "b": "There is a kitchen door. On the left, past the geese. I am so sorry.",
+            "verb": "say",
+            "when": "party:garrick"
+          },
+          {
+            "a": "relics",
+            "b": "citadel",
+            "verb": "quest"
           }
         ]
       },
@@ -17948,6 +22058,26 @@
           }
         ]
       },
+      "crown-waits": {
+        "steps": [
+          {
+            "n": 1,
+            "verb": "shake"
+          },
+          {
+            "a": "Outside, in the dark, forty thousand of the dead have turned round to see whose head comes next.",
+            "verb": "narrate"
+          },
+          {
+            "a": "crown",
+            "verb": "learn"
+          },
+          {
+            "a": "the-crown",
+            "verb": "talk"
+          }
+        ]
+      },
       "crypt-arrive": {
         "steps": [
           {
@@ -17971,6 +22101,23 @@
             "b": "crypt",
             "verb": "quest",
             "when": "!won:crypt-ritual"
+          }
+        ]
+      },
+      "dragon-comes": {
+        "steps": [
+          {
+            "n": 1.2,
+            "verb": "shake"
+          },
+          {
+            "a": "The roof comes off. Most of it goes a long way.",
+            "verb": "narrate"
+          },
+          {
+            "a": "ashkarra",
+            "b": "*There* you all are. I said that I didn't like draughts, and do you know, I have changed my mind. Mind your heads, morsels. I'm going to *cough*.",
+            "verb": "say"
           }
         ]
       },
@@ -18006,6 +22153,59 @@
           {
             "a": "ashkarra",
             "verb": "talk"
+          }
+        ]
+      },
+      "edric-holds": {
+        "steps": [
+          {
+            "a": "edric",
+            "b": "No, I don't think so. I'm holding it, Cass! It's only a *door*!",
+            "verb": "say"
+          }
+        ]
+      },
+      "edric-turns": {
+        "steps": [
+          {
+            "a": "edric-turned",
+            "verb": "set"
+          },
+          {
+            "a": "alys-rests",
+            "verb": "scene"
+          },
+          {
+            "a": "lucan",
+            "b": "Old man. I gave you what you asked me for.",
+            "verb": "say"
+          },
+          {
+            "a": "edric",
+            "b": "You gave me what I *said*. It's quite all right. I don't think you had anything else.",
+            "verb": "say"
+          },
+          {
+            "a": "edric",
+            "b": "Cass, listen. That crown holds the dead, like a hand on a rope. It's the crown that takes them, and it is the *man* who holds them back. If he falls with it on his head, it will want another head. Don't let it be yours.",
+            "verb": "say"
+          },
+          {
+            "a": "crown",
+            "verb": "learn"
+          },
+          {
+            "a": "He picks up his staff, and goes and looks at the two great doors where the guard comes in. He puts his shoulder against them.",
+            "verb": "narrate"
+          },
+          {
+            "a": "edric",
+            "b": "I have only ever been good at opening these. Go on, child. Wake the boy.",
+            "verb": "say"
+          },
+          {
+            "a": "finn-wakes",
+            "verb": "scene"
           }
         ]
       },
@@ -18173,6 +22373,193 @@
           }
         ]
       },
+      "end-crown": {
+        "steps": [
+          {
+            "a": "It comes away from him quite easily. It had only ever wanted to be asked for. It is lighter than it looks, and then it is not.",
+            "verb": "narrate"
+          },
+          {
+            "a": "lucan",
+            "b": "You have to hold. Just hold. You'll think that you can't, and then it's morning, and... I'm so sorry. Thank you. I'm so *sorry*.",
+            "verb": "say"
+          },
+          {
+            "a": "There is nobody in the black armour. And forty thousand of the dead turn round, and go quietly back to where they came from, and lie down.",
+            "verb": "narrate"
+          },
+          {
+            "a": "cass",
+            "b": "Oh. They're not wicked. They're only *cold*.",
+            "verb": "say"
+          },
+          {
+            "a": "maren",
+            "b": "Cass? Is it you?",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "It's me. It's all right. It's only a watch. Take Finn home. And Maren? Don't shut the gate.",
+            "verb": "say"
+          },
+          {
+            "a": "maren",
+            "b": "I shall take the hinges off *myself*.",
+            "verb": "say"
+          },
+          {
+            "a": "relics",
+            "b": "done",
+            "verb": "quest"
+          },
+          {
+            "a": "crown",
+            "verb": "ending"
+          }
+        ]
+      },
+      "end-dawn": {
+        "steps": [
+          {
+            "a": "It is a good blade. It was made twice, because the first one screamed. This one makes no sound at all.",
+            "verb": "narrate"
+          },
+          {
+            "n": 1.5,
+            "verb": "shake"
+          },
+          {
+            "a": "The crown falls in two halves, and they ring on the steps, all the way down. And all across Caldmoor there is one long breath, let out.",
+            "verb": "narrate"
+          },
+          {
+            "a": "lucan",
+            "b": "Oh. Was it always as *quiet* as this?",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "Lucan. It's done. You can come along, now.",
+            "verb": "say"
+          },
+          {
+            "a": "lucan",
+            "b": "Did they get through? All of them? ...Oh, good.",
+            "verb": "say"
+          },
+          {
+            "a": "And there is nobody in the black armour. It stays kneeling for a moment longer, out of habit.",
+            "verb": "narrate"
+          },
+          {
+            "a": "ithiel",
+            "b": "There is a light in the east window. I do not think that it is a fire.",
+            "verb": "say",
+            "when": "party:ithiel"
+          },
+          {
+            "a": "maren",
+            "b": "Cass. Come to the window. It is the hour when it *ought* to be dawn.",
+            "verb": "say",
+            "when": "!party:ithiel"
+          },
+          {
+            "a": "relics",
+            "b": "done",
+            "verb": "quest"
+          },
+          {
+            "a": "homeward",
+            "verb": "scene"
+          },
+          {
+            "a": "dawn",
+            "verb": "ending"
+          }
+        ]
+      },
+      "end-fourth": {
+        "steps": [
+          {
+            "n": 1.5,
+            "verb": "shake"
+          },
+          {
+            "a": "And there is a young man sitting on the steps, in a shirt a hundred years out of date, with a red line round his forehead. He is looking at his hands.",
+            "verb": "narrate"
+          },
+          {
+            "a": "lucan-free",
+            "b": "You waited.",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "We said that we would. Can you walk? It's a bit of a way.",
+            "verb": "say"
+          },
+          {
+            "n": 1,
+            "verb": "fade"
+          },
+          {
+            "a": "mountain-gate",
+            "b": "stand",
+            "verb": "go"
+          },
+          {
+            "a": "morning",
+            "verb": "music"
+          },
+          {
+            "n": 0,
+            "verb": "fade"
+          },
+          {
+            "a": "He stops at the Mountain Gate. He puts out a hand, and does not quite touch it. So they all go through first, and turn round, and hold it open.",
+            "verb": "narrate"
+          },
+          {
+            "a": "ithiel",
+            "b": "I can see him. He is *coming*. Everybody, I can see him!",
+            "verb": "say",
+            "when": "party:ithiel"
+          },
+          {
+            "a": "cass",
+            "b": "He's coming! I can see him! He's nearly here!",
+            "verb": "say",
+            "when": "!party:ithiel"
+          },
+          {
+            "a": "He walks through it with his eyes shut. On the other side it is a quarter past six in the morning, and there is a bird.",
+            "verb": "narrate"
+          },
+          {
+            "a": "lucan-free",
+            "b": "Well. I said that I'd be along.",
+            "verb": "say"
+          },
+          {
+            "a": "fourth-statue",
+            "verb": "set"
+          },
+          {
+            "a": "relics",
+            "b": "done",
+            "verb": "quest"
+          },
+          {
+            "a": "homeward",
+            "verb": "scene"
+          },
+          {
+            "a": "fourth",
+            "verb": "ending"
+          }
+        ]
+      },
       "fernmill-arrive": {
         "steps": [
           {
@@ -18195,6 +22582,65 @@
           {
             "a": "fernmill-seen",
             "verb": "set"
+          }
+        ]
+      },
+      "finn-wakes": {
+        "steps": [
+          {
+            "a": "cass",
+            "b": "Finn. Finn! *Halt! Who goes there?*",
+            "verb": "say"
+          },
+          {
+            "a": "finn",
+            "b": "...Cass. It's only Cass. Sorry. I was... was I *asleep*?",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "We've all done it.",
+            "verb": "say"
+          },
+          {
+            "a": "There is an iron ring round his ankle, and a chain to the leg of the table.",
+            "verb": "narrate",
+            "when": "party:nix"
+          },
+          {
+            "a": "nix-lean",
+            "verb": "scene",
+            "when": "party:nix open:fernmill/jail"
+          },
+          {
+            "a": "nix",
+            "b": "You paid to get me out. I've been looking for a way to get even. Hold still, jumpy.",
+            "verb": "say",
+            "when": "party:nix nix-fined"
+          },
+          {
+            "a": "finn",
+            "b": "I heard him, though. The King. He thinks that nobody's listening. He says, '*Hold. Hold. Hold.*' All night long. Like a man who's carrying something heavy up the stairs.",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "Can you walk?",
+            "verb": "say"
+          },
+          {
+            "a": "finn",
+            "b": "I can *guard*. Nobody gets past me. I'm not sitting down again, ever.",
+            "verb": "say"
+          },
+          {
+            "a": "finn-safe",
+            "verb": "set"
+          },
+          {
+            "a": "relics",
+            "b": "king",
+            "verb": "quest"
           }
         ]
       },
@@ -18734,6 +23180,18 @@
           }
         ]
       },
+      "guard-wakes": {
+        "steps": [
+          {
+            "a": "There are three of them in front of the last door. They are not in any kind of line. One has on the red coat of the Oakhollow watch, in an old pattern.",
+            "verb": "narrate"
+          },
+          {
+            "a": "kings-guard",
+            "verb": "battle"
+          }
+        ]
+      },
       "hall-ambush": {
         "steps": [
           {
@@ -18748,6 +23206,44 @@
           {
             "a": "mine-hall",
             "verb": "battle"
+          }
+        ]
+      },
+      "hall-arrive": {
+        "steps": [
+          {
+            "a": "It is a feast. There are candles, and silver, and ninety chairs, and each has a name on a card in a neat, kind hand. The food is made of stone.",
+            "verb": "narrate",
+            "when": "!hall-seen"
+          },
+          {
+            "a": "cass",
+            "b": "*Marta Bellows. Tom Bellows. Pip.* He's put Pip next to the pudding.",
+            "verb": "say",
+            "when": "!hall-seen"
+          },
+          {
+            "a": "hall-seen",
+            "verb": "set"
+          }
+        ]
+      },
+      "hall-hearth": {
+        "steps": [
+          {
+            "a": "last-camp",
+            "verb": "scene",
+            "when": "finn-safe !last-camp"
+          },
+          {
+            "a": "The only thing in the whole hall that is real is the fire. Somebody must have been lighting it, every night, and sitting beside it.",
+            "verb": "narrate",
+            "when": "!finn-safe"
+          },
+          {
+            "a": "hearth-rest",
+            "verb": "scene",
+            "when": "finn-safe last-camp"
           }
         ]
       },
@@ -18823,6 +23319,29 @@
           }
         ]
       },
+      "hearth-rest": {
+        "steps": [
+          {
+            "n": 1,
+            "verb": "fade"
+          },
+          {
+            "verb": "camp"
+          },
+          {
+            "n": 240,
+            "verb": "pass"
+          },
+          {
+            "n": 0,
+            "verb": "fade"
+          },
+          {
+            "a": "Cass takes the middle watch, and stays awake for all of it.",
+            "verb": "narrate"
+          }
+        ]
+      },
       "homecoming": {
         "steps": [
           {
@@ -18864,6 +23383,85 @@
             "a": "home-again",
             "verb": "set",
             "when": "dawnblade-won"
+          }
+        ]
+      },
+      "homeward": {
+        "steps": [
+          {
+            "n": 1,
+            "verb": "fade"
+          },
+          {
+            "a": "07:00",
+            "verb": "time"
+          },
+          {
+            "a": "clear",
+            "verb": "weather"
+          },
+          {
+            "a": "home-for-good",
+            "verb": "set"
+          },
+          {
+            "a": "oakhollow",
+            "b": "start",
+            "verb": "go"
+          },
+          {
+            "a": "morning",
+            "verb": "music"
+          },
+          {
+            "n": 0,
+            "verb": "fade"
+          },
+          {
+            "a": "roe",
+            "b": "Who goes th... *Harlow*! It's Harlow! Ring the bell! Somebody, ring the *bell*!",
+            "verb": "say"
+          },
+          {
+            "a": "pip",
+            "b": "Did you see a dragon? Did it have teeth? Is that *Finn*? Finn! You're late!",
+            "verb": "say"
+          },
+          {
+            "a": "finn",
+            "b": "South gate. Evening round. All secure, Captain. Sorry that I was a bit long.",
+            "verb": "say"
+          },
+          {
+            "a": "roe",
+            "b": "You're... Dismissed, lad. No. Come here.",
+            "verb": "say"
+          },
+          {
+            "a": "edric",
+            "b": "I'll stand here, Cass, if it's all the same. Where they can all see me.",
+            "verb": "say",
+            "when": "edric-turned"
+          },
+          {
+            "a": "agnes",
+            "b": "Are they quiet, Sister? My two?",
+            "verb": "say"
+          },
+          {
+            "a": "maren",
+            "b": "They are, Agnes. So is everybody. I went round and looked.",
+            "verb": "say"
+          },
+          {
+            "a": "innkeeper",
+            "b": "How many for supper?",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "All of us, Marta. I've counted.",
+            "verb": "say"
           }
         ]
       },
@@ -18971,6 +23569,22 @@
             "a": "maren",
             "b": "Please do not say that sort of thing at the moment.",
             "verb": "say"
+          }
+        ]
+      },
+      "king-fight": {
+        "steps": [
+          {
+            "a": "He stands up. It takes a long time, and there is a great deal of him. When he speaks it is with a great many voices, and only one of them is sorry.",
+            "verb": "narrate"
+          },
+          {
+            "a": "hollow-king",
+            "verb": "battle"
+          },
+          {
+            "a": "crown-waits",
+            "verb": "scene"
           }
         ]
       },
@@ -19114,6 +23728,71 @@
           {
             "a": "lair-seen",
             "verb": "set"
+          }
+        ]
+      },
+      "last-camp": {
+        "steps": [
+          {
+            "a": "last-camp",
+            "verb": "set"
+          },
+          {
+            "a": "They pull ten of the ninety chairs up to the fire. Nobody says that it is the last one.",
+            "verb": "narrate"
+          },
+          {
+            "a": "cass",
+            "b": "When it's over. What's the first thing you'll do?",
+            "verb": "say"
+          },
+          {
+            "a": "maren",
+            "b": "Plant dandelions, along the chapel wall. Somebody told me once that they are weeds. I have never agreed.",
+            "verb": "say"
+          },
+          {
+            "a": "durgan",
+            "b": "Open the mine. With a *proper* door on it. One that works from both sides.",
+            "verb": "say",
+            "when": "party:durgan"
+          },
+          {
+            "a": "nix",
+            "b": "Something honest. For a week. Just to see what the fuss is about.",
+            "verb": "say",
+            "when": "party:nix"
+          },
+          {
+            "a": "ithiel",
+            "b": "Go to bed. And let somebody else count.",
+            "verb": "say",
+            "when": "party:ithiel"
+          },
+          {
+            "a": "garrick",
+            "b": "Bees.",
+            "verb": "say",
+            "when": "party:garrick"
+          },
+          {
+            "a": "finn",
+            "b": "I'm going to have the *biggest*... no. I'm going on watch. I'd like to do one properly.",
+            "verb": "say"
+          },
+          {
+            "a": "maren",
+            "b": "And you, Cass?",
+            "verb": "say"
+          },
+          {
+            "a": "cass",
+            "b": "Count everybody. Then count them again.",
+            "verb": "say"
+          },
+          {
+            "a": "hearth-rest",
+            "verb": "scene"
           }
         ]
       },
@@ -19550,6 +24229,38 @@
           }
         ]
       },
+      "nix-lean": {
+        "steps": [
+          {
+            "a": "nix",
+            "b": "Oh, look who it is. Top pin. Lift, and lean. Cass knows this one.",
+            "verb": "say"
+          },
+          {
+            "a": "Cass lifts. Nix leans. The ring comes open in Cass's hands, and they both walk three steps away from it, quite slowly, whistling.",
+            "verb": "narrate"
+          }
+        ]
+      },
+      "one-hour": {
+        "steps": [
+          {
+            "verb": "heal"
+          },
+          {
+            "a": "He gets his fingers under it. At once there are feet on the stairs, and at the doors, and in the walls. Nobody in front of him moves an inch. Nobody is even tired. It is very odd.",
+            "verb": "narrate"
+          },
+          {
+            "a": "hold-the-door",
+            "verb": "battle"
+          },
+          {
+            "a": "end-fourth",
+            "verb": "scene"
+          }
+        ]
+      },
       "opening": {
         "steps": [
           {
@@ -19614,6 +24325,30 @@
             "a": "missing",
             "b": "start",
             "verb": "quest"
+          }
+        ]
+      },
+      "ranks-wake": {
+        "steps": [
+          {
+            "a": "They have been standing in rows for so long that there is snow on their shoulders. Nobody gives an order. But all of the spears come down together.",
+            "verb": "narrate"
+          },
+          {
+            "a": "durgan",
+            "b": "That's good drill, that. I hate it.",
+            "verb": "say",
+            "when": "party:durgan"
+          },
+          {
+            "a": "ithiel",
+            "b": "The pond froze the night that the sun went. I should not trust it with more than one of us.",
+            "verb": "say",
+            "when": "party:ithiel"
+          },
+          {
+            "a": "citadel-gate",
+            "verb": "battle"
           }
         ]
       },
@@ -19984,6 +24719,19 @@
             "a": "have-three",
             "verb": "scene",
             "when": "item:dragonshield item:saints-lantern"
+          }
+        ]
+      },
+      "throne-arrive": {
+        "steps": [
+          {
+            "a": "It is very quiet, and somebody is humming. It is the song about the three heroes, and he has got stuck at the same place as everybody else.",
+            "verb": "narrate",
+            "when": "!throne-seen"
+          },
+          {
+            "a": "throne-seen",
+            "verb": "set"
           }
         ]
       },
@@ -20981,6 +25729,22 @@
         "turns": 2,
         "wit": 0
       },
+      "revealed": {
+        "about": "Seen as they are. Blows bite deeper.",
+        "brace": false,
+        "color": "#fff0a0",
+        "good": false,
+        "guard": -6,
+        "hurt": 0,
+        "might": 0,
+        "move": 0,
+        "name": "Revealed",
+        "parry": false,
+        "speed": 0,
+        "stun": false,
+        "turns": 3,
+        "wit": 0
+      },
       "shaken": {
         "about": "Loses a turn.",
         "brace": false,
@@ -20995,6 +25759,22 @@
         "speed": 0,
         "stun": true,
         "turns": 1,
+        "wit": 0
+      },
+      "warded": {
+        "about": "Blows and fire do much less.",
+        "brace": false,
+        "color": "#90b0d0",
+        "good": true,
+        "guard": 7,
+        "hurt": 0,
+        "might": 0,
+        "move": 0,
+        "name": "Warded",
+        "parry": false,
+        "speed": 0,
+        "stun": false,
+        "turns": 2,
         "wit": 0
       }
     },
@@ -22892,6 +27672,35 @@
       "durgan": {
         "nodes": [
           {
+            "id": "crown",
+            "says": [
+              {
+                "text": "Good gold, bad idea. I'd have put a *strap* on it, so he could take it off for his tea."
+              }
+            ]
+          },
+          {
+            "id": "citadel",
+            "says": [
+              {
+                "text": "Whoever built this didn't like people. There's not one place in it to sit down and be comfortable."
+              }
+            ]
+          },
+          {
+            "id": "finn",
+            "says": [
+              {
+                "text": "He shook my hand. He said it was an honour. I had to go and look at a wall.",
+                "when": "finn-safe"
+              },
+              {
+                "text": "We'll get him. I'm not leaving anybody on the wrong side of a door, ever again.",
+                "when": "!finn-safe"
+              }
+            ]
+          },
+          {
             "id": "lastlight",
             "says": [
               {
@@ -23313,6 +28122,18 @@
           {
             "node": "knight",
             "word": "black-knight"
+          },
+          {
+            "node": "crown",
+            "word": "crown"
+          },
+          {
+            "node": "citadel",
+            "word": "black-citadel"
+          },
+          {
+            "node": "finn",
+            "word": "finn"
           }
         ],
         "unknown": "Don't ask me. I'm only here for the heavy things.",
@@ -23685,6 +28506,361 @@
         "unknown": "I am an old man, Cass, not a library. Ask me another.",
         "who": "edric"
       },
+      "edric-citadel": {
+        "nodes": [
+          {
+            "choices": [
+              {
+                "text": "Hello, Alys.",
+                "to": "alys"
+              },
+              {
+                "text": "Edric. Look at her, in this light.",
+                "to": "look"
+              },
+              {
+                "text": "Give me Finn, and step away from the table.",
+                "to": "fight"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "Cass. You have not been sleeping. Sit down, child. There are ninety chairs, one for everybody at home. I had them laid."
+              },
+              {
+                "text": "Where's Finn?",
+                "who": "cass"
+              },
+              {
+                "text": "Having a nap. I only ever needed his *hand*, for the gate. Alys, my love, look who has come. It's Cass."
+              },
+              {
+                "text": "Will it hurt?",
+                "who": "alys"
+              },
+              {
+                "text": "No, my love. She says that. It is only a habit. She'll grow out of it."
+              }
+            ]
+          },
+          {
+            "id": "alys",
+            "says": [
+              {
+                "text": "You had the room next to mine. You used to knock on the wall.",
+                "who": "cass"
+              },
+              {
+                "text": "Will it hurt?",
+                "who": "alys"
+              },
+              {
+                "text": "Oh, Edric.",
+                "who": "maren"
+              }
+            ],
+            "to": "table"
+          },
+          {
+            "id": "look",
+            "says": [
+              {
+                "text": "I would rather that you didn't. It's a very hard sort of light."
+              }
+            ],
+            "steps": [
+              {
+                "a": "Cass puts the lantern down between the plates. There is a thread coming from the back of the small green dress, as fine as a spider's, and as blue as ice. It runs along the floor, and under the north door.",
+                "verb": "narrate"
+              }
+            ],
+            "to": "table"
+          },
+          {
+            "ask": false,
+            "choices": [
+              {
+                "text": "You left this on the altar. You had ironed it.",
+                "to": "ribbon",
+                "when": "item:ribbon"
+              },
+              {
+                "text": "You stopped the cart, for a child with a cough.",
+                "to": "wren",
+                "when": "wren-told"
+              },
+              {
+                "text": "You were talking to her, that night in the yard. You told her about her day.",
+                "to": "yard",
+                "when": "edric-caught"
+              },
+              {
+                "text": "You sat down, when I told you that I knew. You were glad.",
+                "to": "glad",
+                "when": "edric-accused"
+              },
+              {
+                "text": "Stand aside, Edric, or I'll have to make you.",
+                "to": "fight"
+              }
+            ],
+            "id": "table",
+            "says": [
+              {
+                "text": "I know. I have known since the first evening. She doesn't *blink*, Cass. I thought, well. She's tired. It was a long way."
+              },
+              {
+                "text": "It was the last thing that she ever said to me. I think it's the only thing that he could find."
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "text": "Edric.",
+                "to": "enough"
+              }
+            ],
+            "id": "ribbon",
+            "says": [
+              {
+                "text": "...She could never keep one in for an hour."
+              }
+            ],
+            "steps": [
+              {
+                "a": "He ties it in her hair. His hands have had nine years of practice. She does not put up a hand to feel it.",
+                "verb": "narrate"
+              },
+              {
+                "a": "ribbon",
+                "verb": "take"
+              },
+              {
+                "a": "ribbon-tied",
+                "verb": "set"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "text": "You could go home and do that. Every day.",
+                "to": "enough"
+              }
+            ],
+            "id": "wren",
+            "says": [
+              {
+                "text": "She was nine."
+              },
+              {
+                "text": "She's *still* nine. And she hasn't got a cough. Nobody had to raise that from anywhere. That was only you.",
+                "who": "cass"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "text": "She was there, as much as she is here.",
+                "to": "enough"
+              }
+            ],
+            "id": "yard",
+            "says": [
+              {
+                "text": "She used to like to hear about the goat."
+              },
+              {
+                "text": "You didn't need anybody to answer. You just told her. You could do that at home, by the yew.",
+                "who": "cass"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "text": "Let her go, Edric. I'll stay with you.",
+                "to": "enough"
+              }
+            ],
+            "id": "glad",
+            "says": [
+              {
+                "text": "I was. I was so very tired of being clever."
+              },
+              {
+                "text": "Then stop. That's all. I'm not angry any more. I thought that I would be, and I got here, and you'd *laid me a place*.",
+                "who": "cass"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "edric-turns",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "Cass draws the Dawnblade, and cuts the thread.",
+                "to": "end"
+              }
+            ],
+            "id": "enough",
+            "says": [
+              {
+                "text": "..."
+              },
+              {
+                "text": "She asked me if it would hurt, and I said no. All I have wanted, since then, was for that to be *true*."
+              },
+              {
+                "text": "Sister? I can't remember how the words go."
+              },
+              {
+                "text": "I have them here. Hold her hand.",
+                "who": "maren"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "edric",
+                    "verb": "battle"
+                  },
+                  {
+                    "a": "finn-wakes",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "I'm sorry, too.",
+                "to": "end"
+              }
+            ],
+            "id": "fight",
+            "says": [
+              {
+                "text": "No. I am sorry. I have got her *back*. You would do it too, Cass, for any one of them. You have come all this way to do it."
+              },
+              {
+                "text": "Alys, my love, put your hands over your eyes."
+              }
+            ]
+          }
+        ],
+        "opens": [
+          {
+            "node": "hello",
+            "when": "!met:edric-citadel"
+          },
+          {
+            "node": "table"
+          }
+        ],
+        "topics": [],
+        "unknown": "Not at the table, Cass.",
+        "who": "edric"
+      },
+      "edric-door": {
+        "nodes": [
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "You could come with us.",
+                "to": "come"
+              },
+              {
+                "text": "Hold on, Edric.",
+                "to": "end"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "I have got the bar across, and my good shoulder against it. I held a door *open* for him once. I find that the other way round is much better for one's posture."
+              }
+            ]
+          },
+          {
+            "id": "come",
+            "says": [
+              {
+                "text": "I'd only be in the way, and I have something to hold on to here. Afterwards, I shall walk home, and stand in the square, and they may say whatever they like. I won't sit down."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "crown",
+            "says": [
+              {
+                "text": "He isn't cruel. I should like you to know that. He holds them, and it takes all that he has got, and what is left over is *manners*."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "alys",
+            "says": [
+              {
+                "text": "I told her about the goat."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "lucan",
+            "says": [
+              {
+                "text": "They shut him out. I did wonder why he was so very kind to me. I thought that it was a trick. I think, now, it was the only part that wasn't."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "finn",
+            "says": [
+              {
+                "text": "I have said that I am sorry. He said, 'That's all right, sir.' It was *dreadful*."
+              }
+            ],
+            "to": "hello"
+          }
+        ],
+        "opens": [
+          {
+            "node": "hello"
+          }
+        ],
+        "topics": [
+          {
+            "node": "crown",
+            "word": "crown"
+          },
+          {
+            "node": "alys",
+            "word": "alys"
+          },
+          {
+            "node": "lucan",
+            "word": "lucan"
+          },
+          {
+            "node": "finn",
+            "word": "finn"
+          }
+        ],
+        "unknown": "You will have to ask me when I've a hand free.",
+        "who": "edric"
+      },
       "finn": {
         "nodes": [
           {
@@ -23827,8 +29003,154 @@
         "unknown": "Is that something I should be guarding against?",
         "who": "finn"
       },
+      "finn-safe": {
+        "nodes": [
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "You're doing fine, Finn.",
+                "to": "fine",
+                "when": "!finn-told"
+              },
+              {
+                "text": "Carry on.",
+                "to": "end"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "Hall is secure! I've counted the doors. There's three. I'm standing where I can see them all."
+              }
+            ]
+          },
+          {
+            "id": "fine",
+            "says": [
+              {
+                "text": "I was asleep, Cass. The *whole time*."
+              },
+              {
+                "text": "So was I. Then we got up.",
+                "who": "cass"
+              },
+              {
+                "text": "...Right. Yes. Standing up straight."
+              }
+            ],
+            "steps": [
+              {
+                "a": "finn-told",
+                "verb": "set"
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "crown",
+            "says": [
+              {
+                "text": "He tries to take it off. When he thinks that nobody's looking. He gets his fingers under it, and then something outside sort of *moves*, and he puts them down again."
+              }
+            ],
+            "steps": [
+              {
+                "a": "crown",
+                "verb": "learn"
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "king",
+            "says": [
+              {
+                "text": "He asked me if I was warm enough. I said, 'Halt.' He said, 'Quite right.'"
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "edric",
+            "says": [
+              {
+                "text": "He gave me his coat, in the cart. I've still got it. I don't know whether I'm supposed to *want* it."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "blanket",
+            "says": [
+              {
+                "text": "There was a little girl. She put a blanket on me. I'd like to give it back to her. I've folded it."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "here",
+            "says": [
+              {
+                "text": "It's not as bad as it looks. There's a goose."
+              }
+            ],
+            "to": "hello"
+          }
+        ],
+        "opens": [
+          {
+            "node": "hello"
+          }
+        ],
+        "topics": [
+          {
+            "node": "crown",
+            "word": "crown"
+          },
+          {
+            "node": "king",
+            "word": "lucan"
+          },
+          {
+            "node": "king",
+            "word": "hollow-king"
+          },
+          {
+            "node": "edric",
+            "word": "edric-secret"
+          },
+          {
+            "node": "blanket",
+            "word": "lastlight"
+          },
+          {
+            "node": "here",
+            "word": "black-citadel"
+          }
+        ],
+        "unknown": "I was asleep for that bit.",
+        "who": "finn"
+      },
       "garrick": {
         "nodes": [
+          {
+            "id": "crown-again",
+            "says": [
+              {
+                "text": "It has to be worn. I am sorry to go on about it. I have a dreadful feeling that one of you is going to be *noble*."
+              }
+            ]
+          },
+          {
+            "id": "alys",
+            "says": [
+              {
+                "text": "She sat very straight. He cut up her food for her. I used to find that I was needed elsewhere."
+              }
+            ]
+          },
           {
             "ask": true,
             "choices": [
@@ -23970,6 +29292,10 @@
               {
                 "a": "garrick-crown",
                 "verb": "set"
+              },
+              {
+                "a": "crown",
+                "verb": "learn"
               },
               {
                 "a": "knows-name",
@@ -24127,6 +29453,14 @@
           {
             "node": "heroes",
             "word": "heroes"
+          },
+          {
+            "node": "crown-again",
+            "word": "crown"
+          },
+          {
+            "node": "alys",
+            "word": "alys"
           }
         ],
         "unknown": "I was not told. I was seldom told.",
@@ -24808,6 +30142,27 @@
       "ithiel": {
         "nodes": [
           {
+            "id": "crown",
+            "says": [
+              {
+                "text": "He put it on as one puts on a hat in the rain. I have thought about that a great deal. He did not stop to make a speech."
+              }
+            ]
+          },
+          {
+            "id": "finn",
+            "says": [
+              {
+                "text": "I have counted him. He is the one who salutes the soup.",
+                "when": "finn-safe"
+              },
+              {
+                "text": "Somebody is missing, and somebody is going to fetch him. You have no idea how new that is, to me.",
+                "when": "!finn-safe"
+              }
+            ]
+          },
+          {
             "ask": true,
             "choices": [
               {
@@ -25190,10 +30545,268 @@
           {
             "node": "vigil",
             "word": "vigil"
+          },
+          {
+            "node": "crown",
+            "word": "crown"
+          },
+          {
+            "node": "finn",
+            "word": "finn"
           }
         ],
         "unknown": "I have lived three hundred years, and I do not know that.",
         "who": "ithiel"
+      },
+      "lucan": {
+        "nodes": [
+          {
+            "ask": true,
+            "choices": [
+              {
+                "text": "They shut the gate on you, Lucan. We know.",
+                "to": "gate",
+                "when": "!lucan-gate"
+              },
+              {
+                "text": "Why do you take our dead?",
+                "to": "why",
+                "when": "!lucan-why"
+              },
+              {
+                "text": "You never let go. You're still holding them back.",
+                "to": "holding",
+                "when": "word:crown !lucan-told"
+              },
+              {
+                "text": "We won't leave without you.",
+                "to": "ready",
+                "when": "lucan-told"
+              },
+              {
+                "text": "It ends here.",
+                "to": "fight",
+                "when": "!lucan-told"
+              }
+            ],
+            "id": "hello",
+            "says": [
+              {
+                "text": "The old man is holding my own door against me. I find that I'm rather proud of him.",
+                "when": "edric-turned"
+              },
+              {
+                "text": "He is with her, now. I did promise. I keep all of them, in the end.",
+                "when": "won:edric"
+              },
+              {
+                "text": "Halvard's sword. Bryn's shield. And Elsbeth's ugly little lamp. It is very like having them here. They don't look me in the eye, either."
+              }
+            ]
+          },
+          {
+            "id": "gate",
+            "says": [
+              {
+                "text": "Do they say so? In the songs?"
+              },
+              {
+                "text": "No. The songs leave it out. There's a plinth, and there's nothing on it.",
+                "who": "cass"
+              },
+              {
+                "text": "Nothing at all? ...Thank you. Everybody else who comes here tells me that I am remembered."
+              },
+              {
+                "text": "I told them that I could not see you. You had waved.",
+                "when": "party:ithiel",
+                "who": "ithiel"
+              },
+              {
+                "text": "Ithiel. You had a *cold*. I have been meaning to ask, for a hundred years, whether it got better.",
+                "when": "party:ithiel"
+              }
+            ],
+            "steps": [
+              {
+                "a": "lucan-gate",
+                "verb": "set"
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "why",
+            "says": [
+              {
+                "text": "Have you ever held on to a rope, with something very heavy on the other end? One takes another turn round one's hand. And then one is holding more rope."
+              },
+              {
+                "text": "It *says* that it only wants a few more. It says that it will be easier, with a few more."
+              },
+              {
+                "text": "What does?",
+                "who": "cass"
+              },
+              {
+                "text": "...What does what?"
+              }
+            ],
+            "steps": [
+              {
+                "a": "lucan-why",
+                "verb": "set"
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "choices": [
+              {
+                "text": "We won't leave without you. Not this time.",
+                "to": "ready"
+              },
+              {
+                "text": "Give us a moment.",
+                "to": "end"
+              }
+            ],
+            "id": "holding",
+            "says": [
+              {
+                "text": "..."
+              },
+              {
+                "text": "Go *on*. Run! I'll hold them, I'll be along, I only need..."
+              },
+              {
+                "text": "What did I say? What did I say, just then?"
+              },
+              {
+                "text": "The same as you said to them.",
+                "who": "cass"
+              },
+              {
+                "text": "Then be quick. I can't put it down. I've *tried*. You'll have to come and take it from me, and I shall do my very best to stop you. I am so sorry about that."
+              }
+            ],
+            "steps": [
+              {
+                "a": "lucan-told",
+                "verb": "set"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "king-fight",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "Cass holds up the lantern.",
+                "to": "end"
+              }
+            ],
+            "id": "ready",
+            "says": [
+              {
+                "text": "That is exactly what *I* said. ...Draw your sword, little watchman. He's coming back."
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "king-fight",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "Cass raises the sword.",
+                "to": "end"
+              },
+              {
+                "text": "Wait.",
+                "to": "hello"
+              }
+            ],
+            "id": "fight",
+            "says": [
+              {
+                "text": "Yes. I do think that would be best. I should stand up straight, if I were you. He always did."
+              }
+            ]
+          },
+          {
+            "id": "heroes",
+            "says": [
+              {
+                "text": "Halvard snored. Bryn cheated at dice. Elsbeth was terrified of her horse, and I swore never to tell anybody. That's the last thing of hers that I've got, and now I've gone and told *you*."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "finn",
+            "says": [
+              {
+                "text": "I liked the boy. He told me to halt. Nobody has told me to do anything for such a long time."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "alys",
+            "says": [
+              {
+                "text": "I looked for her. I did look. She wasn't anywhere that I could reach. I ought to have *told* him so."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "vigil",
+            "says": [
+              {
+                "text": "Twenty monks, singing to Elsbeth all night. I used to hum along. I hope that they didn't mind."
+              }
+            ],
+            "to": "hello"
+          }
+        ],
+        "opens": [
+          {
+            "node": "hello"
+          }
+        ],
+        "topics": [
+          {
+            "node": "heroes",
+            "word": "heroes"
+          },
+          {
+            "node": "holding",
+            "word": "crown"
+          },
+          {
+            "node": "finn",
+            "word": "finn"
+          },
+          {
+            "node": "alys",
+            "word": "alys"
+          },
+          {
+            "node": "vigil",
+            "word": "vigil"
+          }
+        ],
+        "unknown": "You will have to forgive me. There is so *much* noise.",
+        "who": "lucan"
       },
       "maren": {
         "nodes": [
@@ -25803,6 +31416,22 @@
       "nix": {
         "nodes": [
           {
+            "id": "crown",
+            "says": [
+              {
+                "text": "I don't want it. Write that down. Solid gold, and I don't *want* it."
+              }
+            ]
+          },
+          {
+            "id": "citadel",
+            "says": [
+              {
+                "text": "All the doors are open. Nobody leaves all the doors open. He *wants* somebody to come in."
+              }
+            ]
+          },
+          {
             "id": "lastlight",
             "says": [
               {
@@ -26138,7 +31767,12 @@
             "id": "finn",
             "says": [
               {
-                "text": "The jumpy one? He told me to halt. I did, as well. It seemed to mean such a lot to him. We'll get him back."
+                "text": "The jumpy one? He told me to halt. I did, as well. It seemed to mean such a lot to him. We'll get him back.",
+                "when": "!finn-safe"
+              },
+              {
+                "text": "He said thank you. Twice. I *told* him I was only practising.",
+                "when": "finn-safe"
               }
             ]
           }
@@ -26220,6 +31854,14 @@
           {
             "node": "vigil",
             "word": "vigil"
+          },
+          {
+            "node": "crown",
+            "word": "crown"
+          },
+          {
+            "node": "citadel",
+            "word": "black-citadel"
           }
         ],
         "unknown": "Never heard of it. Is it worth anything?",
@@ -27327,6 +32969,138 @@
         "unknown": "Never shot one. What does it taste like?",
         "who": "tamsin"
       },
+      "the-crown": {
+        "nodes": [
+          {
+            "choices": [
+              {
+                "text": "Cut the crown in two.",
+                "to": "cut"
+              },
+              {
+                "text": "Take it off, Lucan. We'll hold the door.",
+                "to": "wait",
+                "when": "lucan-told"
+              },
+              {
+                "text": "Give it to me.",
+                "to": "wear"
+              }
+            ],
+            "id": "now",
+            "says": [
+              {
+                "text": "Quickly. It has to be *somebody*. They're all looking up. Can't you feel them looking?"
+              },
+              {
+                "text": "If it is cut while he is wearing it, Cass, then he goes with it. And they all lie down.",
+                "when": "party:garrick",
+                "who": "garrick"
+              },
+              {
+                "text": "The sword will cut it, Cass. I think that he would go with it. And all of them would lie down.",
+                "when": "!party:garrick",
+                "who": "maren"
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "end-dawn",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "Cass brings down the Dawnblade.",
+                "to": "end"
+              },
+              {
+                "text": "Not yet.",
+                "to": "now"
+              }
+            ],
+            "id": "cut",
+            "says": [
+              {
+                "text": "Yes. Good. He'd have... Halvard would have hesitated."
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "one-hour",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "Shoulder to shoulder. Nobody shuts anything.",
+                "to": "end"
+              },
+              {
+                "text": "Not yet.",
+                "to": "now"
+              }
+            ],
+            "id": "wait",
+            "says": [
+              {
+                "text": "It can't be done. It would take an *hour*. There are forty thousand of them, and nobody..."
+              },
+              {
+                "text": "One hour. We've got nowhere to be.",
+                "who": "cass"
+              },
+              {
+                "text": "You'll go. I shouldn't blame you. Everybody would."
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "steps": [
+                  {
+                    "a": "end-crown",
+                    "verb": "scene"
+                  }
+                ],
+                "text": "Cass holds out both hands.",
+                "to": "end"
+              },
+              {
+                "text": "...No. Not that.",
+                "to": "now"
+              }
+            ],
+            "id": "wear",
+            "says": [
+              {
+                "text": "Do you know what it is that you're asking for?"
+              },
+              {
+                "text": "It's a long watch. Somebody has to be awake.",
+                "who": "cass"
+              },
+              {
+                "text": "No. Cass, *no*. You do not have to make up for it. You never did.",
+                "who": "maren"
+              }
+            ]
+          }
+        ],
+        "opens": [
+          {
+            "node": "now"
+          }
+        ],
+        "topics": [],
+        "unknown": "",
+        "who": "lucan"
+      },
       "with-maren": {
         "nodes": [
           {
@@ -27460,7 +33234,12 @@
             "id": "alys",
             "says": [
               {
-                "text": "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it."
+                "text": "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it.",
+                "when": "!alys-rest"
+              },
+              {
+                "text": "I said those words over her in the winter, and I did not feel anything at all. This time I did.",
+                "when": "alys-rest"
               }
             ],
             "to": "hello"
@@ -27479,6 +33258,29 @@
             "says": [
               {
                 "text": "'Ask them who holds the door.' I have read every page we have about the heroes. There is nothing about a door."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "crown",
+            "says": [
+              {
+                "text": "A thing that holds the dead, and is never satisfied. My order would call that a demon. I would call it a very badly run parish."
+              }
+            ],
+            "to": "hello"
+          },
+          {
+            "id": "citadel",
+            "says": [
+              {
+                "text": "Everybody that I have ever buried is between us and that door. I would like to get to them before they get to you.",
+                "when": "!finn-safe"
+              },
+              {
+                "text": "He had laid a place for me. He had remembered that I do not like the window.",
+                "when": "finn-safe"
               }
             ],
             "to": "hello"
@@ -27743,6 +33545,14 @@
           {
             "node": "knight",
             "word": "black-knight"
+          },
+          {
+            "node": "crown",
+            "word": "crown"
+          },
+          {
+            "node": "citadel",
+            "word": "black-citadel"
           }
         ],
         "unknown": "Ask me when there is a roof over us.",
@@ -27856,7 +33666,12 @@
             "id": "finn",
             "says": [
               {
-                "text": "The asleep boy? I put my blanket on him. He said 'halt', but very quietly."
+                "text": "You woke him *up*? Did he say 'halt'? I knew that he would.",
+                "when": "finn-safe"
+              },
+              {
+                "text": "The asleep boy? I put my blanket on him. He said 'halt', but very quietly.",
+                "when": "!finn-safe"
               }
             ]
           },
@@ -28226,6 +34041,12 @@
         "image": "",
         "pattern": "earth"
       },
+      "thin-ice": {
+        "accent": "#5c8498",
+        "color": "#b4d4e0",
+        "image": "",
+        "pattern": "cracked"
+      },
       "timber": {
         "accent": "wood",
         "color": "wood-dark",
@@ -28470,6 +34291,17 @@
         "walk": true,
         "water": false
       },
+      "held-floor": {
+        "becomes": "",
+        "cost": 1,
+        "height": 0,
+        "pit": false,
+        "prop": "",
+        "side": "ashlar-dark",
+        "top": "flagstone-dark",
+        "walk": false,
+        "water": false
+      },
       "hole": {
         "becomes": "",
         "cost": 1,
@@ -28523,6 +34355,17 @@
         "side": "water",
         "top": "ice",
         "walk": true,
+        "water": false
+      },
+      "ice-hole": {
+        "becomes": "",
+        "cost": 1,
+        "height": -1,
+        "pit": true,
+        "prop": "",
+        "side": "water",
+        "top": "water",
+        "walk": false,
         "water": false
       },
       "inner-wall": {
@@ -28767,6 +34610,17 @@
         "walk": true,
         "water": false
       },
+      "thin-ice": {
+        "becomes": "ice-hole",
+        "cost": 1,
+        "height": 0,
+        "pit": false,
+        "prop": "",
+        "side": "water",
+        "top": "thin-ice",
+        "walk": true,
+        "water": false
+      },
       "town-ground": {
         "becomes": "",
         "cost": 1,
@@ -28874,6 +34728,45 @@
         "level": -21,
         "style": "hollow-minor",
         "tempo": 66
+      },
+      "citadel": {
+        "bars": 8,
+        "beats": 4,
+        "chords": "i v VI iv",
+        "layers": [
+          {
+            "gain": 0.6,
+            "id": "drone",
+            "instrument": "drone",
+            "octave": 1
+          },
+          {
+            "gain": 0.4,
+            "id": "pad",
+            "instrument": "pad",
+            "octave": 3
+          },
+          {
+            "gain": 0.35,
+            "id": "bell",
+            "instrument": "bell",
+            "notes": "chord",
+            "octave": 3,
+            "pan": 0.2,
+            "pattern": "x.......x..x...."
+          },
+          {
+            "gain": 0.6,
+            "id": "bass",
+            "instrument": "bass",
+            "notes": "root",
+            "octave": 2,
+            "pattern": "x......."
+          }
+        ],
+        "level": -20,
+        "style": "hollow-minor",
+        "tempo": 58
       },
       "crown": {
         "bars": 8,
@@ -29001,6 +34894,50 @@
         "style": "home-major",
         "tempo": 96
       },
+      "last-stand": {
+        "bars": 8,
+        "beats": 4,
+        "chords": "i VI III VII",
+        "layers": [
+          {
+            "gain": 0.45,
+            "id": "pad",
+            "instrument": "pad",
+            "octave": 3
+          },
+          {
+            "id": "bass",
+            "instrument": "bass",
+            "notes": "root",
+            "octave": 2,
+            "pattern": "X.xxX.xx"
+          },
+          {
+            "gain": 0.6,
+            "id": "lead",
+            "instrument": "lead",
+            "notes": "chord",
+            "octave": 4,
+            "pattern": "X...x.x.X..x..x."
+          },
+          {
+            "gain": 0.4,
+            "id": "bell",
+            "instrument": "bell",
+            "notes": "root",
+            "octave": 4,
+            "pattern": "X......."
+          },
+          {
+            "id": "drums",
+            "instrument": "drum",
+            "pattern": "X.xXX.xX"
+          }
+        ],
+        "level": -16,
+        "style": "hollow-minor",
+        "tempo": 126
+      },
       "lastlight": {
         "bars": 8,
         "beats": 4,
@@ -29033,6 +34970,48 @@
         "level": -20,
         "style": "home-major",
         "tempo": 72
+      },
+      "morning": {
+        "bars": 8,
+        "beats": 4,
+        "chords": "I IV vi V",
+        "layers": [
+          {
+            "gain": 0.45,
+            "id": "pad",
+            "instrument": "pad",
+            "octave": 3
+          },
+          {
+            "gain": 0.65,
+            "id": "pluck",
+            "instrument": "pluck",
+            "notes": "chord",
+            "octave": 4,
+            "pan": -0.2,
+            "pattern": "x.x.x.x.x..x..x."
+          },
+          {
+            "gain": 0.3,
+            "id": "bell",
+            "instrument": "bell",
+            "notes": "scale",
+            "octave": 5,
+            "pan": 0.2,
+            "pattern": "x......."
+          },
+          {
+            "gain": 0.5,
+            "id": "bass",
+            "instrument": "bass",
+            "notes": "root",
+            "octave": 2,
+            "pattern": "x...x..."
+          }
+        ],
+        "level": -19,
+        "style": "home-major",
+        "tempo": 76
       },
       "oakhollow": {
         "bars": 8,
@@ -29228,6 +35207,14 @@
           "ironbrow"
         ],
         "name": "The Ironbrow Brothers"
+      },
+      "crown": {
+        "about": "It holds the dead, like a hand closed on a rope, and it always needs a head. Lucan has been holding them back for a hundred years.",
+        "also": [
+          "the crown",
+          "rope"
+        ],
+        "name": "The Crown"
       },
       "deepdelve": {
         "about": "The Ironbrow clan's mine in the southern hills. Goblins have held it for two years.",

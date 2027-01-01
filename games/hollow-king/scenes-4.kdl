@@ -1,0 +1,228 @@
+// Act 4: what happens in the Black Citadel, and after it.
+
+scene "citadel-arrive" {
+    do "scene" "citadel-view" when="!citadel-seen"
+}
+scene "citadel-view" {
+    do "set" "citadel-seen"
+    do "narrate" "The road runs north, as straight as a rule, until it reaches the place where there are no stars. Every window in the citadel is lit, and there is nobody at any of them."
+    do "say" "lucan" "You have been busy, little watchman. I felt the lantern go by. It is very *bright*. I had forgotten that about it."
+    do "say" "cass" "We're coming for Finn."
+    do "say" "lucan" "The boy is asleep. Nobody has hurt him. I do keep my word. The old man is having supper with his daughter. You might let him finish."
+    do "say" "cass" "Lucan."
+    do "narrate" "The wind stops. All along the road, under the snow, everything that had been getting up stays exactly where it is."
+    do "say" "lucan" "...What did you say?"
+    do "say" "cass" "We're coming for you, too."
+    do "say" "garrick" "There is a kitchen door. On the left, past the geese. I am so sorry." when="party:garrick"
+    do "quest" "relics" "citadel"
+}
+scene "citadel-kitchen" {
+    do "say" "garrick" "One knocks twice, and then says 'coal'. I have never told anybody that. It is a *court martial*."
+    do "narrate" "Somebody on the other side draws the bolt. It is a very old, very dead scullion. It looks at Garrick, and at everybody behind him, and steps back to hold the door."
+    do "say" "garrick" "Thank you, Perrin."
+    do "say" "nix" "Eleven years of *this*, and nobody's ever robbed the place? I could cry." when="party:nix"
+    do "say" "cass" "What did you mean, about being ashamed of yourself?"
+    do "say" "garrick" "I had supposed that I would be. I find that I am having a lovely time."
+    do "set" "kitchen-used"
+    do "bond" "garrick"
+    do "go" "citadel-hall" "from-kitchen"
+}
+scene "ranks-wake" {
+    do "narrate" "They have been standing in rows for so long that there is snow on their shoulders. Nobody gives an order. But all of the spears come down together."
+    do "say" "durgan" "That's good drill, that. I hate it." when="party:durgan"
+    do "say" "ithiel" "The pond froze the night that the sun went. I should not trust it with more than one of us." when="party:ithiel"
+    do "battle" "citadel-gate"
+}
+scene "after-citadel-gate" {
+    do "set" "ward-clear"
+    do "narrate" "The rest of them look at the gap in the line. Then they close it up, and go on facing the other way."
+}
+
+// --- The long table
+scene "hall-arrive" {
+    do "narrate" "It is a feast. There are candles, and silver, and ninety chairs, and each has a name on a card in a neat, kind hand. The food is made of stone." when="!hall-seen"
+    do "say" "cass" "*Marta Bellows. Tom Bellows. Pip.* He's put Pip next to the pudding." when="!hall-seen"
+    do "set" "hall-seen"
+}
+scene "edric-turns" {
+    do "set" "edric-turned"
+    do "scene" "alys-rests"
+    do "say" "lucan" "Old man. I gave you what you asked me for."
+    do "say" "edric" "You gave me what I *said*. It's quite all right. I don't think you had anything else."
+    do "say" "edric" "Cass, listen. That crown holds the dead, like a hand on a rope. It's the crown that takes them, and it is the *man* who holds them back. If he falls with it on his head, it will want another head. Don't let it be yours."
+    do "learn" "crown"
+    do "narrate" "He picks up his staff, and goes and looks at the two great doors where the guard comes in. He puts his shoulder against them."
+    do "say" "edric" "I have only ever been good at opening these. Go on, child. Wake the boy."
+    do "scene" "finn-wakes"
+}
+scene "alys-rests" {
+    do "narrate" "Maren says the words. They are short ones. Cass brings the sword down on the thread, and it parts without a sound."
+    do "say" "alys" "Will it hurt?"
+    do "say" "edric" "No, my love."
+    do "narrate" "And it does not. Just at the end she puts up a hand, and finds the ribbon, and pulls it out." when="ribbon-tied"
+    do "say" "edric" "*There* you are. An hour. She could never keep one in for an hour." when="ribbon-tied"
+    do "narrate" "And it does not. She leans on his arm, as anybody might who was nine, and up too late. And then there is only a green dress, and his hand, still holding the sleeve." when="!ribbon-tied"
+    do "set" "alys-rest"
+}
+scene "after-edric" {
+    do "narrate" "His knees go. He gets himself as far as her chair, and sits down on the floor beside it, and takes hold of her hand."
+    do "say" "edric" "You were never any trouble, Cass. I don't know if I ever said. You were never one moment's..."
+    do "narrate" "He does not finish it. Maren waits for a while, in case. Then she says the words, for both of them, and Cass cuts the thread."
+    do "say" "maren" "He kept your place at the table. He had written your card out twice. I think he spoiled the first one."
+    do "set" "alys-rest"
+}
+scene "finn-wakes" {
+    do "say" "cass" "Finn. Finn! *Halt! Who goes there?*"
+    do "say" "finn" "...Cass. It's only Cass. Sorry. I was... was I *asleep*?"
+    do "say" "cass" "We've all done it."
+    do "narrate" "There is an iron ring round his ankle, and a chain to the leg of the table." when="party:nix"
+    do "scene" "nix-lean" when="party:nix open:fernmill/jail"
+    do "say" "nix" "You paid to get me out. I've been looking for a way to get even. Hold still, jumpy." when="party:nix nix-fined"
+    do "say" "finn" "I heard him, though. The King. He thinks that nobody's listening. He says, '*Hold. Hold. Hold.*' All night long. Like a man who's carrying something heavy up the stairs."
+    do "say" "cass" "Can you walk?"
+    do "say" "finn" "I can *guard*. Nobody gets past me. I'm not sitting down again, ever."
+    do "set" "finn-safe"
+    do "quest" "relics" "king"
+}
+scene "nix-lean" {
+    do "say" "nix" "Oh, look who it is. Top pin. Lift, and lean. Cass knows this one."
+    do "narrate" "Cass lifts. Nix leans. The ring comes open in Cass's hands, and they both walk three steps away from it, quite slowly, whistling."
+}
+scene "hall-hearth" {
+    do "scene" "last-camp" when="finn-safe !last-camp"
+    do "narrate" "The only thing in the whole hall that is real is the fire. Somebody must have been lighting it, every night, and sitting beside it." when="!finn-safe"
+    do "scene" "hearth-rest" when="finn-safe last-camp"
+}
+scene "last-camp" {
+    do "set" "last-camp"
+    do "narrate" "They pull ten of the ninety chairs up to the fire. Nobody says that it is the last one."
+    do "say" "cass" "When it's over. What's the first thing you'll do?"
+    do "say" "maren" "Plant dandelions, along the chapel wall. Somebody told me once that they are weeds. I have never agreed."
+    do "say" "durgan" "Open the mine. With a *proper* door on it. One that works from both sides." when="party:durgan"
+    do "say" "nix" "Something honest. For a week. Just to see what the fuss is about." when="party:nix"
+    do "say" "ithiel" "Go to bed. And let somebody else count." when="party:ithiel"
+    do "say" "garrick" "Bees." when="party:garrick"
+    do "say" "finn" "I'm going to have the *biggest*... no. I'm going on watch. I'd like to do one properly."
+    do "say" "maren" "And you, Cass?"
+    do "say" "cass" "Count everybody. Then count them again."
+    do "scene" "hearth-rest"
+}
+scene "hearth-rest" {
+    do "fade" n=1
+    do "camp"
+    do "pass" n=240
+    do "fade" n=0
+    do "narrate" "Cass takes the middle watch, and stays awake for all of it."
+}
+
+// --- The throne
+scene "guard-wakes" {
+    do "narrate" "There are three of them in front of the last door. They are not in any kind of line. One has on the red coat of the Oakhollow watch, in an old pattern."
+    do "battle" "kings-guard"
+}
+scene "after-kings-guard" {
+    do "set" "guard-rest"
+    do "narrate" "They do not fall, exactly. They sit down against the wall, one beside another, like people who have been on their feet all day."
+    do "say" "cass" "She used to let me hold the lantern. I'd forgotten that. I'd forgotten the whole of it." when="spoke:kings-guard/graves"
+    do "say" "maren" "I shall come back for you. All of you. I have got *names*, now."
+}
+scene "throne-arrive" {
+    do "narrate" "It is very quiet, and somebody is humming. It is the song about the three heroes, and he has got stuck at the same place as everybody else." when="!throne-seen"
+    do "set" "throne-seen"
+}
+scene "king-fight" {
+    do "narrate" "He stands up. It takes a long time, and there is a great deal of him. When he speaks it is with a great many voices, and only one of them is sorry."
+    do "battle" "hollow-king"
+    do "scene" "crown-waits"
+}
+scene "after-king" {
+    do "set" "king-down"
+    do "narrate" "He goes down on one knee, and then on both. The sword rolls away down the steps. Only the crown has not moved at all."
+}
+scene "crown-waits" {
+    do "shake" n=1
+    do "narrate" "Outside, in the dark, forty thousand of the dead have turned round to see whose head comes next."
+    do "learn" "crown"
+    do "talk" "the-crown"
+}
+scene "edric-holds" {
+    do "say" "edric" "No, I don't think so. I'm holding it, Cass! It's only a *door*!"
+}
+scene "dragon-comes" {
+    do "shake" n=1.2
+    do "narrate" "The roof comes off. Most of it goes a long way."
+    do "say" "ashkarra" "*There* you all are. I said that I didn't like draughts, and do you know, I have changed my mind. Mind your heads, morsels. I'm going to *cough*."
+}
+
+// --- The three ways it ends
+scene "end-dawn" {
+    do "narrate" "It is a good blade. It was made twice, because the first one screamed. This one makes no sound at all."
+    do "shake" n=1.5
+    do "narrate" "The crown falls in two halves, and they ring on the steps, all the way down. And all across Caldmoor there is one long breath, let out."
+    do "say" "lucan" "Oh. Was it always as *quiet* as this?"
+    do "say" "cass" "Lucan. It's done. You can come along, now."
+    do "say" "lucan" "Did they get through? All of them? ...Oh, good."
+    do "narrate" "And there is nobody in the black armour. It stays kneeling for a moment longer, out of habit."
+    do "say" "ithiel" "There is a light in the east window. I do not think that it is a fire." when="party:ithiel"
+    do "say" "maren" "Cass. Come to the window. It is the hour when it *ought* to be dawn." when="!party:ithiel"
+    do "quest" "relics" "done"
+    do "scene" "homeward"
+    do "ending" "dawn"
+}
+scene "one-hour" {
+    do "heal"
+    do "narrate" "He gets his fingers under it. At once there are feet on the stairs, and at the doors, and in the walls. Nobody in front of him moves an inch. Nobody is even tired. It is very odd."
+    do "battle" "hold-the-door"
+    do "scene" "end-fourth"
+}
+scene "after-door" {
+    do "narrate" "The crown comes away in his hands. It rolls once round on the stone, like a dropped plate. Cass puts one foot on it, and brings the Dawnblade down."
+}
+scene "end-fourth" {
+    do "shake" n=1.5
+    do "narrate" "And there is a young man sitting on the steps, in a shirt a hundred years out of date, with a red line round his forehead. He is looking at his hands."
+    do "say" "lucan-free" "You waited."
+    do "say" "cass" "We said that we would. Can you walk? It's a bit of a way."
+    do "fade" n=1
+    do "go" "mountain-gate" "stand"
+    do "music" "morning"
+    do "fade" n=0
+    do "narrate" "He stops at the Mountain Gate. He puts out a hand, and does not quite touch it. So they all go through first, and turn round, and hold it open."
+    do "say" "ithiel" "I can see him. He is *coming*. Everybody, I can see him!" when="party:ithiel"
+    do "say" "cass" "He's coming! I can see him! He's nearly here!" when="!party:ithiel"
+    do "narrate" "He walks through it with his eyes shut. On the other side it is a quarter past six in the morning, and there is a bird."
+    do "say" "lucan-free" "Well. I said that I'd be along."
+    do "set" "fourth-statue"
+    do "quest" "relics" "done"
+    do "scene" "homeward"
+    do "ending" "fourth"
+}
+scene "end-crown" {
+    do "narrate" "It comes away from him quite easily. It had only ever wanted to be asked for. It is lighter than it looks, and then it is not."
+    do "say" "lucan" "You have to hold. Just hold. You'll think that you can't, and then it's morning, and... I'm so sorry. Thank you. I'm so *sorry*."
+    do "narrate" "There is nobody in the black armour. And forty thousand of the dead turn round, and go quietly back to where they came from, and lie down."
+    do "say" "cass" "Oh. They're not wicked. They're only *cold*."
+    do "say" "maren" "Cass? Is it you?"
+    do "say" "cass" "It's me. It's all right. It's only a watch. Take Finn home. And Maren? Don't shut the gate."
+    do "say" "maren" "I shall take the hinges off *myself*."
+    do "quest" "relics" "done"
+    do "ending" "crown"
+}
+scene "homeward" {
+    do "fade" n=1
+    do "time" "07:00"
+    do "weather" "clear"
+    do "set" "home-for-good"
+    do "go" "oakhollow" "start"
+    do "music" "morning"
+    do "fade" n=0
+    do "say" "roe" "Who goes th... *Harlow*! It's Harlow! Ring the bell! Somebody, ring the *bell*!"
+    do "say" "pip" "Did you see a dragon? Did it have teeth? Is that *Finn*? Finn! You're late!"
+    do "say" "finn" "South gate. Evening round. All secure, Captain. Sorry that I was a bit long."
+    do "say" "roe" "You're... Dismissed, lad. No. Come here."
+    do "say" "edric" "I'll stand here, Cass, if it's all the same. Where they can all see me." when="edric-turned"
+    do "say" "agnes" "Are they quiet, Sister? My two?"
+    do "say" "maren" "They are, Agnes. So is everybody. I went round and looked."
+    do "say" "innkeeper" "How many for supper?"
+    do "say" "cass" "All of us, Marta. I've counted."
+}

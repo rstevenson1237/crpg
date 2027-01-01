@@ -1,0 +1,91 @@
+// Act 4: what waits in the Black Citadel, and what the relics are for.
+
+// --- What the relics do. Whoever carries one can use it.
+ability "plain-light" icon="lantern" name="Plain Light" about="Shows things as they are. Whoever stands in it is easier to hurt, and a false one may go out altogether." kind="spell" power=4 range=4 area=1 cost=3 climb=9 status="revealed" time=4 cue="fire" fx="light"
+ability "bryns-ward" icon="shield" name="Bryn's Ward" about="Cold black iron, for you and for whoever is beside you. Fire goes round it." kind="aid" range=0 min-range=0 area=1 cost=2 climb=9 status="warded" time=3 cue="ward" fx="ward"
+status "revealed" name="Revealed" about="Seen as they are. Blows bite deeper." turns=3 guard=-6 color="#fff0a0"
+status "warded" name="Warded" about="Blows and fire do much less." turns=2 good=#true guard=7 color="#90b0d0"
+
+// --- What faces them
+ability "silent-spear" name="Silent Spear" about="" kind="strike" power=3 range=2 time=5 cue="blade" fx="slash"
+ability "black-arrow" name="Black Arrow" about="" kind="strike" power=3 range=5 min-range=2 climb=9 time=5 cue="blade" fx="arrow"
+ability "table-knife" name="Table Knife" about="" kind="strike" power=2 time=4 cue="blade" fx="slash"
+ability "put-right" name="Put Right" about="" kind="mend" power=10 range=6 min-range=1 cost=2 climb=9 time=5 cue="mend" fx="shade"
+ability "crook" name="Long Staff" about="" kind="strike" power=3 push=1 time=5 cue="smash" fx="smash"
+ability "garrison-blade" name="Garrison Blade" about="" kind="strike" power=4 controls="corners" time=5 cue="blade" fx="slash"
+ability "swarm" name="Swarm" about="" kind="spell" power=2 range=4 area=1 climb=9 time=5 cost=2 cue="toll" fx="shade"
+ability "kings-sword" name="The King's Sword" about="" kind="strike" power=3 shape="arc" controls="corners" time=6 cue="blade" fx="slash"
+ability "black-fire" icon="flame" name="Black Fire" about="" kind="spell" power=9 range=7 shape="line" climb=9 cost=3 time=3 build=3 status="burning" cue="fire" fx="shade"
+ability "pale-sword" name="Pale Sword" about="" kind="strike" power=2 time=5 status="chilled" chance=0.3 cue="blade" fx="shade"
+
+character "silent-guard" name="Silent Guard" look="silent-guard" poise=3 { stats hp=40 focus=4 might=9 wit=0 guard=5 speed=6 move=3 jump=1; abilities "silent-spear" "bone-wall" }
+character "silent-archer" name="Silent Archer" look="silent-archer" { stats hp=26 focus=0 might=9 wit=0 guard=2 speed=8 move=3 jump=1; abilities "black-arrow" "table-knife" }
+character "guest" name="Supper Guest" look="guest" poise=2 { stats hp=34 focus=0 might=9 wit=0 guard=4 speed=8 move=3 jump=1; abilities "table-knife" }
+character "edric-foe" name="Elder Edric" look="edric" poise=4 { stats hp=70 focus=16 might=3 wit=7 guard=3 speed=9 move=2 jump=1; abilities "put-right" "soul-bolt" }
+character "joan" name="A Watchwoman" look="joan" poise=3 { stats hp=75 focus=0 might=10 wit=0 guard=7 speed=6 move=3 jump=1; abilities "crook" }
+character "sergeant" name="A Soldier" look="sergeant" poise=4 { stats hp=75 focus=6 might=10 wit=0 guard=8 speed=7 move=3 jump=1; abilities "garrison-blade" "bone-wall" }
+character "isolde" name="A Beekeeper" look="isolde" poise=3 { stats hp=60 focus=10 might=8 wit=8 guard=6 speed=8 move=3 jump=1; abilities "swarm" "silent-spear" }
+character "king-foe" name="The Hollow King" look="hollow-king" poise=6 { stats hp=150 focus=20 might=9 wit=7 guard=6 speed=8 move=3 jump=3; abilities "kings-sword" "black-fire" }
+character "king-shade" name="The Hollow King?" look="hollow-king" poise=2 { stats hp=18 focus=0 might=7 wit=0 guard=6 speed=8 move=3 jump=3; abilities "pale-sword" }
+character "risen" name="The Forty Thousand" look="frost-dead" { stats hp=32 focus=0 might=11 wit=0 guard=4 speed=9 move=3 jump=1; abilities "cold-blade" }
+
+// --- Things to carry
+item "bryns-hammer" name="Bryn's Hammer" about="She dropped it at the gate, and never asked for it back. Somebody has kept it polished." kind="weapon" type="hammer" { stats might=7 }
+
+// --- The battles
+// The short way is over the ice, and it bears somebody once.
+battle "citadel-gate" name="The Silent Ranks" map="arena-ward" music="battle" goal="Defeat every foe" win="after-citadel-gate" gold=15 gold-more=10 silence="They do not turn their heads." {
+    foe "a" "silent-guard" "left"
+    foe "b" "silent-guard" "right"
+    foe "c" "silent-archer" "back"
+    foe "d" "silent-archer" "side" when="party:durgan|party:nix|party:ithiel"
+}
+// Whatever they break, he puts right.
+battle "edric" name="Supper Is Served" map="arena-supper" music="boss" goal="Stop Edric" target="edric" win="after-edric" silence="\"Not in front of her,\" says Edric. \"*Please.*\"" {
+    foe "edric" "edric-foe" "back"
+    foe "a" "guest" "left"
+    foe "b" "guest" "right"
+    foe "c" "guest" "side" when="party:durgan|party:nix|party:ithiel" later=#true
+    beat "hp:edric<60" { do "say" "edric" "I can mend it. I can mend all of it. Just *stop*, for a moment, and let me..."; do "summon" "c" }
+    plea "alys" foe="edric" status="shaken" hurt=8 text="\"She's just there,\" he says. \"She's sitting just... Alys? Say something else, my love. Say anything else.\""
+    plea "finn" foe="edric" status="shaken" text="\"I put a blanket on him,\" says Edric, as if that settled it. His staff comes down an inch."
+}
+// Steel is slow work here. A name is quick.
+battle "kings-guard" name="The King's Guard" map="arena-guard" music="battle" goal="Lay the guard to rest" win="after-kings-guard" silence="Nothing. It is not that one's story." {
+    foe "joan" "joan" "left"
+    foe "sergeant" "sergeant" "back"
+    foe "isolde" "isolde" "right"
+    beat "turn>=0" { do "say" "maren" "Cass. The one on the left. I know that coat. I *buried* that coat. They are not soldiers, they are only people whom nobody asked. Talk to them! Say where they are from!" }
+    plea "graves" foe="joan" hurt=60 text="\"Joan Harlow, of Oakhollow,\" says Cass. \"You did the midnight watch. I've got your coat hook. Mum, it's me. I got tall.\" The staff comes down. She looks up, and up, and does something with her face that she must once have done a great deal."
+    plea "old-keep" foe="sergeant" hurt=60 text="\"Nine days,\" says Cass. \"You held it for nine days, and there's an Oakhollow because you did. You're relieved, Sergeant.\" He salutes. It is the best salute that Cass has ever seen."
+    plea "black-knight" foe="isolde" when="party:garrick" hurt=60 text="\"Isolde,\" says Garrick. He takes his helm off to say it. \"The hives have been seen to. I went and looked.\" She puts out a hand, and straightens his collar."
+    plea "lastlight" foe="isolde" hurt=60 text="\"They look after your hives,\" says Cass. \"At Harrow. Somebody from Lastlight goes out in the dark, and mends the lids.\" She stands quite still, as if she were listening for bees."
+}
+// The lantern, for what he is. The shield, for his fire. And the sword.
+battle "hollow-king" name="The Hollow King" map="arena-throne" music="last-stand" goal="Bring down the Hollow King" target="king" win="after-king" silence="\"I have heard that one,\" says the King. \"I have heard all of them.\"" {
+    foe "king" "king-foe" "back"
+    foe "a" "king-shade" "left" later=#true
+    foe "b" "king-shade" "right" later=#true
+    foe "c" "silent-guard" "door-a" when="!edric-turned" later=#true
+    beat "turn>=0" { do "say" "maren" "Our blades are sliding off him. The *lantern*, Cass! It shows things as they are. And when he draws himself up, stand behind Bryn's shield, or somewhere else!" }
+    beat "hp:king<75" { do "say" "lucan" "Which of me would you like? I have been so many people, sitting here."; do "summon" "a"; do "summon" "b" }
+    beat "hp:king<55" { do "scene" "dragon-comes" when="egg-returned"; do "hurt" "king" n=30 when="egg-returned"; do "say" "lucan" "Hold. Hold. *Hold...* Who is that? Who is *saying* that?" when="!egg-returned" }
+    beat "hp:king<50" after=5 warn="The floor is breaking, all round the foot of the steps." { do "shake" n=1; do "ground" "floor" "hole" }
+    beat "hp:king<40" { do "say" "lucan" "Guard! To me!"; do "scene" "edric-holds" when="edric-turned"; do "summon" "c" }
+    plea "lucan" foe="king" status="shaken" hurt=12 text="The sword stops. \"That was... I had a horse,\" says the King, \"who used to come when I... *Get back. I can't keep it off you.*\""
+    plea "crown" foe="king" status="shaken" hurt=8 text="His hand goes up to it. He pulls. It does not move at all. \"You see?\" he says."
+    plea "fourth-plinth" foe="king" status="revealed" text="\"Nobody would ever tell me what they put on it,\" says the King. \"*Nothing?* ...Well. That is honest, I suppose.\""
+}
+// Nobody has to be beaten. They only have to wait.
+battle "hold-the-door" name="Hold the Door" map="arena-door" music="last-stand" goal="Hold them off until Lucan is free" win="after-door" silence="There are forty thousand of them. They cannot hear you." {
+    foe "a" "risen" "left"
+    foe "b" "risen" "right"
+    foe "c" "risen" "back"
+    foe "d" "risen" "door-a" later=#true
+    foe "e" "risen" "door-b" later=#true
+    foe "f" "risen" "door-c" later=#true
+    foe "g" "silent-guard" "door-d" later=#true
+    beat "turn>=0" after=24 warn="Lucan has both hands on the crown. Hold them off until it comes away." { do "shake" n=1; do "say" "lucan" "It's... it's *off*. I've got it off!"; do "hurt" "foes" n=999 }
+    beat "turn>=6" { do "say" "cass" "More of them! Shoulder to shoulder!"; do "summon" "d"; do "summon" "e" }
+    beat "turn>=13" { do "say" "lucan" "You're still there. You're all still *there*."; do "summon" "f"; do "summon" "g" }
+}

@@ -295,7 +295,7 @@ scene "accuse" {
 scene "caught" {
     do "set" "edric-caught"
     do "narrate" "He is kneeling by the smallest stone in the yard, with a lantern, and a white mask in his hand. He is talking quietly, and stopping now and then as though for an answer."
-    do "say" "edric" "...and Cass has found the sword, my love. So it is nearly finished. You will like Cass. Cass will be so much older than you, now."
+    do "say" "edric" "...and Cass has found the sword, my love. So it is nearly finished. You always did like Cass. You will have some catching up to do."
     do "say" "cass" "Edric?"
     do "narrate" "He does not get up. He looks at the mask, as if he were surprised to find that he was holding it."
     do "say" "edric" "Ah. I did think you might be a light sleeper, one of these nights."

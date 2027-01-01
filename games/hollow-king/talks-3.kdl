@@ -173,7 +173,7 @@ talk "wren" who="wren" unknown="You should ask Maud. Or make something up. That'
         do "learn" "black-citadel"
         choice "Thank you, Wren." "end"
     }
-    node "finn" { say "The asleep boy? I put my blanket on him. He said 'halt', but very quietly." }
+    node "finn" { say "You woke him *up*? Did he say 'halt'? I knew that he would." when="finn-safe"; say "The asleep boy? I put my blanket on him. He said 'halt', but very quietly." when="!finn-safe" }
     node "dark" { say "I'm not scared of the dark. It's just outdoors. I don't like the *quiet*. The quiet's when they're coming." }
     node "egg" { say "It likes it when you sing to it. Don't tell Maud I know." }
 }
@@ -265,6 +265,10 @@ talk "ithiel" who="ithiel" unknown="I have lived three hundred years, and I do n
     topic "edric-secret" "edric"
     topic "black-citadel" "citadel"
     topic "vigil" "vigil"
+    topic "crown" "crown"
+    topic "finn" "finn"
+    node "crown" { say "He put it on as one puts on a hat in the rain. I have thought about that a great deal. He did not stop to make a speech." }
+    node "finn" { say "I have counted him. He is the one who salutes the soup." when="finn-safe"; say "Somebody is missing, and somebody is going to fetch him. You have no idea how new that is, to me." when="!finn-safe" }
     node "hello" ask=#true {
         say "You are carrying Halvard's sword. You hold it lower than he did. It is an improvement."
         say who="cass" "You *knew* Halvard?"
@@ -346,6 +350,10 @@ talk "garrick" who="garrick" unknown="I was not told. I was seldom told." {
     topic "relics" "relics"
     topic "lastlight" "village"
     topic "heroes" "heroes"
+    topic "crown" "crown-again"
+    topic "alys" "alys"
+    node "crown-again" { say "It has to be worn. I am sorry to go on about it. I have a dreadful feeling that one of you is going to be *noble*." }
+    node "alys" { say "She sat very straight. He cut up her food for her. I used to find that I was needed elsewhere." }
     node "yield" ask=#true {
         say "That was well done. Your feet are a disgrace, but it was well done. Somewhere about the collarbone, if you please. I would rather it were quick."
         choice "Get up." "up"
@@ -379,6 +387,7 @@ talk "garrick" who="garrick" unknown="I was not told. I was seldom told." {
         say who="cass" "You make him sound like a person."
         say "He told me his name once, late at night. *Lucan.* The next day he asked me how I knew it, and he was very frightened, and then he was very angry."
         do "set" "garrick-crown"
+        do "learn" "crown"
         do "set" "knows-name"
         do "bond" "garrick"
     }

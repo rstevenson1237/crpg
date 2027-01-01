@@ -67,7 +67,7 @@ map "caldmoor" name="Caldmoor" music="caldmoor" travel=#true arrive="caldmoor-ar
     thing "lastlight" name="Lastlight" prop="lastlight" to="lastlight" spot="from-road"
     thing "wyrmspire" name="Wyrmspire" prop="spire" to="wyrmspire" spot="foot" lock="fire-kept" locked="The path goes up into the dark, and there is nothing behind you to come back to. First, the light in the east."
     thing "abbey" name="The abbey" prop="ruin" to="haunted-abbey" spot="from-road"
-    thing "citadel" name="The Black Citadel" prop="black-citadel" lock="item:dragonshield item:saints-lantern word:lucan" locked="The road goes on to the north, where there are no stars. Without the shield and the lantern, it would be a very short visit." { do "scene" "citadel-view" }
+    thing "citadel" name="The Black Citadel" prop="black-citadel" to="citadel" spot="from-road" lock="item:dragonshield item:saints-lantern word:lucan" locked="The road goes on to the north, where there are no stars. Without the shield and the lantern, it would be a very short visit."
     thing "knight" look="black-knight" when="!knight-down" facing="down" { do "scene" "knight-bars" }
     thing "waystone" name="A waystone" prop="shrine" { do "scene" "waystone-night" }
     thing "north-stone" name="A waystone" prop="shrine" { do "scene" "waystone-night" }

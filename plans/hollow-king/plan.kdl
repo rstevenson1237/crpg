@@ -7,7 +7,7 @@
 act "missing" n=1 title="Missing in the night" words=4000 battles=4 places=5 about="People vanish from Oakhollow, and the dead are walking in the old keep. Find out who is taking them."
 act "greenmarch" n=2 title="The Greenmarch" words=4500 battles=6 places=6 about="Cross the known country for allies and the Dawnblade, then come home and unmask the traitor."
 act "caldmoor" n=3 title="Caldmoor" words=5000 battles=7 places=6 about="Follow the traitor through the gate into a lost kingdom where the sun does not rise, and win the other two relics."
-act "citadel" n=4 title="The Black Citadel" words=2500 battles=3 places=2 about="Storm the citadel, and choose what becomes of the man under the crown."
+act "citadel" n=4 title="The Black Citadel" words=4500 battles=5 places=3 about="Storm the citadel, and choose what becomes of the man under the crown."
 
 // --- What happens
 
@@ -61,15 +61,21 @@ plot "lantern" title="The Saint's Lantern is lit in the haunted abbey" act="cald
 plot "fourth-hero" title="The Hollow King is the fourth hero" act="caldmoor" done-when="word:lucan" about="Lucan put on the crown to hold back the dead while the others ran. They shut the gate on him, and told everyone he had died." { after "lantern" "ithiel-joins" }
 
 // Act 4
-plot "storm" title="The party storms the Black Citadel" act="citadel" done-when="been:citadel" { after "fourth-hero" "dragonshield" }
-plot "edric-end" title="Edric sees what his daughter has been raised as" act="citadel" done-when="met:edric-citadel" {
+plot "storm" title="The party storms the Black Citadel" act="citadel" done-when="been:citadel" {
+    after "fourth-hero" "dragonshield"
+    way "Fight through the silent ranks" when="won:citadel-gate"
+    way "Use the kitchen door" when="kitchen-used"
+}
+plot "edric-end" title="Edric sees what his daughter has been raised as" act="citadel" done-when="alys-rest" {
     after "storm"
     way "Fight him" when="won:edric"
     way "Bring him back" when="edric-turned"
 }
-plot "king-falls" title="The Hollow King falls" act="citadel" done-when="won:hollow-king" about="The lantern strips his illusions, the shield turns his fire, and only the Dawnblade can cut the crown." { after "edric-end" }
+plot "finn-safe" title="Finn wakes up" act="citadel" done-when="finn-safe" { after "edric-end" }
+plot "kings-guard" title="The king's guard are told who they were" act="citadel" done-when="won:kings-guard" about="A soldier, a beekeeper, and Cass's mother. They were somebody's." { after "finn-safe" }
+plot "king-falls" title="The Hollow King falls" act="citadel" done-when="won:hollow-king" about="The lantern strips his illusions, the shield turns his fire, and only the Dawnblade can cut the crown." { after "kings-guard" }
 plot "ending-dawn" title="The crown is broken, and the sun rises" act="citadel" done-when="ending:dawn" optional=#true { after "king-falls" }
-plot "ending-fourth" title="Lucan is called by his name, and goes home" act="citadel" done-when="ending:fourth" optional=#true about="Only for a party that learned the truth and will tell it. A fourth statue goes up in Oakhollow." { after "king-falls" }
+plot "ending-fourth" title="Lucan is called by his name, and goes home" act="citadel" done-when="ending:fourth" optional=#true about="Only for a party that saw he was still holding on, and told him so. This time everybody waits, and a fourth statue goes up in Oakhollow." { after "king-falls" }
 plot "ending-crown" title="Cass puts on the crown" act="citadel" done-when="ending:crown" optional=#true { after "king-falls" }
 
 // --- Who is in it
@@ -82,7 +88,7 @@ person "ithiel" wants="To put right what she kept quiet about." hides="She helpe
 person "garrick" wants="An order worth following." hides="He knows what the crown does to whoever wears it." voice="Formal and tired." about="The black knight. Joins only if he is spared." { acts "caldmoor" "citadel" }
 person "edric" wants="His daughter back." hides="He is the masked priest." voice="Warm and patient. The person you would ask for help." about="Village elder, who raised Cass." { acts "missing" "greenmarch" "citadel" }
 person "gravedigger" wants="To be paid, and left alone." hides="He has been paid not to look." voice="Mutters. Jumps at noises." { acts "missing" }
-person "lucan" wants="Somebody to say what they did to him." hides="He is still in there, and still holding the dead back." voice="Courteous and cold, until somebody says his name." about="The Hollow King." { acts "missing" "caldmoor" "citadel" }
+person "lucan" wants="Somebody to say what they did to him." hides="He is still in there, and still holding the dead back." voice="Courteous and cold, until somebody says his name." about="The Hollow King." { acts "missing" "citadel" }
 
 person "maud" wants="Sixty-one people in the morning." hides="The fire that never goes out is a dragon's stolen egg, and she stole it." voice="Brisk and hoarse. Counts." about="Keeper of Lastlight's fire." { acts "caldmoor" }
 person "ashkarra" wants="Her egg." hides="She would give up the shield for the asking, if anybody asked what she had lost." voice="Amused, and very bored." about="The dragon of Wyrmspire." { acts "caldmoor" }
@@ -107,8 +113,9 @@ place "wyrmspire" act="caldmoor" name="Wyrmspire" about="Second site, and the Dr
 place "wyrm-lair" act="caldmoor" name="The dragon's lair" about="Gold, bones, and one empty nest." { leads "wyrmspire" }
 place "haunted-abbey" act="caldmoor" name="The Haunted Abbey" about="Third site, and the Saint's Lantern. Its light shows things as they are." { leads "caldmoor" "abbey-vault" }
 place "abbey-vault" act="caldmoor" name="The saint's tomb" about="Her confession is cut in the lid." { leads "haunted-abbey" }
-place "citadel" act="citadel" name="The Black Citadel" about="The dead stand guard, and some of them are from Oakhollow." { leads "caldmoor" "throne" }
-place "throne" act="citadel" name="The throne room" about="The Hollow King, and the crown." { leads "citadel" }
+place "citadel" act="citadel" name="The Black Citadel" about="The dead stand guard, and some of them are from Oakhollow." { leads "caldmoor" "citadel-hall" }
+place "citadel-hall" act="citadel" name="The long table" about="Supper is laid for ninety, one chair for everybody in Oakhollow." { leads "citadel" "throne" }
+place "throne" act="citadel" name="The throne room" about="The Hollow King, and the crown." { leads "citadel-hall" }
 
 // --- What the player works out
 
@@ -129,6 +136,7 @@ secret "four-heroes" truth="There were four heroes. The other three shut the gat
 secret "still-holding" truth="Lucan is still holding back the dead. Kill him without breaking the crown, and they all come through." act="citadel" known-when="word:crown" {
     clue "talk:garrick/crown" about="The crown always needs a head."
     clue "scene:king-speaks" about="He tells the party to run, and then seems not to know he said it."
+    clue "scene:finn-wakes" about="Finn heard him at night: 'Hold. Hold. Hold.' Like a man carrying something heavy upstairs."
     clue "thing:throne/chains" about="The chains on the throne are fastened from the inside."
 }
 
@@ -154,6 +162,12 @@ battle "whelps" act="caldmoor" about="Ledges over a long drop, and things that h
 battle "dragon" act="caldmoor" optional=#true about="She draws one long breath, and lets it go in a straight line. Be somewhere else, or make her cough." teaches="Strike hardest while something big is building up." { uses "target" "build-up" "warned" "crumbling" "words" "heights" }
 battle "choir" act="caldmoor" about="Steel goes through a ghost, until it stumbles." teaches="Take the poise first, and the health after." { uses "words" "ranged" "heights" }
 battle "abbess" act="caldmoor" optional=#true about="She asks one question, and goes on asking it." teaches="A word can be worth three blows." { uses "target" "build-up" "words" "late" }
+// Act 4
+battle "citadel-gate" act="citadel" optional=#true about="A frozen pond between you and the guard. The short way over it bears somebody once." teaches="Let them come to you." { uses "crumbling" "ranged" "heights" }
+battle "edric" act="citadel" optional=#true about="He mends whatever you break, and is sorry about it." teaches="Go round, and reach the one who mends." { uses "target" "words" "late" }
+battle "kings-guard" act="citadel" about="Three guards who will not fall to steel in any hurry, and who each had a name." teaches="Everything that you were told is worth something." { uses "words" "stances" "heights" }
+battle "hollow-king" act="citadel" about="Steel slides off him until the lantern shows him as he is. He burns in straight lines, and there is more than one of him." teaches="Use all three relics." { uses "target" "build-up" "words" "warned" "crumbling" "heights" "late" }
+battle "hold-the-door" act="citadel" optional=#true about="Nobody has to be beaten. Somebody has to be waited for." { uses "warned" "late" "stances" "heights" }
 // --- What the player decides
 
 choice "the-mine" title="Who gets Deepdelve?" act="greenmarch" about="Durgan's grandmother is buried in the hall the goblins want." {
@@ -162,7 +176,7 @@ choice "the-mine" title="Who gets Deepdelve?" act="greenmarch" about="Durgan's g
 }
 choice "the-thief" title="How does Nix get out?" act="greenmarch" {
     option "Pay the fine" when="nix-fined"
-    option "Break the jail" when="open:fernmill/jail"
+    option "Break the jail" when="open:fernmill/jail" { later "scene:nix-lean" about="Top pin. Lift, and lean. It works on shackles too." }
 }
 choice "the-knight" title="What becomes of the Black Knight?" act="caldmoor" about="He held a bridge for eleven years so that his village would be left alone. There is no village." {
     option "Spare him" when="garrick-spared" {
@@ -177,3 +191,14 @@ choice "the-egg" title="The dragon's egg, or Lastlight's fire?" act="caldmoor" a
     }
     option "Slay the dragon" when="won:dragon" { later "talk:maud/orphan" about="Maud is left to bring up what hatches." }
 }
+choice "the-father" title="What do you say to Edric?" act="citadel" about="Alys has been raised, and all that there is of her is the last thing she said." {
+    option "Show him that he already knows" when="edric-turned" { later "scene:edric-holds" about="He holds a door shut against the king's guard, and goes home to face Oakhollow." }
+    option "Fight him" when="won:edric" about="The king keeps the last of his promises."
+}
+choice "the-crown" title="Who wears the crown?" act="citadel" about="It always needs a head." {
+    option "Nobody. Cut it in two" when="ending:dawn"
+    option "Wait while he takes it off" when="won:hold-the-door" { later "scene:end-fourth" about="He walks through the gate, and somebody is watching for him." }
+    option "Cass does" when="ending:crown"
+}
+person "alys" wants="Nothing. There is hardly any of her there." hides="One thing, at the end." voice="One question." about="Edric's daughter, nine." { acts "citadel" }
+person "finn" wants="To be good at being on guard." hides="He knows he was asleep." voice="Halt! Sorry." about="Youngest of the watch." { acts "missing" "citadel" }

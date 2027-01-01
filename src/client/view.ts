@@ -92,6 +92,8 @@ export class View {
 
     if (inFight) {
       this.#props(world, grid.things.filter((p) => p.def.prop !== '').map((p) => ({ prop: p.def.prop, x: p.x, y: ground(p.x, p.y) / 2, z: p.y })), content);
+      // People who are there and take no part.
+      for (const p of grid.things) if (p.def.look !== '') actors.set(`thing/${p.id}`, { look: p.def.look, x: p.x, z: p.y, y: ground(p.x, p.y) / 2, facing: p.def.facing, frame: 0 });
       const active = currentUnit(world);
       for (const u of fight.units) {
         const at = this.#walk(u, now, FIGHT_STEP, ground), who = content.get(CharacterKind, u.character);

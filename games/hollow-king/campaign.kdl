@@ -1,5 +1,5 @@
 // The Hollow King. Its plan is in plans/hollow-king. docs/MAKING-A-GAME.md explains every line.
-// Acts 1 to 3 are built. Act 3 stops at a rough ending, before the Black Citadel, which act 4 will replace.
+// The whole story is here, in four acts and three endings. Each act from the third on has its own files, such as talks-3.kdl.
 
 campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him away. Someone is letting him out." start-map="oakhollow" start-spot="start" party-max=4 bench=#true gold=20 opening="opening" clock=#true starts="06:00" style="crown-crystal" silence="The word means nothing to the dead." unknown="I don't know anything about that." {
     party "cass"
@@ -7,14 +7,54 @@ campaign "hollow-king" title="The Hollow King" tagline="Three heroes sealed him 
     carry "potion" n=2
 }
 
-ending "act-three" title="Three Relics" {
-    page "There were geese here, once. Ithiel said so. It was hard to imagine."
-    page "The Black Citadel stood at the end of the road with every window lit, and nobody at any of them."
-    page "Cass had the sword that could cut him, the shield that could stop him, and the lamp that had seen him plainly. And, for the first time in a hundred years, somebody was coming up the road who knew his name."
-    page "\"Kitchen door,\" said Garrick. \"Round to the left. I am so sorry.\"" when="party:garrick"
-    page "High over the moor something turned on its great grey wings, and looked down, and stayed." when="egg-returned"
-    page "\"Right,\" said Cass. \"Let's get everybody home. *Everybody.*\""
-    page "*Here ends act three.*"
+ending "dawn" title="Morning" {
+    page "The sun came up over Caldmoor for the first time in a hundred years. It was not a special one. There was a bit of cloud."
+    page "All along the white road the dead lay down where they were, like people who have been asked to stand for much too long."
+    page "Finn stood guard on the south gate that night, and stayed awake until the sun came up. Then he stayed awake to watch it do it."
+    page "Edric came home as well. He did not ask to be forgiven. Every morning for a year he left split wood at Agnes Pike's door, and every morning she shut it. In the second spring she left it open." when="edric-turned"
+    page "They buried Edric beside the smallest stone in the yard. There was an argument about it. Cass won." when="won:edric"
+    page "Maren planted dandelions along the south side of the chapel. When she prayed there, it felt like a hand on her shoulder."
+    page "Deepdelve opened again, with a new door. It works from both sides. Visitors are asked to join in with the singing." when="party:durgan"
+    page "The goblins of the top halls do the harmony." when="party:durgan goblin-deal"
+    page "Nix did something honest for a week. It was a *dreadful* week, and there is a plaque about it in Fernmill. The plaque has been stolen." when="party:nix"
+    page "Ithiel went to bed, and slept for nine days. Somebody else did the counting." when="party:ithiel"
+    page "There is an inn at Harrow now, and a row of hives along the south wall. The keeper is a tall man, rather formal. He talks to the bees, and he knows all of their names." when="party:garrick"
+    page "In Lastlight they let the fire go out, on purpose, to see what would happen. It was morning. Nothing happened. Maud cried for an hour."
+    page "The dragon complains that the sun gets in her eyes. She brings the little one down to the village on Thursdays." when="egg-returned"
+    page "What hatched under Maud's stairs is the size of a pony now. It sleeps across the door, and lets nobody in who shouts." when="won:dragon"
+    page "There are still three statues in Oakhollow, and four plinths. Cass has asked for a name to be cut on the fourth. It only says *LUCAN*. People have started to ask who he was, and Cass tells them."
+    page "*The end.*"
+}
+ending "fourth" title="The Fourth Hero" {
+    page "He had been twenty-five when he put it on, and a hundred years had been waiting for him. He had one morning. He said it was plenty. He said that he had forgotten about *birds*."
+    page "They brought him home on the shield, the four roads round, and nobody in Caldmoor or the Greenmarch stayed indoors."
+    page "Finn stood guard on the south gate that night, and stayed awake until the sun came up. Then he stayed awake to watch it do it."
+    page "Edric came home as well. He did not ask to be forgiven. Every morning for a year he left split wood at Agnes Pike's door, and every morning she shut it. In the second spring she left it open." when="edric-turned"
+    page "They buried Edric beside the smallest stone in the yard. There was an argument about it. Cass won." when="won:edric"
+    page "Maren planted dandelions along the south side of the chapel. When she prayed there, it felt like a hand on her shoulder."
+    page "Deepdelve opened again, with a new door. It works from both sides. Visitors are asked to join in with the singing." when="party:durgan"
+    page "The goblins of the top halls do the harmony." when="party:durgan goblin-deal"
+    page "Nix did something honest for a week. It was a *dreadful* week, and there is a plaque about it in Fernmill. The plaque has been stolen." when="party:nix"
+    page "Ithiel went to bed, and slept for nine days. Somebody else did the counting." when="party:ithiel"
+    page "There is an inn at Harrow now, and a row of hives along the south wall. The keeper is a tall man, rather formal. He talks to the bees, and he knows all of their names." when="party:garrick"
+    page "In Lastlight they let the fire go out, on purpose, to see what would happen. It was morning. Nothing happened. Maud cried for an hour."
+    page "The dragon complains that the sun gets in her eyes. She brings the little one down to the village on Thursdays." when="egg-returned"
+    page "What hatched under Maud's stairs is the size of a pony now. It sleeps across the door, and lets nobody in who shouts." when="won:dragon"
+    page "There are four statues in Oakhollow. The fourth is of a young man looking back over his shoulder, and waving. Bryn's people carved it. They took great care over the face."
+    page "Marta's song has its last verse back. She has to sing it slowly. *And one held the door, and one held the door, and they waited till he was through.*"
+    page "*The end.*"
+}
+ending "crown" title="The Watch" {
+    page "Cass had the midnight watch. Nobody came to take over, and that was all right. Cass had said so."
+    page "The dead stopped walking. In the Greenmarch people took the bars off their doors. They were told what it had cost, because Sister Maren stood in the square in Oakhollow and *told* them, and would not stop until everybody had heard."
+    page "Finn went home. He asked for the midnight watch too, so that there would be two of them." 
+    page "Edric stayed. He keeps the kitchen fire in, in the Black Citadel, and reads aloud in the evenings. He does all the voices." when="edric-turned"
+    page "Garrick stands at the door of the throne room. It is the first post he ever asked for." when="party:garrick"
+    page "Ithiel sits on the gatehouse roof. When anybody comes up the road, she calls out how many." when="party:ithiel"
+    page "A dragon sleeps along the north wall. It keeps the draught out." when="egg-returned"
+    page "Nobody has ever shut the gate. It is somebody's job to see that nobody does. And on the first day of every spring a great many people come up the road from Oakhollow, with far too much food, and somebody always asks if it is heavy."
+    page "\"Not today,\" says Cass."
+    page "*The end.*"
 }
 
 quest "missing" name="Missing in the Night" {
@@ -34,6 +74,9 @@ quest "relics" name="The Three Relics" {
     stage "caldmoor" "This is Caldmoor, where the sun does not rise. There is one light, in the east. Find out who keeps it."
     stage "two" "The Dragonshield is on Wyrmspire, in the west, under a dragon. The Saint's Lantern is in the abbey, over the Long Bridge. You need both."
     stage "all" "You have all three relics. The Black Citadel is in the north, and so is Finn."
+    stage "citadel" "You are inside the walls of the Black Citadel. Find Finn."
+    stage "king" "Finn is safe. The Hollow King is through the north door of the hall. There is a fire in the hall, if you want to rest first."
+    stage "done" "The Hollow King has fallen." done=#true
 }
 quest "egg" name="The Egg in the Fire" {
     stage "start" "Somebody took Ashkarra's egg, twenty-two years ago. It is somewhere warm, and there is only one warm place in Caldmoor."
@@ -77,6 +120,7 @@ word "black-knight" "The Black Knight" about="He has held the Long Bridge for th
 word "vigil" "The Long Vigil" about="The monks prayed over the saint's tomb, every hour of every night. To end it, somebody must tell them that it is over." { also "monks" "abbey" }
 word "black-citadel" "The Black Citadel" about="The Hollow King's seat, in the far north of Caldmoor. Edric went there, and so did Finn." { also "citadel" }
 word "lucan" "Lucan" about="The fourth hero. He put on the crown to hold back the dead while the others ran, and they shut the gate on him. He is the Hollow King." { also "fourth hero" }
+word "crown" "The Crown" about="It holds the dead, like a hand closed on a rope, and it always needs a head. Lucan has been holding them back for a hundred years." { also "the crown" "rope" }
 word "fourth-plinth" "The Fourth Plinth" about="There are four plinths in Oakhollow, and three statues. Nobody will say why." { also "plinth" "nobody" }
 
 faction "fernmill" name="Fernmill" about="Millers, traders, and one tired sheriff." {
@@ -113,3 +157,16 @@ tile "moor-tree" top="moor" side="earth" prop="deadtree"
 tile "moor-bush" top="moor" side="earth" prop="bush"
 tile "moor-fence" top="moor" side="earth" prop="fence"
 tile "ice" top="ice" side="water"
+
+// Act 4
+prop "throne" shape="throne" color="stone-dark" accent="cloth-violet"
+prop "banner" shape="banner" color="#3c3650" accent="gold" solid=#false
+prop "chains" shape="chains" color="stone-dark"
+prop "stone-goose" shape="goose" color="stone-pale"
+prop "goose" shape="goose" color="cloth-white" accent="cloth-gold"
+prop "statue-fourth" shape="statue" color="cloth-white"
+prop "citadel-door" shape="door" color="stone-dark"
+texture "thin-ice" "cracked" "#b4d4e0" "#5c8498"
+tile "thin-ice" top="thin-ice" side="water" becomes="ice-hole"
+tile "held-floor" top="flagstone-dark" side="ashlar-dark" walk=#false
+tile "ice-hole" top="water" side="water" height=-1 walk=#false pit=#true

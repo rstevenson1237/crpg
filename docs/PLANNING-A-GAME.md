@@ -130,7 +130,8 @@ things are never true at the same moment. Playing the game finds those. It takes
 npm run playtest -- my-game 30
 ```
 
-This plays the game 30 times with no plan, trying whatever has been tried least, until it gets to an ending or nothing new will happen. It says:
+This plays the game 30 times with no plan, trying whatever has been tried least, until it gets to an ending or nothing new will happen. After a while
+with nothing new, it goes back for something it saw and never did. It says:
 
 - which endings came up, and how often
 - where a play **got stuck**, the last things that changed anything, and what was still left to do. This is a real mistake: a player can get

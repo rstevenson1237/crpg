@@ -68,3 +68,27 @@ music "caldmoor" tune="caldmoor" volume=0.8
 music "lastlight" tune="lastlight" volume=0.8
 music "wyrmspire" tune="wyrmspire" volume=0.85
 music "abbey" tune="abbey" volume=0.8
+
+// Act 4
+tune "citadel" style="hollow-minor" tempo=58 bars=8 chords="i v VI iv" level=-20 {
+    layer "drone" instrument="drone" octave=1 gain=0.6
+    layer "pad" instrument="pad" octave=3 gain=0.4
+    layer "bell" instrument="bell" pattern="x.......x..x...." notes="chord" octave=3 gain=0.35 pan=0.2
+    layer "bass" instrument="bass" pattern="x......." notes="root" octave=2 gain=0.6
+}
+tune "last-stand" style="hollow-minor" tempo=126 bars=8 chords="i VI III VII" level=-16 {
+    layer "pad" instrument="pad" octave=3 gain=0.45
+    layer "bass" instrument="bass" pattern="X.xxX.xx" notes="root" octave=2
+    layer "lead" instrument="lead" pattern="X...x.x.X..x..x." notes="chord" octave=4 gain=0.6
+    layer "bell" instrument="bell" pattern="X......." notes="root" octave=4 gain=0.4
+    layer "drums" instrument="drum" pattern="X.xXX.xX"
+}
+tune "morning" style="home-major" tempo=76 bars=8 chords="I IV vi V" level=-19 {
+    layer "pad" instrument="pad" octave=3 gain=0.45
+    layer "pluck" instrument="pluck" pattern="x.x.x.x.x..x..x." notes="chord" octave=4 gain=0.65 pan=-0.2
+    layer "bell" instrument="bell" pattern="x......." notes="scale" octave=5 gain=0.3 pan=0.2
+    layer "bass" instrument="bass" pattern="x...x..." notes="root" octave=2 gain=0.5
+}
+music "citadel" tune="citadel" volume=0.85
+music "last-stand" tune="last-stand" volume=0.85 fade=0.4
+music "morning" tune="morning" volume=0.8

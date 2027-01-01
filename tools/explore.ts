@@ -114,6 +114,29 @@ export function play(content: Content, seed: number, tried: Map<string, number> 
   const did: string[] = [], news: string[] = [], here = new Map<string, number>(), since = new Map<string, number>(), all = new Set<string>();
   const end = (how: Play['how'], what: string, left: string[] = []): Play => ({ seed, how, what, did, news, left, where: b.where(), quests: story.quests.map((q) => `${q.id}: ${q.stage}`), seconds: Math.round(world.tick / 60), battles: b.battles, facts });
   let was = '', idle = 0;
+  // What it has seen and never done: which map that was on, and what it did there to come to it. After a while with nothing new it goes back for one.
+  const seen = new Map<string, { map: string; by: string }>(), ways = new Map<string, Map<string, string>>(), chased = new Map<string, number>();
+  let by = '', goal = '';
+  /** What to do on this map to get to another, over ways it has gone before. */
+  const toward = (map: string): string | undefined => {
+    const from = new Map<string, string>([[field.map, '']]), queue = [field.map];
+    for (const m of queue) for (const [to, key] of ways.get(m) ?? []) if (!from.has(to)) { from.set(to, from.get(m) || key); queue.push(to); }
+    return from.get(map);
+  };
+  /** Which of these brings it nearer to what it went back for. */
+  const chase = (open: readonly Option[]): Option | undefined => {
+    if (goal === '' && idle > 40 && b.mode === 'field') {
+      const left = [...seen].filter(([key, { map }]) => !here.has(key) && (chased.get(key) ?? 0) < 2 && toward(map) !== undefined);
+      if (left.length > 0) { goal = left[Math.floor(random() * left.length)]![0]; chased.set(goal, (chased.get(goal) ?? 0) + 1); }
+    }
+    if (goal === '') return undefined;
+    const { map, by: first } = seen.get(goal)!, there = open.find((o) => o.key === goal);
+    if (there !== undefined) { goal = ''; return there; }
+    if (b.mode !== 'field') return undefined;
+    const next = field.map === map ? first : toward(map), found = by === first && field.map === map ? undefined : open.find((o) => o.key === next);
+    if (found === undefined) goal = '';
+    return found;
+  };
   try {
     watch();
     b.settle();
@@ -123,14 +146,15 @@ export function play(content: Content, seed: number, tried: Map<string, number> 
       const now = state();
       if (now !== was) { if (did.length > 0) news.push(did.at(-1)!); was = now; idle = 0; since.clear(); } else idle++;
       const open = options();
-      for (const o of open) all.add(o.key);
+      for (const o of open) { all.add(o.key); if (!seen.has(o.key)) seen.set(o.key, { map: field.map, by: b.mode === 'field' ? o.key : by }); }
       // Everything it has ever had to do has had its turn several times over, and nothing has come of it.
       if (open.length === 0 || idle > 60 + 6 * all.size) return end('stuck', '', open.map((o) => o.says));
       const score = (o: Option): number => 8 * (since.get(o.key) ?? 0) + 3 * Math.min(4, here.get(o.key) ?? 0) + Math.min(6, tried.get(o.key) ?? 0) + 3 * random();
-      const pick = open.map((o) => ({ o, n: score(o) })).sort((x, y) => x.n - y.n)[0]!.o;
+      const pick = chase(open) ?? open.map((o) => ({ o, n: score(o) })).sort((x, y) => x.n - y.n)[0]!.o;
       for (const counts of [since, here, tried]) counts.set(pick.key, (counts.get(pick.key) ?? 0) + 1);
       did.push(pick.says);
       const place = field.map;
+      if (b.mode === 'field') by = pick.key;
       try { pick.run(); } catch (e) {
         // Something it cannot get to yet is no more than that.
         if (!(e instanceof NoWay)) throw e;
@@ -139,6 +163,7 @@ export function play(content: Content, seed: number, tried: Map<string, number> 
       }
       // A trap or a scene on the way can stop a walk short, and it still has to be read to its end.
       b.settle();
+      if (field.map !== place) { const out = ways.get(place) ?? new Map<string, string>(); if (!out.has(field.map)) out.set(field.map, by); ways.set(place, out); }
     }
     return end('long', `${most} things done`);
   } catch (e) {

@@ -77,6 +77,10 @@ character "colm" name="Brother Colm" title="The last monk of the abbey" look="co
 character "anselm" name="Mother Anselm" title="Abbess, and late" look="anselm"
 character "ashkarra" name="Ashkarra" title="The Grey Queen of Wyrmspire" look="dragon"
 
+// The Black Citadel.
+character "alys" name="Alys" title="Nine winters" look="alys"
+
+character "lucan-free" name="Lucan" title="The fourth hero" look="lucan-free"
 character "lucan" name="The Hollow King" title="King of the dead" look="lucan"
 
 // The party.
@@ -145,3 +149,14 @@ look "whelp" body="dragon" color="#6f8a90" accent="#c07848"
 look "dragon" body="dragon" color="#7c8490" accent="#a84c34" scale=2.3
 look "wraith" body="wraith" color="#5c6a8c" accent="ghost" skin="skin-dead"
 look "anselm" body="wraith" color="cloth-white" accent="lamp" skin="skin-dead" scale=1.2
+
+// Act 4: the Black Citadel.
+look "alys" face="round" nose="small" gaze="round" tall=-2 shoulders=-0.6 manner="calm" build="small" skin="#c8ccd4" hair="hair-white" hair-style="ponytail" eyes="#60d0ff" outfit="dress" color="cloth-green" accent="cloth-white"
+look "silent-guard" face="gaunt" nose="small" tall=3 shoulders=2 body="skeleton" build="broad" skin="#c4c8cc" hair="hair-grey" hair-style="bald" outfit="armour" plate="#54506a" color="cloth-black" accent="cloth-violet" hat="helm" hat-color="#54506a" weapon="spear" shield=#true
+look "silent-archer" face="gaunt" nose="small" tall=2 body="skeleton" build="slim" skin="#c4c8cc" hair="hair-grey" hair-style="bald" outfit="coat" color="cloth-black" accent="cloth-violet" hat="hood" hat-color="cloth-violet" weapon="bow"
+look "guest" face="gaunt" nose="small" body="drowned" skin="#9fb6c0" hair="hair-grey" hair-style="bun" eyes="#a0e8ff" outfit="dress" color="cloth-violet" accent="cloth-white" weapon="dagger"
+look "joan" face="heart" nose="straight" tall=1 body="drowned" build="slim" skin="#9fb6c0" hair="hair-brown" hair-style="braid" eyes="#a0e8ff" outfit="coat" color="cloth-red" accent="cloth-gold" weapon="staff"
+look "sergeant" face="gaunt" nose="small" tall=2 shoulders=2 body="skeleton" build="broad" skin="#d9d2b8" hair="hair-grey" hair-style="bald" outfit="armour" color="cloth-red" accent="gold" hat="helm" weapon="sword" shield=#true cape="cloth-red"
+look "isolde" face="oval" nose="small" body="drowned" skin="#9fb6c0" hair="hair-blond" hair-style="long" eyes="#a0e8ff" outfit="dress" color="cloth-gold" accent="cloth-white" hat="veil" hat-color="cloth-white" weapon="spear"
+look "hollow-king" face="gaunt" nose="straight" gaze="narrow" tall=3 shoulders=2 body="drowned" skin="skin-dead" hair="hair-white" hair-style="long" eyes="#60d0ff" outfit="armour" plate="#54506a" color="cloth-black" accent="gold" hat="circlet" hat-color="gold" cape="cloth-violet" weapon="sword" scale=1.35
+look "lucan-free" face="long" nose="straight" gaze="open" tall=2 shoulders=0.5 manner="kind" build="slim" skin="skin-1" hair="hair-brown" hair-style="long" eyes="#5a88a8" outfit="tunic" color="cloth-blue" accent="cloth-white"
