@@ -901,6 +901,10 @@ Written `ability "<id>"`.
 | `power` | a whole number | 0 | config | property |
 | `range` | a whole number | 1 | config | property |
 | `min-range` | a whole number | 1 | config | property |
+| `shape` | one of "blast", "line", "arc" | "blast" | config | property |
+| `controls` | one of "", "ahead", "corners" | "" | config | property |
+| `charge` | a whole number | 0 | config | property |
+| `returns` | #true or #false | #false | config | property |
 | `area` | a whole number | 0 | config | property |
 | `cost` | a whole number | 0 | config | property |
 | `climb` | a whole number | 2 | config | property |
@@ -941,6 +945,8 @@ Written `status "<id>"`.
 | `move` | a whole number | 0 | config | property |
 | `hurt` | a whole number | 0 | config | property |
 | `stun` | #true or #false | #false | config | property |
+| `parry` | #true or #false | #false | config | property |
+| `brace` | #true or #false | #false | config | property |
 | `color` | text | "#ffffff" | config | property |
 
 ### `item`
@@ -1076,6 +1082,8 @@ Written `rules "<id>"`.
 | `speed-chance` | a number | 0.01 | config | property |
 | `height-blow` | a number | 0.1 | config | property |
 | `height-most` | a number | 0.3 | config | property |
+| `height-range` | a whole number | 2 | config | property |
+| `answer-power` | a whole number | 4 | config | property |
 | `assist-bond` | a whole number | 1 | config | property |
 | `assist-power` | a whole number | 3 | config | property |
 | `assist-share` | a number | 0.7 | config | property |

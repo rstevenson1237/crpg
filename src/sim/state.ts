@@ -78,6 +78,8 @@ export const Fight = defineResource('Fight', {
   practised: t.list(t.struct({ id: t.str(), ability: t.str() })),
   /** What was built up is landing now, out of its owner's turn. */
   landing: t.bool(),
+  /** Whoever has just struck goes back to where they came from. */
+  returning: t.bool(),
   /** Foe turns: what to do once the walk is over. */
   plan: t.maybe(t.struct({ ability: t.str(), x: t.int(), y: t.int() })),
 });

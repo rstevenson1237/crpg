@@ -212,6 +212,15 @@ export const CharacterKind = defineKind('character', {
 
 export const AbilityKind = defineKind('ability', {
   name: t.str(), about: t.str(), kind: t.oneOf('strike', 'spell', 'mend', 'aid'), power: t.int(0), range: t.int(1), minRange: t.int(1),
+  /** What is hit: everything within `area` of the tile aimed at, everything on a straight line out to `range`, or the tile ahead and the two
+   *  beside it. */
+  shape: t.oneOf('blast', 'line', 'arc'),
+  /** More ground its owner holds by knowing it: the second tile ahead, or the two corners ahead. */
+  controls: t.oneOf('', 'ahead', 'corners'),
+  /** A charge: runs at a target in a straight line, with this much more power for each tile run. It takes the place of the move. */
+  charge: t.int(0),
+  /** After the blow, back to where the turn began, if the way is clear. */
+  returns: t.bool(false),
   /** Tiles around the target that are hit as well. */
   area: t.int(0), cost: t.int(0), climb: t.int(2), status: t.maybe(t.ref('status')), chance: t.num(1), push: t.int(0),
   /** How many segments it takes: the next turn comes that much later. A dagger is 3, a sword 5, a great blow 8. */
@@ -229,7 +238,10 @@ export const AbilityKind = defineKind('ability', {
 
 export const StatusKind = defineKind('status', {
   name: t.str(), about: t.str(), turns: t.int(2), good: t.bool(false), might: t.int(0), wit: t.int(0), guard: t.int(0), speed: t.int(0),
-  move: t.int(0), hurt: t.int(0), stun: t.bool(false), color: t.str('#ffffff'),
+  move: t.int(0), hurt: t.int(0), stun: t.bool(false),
+  /** Stances, each good for one use: turns aside a blow from the front at arm's length and answers it, or strikes whoever steps onto held ground. */
+  parry: t.bool(false), brace: t.bool(false),
+  color: t.str('#ffffff'),
 });
 
 export const ItemKind = defineKind('item', {
@@ -337,6 +349,10 @@ export const RulesKind = defineKind('rules', {
   speedChance: t.num(0.01),
   /** A step of height adds this share of the damage, up to the most. */
   heightBlow: t.num(0.1), heightMost: t.num(0.3),
+  /** The most tiles of range that high ground adds to shots and spells, one for each step. */
+  heightRange: t.int(2),
+  /** The power of the answer to a parried blow, and of a braced one. */
+  answerPower: t.int(4),
   /** A friend beside the target joins in from this bond, with this power and share of a full blow, and more at the top bond. */
   assistBond: t.int(1), assistPower: t.int(3), assistShare: t.num(0.7), assistTopBond: t.int(3), assistTopShare: t.num(1),
   duetReach: t.int(2), throwReach: t.int(2),

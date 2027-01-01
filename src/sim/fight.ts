@@ -3,7 +3,7 @@
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
-import { BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
+import { AbilityKind, BattleKind, CharacterKind, ItemKind, SceneKind, STATS, StatusKind, WordKind, type Stat, type Step } from './kinds.ts';
 import { DIRS, gridOf, OPPOSITE, toward, type Point } from './map.ts';
 import { contentIn, Field, Fight, Script, Story, type Unit } from './state.ts';
 import { abilitiesOf, abilityOf, campaignOf, carried, carry, closeTalk, cue, holds, memberOf, news, practise, rulesOf, runScript, setFlag, showLine, statsOf } from './story.ts';
@@ -136,19 +136,43 @@ export function retryFight(world: World): void {
 
 // --- Moving ---------------------------------------------------------------------------------------------------------
 
+/** Whether somebody can stop others from walking by. Not while stunned or building up a spell. */
+const watchful = (content: Content, u: Unit): boolean => !u.down && u.cast === null && !u.statuses.some((s) => content.get(StatusKind, s.id).stun);
+
+/** The ground a unit holds: the tile ahead and one at each side, never behind. Some abilities hold more, and so does a height. A foe's walk ends there. */
+export function heldBy(world: World, u: Unit, facing = u.facing, at: Point = u): Point[] {
+  const content = contentIn(world), grid = battleGrid(world);
+  if (!watchful(content, u)) return [];
+  const d = DIRS[facing] ?? DIRS['down']!, s = { x: -d.y, y: d.x }, here = grid.ground(at.x, at.y);
+  const tile = (ahead: number, aside: number): Point => ({ x: at.x + d.x * ahead + s.x * aside, y: at.y + d.y * ahead + s.y * aside });
+  const knows = new Set(unitAbilities(world, u).map((id) => content.get(AbilityKind, id).controls));
+  const can = (p: Point): boolean => grid.open(p.x, p.y) && grid.ground(p.x, p.y) - here <= 1 && here - grid.ground(p.x, p.y) <= 3;
+  const out = [tile(1, 0), tile(0, 1), tile(0, -1)];
+  if (knows.has('corners')) out.push(tile(1, 1), tile(1, -1));
+  const second = tile(2, 0);
+  if (can(out[0]!) && (knows.has('ahead') || here > grid.ground(second.x, second.y))) out.push(second);
+  return out.filter(can);
+}
+
+const keyOf = (p: Point): number => p.y * 1024 + p.x;
+/** Every tile held against a unit. */
+export const heldAgainst = (world: World, u: Unit): Set<number> => new Set(world.resource(Fight).units.filter((o) => o.foe !== u.foe).flatMap((o) => heldBy(world, o).map(keyOf)));
+export const isHeld = (held: ReadonlySet<number>, p: Point): boolean => held.has(keyOf(p));
+
 export interface Reach extends Point { cost: number; from: Reach | undefined }
 
-/** Every tile a unit can walk to, with the way there. Friends are passed through, not stopped on. */
+/** Every tile a unit can walk to, with the way there. Friends are passed through, not stopped on. Held ground ends the walk. */
 export function reach(world: World, u: Unit): Reach[] {
   const content = contentIn(world);
   const grid = gridOf(content, content.get(BattleKind, world.resource(Fight).id).map);
-  const s = fightStats(world, u);
+  const s = fightStats(world, u), held = heldAgainst(world, u);
   const best = new Map<number, Reach>();
   const open: Reach[] = [{ x: u.x, y: u.y, cost: 0, from: undefined }];
   best.set(u.y * 1024 + u.x, open[0]!);
   while (open.length > 0) {
     open.sort((a, b) => a.cost - b.cost);
     const p = open.shift()!;
+    if (p.from !== undefined && isHeld(held, p)) continue;
     for (const d of Object.values(DIRS)) {
       const x = p.x + d.x, y = p.y + d.y;
       if (!grid.open(x, y) || Math.abs(grid.ground(x, y) - grid.ground(p.x, p.y)) > s.jump) continue;
@@ -184,18 +208,22 @@ function begin(world: World, u: Unit, to: Reach): void {
   world.resource(Fight).phase = 'moving';
 }
 
+/** Whether a move can still be taken back: nothing has been done with the turn, and nobody struck on the way. */
+export const canGoBack = (u: Unit): boolean => u.moved && !u.acted && (u.x !== u.backX || u.y !== u.backY);
+
 /** Takes back a move, until something has been done with the turn. */
 export function moveBack(world: World): void {
   const f = world.resource(Fight), u = currentUnit(world);
-  if (f.phase !== 'command' || u === undefined || !u.moved || u.acted) return;
+  if (f.phase !== 'command' || u === undefined || !canGoBack(u)) return;
   Object.assign(u, { x: u.backX, y: u.backY, fromX: u.backX, fromY: u.backY, since: -999, moved: false, spent: 0 });
 }
 
 // --- Acting ---------------------------------------------------------------------------------------------------------
 
 /** Why a unit cannot use an ability now, or "" when it can. The page shows the reason as it is. */
-export function whyNot(world: World, u: Unit, id: string): '' | 'focus' | 'partner' | 'bond' {
+export function whyNot(world: World, u: Unit, id: string): '' | 'focus' | 'partner' | 'bond' | 'moved' {
   const a = skillOf(world, u, id);
+  if (a.charge > 0 && u.moved && (u.x !== u.backX || u.y !== u.backY)) return 'moved';
   if (a.cost > u.focus) return 'focus';
   if (a.partner !== null) {
     const other = world.resource(Fight).units.find((x) => !x.foe && !x.down && x.character === a.partner);
@@ -209,44 +237,76 @@ const battleGrid = (world: World) => { const c = contentIn(world); return gridOf
 
 /** Tiles an ability may be aimed at from a place. */
 export function targetsFrom(world: World, u: Unit, id: string, from: Point = u): Point[] {
-  const a = skillOf(world, u, id), grid = battleGrid(world);
+  const a = skillOf(world, u, id), grid = battleGrid(world), here = grid.ground(from.x, from.y), straight = a.charge > 0 || a.shape === 'line';
+  // A shot or a spell carries farther from a height.
+  const more = a.range > 1 && !straight && !helps(a) ? rulesOf(contentIn(world)).heightRange : 0, far = a.range + more;
   const out: Point[] = [];
-  for (let y = from.y - a.range; y <= from.y + a.range; y++) {
-    for (let x = from.x - a.range; x <= from.x + a.range; x++) {
+  for (let y = from.y - far; y <= from.y + far; y++) {
+    for (let x = from.x - far; x <= from.x + far; x++) {
       const d = Math.abs(x - from.x) + Math.abs(y - from.y);
-      if (d > a.range || d < a.minRange || !grid.inside(x, y) || (!grid.open(x, y) && unitAt(world, x, y) === undefined)) continue;
+      if (d > a.range + Math.max(0, Math.min(more, here - grid.ground(x, y))) || d < a.minRange || (straight && x !== from.x && y !== from.y) || !grid.inside(x, y) || (!grid.open(x, y) && unitAt(world, x, y) === undefined)) continue;
       if (Math.abs(grid.ground(x, y) - grid.ground(from.x, from.y)) > a.climb) continue;
+      if (a.charge > 0 && !clearRun(world, u, from, { x, y })) continue;
       out.push({ x, y });
     }
   }
   return out;
 }
 
+/** Whether somebody can run from a place to the tile before another, in a straight line. Anyone in the way stops it, and so does held ground. */
+function clearRun(world: World, u: Unit, from: Point, to: Point): boolean {
+  const grid = battleGrid(world), jump = fightStats(world, u).jump, held = heldAgainst(world, u), d = DIRS[toward(from, to)]!, n = distance(from, to) - 1;
+  for (let i = 1; i <= n; i++) {
+    const x = from.x + d.x * i, y = from.y + d.y * i;
+    if (!grid.open(x, y) || unitAt(world, x, y) !== undefined || Math.abs(grid.ground(x, y) - grid.ground(x - d.x, y - d.y)) > jump || (i < n && isHeld(held, { x, y }))) return false;
+  }
+  return true;
+}
+
+/** The tiles an ability aimed at a tile would touch. */
+export function tilesHit(world: World, u: Unit, id: string, x: number, y: number, from: Point = u): Point[] {
+  const a = skillOf(world, u, id), grid = battleGrid(world), out: Point[] = [];
+  if (a.shape === 'blast') {
+    for (let ty = y - a.area; ty <= y + a.area; ty++) for (let tx = x - a.area; tx <= x + a.area; tx++) if (Math.abs(tx - x) + Math.abs(ty - y) <= a.area) out.push({ x: tx, y: ty });
+    return out;
+  }
+  const d = DIRS[toward(from, { x, y })]!, here = grid.ground(from.x, from.y), can = (p: Point): boolean => grid.open(p.x, p.y) && Math.abs(grid.ground(p.x, p.y) - here) <= a.climb;
+  if (a.shape === 'arc') return [{ x, y }, { x: x + d.y, y: y + d.x }, { x: x - d.y, y: y - d.x }].filter(can);
+  for (let i = 1; i <= a.range; i++) { const p = { x: from.x + d.x * i, y: from.y + d.y * i }; if (!can(p)) break; out.push(p); }
+  return out;
+}
+
 const helps = (a: Ability): boolean => a.kind === 'mend' || a.kind === 'aid';
 
 /** Everyone an ability aimed at a tile would touch. */
-export function struck(world: World, u: Unit, id: string, x: number, y: number): Unit[] {
-  const a = skillOf(world, u, id);
-  return world.resource(Fight).units.filter((t) => !t.down && Math.abs(t.x - x) + Math.abs(t.y - y) <= a.area && (helps(a) ? t.foe === u.foe : t.foe !== u.foe));
+export function struck(world: World, u: Unit, id: string, x: number, y: number, from: Point = u): Unit[] {
+  const a = skillOf(world, u, id), tiles = new Set(tilesHit(world, u, id, x, y, from).map(keyOf));
+  return world.resource(Fight).units.filter((t) => !t.down && tiles.has(keyOf(t)) && (helps(a) ? t.foe === u.foe : t.foe !== u.foe));
 }
 
 export interface Forecast { amount: number; chance: number; side: 'front' | 'side' | 'back'; height: number; falls: boolean; helper: string;
   /** What a friend who joins in adds. */ assist: number;
+  /** The blow is turned aside, and this is what the answer does. */ parried: boolean; answer: number;
   /** Where a push ends, and the harm it does. */ push: '' | 'moves' | 'wall' | 'water' | 'fall'; pushHurt: number }
 
 /** What an ability would do to one target from a place: the numbers the player sees before they commit. */
-export function forecast(world: World, u: Unit, id: string, target: Unit, from: Point = u): Forecast {
+export function forecast(world: World, u: Unit, id: string, target: Unit, place: Point = u): Forecast {
   const content = contentIn(world), a = skillOf(world, u, id), grid = battleGrid(world);
+  const run = a.charge > 0 ? distance(place, target) - 1 : 0, from = run > 0 ? stopOf(place, target) : place;
   const s = fightStats(world, u), o = fightStats(world, target);
   if (helps(a)) {
     const amount = a.kind === 'mend' ? Math.min(o.hp - target.hp, a.power + s.wit) : 0;
-    return { amount, chance: 1, side: 'front', height: 0, falls: false, helper: '', assist: 0, push: '', pushHurt: 0 };
+    return { amount, chance: 1, side: 'front', height: 0, falls: false, helper: '', assist: 0, parried: false, answer: 0, push: '', pushHurt: 0 };
   }
   const height = grid.ground(from.x, from.y) - grid.ground(target.x, target.y);
   const seen = toward(target, from);
   const side = seen === target.facing ? 'front' : seen === OPPOSITE[target.facing] ? 'back' : 'side';
   const strike = a.kind === 'strike', rules = rulesOf(content);
-  let amount = a.power + (strike ? s.might : s.wit) - (strike ? o.guard : Math.floor(o.wit / 2));
+  // A stance answers the first blow: whoever holds one is turned to this attacker, or braced for the charge.
+  const close = distance(from, target) === 1;
+  const parried = strike && close && a.power > 0 && ((side === 'front' && stanceOf(content, target, 'parry') !== undefined) || (run > 0 && braced(world, u, from) !== undefined));
+  if (parried) return { amount: 0, chance: 1, side, height, falls: false, helper: '', assist: 0, parried, answer: answerTo(world, braced(world, u, from) ?? target, u), push: '', pushHurt: 0 };
+  let amount = a.power + run * a.charge + (strike ? s.might : s.wit) - (strike ? o.guard : Math.floor(o.wit / 2));
   if (strike) amount *= side === 'back' ? rules.backBlow : side === 'side' ? rules.sideBlow : 1;
   amount *= 1 + Math.max(-rules.heightMost, Math.min(rules.heightMost, height * rules.heightBlow));
   const chance = strike ? Math.min(1, (side === 'back' ? rules.backChance : side === 'side' ? rules.sideChance : rules.frontChance) - Math.max(0, (o.speed - s.speed) * rules.speedChance)) : 1;
@@ -254,7 +314,27 @@ export function forecast(world: World, u: Unit, id: string, target: Unit, from: 
   const helper = strike && a.partner === null ? helperFor(world, u, target) : undefined;
   const assist = helper === undefined ? 0 : Math.max(1, Math.round((rules.assistPower + fightStats(world, helper).might - o.guard) * (bondBetween(world, u, helper) >= rules.assistTopBond ? rules.assistTopShare : rules.assistShare)));
   const pushed = a.push > 0 && !isBig(content, target) ? shoved(world, target, toward(from, target), a.push) : undefined;
-  return { amount: hit, chance: a.power === 0 ? a.chance : chance, side, height, falls: hit + (pushed?.hurt ?? 0) >= target.hp, helper: helper?.id ?? '', assist, push: pushed?.end ?? '', pushHurt: pushed?.hurt ?? 0 };
+  return { amount: hit, chance: a.power === 0 ? a.chance : chance, side, height, falls: hit + (pushed?.hurt ?? 0) >= target.hp, helper: helper?.id ?? '', assist, parried: false, answer: 0, push: pushed?.end ?? '', pushHurt: pushed?.hurt ?? 0 };
+}
+
+/** The stance somebody holds that does this, if any. */
+const stanceOf = (content: Content, u: Unit, what: 'parry' | 'brace'): string | undefined => u.statuses.find((s) => content.get(StatusKind, s.id)[what])?.id;
+/** Where a charge at a tile ends: the one before it. */
+const stopOf = (from: Point, to: Point): Point => { const d = DIRS[toward(from, to)]!; return { x: to.x - d.x, y: to.y - d.y }; };
+/** Whoever is braced, and holds this ground against a unit. */
+const braced = (world: World, u: Unit, at: Point): Unit | undefined => world.resource(Fight).units.find((o) => o.foe !== u.foe && !o.down && stanceOf(contentIn(world), o, 'brace') !== undefined && heldBy(world, o).some((p) => p.x === at.x && p.y === at.y));
+/** What an answer from a stance does. */
+const answerTo = (world: World, by: Unit, to: Unit): number => Math.max(1, rulesOf(contentIn(world)).answerPower + fightStats(world, by).might - fightStats(world, to).guard);
+
+/** Strikes back from a stance, which that uses up. */
+function answer(world: World, by: Unit, to: Unit, what: 'parry' | 'brace'): void {
+  const id = stanceOf(contentIn(world), by, what), harm = answerTo(world, by, to);
+  by.statuses = by.statuses.filter((s) => s.id !== id);
+  Object.assign(by, { pose: 'attack', poseUntil: world.tick + 28, facing: toward(by, to) });
+  fx(world, what, by);
+  fx(world, 'slash', to, '', by);
+  cue(world, 'blade');
+  hurt(world, to, harm);
 }
 
 /** The bond between two of the party, one of whom leads it. */
@@ -332,6 +412,13 @@ function landCast(world: World, u: Unit, cast: NonNullable<Unit['cast']>): void 
 
 function land(world: World, u: Unit, id: string, x: number, y: number): void {
   const content = contentIn(world), f = world.resource(Fight), a = skillOf(world, u, id), hit = struck(world, u, id, x, y);
+  const plans = new Map(hit.map((t) => [t, forecast(world, u, id, t)]));
+  if (a.charge > 0) {
+    const to = stopOf(u, { x, y });
+    if (to.x !== u.x || to.y !== u.y) { u.spent += walkTime(world, distance(u, to)); Object.assign(u, { fromX: u.x, fromY: u.y, x: to.x, y: to.y, since: world.tick }); }
+    u.moved = true;
+  }
+  f.returning = a.returns && u.moved && (u.x !== u.backX || u.y !== u.backY);
   // With nobody left there, nothing is spent.
   if (hit.length > 0) u.focus -= a.cost;
   if (x !== u.x || y !== u.y) u.facing = toward(u, { x, y });
@@ -346,7 +433,10 @@ function land(world: World, u: Unit, id: string, x: number, y: number): void {
   if (partner !== undefined) Object.assign(partner, { pose: 'attack', poseUntil: world.tick + 28, facing: partner.x === x && partner.y === y ? partner.facing : toward(partner, { x, y }) });
   let worked = false;
   for (const t of hit) {
-    const plan = forecast(world, u, id, t);
+    // Whoever was answered and fell strikes nobody else.
+    if (u.down) break;
+    const plan = plans.get(t)!;
+    if (plan.parried) { const by = a.charge > 0 ? braced(world, u, u) : undefined; answer(world, by ?? t, u, by === undefined ? 'parry' : 'brace'); continue; }
     worked ||= a.kind !== 'mend' && a.power === 0 || a.kind === 'mend' && plan.amount > 0;
     if (a.kind === 'mend') { t.hp += Math.max(0, plan.amount); fx(world, 'mend', t, String(Math.max(0, plan.amount))); }
     else if (a.power > 0) {
@@ -458,7 +548,7 @@ export function endTurn(world: World, facing = '', lost = false): void {
   // A turn lost to a status is a whole clock lost.
   u.ct = lost ? 0 : FULL - SEGMENT * turnTime(world, u);
   Object.assign(u, { moved: false, acted: false, spent: 0 });
-  Object.assign(f, { landing: false, turn: -1, phase: 'clock', until: world.tick + 6, plan: null });
+  Object.assign(f, { landing: false, returning: false, turn: -1, phase: 'clock', until: world.tick + 6, plan: null });
 }
 
 export interface Coming { unit: Unit; /** Something built up lands then. It is not a turn. */ cast: boolean }
@@ -473,7 +563,7 @@ export function order(world: World, choice: { ability?: string; walk?: number } 
     out.push({ unit: own.u, cast: f.landing });
     const a = choice.ability === undefined ? undefined : skillOf(world, own.u, choice.ability), walk = walkTime(world, choice.walk ?? 0);
     if (a !== undefined && a.build > 0) { own.cast = choice.ability!; own.ct = FULL - SEGMENT * (own.u.spent + a.build); }
-    else own.ct = FULL - SEGMENT * turnTime(world, own.u, walk + (own.u.acted || f.landing ? 0 : a?.time ?? rules.usualTime));
+    else own.ct = FULL - SEGMENT * turnTime(world, own.u, walk + (a?.returns === true ? own.u.spent : 0) + (own.u.acted || f.landing ? 0 : a?.time ?? rules.usualTime));
   }
   while (out.length < count && live.length > 0) {
     const next = live.reduce((a, b) => ((FULL - b.ct) / b.speed < (FULL - a.ct) / a.speed ? b : a));
@@ -497,25 +587,31 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
   const tiles = reach(world, u);
   const others = f.units.filter((o) => !o.down && o.foe !== u.foe);
   const usable = unitAbilities(world, u).filter((id) => whyNot(world, u, id) === '' && skillOf(world, u, id).partner === null);
+  const here = tiles.find((t) => t.from === undefined)!;
   for (const to of tiles) {
     const near = Math.min(...others.map((o) => distance(to, o)));
     for (const id of usable) {
       const a = skillOf(world, u, id);
+      if (a.charge > 0 && to !== here) continue;
+      const stance = a.status !== null && a.kind === 'aid' && (content.get(StatusKind, a.status).parry || content.get(StatusKind, a.status).brace);
       for (const p of targetsFrom(world, u, id, to)) {
         let score = 0;
         const self = a.area >= Math.abs(p.x - to.x) + Math.abs(p.y - to.y);
-        for (const t of struck(world, u, id, p.x, p.y)) {
+        for (const t of struck(world, u, id, p.x, p.y, to)) {
           if (t === u && !self) continue;
           const c = forecast(world, u, id, t, to);
           if (a.kind === 'mend') score += c.amount >= 6 ? c.amount * 1.1 : -4;
+          // A stance is for when somebody is near enough to walk into it.
+          else if (stance) score += near <= 2 ? 3 : -4;
           else if (a.kind === 'aid') score += a.status !== null && t.statuses.some((s) => s.id === a.status) ? -4 : 5;
+          else if (c.parried) score -= c.answer;
           else score += Math.min(c.amount, t.hp) * c.chance + (c.falls ? 14 : 0) + c.pushHurt * c.chance + (a.status !== null && !t.statuses.some((s) => s.id === a.status) ? 4 : 0);
         }
         if (score <= 0) continue;
         // What takes long has to be worth it, and what builds up may be spoiled.
         score *= (rules.restTime + rules.usualTime) / (rules.restTime + a.time + a.build) * (a.build > 0 ? 0.85 : 1);
         // Reach is safety; walking far for nothing is not.
-        score += (a.range > 1 ? near * 0.4 : 0) - to.cost * 0.15 - a.cost * 0.2;
+        score += (a.returns ? 1.5 : a.range > 1 ? near * 0.4 : 0) - to.cost * 0.15 - a.cost * 0.2;
         if (best === undefined || score > best.score) best = { to, ability: id, x: p.x, y: p.y, score };
       }
     }
@@ -638,7 +734,16 @@ export function fightTick(world: World): void {
         Object.assign(u, { fromX: u.x, fromY: u.y, x, y, since: now });
         return;
       }
+      // Whoever is braced strikes first at somebody who steps onto their ground.
+      const by = u.x !== u.backX || u.y !== u.backY ? braced(world, u, u) : undefined;
+      if (by !== undefined) {
+        answer(world, by, u, 'brace');
+        Object.assign(u, { backX: u.x, backY: u.y });
+        if (u.down) { Object.assign(f, { phase: 'acting', until: now + ACT_TICKS, plan: null }); return; }
+      }
       if (!u.foe) { f.phase = 'command'; return; }
+      // Back from a blow: it turns to face whoever is nearest.
+      if (u.acted) { const near = f.units.filter((o) => !o.foe && !o.down).sort((a, b) => distance(u, a) - distance(u, b))[0]; if (near !== undefined) u.facing = toward(u, near); }
       const plan = f.plan;
       f.plan = null;
       if (plan === null || plan.ability === '' || !act(world, u, plan.ability, plan.x, plan.y)) { endTurn(world); f.until = now + 12; }
@@ -648,6 +753,11 @@ export function fightTick(world: World): void {
       if (now < f.until) return;
       if (settled(world)) return;
       if (u === undefined) { f.phase = 'clock'; return; }
+      if (f.returning) {
+        f.returning = false;
+        const to = u.down ? undefined : reach(world, u).find((r) => r.x === u.backX && r.y === u.backY);
+        if (to !== undefined) { begin(world, u, to); return; }
+      }
       // Somebody of ours still has a way to face to choose.
       if (u.down || u.foe || f.landing) endTurn(world); else f.phase = 'command';
       return;

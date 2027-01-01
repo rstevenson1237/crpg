@@ -33,7 +33,7 @@ export interface ActorPose {
   flash?: number; ghost?: number; fallen?: boolean; hp?: number | undefined; foe?: boolean; lift?: number; grey?: boolean;
 }
 export interface PropPose { prop: string; x: number; y: number; z: number; back: boolean }
-export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast'; x: number; y: number }
+export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold'; x: number; y: number }
 /** What the hour and the weather do to a place out of doors. `fall` counts what falls, in shares of a full rain. */
 export interface Sky { light: Color; fall: 'none' | 'rain' | 'snow'; amount: number; fallColor: number; fog: number; fogColor: number }
 export interface Fx { id: string; kind: string; x: number; y: number; z: number; at: number }

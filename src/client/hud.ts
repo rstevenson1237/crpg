@@ -9,7 +9,7 @@ import { iconOf, skillIconOf, type IconShape } from '../art/icons.ts';
 import { Act, Ask, Atlas, Buy, Choose, Clock, Converse, Equip, Farewell, Field, Fight, FightAct, FightBack, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Forward, LeaveShop, modeOf, Script, Search, Sell, Shop, Story, Talk, Train, UseItem, type Unit } from '../sim/state.ts';
 import { abilitiesOf, asking, canLearnFrom, canWear, carried, choicesNow, holds, lessonBar, lessonsNow, nextPractice, rankOf, rulesOf, statsOf, usesOf, wares, worth } from '../sim/story.ts';
 import { facingThing, thingsHere, walking } from '../sim/field.ts';
-import { catcher, currentUnit, distance, fightStats, forecast, order, reach, skillOf, struck, targetsFrom, throwable, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
+import { canGoBack, catcher, currentUnit, distance, fightStats, forecast, heldAgainst, heldBy, isHeld, order, reach, skillOf, struck, targetsFrom, throwable, tilesHit, unitAbilities, unitAt, whyNot } from '../sim/fight.ts';
 import { dayOf, ticking } from '../sim/clock.ts';
 import { gridOf } from '../sim/map.ts';
 import { type Mark, type Stage } from './stage.ts';
@@ -382,7 +382,7 @@ export class Hud {
     for (const f of fight.fx) {
       if (f.tick <= this.#seen) continue;
       const text = f.kind === 'number' ? f.text : f.kind === 'mend' ? `+${f.text}` : f.kind === 'miss' ? this.#h.text('fight-miss') : f.kind === 'word' ? `“${f.text}”`
-        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : f.kind === 'cast' || f.kind === 'spoiled' ? this.#h.text(`fight-${f.kind}`) : '';
+        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : ['cast', 'spoiled', 'parry', 'brace'].includes(f.kind) ? this.#h.text(`fight-${f.kind}`) : '';
       if (text === '') continue;
       const at = this.#h.stage.screenOf(f.x + 0.5, grid.ground(f.x, f.y) / 2 + 1.5 + late * 0.5, f.y + 0.5), p = el(`pop ${f.kind}`, escape(text));
       if (f.kind === 'status') p.style.color = `#${content.get(StatusKind, f.text).color.replace('#', '')}`;
@@ -421,20 +421,48 @@ export class Hud {
     const marks: Mark[] = this.#building(world), at = this.#cursor;
     if (u === undefined) return { marks, focus: undefined };
     switch (this.#mode) {
-      case 'move': for (const t of this.#tiles) marks.push({ kind: 'move', x: t.x, y: t.y }); break;
+      case 'move': { const held = heldAgainst(world, u); for (const t of this.#tiles) marks.push({ kind: isHeld(held, t) ? 'held' : 'move', x: t.x, y: t.y }); break; }
       case 'aim': {
         const a = skillOf(world, u, this.#ability), kind = a.kind === 'mend' || a.kind === 'aid' ? 'help' : 'range';
-        const area = (p: Point): boolean => Math.abs(p.x - at.x) + Math.abs(p.y - at.y) <= a.area;
-        for (const t of this.#tiles) if (!area(t)) marks.push({ kind, x: t.x, y: t.y });
+        const aimed = this.#tiles.some((t) => t.x === at.x && t.y === at.y), area = aimed ? tilesHit(world, u, this.#ability, at.x, at.y) : [];
+        for (const t of this.#tiles) if (!area.some((p) => p.x === t.x && p.y === t.y)) marks.push({ kind, x: t.x, y: t.y });
         const grid = gridOf(this.#h.content(), this.#h.content().get(BattleKind, world.resource(Fight).id).map);
-        if (this.#tiles.some((t) => t.x === at.x && t.y === at.y)) for (let y = at.y - a.area; y <= at.y + a.area; y++) for (let x = at.x - a.area; x <= at.x + a.area; x++) if (area({ x, y }) && grid.open(x, y)) marks.push({ kind: kind === 'help' ? 'help' : 'hit', x, y });
+        for (const p of area) if (grid.open(p.x, p.y)) marks.push({ kind: kind === 'help' ? 'help' : 'hit', x: p.x, y: p.y });
         break;
       }
       case 'throw': for (const t of this.#tiles) marks.push({ kind: 'help', x: t.x, y: t.y }); break;
-      default: marks.push({ kind: 'here', x: u.x, y: u.y }); return { marks, focus: undefined };
+      default: {
+        // The ground this unit holds, or what a foe under the pointer could strike on its turn.
+        const over = this.#hover === undefined ? undefined : unitAt(world, this.#hover.x, this.#hover.y);
+        if (this.#mode !== 'face' && over !== undefined && over.foe) for (const p of this.#danger(world, over)) marks.push({ kind: 'danger', x: p.x, y: p.y });
+        else for (const p of heldBy(world, u, this.#mode === 'face' ? this.#toFace(u) : u.facing)) marks.push({ kind: 'hold', x: p.x, y: p.y });
+        marks.push({ kind: 'here', x: u.x, y: u.y });
+        return { marks, focus: undefined };
+      }
     }
     marks.push({ kind: 'cursor', x: at.x, y: at.y });
     return { marks, focus: this.#mode === 'move' ? undefined : at };
+  }
+
+  #dangerKey = '';
+  #dangerTiles: Point[] = [];
+  /** Every tile a foe could strike on its next turn. Worked out again only when somebody has moved. */
+  #danger(world: World, foe: Unit): Point[] {
+    const f = world.resource(Fight), key = `${f.id}/${f.rounds}/${foe.id}/${f.units.map((o) => `${o.x},${o.y},${o.facing},${o.down},${o.focus}`).join()}`;
+    if (key === this.#dangerKey) return this.#dangerTiles;
+    const out = new Map<string, Point>();
+    for (const to of reach(world, foe)) for (const id of unitAbilities(world, foe)) {
+      const a = skillOf(world, foe, id);
+      if (a.kind === 'mend' || a.kind === 'aid' || whyNot(world, foe, id) !== '' || (a.charge > 0 && to.from !== undefined)) continue;
+      for (const p of targetsFrom(world, foe, id, to)) out.set(`${p.x},${p.y}`, p);
+    }
+    this.#dangerKey = key;
+    return (this.#dangerTiles = [...out.values()]);
+  }
+  /** The way the player is about to face: toward the pointer, or the direction button in hand. */
+  #toFace(u: Unit): string {
+    const key = this.#fight.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] ?? '' : '';
+    return ['up', 'down', 'left', 'right'].includes(key) ? key : u.facing;
   }
 
   /** Where the foes' spells will land. */
@@ -453,7 +481,8 @@ export class Hud {
   /** What the player is thinking of doing, for the turn order to show. */
   #choice(): { ability?: string; walk?: number } {
     const c = this.#cursor;
-    return this.#mode === 'aim' ? { ability: this.#ability } : this.#mode === 'move' ? { walk: (this.#tiles.find((t) => t.x === c.x && t.y === c.y) as { cost?: number } | undefined)?.cost ?? 0 } : {};
+    const u = currentUnit(this.#h.world()), charge = this.#mode === 'aim' && u !== undefined && skillOf(this.#h.world(), u, this.#ability).charge > 0;
+    return this.#mode === 'aim' ? { ability: this.#ability, walk: charge ? Math.max(0, distance(u!, c) - 1) : 0 } : this.#mode === 'move' ? { walk: (this.#tiles.find((t) => t.x === c.x && t.y === c.y) as { cost?: number } | undefined)?.cost ?? 0 } : {};
   }
 
   /** How long an ability takes, in words. */
@@ -468,7 +497,7 @@ export class Hud {
     switch (this.#mode) {
       case 'menu': case 'item': case 'speak':
         if (k.accept) (this.#focused() ?? this.#buttons()[0])?.click();
-        else if (k.cancel) { if (this.#mode !== 'menu') { this.#to('menu'); this.#h.cue('ui-back'); } else if (u.moved && !u.acted) { this.#h.send(FightBack, {}); this.#h.cue('ui-back'); } }
+        else if (k.cancel) { if (this.#mode !== 'menu') { this.#to('menu'); this.#h.cue('ui-back'); } else if (canGoBack(u)) { this.#h.send(FightBack, {}); this.#h.cue('ui-back'); } }
         else if (k.x !== 0 || k.y !== 0) this.#steer(k.x, k.y);
         return;
       case 'face': {
@@ -575,13 +604,13 @@ export class Hud {
       const held = story.party.find((m) => m.id === u.character)?.weapon ?? '', weapon = held === '' ? 'sword' : iconOf(content.get(ItemKind, held));
       const cmd = el('cmd box'), acted = u.acted ? h.text('fight-acted') : '';
       const add = (b: HTMLElement, html: string): void => { hintFor(html)(b); cmd.append(b); };
-      if (u.moved && !u.acted) add(this.#button(`<span>${this.#icon('boot')}${text('fight-undo')}</span>`, () => h.send(FightBack, {}), { key: 'move' }), '');
+      if (canGoBack(u)) add(this.#button(`<span>${this.#icon('boot')}${text('fight-undo')}</span>`, () => h.send(FightBack, {}), { key: 'move' }), '');
       else add(this.#button(`<span>${this.#icon('boot')}${text('fight-move')}</span>`, () => this.#to('move'), { off: u.moved ? h.text('fight-moved') : '', key: 'move' }), u.moved ? text('fight-moved') : text('fight-pick-tile'));
       cmd.append(document.createElement('hr'));
       for (const id of unitAbilities(world, u)) {
         const a = skillOf(world, u, id), why = whyNot(world, u, id), partner = a.partner === null ? '' : this.#name(a.partner);
         const targets = why === '' && acted === '' && targetsFrom(world, u, id).some((p) => struck(world, u, id, p.x, p.y).length > 0);
-        const off = acted || (why === 'focus' ? h.text('fight-focus', { n: a.cost }) : why === 'partner' ? h.text('fight-need-partner', { name: partner }) : why === 'bond' ? h.text('fight-need-bond', { name: partner }) : targets ? '' : h.text('fight-no-target'));
+        const off = acted || (why === 'focus' ? h.text('fight-focus', { n: a.cost }) : why === 'partner' ? h.text('fight-need-partner', { name: partner }) : why === 'bond' ? h.text('fight-need-bond', { name: partner }) : why === 'moved' ? h.text('fight-charge-moved') : targets ? '' : h.text('fight-no-target'));
         add(this.#button(`<span>${this.#icon(skillIconOf(a, weapon))}${escape(a.name)}</span>${a.cost > 0 ? `<i>◆${a.cost}</i>` : ''}`, () => { this.#ability = id; this.#to('aim'); }, { off, cls: a.partner === null ? '' : 'duet', key: id }), `${escape(a.about)} <small>${escape(this.#pace(a))}</small>${off === '' ? '' : `<br><small>${escape(off)}</small>`}`);
       }
       for (const b of cmd.querySelectorAll<HTMLElement>('button')) if (b.dataset['key'] !== 'move') b.dataset['act'] = '1';
@@ -599,7 +628,7 @@ export class Hud {
       out.push(cmd);
     } else {
       tip.hidden = false;
-      tip.innerHTML = this.#mode === 'move' ? text('fight-pick-tile') : this.#mode === 'face' ? text('fight-face') : this.#mode === 'throw' ? escape(content.get(ItemKind, this.#item).name) : this.#aim(world, u);
+      tip.innerHTML = this.#mode === 'move' ? text(isHeld(heldAgainst(world, u), this.#cursor) && (this.#cursor.x !== u.x || this.#cursor.y !== u.y) ? 'fight-held' : 'fight-pick-tile') : this.#mode === 'face' ? text('fight-face') : this.#mode === 'throw' ? escape(content.get(ItemKind, this.#item).name) : this.#aim(world, u);
       const cmd = el('cmd box');
       if (this.#mode === 'face') for (const d of ['up', 'left', 'right', 'down']) cmd.append(this.#button({ up: '▲', left: '◀', right: '▶', down: '▼' }[d]!, () => this.#end(d), { key: d }));
       if (this.#mode !== 'face' || !(u.moved && u.acted)) cmd.append(this.#button(text('fight-back'), () => this.#to('menu')));
@@ -618,7 +647,8 @@ export class Hud {
       const p = forecast(world, u, this.#ability, t), who = escape(this.#name(t.character)), status = a.status === null ? '' : escape(h.content().get(StatusKind, a.status).name);
       if (a.kind === 'mend') return `<div>${who} <span class="big">${text('fight-heals', { n: p.amount })}</span></div>`;
       if (a.kind === 'aid') return `<div>${who} <span class="big">${status}</span></div>`;
-      const notes = [hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, t.cast === null || p.amount === 0 ? '' : text('fight-spoils', { name: h.content().get(AbilityKind, t.cast.ability).name }), p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
+      if (p.parried) return `<div>${who} <span class="big">${text('fight-parried', { n: p.answer })}</span></div>`;
+      const notes = [hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, a.returns && u.moved ? text('fight-returns') : '', t.cast === null || p.amount === 0 ? '' : text('fight-spoils', { name: h.content().get(AbilityKind, t.cast.ability).name }), p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
       return `<div>${who} <span class="big">${text('fight-damage', { n: p.amount })}</span> ${text('fight-chance', { n: Math.round(p.chance * 100) })}${notes.length > 0 ? ` <small>${notes.join(' · ')}</small>` : ''}</div>`;
     }).join('');
   }

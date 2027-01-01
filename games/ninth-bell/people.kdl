@@ -12,7 +12,7 @@ class "hedge-scholar" name="Hedge Scholar" about="Reads the world, then argues w
 }
 class "tinker" name="Tinker" about="Quick hands, quicker feet. Best from behind, or from above." {
     stats hp=24 focus=6 might=6 wit=3 guard=2 speed=12 move=5 jump=3
-    abilities "knife" "thrown-knife" "hamstring"
+    abilities "knife" "in-and-out" "thrown-knife" "hamstring"
     wields "dagger" "light"
 }
 class "lantern-keeper" name="Lantern Keeper" about="Keeps people alive, and keeps them brave. Slow to anger. Not that slow." {

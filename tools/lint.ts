@@ -203,6 +203,8 @@ export function lint(content: Content): Finding[] {
   for (const id of ids.ability) {
     const a = content.get(AbilityKind, id), at = `ability "${id}"`, uses = a.practice.map((p) => p.uses);
     if (a.time < 1 || a.build < 0) error(at, 'time is at least 1 segment, and build at least 0');
+    if (a.charge > 0 && (a.kind !== 'strike' || a.minRange < 2 || a.shape !== 'blast' || a.area > 0 || a.build > 0)) error(at, 'a charge is a strike with min-range=2 or more, on one target, that does not build up');
+    if (a.shape === 'arc' && a.range !== 1) error(at, 'an arc is at arm\'s length: range is 1');
     if (a.build > 0 && a.partner !== null) error(at, 'a duet cannot build up: the partner could be gone before it lands');
     if (uses.some((n) => n < 1)) error(at, 'practice counts from 1 use');
     if (new Set(uses).size !== uses.length) error(at, 'two practice lines have the same number of uses');

@@ -5,7 +5,7 @@ import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
 import { carried, carry, holds, makeMember, runScript, setFlag, startTalk } from './sim/story.ts';
 import { AbilityKind } from './sim/kinds.ts';
-import { addStatus, catcher, currentUnit, forecast, order, reach, startFight, turnTime, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
+import { addStatus, catcher, heldBy, currentUnit, forecast, order, reach, startFight, turnTime, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
 import { Act, Ask, Buy, Choose, contentIn, Equip, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, LeaveShop, modeOf, Sell, Shop, Story, UseItem } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
@@ -142,6 +142,48 @@ describe('things a review found', () => {
       until(sim, () => (spoiled ? f.turn === f.units.indexOf(u) || u.statuses.length === 0 : foe.hp < 19));
       expect([u.cast, u.focus < focus, foe.hp < 19]).toEqual([null, !spoiled, !spoiled]);
     }
+  });
+  /** Ines and one leech on open ground, everybody else gone. */
+  const duel = () => {
+    const sim = fight('undercroft-hall'), w = sim.world, f = w.resource(Fight);
+    until(sim, () => modeOf(w) === 'battle' && f.phase === 'command' && currentUnit(w)?.id === 'ines');
+    const u = currentUnit(w)!, foe = f.units.find((x) => x.foe)!;
+    for (const x of f.units) if (x !== u && x !== foe && x.id !== 'pell') x.down = true;
+    Object.assign(f.units.find((x) => x.id === 'pell')!, { x: 1, y: 10, ct: -900 });
+    Object.assign(u, { x: 7, y: 9, facing: 'up', hp: 30 }); Object.assign(foe, { x: 7, y: 6, facing: 'down', hp: 24, ct: -900 });
+    return { sim, w, f, u, foe };
+  };
+  it('the ground beside a foe ends a walk, and the ground behind it does not', () => {
+    const { w, u, foe } = duel(), at = (x: number, y: number) => reach(w, u).find((r) => r.x === x && r.y === y)?.cost;
+    expect(heldBy(w, foe).map((p) => `${p.x},${p.y}`).sort()).toEqual(['6,6', '7,7', '8,6']);
+    // Straight up is two tiles to the held one. Past the foe's side is not to be had in one walk.
+    expect([at(7, 7), at(6, 6), at(6, 5)]).toEqual([2, 4, undefined]);
+    Object.assign(u, { x: 6, y: 6 });
+    expect([at(6, 5), at(7, 5)]).toEqual([1, 2]);
+    addStatus(w, foe, 'staggered');
+    expect(heldBy(w, foe)).toEqual([]);
+  });
+  it('a charge runs up, hits harder for the run, and a braced foe stops it', () => {
+    for (const stand of [false, true]) {
+      const { sim, w, f, u, foe } = duel();
+      w.resource(Story).party[0]!.learned.push('charge');
+      if (stand) { addStatus(w, foe, 'braced'); }
+      const plan = forecast(w, u, 'charge', foe), hp = [foe.hp, u.hp];
+      sim.send(FightAct, { ability: 'charge', x: foe.x, y: foe.y }); sim.tick(1);
+      expect([u.x, u.y]).toEqual([7, 7]);
+      expect([hp[0]! - foe.hp, hp[1]! - u.hp]).toEqual(stand ? [0, plan.answer] : [expect.any(Number), 0]);
+      if (!stand) expect([0, plan.amount]).toContain(hp[0]! - foe.hp);
+      until(sim, () => f.phase !== 'acting');
+    }
+  });
+  it('a parry answers one blow from the front, and none from behind', () => {
+    const { w, u, foe } = duel();
+    w.resource(Story).party[0]!.learned.push('parry');
+    addStatus(w, u, 'parrying');
+    Object.assign(foe, { x: 7, y: 8 });
+    expect(forecast(w, foe, 'grasp', u)).toMatchObject({ parried: true, amount: 0 });
+    u.facing = 'down';
+    expect(forecast(w, foe, 'grasp', u).parried).toBe(false);
   });
   it('the Warden calls for help once, when half beaten', () => {
     const sim = game(), w = sim.world, f = w.resource(Fight), s = w.resource(Story);

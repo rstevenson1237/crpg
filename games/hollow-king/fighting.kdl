@@ -1,10 +1,14 @@
 // Everything battles are made of: what people can do, what they carry and what they face.
 
 // --- The party
-ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash" { practice 12 power=1; practice 30 power=1 }
+ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash" { practice 12 power=1; practice 24 { teaches "sweep" } }
 ability "shield-bash" icon="shield" name="Shield Bash" about="Knocks a foe back a tile, off a ledge or into whatever is there." kind="strike" power=2 cost=1 push=1 cue="smash" fx="smash"
 ability "second-wind" name="Second Wind" about="Grit your teeth. Restores some of your own health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
 ability "guard-stance" name="Guard Stance" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" time=4 cue="ward" fx="ward"
+ability "parry" icon="shield" name="Parry" about="A stance. The first blow from in front of you is turned aside, and answered." kind="aid" range=0 min-range=0 cost=1 time=3 status="parrying" cue="ward" fx="ward"
+ability "brace" icon="spear" name="Brace" about="A stance. Whoever steps onto the ground you hold is struck first, and a charge at you is stopped." kind="aid" range=0 min-range=0 cost=1 time=3 status="braced" cue="ward" fx="ward"
+ability "charge" icon="boot" name="Charge" about="Run at a foe in a straight line. Every tile you run adds to the blow, and it knocks them back." kind="strike" power=2 range=5 min-range=2 charge=1 push=1 cost=2 time=6 cue="smash" fx="smash"
+ability "sweep" name="Sweep" about="A wide cut at the three tiles ahead. Whoever knows it holds the corners ahead as well." kind="strike" power=3 cost=2 time=7 shape="arc" controls="corners" cue="blade" fx="slash"
 ability "mace" name="Mace" about="Blessed iron. Bones do not like it." kind="strike" power=5 time=6 cue="smash" fx="smash" { practice 12 power=1 }
 ability "heal" name="Heal" about="Restores a friend within three tiles." kind="mend" power=7 range=3 min-range=0 cost=3 climb=9 cue="mend" fx="light" { practice 10 power=1; practice 25 cost=-1 }
 ability "holy-light" name="Holy Light" about="Dawn, in the palm of a hand. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 time=4 cue="fire" fx="light" { practice 12 power=1 }
@@ -21,6 +25,8 @@ ability "smoke" icon="flame" name="Smoke Bomb" about="Blinds whoever is standing
 ability "rusty-blade" name="Rusty Blade" about="" kind="strike" power=3 cue="blade" fx="slash"
 ability "bone-arrow" name="Bone Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 time=5 cue="blade" fx="arrow"
 ability "crush" name="Crushing Blow" about="" kind="strike" power=6 cost=2 push=1 time=8 cue="smash" fx="smash"
+ability "pounce" name="Pounce" about="" kind="strike" power=2 range=4 min-range=2 charge=1 time=5 cue="bite" fx="slash"
+ability "bone-wall" name="Bone Wall" about="" kind="aid" range=0 min-range=0 cost=1 time=3 status="braced" controls="corners" cue="ward" fx="ward"
 ability "maul" name="Maul" about="" kind="strike" power=3 time=3 cue="bite" fx="slash"
 ability "soul-bolt" name="Soul Bolt" about="" kind="spell" power=2 range=4 climb=9 time=4 cue="toll" fx="shade"
 ability "grave-chill" name="Grave Chill" about="" kind="spell" power=4 range=3 area=1 cost=4 climb=9 status="chilled" time=3 build=3 cue="toll" fx="shade"
@@ -30,14 +36,16 @@ ability "little-arrow" name="Little Arrow" about="" kind="strike" power=2 range=
 ability "stolen-hammer" name="Stolen Hammer" about="" kind="strike" power=5 push=1 cue="smash" fx="smash"
 
 status "guarded" name="Guarded" about="Takes less from blows." turns=2 good=#true guard=3 color="#a0c8f0"
+status "parrying" name="Parrying" about="Answers the next blow from the front." turns=1 good=#true parry=#true color="#f0e0a0"
+status "braced" name="Braced" about="Strikes whoever steps onto the ground they hold." turns=1 good=#true brace=#true color="#e0c080"
 status "burning" name="Burning" about="Loses health each turn." turns=2 hurt=3 color="#ffc060"
 status "chilled" name="Chilled" about="Acts later, moves less." turns=2 speed=-3 move=-1 color="#80a0d0"
 status "shaken" name="Shaken" about="Loses a turn." turns=1 stun=#true color="#f0e080"
 
 character "skeleton" name="Skeleton" look="skeleton" { stats hp=17 focus=0 might=5 wit=0 guard=1 speed=7 move=3 jump=1; abilities "rusty-blade" }
 character "bone-archer" name="Bone Archer" look="bone-archer" { stats hp=13 focus=0 might=5 wit=0 guard=0 speed=9 move=3 jump=1; abilities "bone-arrow" "rusty-blade" }
-character "bone-guard" name="Bone Guard" look="bone-guard" { stats hp=26 focus=4 might=6 wit=0 guard=3 speed=5 move=3 jump=1; abilities "rusty-blade" "crush" }
-character "grave-hound" name="Grave Hound" look="grave-hound" { stats hp=14 focus=0 might=5 wit=0 guard=0 speed=11 move=5 jump=2; abilities "maul" }
+character "bone-guard" name="Bone Guard" look="bone-guard" { stats hp=26 focus=4 might=6 wit=0 guard=3 speed=5 move=3 jump=1; abilities "rusty-blade" "crush" "bone-wall" }
+character "grave-hound" name="Grave Hound" look="grave-hound" { stats hp=14 focus=0 might=5 wit=0 guard=0 speed=11 move=5 jump=2; abilities "maul" "pounce" }
 character "masked-priest" name="The Masked Priest" look="masked-priest" { stats hp=50 focus=12 might=4 wit=6 guard=2 speed=8 move=3 jump=1; abilities "soul-bolt" "grave-chill" }
 
 character "goblin" name="Goblin" look="goblin" { stats hp=16 focus=0 might=6 wit=0 guard=1 speed=11 move=4 jump=2; abilities "shiv" }
@@ -99,6 +107,9 @@ shop "peddler" name="Sallow Jack's" who="peddler" faction="fernmill" say="Fell o
 }
 mentor "roe" name="Lessons from Captain Roe" who="roe" say="Feet apart. Again." {
     lesson "guard-stance" ability="guard-stance" price=10 minutes=60 { classes "fighter" }
+    lesson "brace" ability="brace" price=10 minutes=60 { classes "fighter" }
+    lesson "parry" ability="parry" price=15 minutes=60 { classes "fighter" }
+    lesson "charge" ability="charge" price=15 minutes=60 { classes "fighter" }
 }
 
 // --- The battles

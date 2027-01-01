@@ -309,6 +309,15 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
   turn order on screen shows where a choice would put its owner.
 - **Building up.** An ability with `build=3` begins now and lands three segments later, on whoever it was aimed at, wherever they have got
   to. A blow on its owner before then spoils it, and it costs no focus. Give it more power than a quick one, since it may come to nothing.
+- **Held ground.** Everybody holds the tile ahead and one at each side, and none behind. A foe's walk ends on the first such tile. From there it
+  may leave freely, or go round one tile a turn. So two fighters with two tiles between them close a passage six tiles wide, for a turn.
+  Somebody stunned, or building up a spell, holds nothing. An ability with `controls="ahead"` or `controls="corners"` holds more for whoever knows it.
+- **High ground.** Each step up adds to the blow and, for anything with `range` above 1, a tile of range, up to two. A height also holds the second
+  tile ahead. Give arenas ledges, steps and narrow places that either side can take. Steps of 1 can be climbed by everybody.
+- **Skills.** `shape="line"` strikes everybody out to `range` in a straight line, and `shape="arc"` the three tiles ahead. `charge=1` runs at
+  a foe (`min-range=2`) with 1 more power for each tile, in place of the move. `returns=#true` walks back after the blow.
+- **Stances** are an `aid` on oneself with a status of `turns=1`. `parry=#true` turns aside the first blow from the front and answers it.
+  `brace=#true` strikes whoever steps onto held ground, and stops a charge. Any status with `guard` makes a plain defensive stance.
 - Blows from the side do 1.2 times, and from behind 1.5 times, the damage. Higher ground helps. The forecast on screen is exact.
 - An ability's `kind` is `strike` (might against guard), `spell` (wit), `mend` or `aid`. `push` knocks a foe back, into water or
   off a ledge if the arena has them.

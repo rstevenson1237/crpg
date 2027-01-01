@@ -30,6 +30,7 @@ const at = new Map<string, number>(), tick = sim.tick.bind(sim);
     mark('hall', f.id === 'undercroft-hall' && f.phase === 'command' && f.rounds > 6); mark('crypt', mode === 'field' && map === 'undercroft'); mark('door', mode === 'talk' && talk.id === 'crypt-door');
     mark('boss', f.id === 'warden' && f.phase === 'command' && f.rounds > 5); mark('boss-word', f.id === 'warden' && f.fx.some((x) => x.kind === 'word' && world.tick - x.tick === 30));
     mark('spell', f.phase === 'command' && f.units.some((u) => u.foe && u.cast !== null));
+    const turn = f.units[f.turn]; mark('ground', f.phase === 'command' && turn !== undefined && !turn.moved && f.units.filter((u) => u.foe && !u.down && Math.abs(u.x - turn.x) + Math.abs(u.y - turn.y) <= 3).length > 0);
     mark('ending', mode === 'ending');
   }
 };
@@ -57,6 +58,8 @@ try {
       await page.evaluate(async (s: any) => { const e = (globalThis as any).__rpg.engine; await e.restore(s); e.paused = true; }, snap as any);
       // A few frames without ticks: the wipe ends, the camera arrives, portraits load.
       for (let i = 0; i < 3; i++) { await page.evaluate(() => { const h = (globalThis as any).__rpg; for (let n = 0; n < 4; n++) h.frame(0.2); }); await page.waitForTimeout(60); }
+      // Where somebody can walk, and the ground that foes hold.
+      if (name === 'ground') { await page.getByRole('button', { name: 'Move', exact: true }).click(); await page.evaluate(() => (globalThis as any).__rpg.frame(0.2)); }
       await page.screenshot({ path: `${out}/${style}-${name}.png` });
     }
   }));
