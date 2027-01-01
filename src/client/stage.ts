@@ -13,7 +13,7 @@ import { type Image } from '../art/pix.ts';
 import { bakeFace, bakeTop, bakeWater, facesOf, STEP_H, TILE_H, TILE_W } from '../art/ground.ts';
 import { cellOf, FRAMES } from '../art/people.ts';
 import { PROP_BASE } from '../art/props.ts';
-import { arrowImage, FX, FX_FRAMES, fxStrip, markImage, roundImage } from '../art/fx.ts';
+import { arrowImage, FX, FX_FRAMES, fxStrip, markImage, pipsImage, roundImage } from '../art/fx.ts';
 import { type Art } from './art.ts';
 
 const PX = TILE_W, PZ = TILE_H;
@@ -30,7 +30,7 @@ const TILES_ACROSS = 8;
 export type Facing = 'down' | 'up' | 'left' | 'right';
 export interface ActorPose {
   look: string; x: number; y: number; z: number; facing: string; frame: number;
-  flash?: number; ghost?: number; fallen?: boolean; hp?: number | undefined; foe?: boolean; lift?: number; grey?: boolean;
+  flash?: number; ghost?: number; fallen?: boolean; hp?: number | undefined; foe?: boolean; /** A foe's poise left, and the most it has. */ poise?: [number, number] | undefined; lift?: number; grey?: boolean;
 }
 export interface PropPose { prop: string; x: number; y: number; z: number; back: boolean }
 export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold'; x: number; y: number }
@@ -81,7 +81,7 @@ function upright(q: Quads, x: number, y: number, z: number, w: number, h: number
   q.add([l, top, zz, r, top, zz, r, low, zz, l, low, zz], uv, UPRIGHT);
 }
 
-interface Actor { mesh: Mesh<BufferGeometry, MeshLambertMaterial>; shadow: Mesh; key: string; w: number; h: number; base: number; frame: string; bar?: [Mesh, Mesh] }
+interface Actor { mesh: Mesh<BufferGeometry, MeshLambertMaterial>; shadow: Mesh; key: string; w: number; h: number; base: number; frame: string; bar?: [Mesh, Mesh]; pips?: Mesh<PlaneGeometry, MeshBasicMaterial> }
 interface Lamp { x: number; y: number; z: number; color: Color; size: number; seed: number }
 
 export class Stage {
@@ -348,7 +348,7 @@ export class Stage {
   #drop(id: string): void {
     const a = this.#actors.get(id);
     if (a === undefined) return;
-    this.#world.remove(a.mesh, a.shadow, ...(a.bar ?? []));
+    this.#world.remove(a.mesh, a.shadow, ...(a.bar ?? []), ...(a.pips === undefined ? [] : [a.pips]));
     a.mesh.geometry.dispose(); a.mesh.material.dispose();
     this.#actors.delete(id);
   }
@@ -398,6 +398,7 @@ export class Stage {
   }
 
   #bar(a: Actor, p: ActorPose, x: number, y: number, z: number): void {
+    if (a.pips !== undefined) a.pips.visible = false;
     if (p.hp === undefined) { a.bar?.forEach((m) => { m.visible = false; }); return; }
     if (a.bar === undefined) {
       const make = (color: number, order: number): Mesh => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color, depthTest: false, transparent: true })); m.renderOrder = order; this.#world.add(m); return m; };
@@ -407,6 +408,13 @@ export class Stage {
     back.visible = fill.visible = true;
     back.scale.set(W / PX, 4 / PZ, 1); back.position.set(x, high, z);
     fill.scale.set(w / PX, 2 / PZ, 1); fill.position.set(x - (W - 2 - w) / 2 / PX, high, z);
+    if (p.poise !== undefined && p.poise[1] > 0) {
+      const [left, most] = p.poise, wide = most * 6 + 1;
+      if (a.pips === undefined) { a.pips = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ depthTest: false, transparent: true })); a.pips.renderOrder = 31; this.#world.add(a.pips); }
+      const t = this.#tex(`pips/${left}/${most}`, () => pipsImage(left, most));
+      if (a.pips.material.map !== t) { a.pips.material.map = t; a.pips.material.needsUpdate = true; }
+      a.pips.visible = true; a.pips.scale.set(wide / PX, 6 / PZ, 1); a.pips.position.set(x + (wide % 2) / 2 / PX, high + 6 / PZ, z);
+    }
     ((fill as Mesh).material as MeshBasicMaterial).color.set(p.foe === true ? 0xe0584c : p.hp > 0.35 ? 0x6cd078 : 0xf0b040);
   }
 

@@ -61,6 +61,8 @@ const unit = t.struct({
   id: t.str(), character: t.str(), foe: t.bool(), hp: t.int(), focus: t.int(), ct: t.int(),
   ...walker, path: t.list(t.int()), moved: t.bool(), acted: t.bool(), backX: t.int(), backY: t.int(),
   statuses: t.list(t.struct({ id: t.str(), turns: t.int() })), down: t.bool(), poseUntil: t.int(), pose: t.str(),
+  /** What is left of a foe's poise. With none it is `open` until its next turn begins. */
+  poise: t.int(), open: t.bool(),
   /** Segments this turn has taken so far, which say how soon the next one comes. */
   spent: t.int(),
   /** What it is building up, and at whom (`on`, a unit's id) or where. A blow before it lands spoils it. */

@@ -1241,6 +1241,7 @@
         "class": null,
         "look": "corin",
         "name": "Corin Ashby",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1269,6 +1270,7 @@
         "class": null,
         "look": "crab",
         "name": "Bell Crab",
+        "poise": 3,
         "stats": {
           "focus": 3,
           "guard": 4,
@@ -1296,6 +1298,7 @@
         "class": null,
         "look": "drowned",
         "name": "Drowned Walker",
+        "poise": 2,
         "stats": {
           "focus": 3,
           "guard": 2,
@@ -1323,6 +1326,7 @@
         "class": null,
         "look": "drowned-ringer",
         "name": "Drowned Ringer",
+        "poise": 3,
         "stats": {
           "focus": 6,
           "guard": 2,
@@ -1347,6 +1351,7 @@
         "class": null,
         "look": "fisher",
         "name": "Old Sorrel",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1371,6 +1376,7 @@
         "class": null,
         "look": "guard",
         "name": "Gate Watch",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1395,6 +1401,7 @@
         "class": "road-warden",
         "look": "ines",
         "name": "Ines Vale",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1422,6 +1429,7 @@
         "class": null,
         "look": "leech",
         "name": "Bog Leech",
+        "poise": 2,
         "stats": {
           "focus": 3,
           "guard": 1,
@@ -1446,6 +1454,7 @@
         "class": null,
         "look": "maud",
         "name": "Maud",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1474,6 +1483,7 @@
         "class": "lantern-keeper",
         "look": "oda",
         "name": "Sister Oda",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1502,6 +1512,7 @@
         "class": "hedge-scholar",
         "look": "pell",
         "name": "Pell Astor",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1526,6 +1537,7 @@
         "class": null,
         "look": "reeve",
         "name": "Reeve Halloran",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1550,6 +1562,7 @@
         "class": null,
         "look": "smith",
         "name": "Brannoch",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1578,6 +1591,7 @@
         "class": "tinker",
         "look": "tobin",
         "name": "Tobin Reck",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1606,6 +1620,7 @@
         "class": null,
         "look": "warden",
         "name": "The Bell-Warden",
+        "poise": 6,
         "stats": {
           "focus": 9,
           "guard": 4,
@@ -1630,6 +1645,7 @@
         "class": null,
         "look": "wick",
         "name": "Wick",
+        "poise": 1,
         "stats": {
           "focus": 0,
           "guard": 0,
@@ -1656,6 +1672,7 @@
         "class": null,
         "look": "wisp",
         "name": "Marsh Wisp",
+        "poise": 1,
         "stats": {
           "focus": 6,
           "guard": 0,
@@ -6933,10 +6950,12 @@
         "assistTopShare": 1,
         "backBlow": 1.5,
         "backChance": 1,
+        "backPoise": 3,
         "duetReach": 2,
         "fallFrom": 2,
         "focusBack": 1,
         "frontChance": 0.88,
+        "frontPoise": 1,
         "heightBlow": 0.1,
         "heightMost": 0.3,
         "heightRange": 2,
@@ -6944,6 +6963,7 @@
         "leastTime": 6,
         "noticeRange": 3,
         "pushFall": 3,
+        "pushPoise": 2,
         "pushWall": 3,
         "pushWater": 8,
         "restTime": 3,
@@ -6952,6 +6972,7 @@
         "sellShare": 0.5,
         "sideBlow": 1.2,
         "sideChance": 0.95,
+        "sidePoise": 2,
         "speedChance": 0.01,
         "standingPrice": 0.2,
         "throwReach": 2,
@@ -13515,6 +13536,7 @@
       "fight-heavy": "Heavy: takes {n}",
       "fight-held": "Held ground: your walk ends here",
       "fight-high": "high ground",
+      "fight-is-open": "Open!",
       "fight-item": "Item",
       "fight-load": "Load last save",
       "fight-lost": "Everyone has fallen",
@@ -13526,11 +13548,15 @@
       "fight-need-partner": "{name} must be within two tiles",
       "fight-no-target": "Nobody in reach from here",
       "fight-nothing": "Nothing to use",
+      "fight-on-open": "wide open",
+      "fight-open": "Open!",
+      "fight-opens": "opens them",
       "fight-order": "Next",
       "fight-parried": "answers the blow, {n} damage to you",
       "fight-parry": "Parried!",
       "fight-pick-target": "Choose a target",
       "fight-pick-tile": "Choose where to go",
+      "fight-poise": "Poise {n}",
       "fight-push-fall": "over the edge, +{n}",
       "fight-push-wall": "into a wall, +{n}",
       "fight-push-water": "into the water, +{n}",
@@ -13542,6 +13568,7 @@
       "fight-spoiled": "Spoiled!",
       "fight-spoils": "spoils {name}",
       "fight-steady": "Takes {n}",
+      "fight-takes-poise": "-{n} poise",
       "fight-undo": "Undo move",
       "fight-wait": "End turn",
       "fight-won": "Victory",

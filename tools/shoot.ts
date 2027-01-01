@@ -30,6 +30,7 @@ const at = new Map<string, number>(), tick = sim.tick.bind(sim);
     mark('hall', f.id === 'undercroft-hall' && f.phase === 'command' && f.rounds > 6); mark('crypt', mode === 'field' && map === 'undercroft'); mark('door', mode === 'talk' && talk.id === 'crypt-door');
     mark('boss', f.id === 'warden' && f.phase === 'command' && f.rounds > 5); mark('boss-word', f.id === 'warden' && f.fx.some((x) => x.kind === 'word' && world.tick - x.tick === 30));
     mark('spell', f.phase === 'command' && f.units.some((u) => u.foe && u.cast !== null));
+    mark('open', f.phase === 'command' && f.units.some((u) => u.foe && u.open && !u.down && f.units.some((o) => o.foe && o !== u && !o.down)));
     const turn = f.units[f.turn]; mark('ground', f.phase === 'command' && turn !== undefined && !turn.moved && f.units.filter((u) => u.foe && !u.down && Math.abs(u.x - turn.x) + Math.abs(u.y - turn.y) <= 3).length > 0);
     mark('ending', mode === 'ending');
   }

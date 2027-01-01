@@ -887,6 +887,7 @@ Written `character "<id>"`.
 | `charm` | the id of a item or #null | #null | config | property |
 | `bonds` | a list of text | (empty) | config | child node |
 | `big` | #true or #false | #false | config | property |
+| `poise` | a whole number | 1 | config | property |
 | `talk` | the id of a talk or #null | #null | config | property |
 
 ### `ability`
@@ -1089,6 +1090,10 @@ Written `rules "<id>"`.
 | `assist-share` | a number | 0.7 | config | property |
 | `assist-top-bond` | a whole number | 3 | config | property |
 | `assist-top-share` | a number | 1 | config | property |
+| `front-poise` | a whole number | 1 | config | property |
+| `side-poise` | a whole number | 2 | config | property |
+| `back-poise` | a whole number | 3 | config | property |
+| `push-poise` | a whole number | 2 | config | property |
 | `duet-reach` | a whole number | 2 | config | property |
 | `throw-reach` | a whole number | 2 | config | property |
 | `push-wall` | a whole number | 3 | config | property |

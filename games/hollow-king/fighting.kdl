@@ -44,9 +44,9 @@ status "shaken" name="Shaken" about="Loses a turn." turns=1 stun=#true color="#f
 
 character "skeleton" name="Skeleton" look="skeleton" { stats hp=17 focus=0 might=5 wit=0 guard=1 speed=7 move=3 jump=1; abilities "rusty-blade" }
 character "bone-archer" name="Bone Archer" look="bone-archer" { stats hp=13 focus=0 might=5 wit=0 guard=0 speed=9 move=3 jump=1; abilities "bone-arrow" "rusty-blade" }
-character "bone-guard" name="Bone Guard" look="bone-guard" { stats hp=26 focus=4 might=6 wit=0 guard=3 speed=5 move=3 jump=1; abilities "rusty-blade" "crush" "bone-wall" }
-character "grave-hound" name="Grave Hound" look="grave-hound" { stats hp=14 focus=0 might=5 wit=0 guard=0 speed=11 move=5 jump=2; abilities "maul" "pounce" }
-character "masked-priest" name="The Masked Priest" look="masked-priest" { stats hp=50 focus=12 might=4 wit=6 guard=2 speed=8 move=3 jump=1; abilities "soul-bolt" "grave-chill" }
+character "bone-guard" name="Bone Guard" look="bone-guard" poise=3 { stats hp=26 focus=4 might=6 wit=0 guard=3 speed=5 move=3 jump=1; abilities "rusty-blade" "crush" "bone-wall" }
+character "grave-hound" name="Grave Hound" look="grave-hound" poise=2 { stats hp=14 focus=0 might=5 wit=0 guard=0 speed=11 move=5 jump=2; abilities "maul" "pounce" }
+character "masked-priest" name="The Masked Priest" look="masked-priest" poise=5 { stats hp=50 focus=12 might=4 wit=6 guard=2 speed=8 move=3 jump=1; abilities "soul-bolt" "grave-chill" }
 
 character "goblin" name="Goblin" look="goblin" { stats hp=16 focus=0 might=6 wit=0 guard=1 speed=11 move=4 jump=2; abilities "shiv" }
 character "goblin-archer" name="Goblin Archer" look="goblin-archer" { stats hp=14 focus=0 might=6 wit=0 guard=0 speed=10 move=4 jump=2; abilities "little-arrow" "shiv" }

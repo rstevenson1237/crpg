@@ -68,6 +68,17 @@ function paint(kind: string, f: number): Pix {
   return p;
 }
 
+/** A foe's poise, as a row of pips 5 wide. Gold all round when there is none left and the foe is open. */
+export function pipsImage(left: number, most: number): Image {
+  const out = image(most * 6 + 1, 6);
+  for (let i = 0; i < most; i++) for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) {
+    const edge = x === 0 || x === 6 || y === 0 || y === 5, c = edge ? [10, 10, 18] : left === 0 ? [255, 190, 60] : i < left ? [214, 226, 240] : [64, 64, 84];
+    if (left === 0 && !edge && x > 1 && x < 5 && y > 1 && y < 4) out.data.set([60, 36, 10, 255], (y * out.width + i * 6 + x) * 4);
+    else out.data.set([...c, 255], (y * out.width + i * 6 + x) * 4);
+  }
+  return out;
+}
+
 /** Marks laid over a tile, 32 by 24: where one can go, what will be hit, and the cursor. */
 export function markImage(kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold', pal: Palette): Image {
   const w = 32, h = 24, out = image(w, h);

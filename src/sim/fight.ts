@@ -39,9 +39,9 @@ export const unitAbilities = (world: World, u: Unit): string[] => abilitiesOf(co
 
 // --- Starting and ending --------------------------------------------------------------------------------------------
 
-const make = (uid: string, character: string, foe: boolean, at: Point, hp: number, focus: number): Unit => ({
+const make = (uid: string, character: string, foe: boolean, at: Point, hp: number, focus: number, poise = 0): Unit => ({
   id: uid, character, foe, hp, focus, ct: 0, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing: foe ? 'down' : 'up', path: [],
-  moved: false, acted: false, backX: at.x, backY: at.y, statuses: [], down: false, poseUntil: 0, pose: '', spent: 0, cast: null,
+  moved: false, acted: false, backX: at.x, backY: at.y, statuses: [], down: false, poseUntil: 0, pose: '', poise, open: false, spent: 0, cast: null,
 });
 
 /** Brings in a foe that was waiting, on its own spot or as near as there is room. */
@@ -54,7 +54,7 @@ export function summon(world: World, id: string): void {
   for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) if (grid.open(x, y) && unitAt(world, x, y) === undefined && (at === undefined || distance(spot, { x, y }) < distance(spot, at))) at = { x, y };
   if (at === undefined) return;
   const s = statsOf(content, foe.character);
-  f.units.push(make(id, foe.character, true, at, s.hp, s.focus));
+  f.units.push(make(id, foe.character, true, at, s.hp, s.focus, content.get(CharacterKind, foe.character).poise));
   fx(world, 'shade', at);
 }
 
@@ -73,7 +73,7 @@ export function startFight(world: World, id: string): void {
     const at = grid.spots.get(foe.at)?.[0];
     if (at === undefined || foe.later || !holds(world, foe.when)) continue;
     const s = statsOf(content, foe.character);
-    units.push(make(foe.id, foe.character, true, at, s.hp, s.focus));
+    units.push(make(foe.id, foe.character, true, at, s.hp, s.focus, content.get(CharacterKind, foe.character).poise));
   }
   for (const u of units) {
     const other = units.filter((o) => o.foe !== u.foe).sort((a, c) => distance(u, a) - distance(u, c))[0];
@@ -136,8 +136,8 @@ export function retryFight(world: World): void {
 
 // --- Moving ---------------------------------------------------------------------------------------------------------
 
-/** Whether somebody can stop others from walking by. Not while stunned or building up a spell. */
-const watchful = (content: Content, u: Unit): boolean => !u.down && u.cast === null && !u.statuses.some((s) => content.get(StatusKind, s.id).stun);
+/** Whether somebody can stop others from walking by. Not while open, stunned or building up a spell. */
+const watchful = (content: Content, u: Unit): boolean => !u.down && !u.open && u.cast === null && !u.statuses.some((s) => content.get(StatusKind, s.id).stun);
 
 /** The ground a unit holds: the tile ahead and one at each side, never behind. Some abilities hold more, and so does a height. A foe's walk ends there. */
 export function heldBy(world: World, u: Unit, facing = u.facing, at: Point = u): Point[] {
@@ -286,6 +286,7 @@ export function struck(world: World, u: Unit, id: string, x: number, y: number, 
 
 export interface Forecast { amount: number; chance: number; side: 'front' | 'side' | 'back'; height: number; falls: boolean; helper: string;
   /** What a friend who joins in adds. */ assist: number;
+  /** The poise it takes, and whether that leaves them open. */ poise: number; opens: boolean;
   /** The blow is turned aside, and this is what the answer does. */ parried: boolean; answer: number;
   /** Where a push ends, and the harm it does. */ push: '' | 'moves' | 'wall' | 'water' | 'fall'; pushHurt: number }
 
@@ -296,7 +297,7 @@ export function forecast(world: World, u: Unit, id: string, target: Unit, place:
   const s = fightStats(world, u), o = fightStats(world, target);
   if (helps(a)) {
     const amount = a.kind === 'mend' ? Math.min(o.hp - target.hp, a.power + s.wit) : 0;
-    return { amount, chance: 1, side: 'front', height: 0, falls: false, helper: '', assist: 0, parried: false, answer: 0, push: '', pushHurt: 0 };
+    return { amount, chance: 1, side: 'front', height: 0, falls: false, helper: '', assist: 0, poise: 0, opens: false, parried: false, answer: 0, push: '', pushHurt: 0 };
   }
   const height = grid.ground(from.x, from.y) - grid.ground(target.x, target.y);
   const seen = toward(target, from);
@@ -305,16 +306,18 @@ export function forecast(world: World, u: Unit, id: string, target: Unit, place:
   // A stance answers the first blow: whoever holds one is turned to this attacker, or braced for the charge.
   const close = distance(from, target) === 1;
   const parried = strike && close && a.power > 0 && ((side === 'front' && stanceOf(content, target, 'parry') !== undefined) || (run > 0 && braced(world, u, from) !== undefined));
-  if (parried) return { amount: 0, chance: 1, side, height, falls: false, helper: '', assist: 0, parried, answer: answerTo(world, braced(world, u, from) ?? target, u), push: '', pushHurt: 0 };
+  if (parried) return { amount: 0, chance: 1, side, height, falls: false, helper: '', assist: 0, poise: 0, opens: false, parried, answer: answerTo(world, braced(world, u, from) ?? target, u), push: '', pushHurt: 0 };
   let amount = a.power + run * a.charge + (strike ? s.might : s.wit) - (strike ? o.guard : Math.floor(o.wit / 2));
-  if (strike) amount *= side === 'back' ? rules.backBlow : side === 'side' ? rules.sideBlow : 1;
+  // Somebody open is struck as if from behind, wherever the blow comes from.
+  if (strike || target.open) amount *= side === 'back' || target.open ? rules.backBlow : side === 'side' ? rules.sideBlow : 1;
   amount *= 1 + Math.max(-rules.heightMost, Math.min(rules.heightMost, height * rules.heightBlow));
-  const chance = strike ? Math.min(1, (side === 'back' ? rules.backChance : side === 'side' ? rules.sideChance : rules.frontChance) - Math.max(0, (o.speed - s.speed) * rules.speedChance)) : 1;
+  const chance = strike ? Math.min(1, (target.open ? 1 : side === 'back' ? rules.backChance : side === 'side' ? rules.sideChance : rules.frontChance) - Math.max(0, (o.speed - s.speed) * rules.speedChance)) : 1;
   const hit = a.power === 0 ? 0 : Math.max(1, Math.round(amount));
   const helper = strike && a.partner === null ? helperFor(world, u, target) : undefined;
   const assist = helper === undefined ? 0 : Math.max(1, Math.round((rules.assistPower + fightStats(world, helper).might - o.guard) * (bondBetween(world, u, helper) >= rules.assistTopBond ? rules.assistTopShare : rules.assistShare)));
   const pushed = a.push > 0 && !isBig(content, target) ? shoved(world, target, toward(from, target), a.push) : undefined;
-  return { amount: hit, chance: a.power === 0 ? a.chance : chance, side, height, falls: hit + (pushed?.hurt ?? 0) >= target.hp, helper: helper?.id ?? '', assist, parried: false, answer: 0, push: pushed?.end ?? '', pushHurt: pushed?.hurt ?? 0 };
+  const into = pushed !== undefined && pushed.end !== 'moves', poise = target.open || target.poise === 0 || a.power === 0 ? 0 : Math.min(target.poise, (strike ? { front: rules.frontPoise, side: rules.sidePoise, back: rules.backPoise }[side] : rules.frontPoise) + (into ? rules.pushPoise : 0));
+  return { poise, opens: poise > 0 && poise === target.poise, amount: hit, chance: a.power === 0 ? a.chance : chance, side, height, falls: hit + (pushed?.hurt ?? 0) >= target.hp, helper: helper?.id ?? '', assist, parried: false, answer: 0, push: pushed?.end ?? '', pushHurt: pushed?.hurt ?? 0 };
 }
 
 /** The stance somebody holds that does this, if any. */
@@ -343,9 +346,9 @@ function bondBetween(world: World, u: Unit, h: Unit): number {
   return (u.character === lead ? memberOf(world, h.character)?.bond : h.character === lead ? memberOf(world, u.character)?.bond : 0) ?? 0;
 }
 
-/** A friend beside the target joins the blow, if the bond with the leader is there. */
+/** A friend beside an open target joins the blow, if the bond with the leader is there. */
 export function helperFor(world: World, u: Unit, target: Unit): Unit | undefined {
-  if (u.foe) return undefined;
+  if (u.foe || !target.open) return undefined;
   const need = rulesOf(contentIn(world)).assistBond;
   return world.resource(Fight).units.find((h) => !h.foe && !h.down && h.cast === null && h !== u && distance(h, target) === 1 && bondBetween(world, u, h) >= need);
 }
@@ -365,6 +368,18 @@ function hurt(world: World, t: Unit, amount: number): void {
   t.statuses = [];
   fx(world, 'fall', t);
   cue(world, t.foe ? 'fall' : 'ally-fall');
+}
+
+/** Takes some of a foe's poise. With none left it is open: it loses what it was building up, its stance, and its place in the turn order. */
+function unsettle(world: World, t: Unit, poise: number): void {
+  if (t.down || t.open || t.poise === 0 || poise === 0) return;
+  t.poise = Math.max(0, t.poise - poise);
+  if (t.poise > 0) return;
+  const content = contentIn(world);
+  spoil(world, t);
+  Object.assign(t, { open: true, ct: Math.min(t.ct, 0), statuses: t.statuses.filter((s) => { const st = content.get(StatusKind, s.id); return !st.parry && !st.brace; }) });
+  fx(world, 'open', t);
+  cue(world, 'smash');
 }
 
 /** Ends what somebody was building up. It has cost them no focus. */
@@ -451,6 +466,7 @@ function land(world: World, u: Unit, id: string, x: number, y: number): void {
         f.until += 14;
       }
     }
+    if (a.power > 0) unsettle(world, t, plan.poise);
     if (a.status !== null && world.stream('fight').chance(a.chance)) addStatus(world, t, a.status);
     if (a.push > 0 && !t.down && !isBig(content, t)) shove(world, t, toward(u, t), a.push);
   }
@@ -526,6 +542,8 @@ export function speak(world: World, u: Unit, word: string): boolean {
   for (const t of f.units.filter((x) => x.foe && !x.down && (plea.foe === '' || x.id === plea.foe))) {
     if (plea.hurt > 0) hurt(world, t, plea.hurt);
     if (plea.status !== null) addStatus(world, t, plea.status);
+    // The right word takes all of it.
+    unsettle(world, t, t.poise);
   }
   if (plea.text !== '') showLine(world, plea.foe === '' ? '' : f.units.find((x) => x.id === plea.foe)?.character ?? '', plea.text);
   runScript(world, `plea/${f.id}/${at}`);
@@ -605,7 +623,7 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
           else if (stance) score += near <= 2 ? 3 : -4;
           else if (a.kind === 'aid') score += a.status !== null && t.statuses.some((s) => s.id === a.status) ? -4 : 5;
           else if (c.parried) score -= c.answer;
-          else score += Math.min(c.amount, t.hp) * c.chance + (c.falls ? 14 : 0) + c.pushHurt * c.chance + (a.status !== null && !t.statuses.some((s) => s.id === a.status) ? 4 : 0);
+          else score += Math.min(c.amount, t.hp) * c.chance + (c.falls ? 14 : 0) + (c.opens ? 4 : 0) + c.pushHurt * c.chance + (a.status !== null && !t.statuses.some((s) => s.id === a.status) ? 4 : 0);
         }
         if (score <= 0) continue;
         // What takes long has to be worth it, and what builds up may be spoiled.
@@ -646,6 +664,7 @@ function beginTurn(world: World, u: Unit): void {
   const f = world.resource(Fight), content = contentIn(world);
   f.turn = f.units.indexOf(u);
   f.rounds++;
+  if (u.open) { u.open = false; u.poise = contentIn(world).get(CharacterKind, u.character).poise; }
   u.focus = Math.min(fightStats(world, u).focus, u.focus + rulesOf(content).focusBack);
   let stunned = false;
   for (const s of u.statuses) {

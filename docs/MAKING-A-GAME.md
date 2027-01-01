@@ -318,6 +318,10 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
   a foe (`min-range=2`) with 1 more power for each tile, in place of the move. `returns=#true` walks back after the blow.
 - **Stances** are an `aid` on oneself with a status of `turns=1`. `parry=#true` turns aside the first blow from the front and answers it.
   `brace=#true` strikes whoever steps onto held ground, and stops a charge. Any status with `guard` makes a plain defensive stance.
+- **Poise.** A foe has `poise`, 1 to 6, shown as pips over it. A blow from the front or a spell takes 1, from the side 2, from behind 3, and a
+  push into something 2 more. A word that answers takes it all. With none left the foe is **open** until its next turn: every blow lands as if from
+  behind, friends beside it join in, it holds no ground, and it loses its spell, its stance and its place in the turn order.
+  Give ordinary foes 1 or 2, guards 3, and only the last of them 5 or 6.
 - Blows from the side do 1.2 times, and from behind 1.5 times, the damage. Higher ground helps. The forecast on screen is exact.
 - An ability's `kind` is `strike` (might against guard), `spell` (wit), `mend` or `aid`. `push` knocks a foe back, into water or
   off a ledge if the arena has them.
@@ -329,7 +333,7 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
 - `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.
   Without it the player may try again, rested and with the bag as it was.
 - What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.
-- Try your numbers without playing. `npm run balance -- <battle> 24 my-game` fights one battle with every party that could turn up by
+- Try your numbers without playing. `npm run balance -- <battle> 24 my-game` fights one battle three ways (as a novice, plainly and cleverly) with every party that could turn up by
   then: once with what they start in, and once with the best that can be had before it. A real party is somewhere between.
 - `npm run playtest -- my-game` plays the whole game many times over with no plan, and shows how hard each battle was for the parties that
   really came to it. It also says where a play got stuck: see [Playing it](PLANNING-A-GAME.md#playing-it).

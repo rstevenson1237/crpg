@@ -209,6 +209,7 @@ export function lint(content: Content): Finding[] {
     if (uses.some((n) => n < 1)) error(at, 'practice counts from 1 use');
     if (new Set(uses).size !== uses.length) error(at, 'two practice lines have the same number of uses');
   }
+  for (const id of ids.character) { const n = content.get(CharacterKind, id).poise; if (n < 1 || n > 6) error(`character "${id}"`, 'poise is 1 to 6'); }
   for (const id of ids.item) {
     const it = content.get(ItemKind, id), at = `item "${id}"`, learns = it.teaches.length > 0 || STATS.some((k) => it.grows[k] !== 0);
     if (it.grants.length > 0 && (it.kind === 'use' || it.kind === 'key')) error(at, 'grants is for something worn. For something used, write teaches');

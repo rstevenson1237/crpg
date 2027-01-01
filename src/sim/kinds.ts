@@ -206,6 +206,8 @@ export const CharacterKind = defineKind('character', {
   abilities: t.list(t.ref('ability')), weapon: t.maybe(t.ref('item')), armour: t.maybe(t.ref('item')), charm: t.maybe(t.ref('item')),
   /** What each level of bond is called, from 1. */
   bonds: t.list(t.str()), big: t.bool(false),
+  /** As a foe: how much it takes to throw them off balance, from 1 for the weak to 6 for the last of them. */
+  poise: t.int(1),
   /** What they say when the party talks to them from the book, once they have joined. */
   talk: t.maybe(t.ref('talk')),
 });
@@ -353,8 +355,10 @@ export const RulesKind = defineKind('rules', {
   heightRange: t.int(2),
   /** The power of the answer to a parried blow, and of a braced one. */
   answerPower: t.int(4),
-  /** A friend beside the target joins in from this bond, with this power and share of a full blow, and more at the top bond. */
+  /** A friend beside an open target joins in from this bond, with this power and share of a full blow, and more at the top bond. */
   assistBond: t.int(1), assistPower: t.int(3), assistShare: t.num(0.7), assistTopBond: t.int(3), assistTopShare: t.num(1),
+  /** Poise a blow takes from the front (and any spell), the side and behind, and a push into something on top. */
+  frontPoise: t.int(1), sidePoise: t.int(2), backPoise: t.int(3), pushPoise: t.int(2),
   duetReach: t.int(2), throwReach: t.int(2),
   /** Being pushed: against something, into water, and off a drop of `fallFrom` steps or more, for each step. */
   pushWall: t.int(3), pushWater: t.int(8), fallFrom: t.int(2), pushFall: t.int(3),

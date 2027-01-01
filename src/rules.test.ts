@@ -185,6 +185,26 @@ describe('things a review found', () => {
     u.facing = 'down';
     expect(forecast(w, foe, 'grasp', u).parried).toBe(false);
   });
+  it('breaking a foe\'s poise leaves it open to everybody until its next turn', () => {
+    const { sim, w, f, u, foe } = duel(), pell = f.units.find((x) => x.id === 'pell')!;
+    Object.assign(foe, { poise: 3, hp: 200, ct: 40, facing: 'down' }); Object.assign(u, { x: 7, y: 7 });
+    expect(forecast(w, u, 'cut', foe)).toMatchObject({ side: 'front', poise: 1, opens: false });
+    Object.assign(u, { x: 7, y: 5 }); Object.assign(pell, { x: 7, y: 7 });
+    for (const m of w.resource(Story).party) m.bond = 1;
+    // From behind it takes all three, and nobody joins in until it is open.
+    expect(forecast(w, u, 'cut', foe)).toMatchObject({ side: 'back', poise: 3, opens: true, helper: '' });
+    const behind = forecast(w, u, 'cut', foe).amount;
+    sim.send(FightAct, { ability: 'cut', x: foe.x, y: foe.y }); sim.tick(1);
+    expect([foe.open, foe.poise, foe.ct, heldBy(w, foe)]).toEqual([true, 0, 0, []]);
+    Object.assign(u, { x: 7, y: 7 }); Object.assign(pell, { x: 6, y: 6 });
+    expect(forecast(w, u, 'cut', foe)).toMatchObject({ side: 'front', amount: behind, chance: 1, poise: 0, helper: 'pell' });
+    // Its next turn puts it back on its feet.
+    for (const x of f.units) if (x !== foe) x.ct = -900;
+    until(sim, () => f.phase === 'command');
+    sim.send(FightWait, { facing: 'up' }); sim.tick(1); u.ct = -900;
+    until(sim, () => !foe.open);
+    expect(foe.poise).toBe(2);
+  });
   it('the Warden calls for help once, when half beaten', () => {
     const sim = game(), w = sim.world, f = w.resource(Fight), s = w.resource(Story);
     for (const m of ['tobin', 'oda']) s.party.push(makeMember(contentIn(w), m));

@@ -48,12 +48,12 @@ status "hollow" name="Hollow" about="Hears the bell. Hits softer." turns=2 might
 status "listening" name="Listening" about="Has stopped to listen." turns=1 stun=#true color="#c0fff0"
 status "remembered" name="Remembered" about="Someone said his name. The bell has less of a hold." turns=9 guard=-3 might=-3 wit=-3 color="#ffe0a0"
 
-character "leech" name="Bog Leech" look="leech" { stats hp=19 focus=3 might=6 wit=0 guard=1 speed=7 move=3 jump=1; abilities "bite" "latch" }
-character "crab" name="Bell Crab" look="crab" { stats hp=24 focus=3 might=7 wit=0 guard=4 speed=6 move=3 jump=1; abilities "pincer" "scuttle" "raise-claws" }
+character "leech" name="Bog Leech" look="leech" poise=2 { stats hp=19 focus=3 might=6 wit=0 guard=1 speed=7 move=3 jump=1; abilities "bite" "latch" }
+character "crab" name="Bell Crab" look="crab" poise=3 { stats hp=24 focus=3 might=7 wit=0 guard=4 speed=6 move=3 jump=1; abilities "pincer" "scuttle" "raise-claws" }
 character "wisp" name="Marsh Wisp" look="wisp" { stats hp=14 focus=6 might=1 wit=6 guard=0 speed=10 move=4 jump=4; abilities "cold-fire" }
-character "drowned" name="Drowned Walker" look="drowned" { stats hp=24 focus=3 might=6 wit=1 guard=2 speed=6 move=3 jump=1; abilities "grasp" "drag-under" }
-character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" { stats hp=26 focus=6 might=6 wit=4 guard=2 speed=7 move=3 jump=1; abilities "grasp" "handbell" }
-character "warden" name="The Bell-Warden" look="warden" big=#true { stats hp=84 focus=9 might=8 wit=7 guard=4 speed=8 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
+character "drowned" name="Drowned Walker" look="drowned" poise=2 { stats hp=24 focus=3 might=6 wit=1 guard=2 speed=6 move=3 jump=1; abilities "grasp" "drag-under" }
+character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" poise=3 { stats hp=26 focus=6 might=6 wit=4 guard=2 speed=7 move=3 jump=1; abilities "grasp" "handbell" }
+character "warden" name="The Bell-Warden" look="warden" poise=6 big=#true { stats hp=84 focus=9 might=8 wit=7 guard=4 speed=8 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
 
 // --- Things to carry
 item "tonic" name="Reed Tonic" about="Bitter, green and warming. Restores 14 health." kind="use" heal=14 price=10 icon="potion" icon-color="cloth-green"

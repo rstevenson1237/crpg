@@ -382,7 +382,7 @@ export class Hud {
     for (const f of fight.fx) {
       if (f.tick <= this.#seen) continue;
       const text = f.kind === 'number' ? f.text : f.kind === 'mend' ? `+${f.text}` : f.kind === 'miss' ? this.#h.text('fight-miss') : f.kind === 'word' ? `“${f.text}”`
-        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : ['cast', 'spoiled', 'parry', 'brace'].includes(f.kind) ? this.#h.text(`fight-${f.kind}`) : '';
+        : f.kind === 'status' ? content.get(StatusKind, f.text).name : f.kind === 'assist' ? '!' : ['cast', 'spoiled', 'parry', 'brace', 'open'].includes(f.kind) ? this.#h.text(`fight-${f.kind}`) : '';
       if (text === '') continue;
       const at = this.#h.stage.screenOf(f.x + 0.5, grid.ground(f.x, f.y) / 2 + 1.5 + late * 0.5, f.y + 0.5), p = el(`pop ${f.kind}`, escape(text));
       if (f.kind === 'status') p.style.color = `#${content.get(StatusKind, f.text).color.replace('#', '')}`;
@@ -547,7 +547,7 @@ export class Hud {
 
   #unitBox(world: World, u: Unit, cls: string): HTMLElement {
     const c = this.#h.content(), who = c.get(CharacterKind, u.character), s = fightStats(world, u);
-    const tags = u.statuses.map((x) => { const st = c.get(StatusKind, x.id); return `<span style="color:#${st.color.replace('#', '')}" title="${escape(st.about)}">${escape(st.name)}</span>`; }).join('') + (u.cast === null ? '' : `<span>${escape(this.#h.text('fight-casting', { name: c.get(AbilityKind, u.cast.ability).name }))}</span>`);
+    const tags = u.statuses.map((x) => { const st = c.get(StatusKind, x.id); return `<span style="color:#${st.color.replace('#', '')}" title="${escape(st.about)}">${escape(st.name)}</span>`; }).join('') + (u.open ? `<span class="open">${escape(this.#h.text('fight-is-open'))}</span>` : u.foe && u.poise > 0 ? `<span>${escape(this.#h.text('fight-poise', { n: u.poise }))}</span>` : '') + (u.cast === null ? '' : `<span>${escape(this.#h.text('fight-casting', { name: c.get(AbilityKind, u.cast.ability).name }))}</span>`);
     return el(`unit box ${cls} ${u.foe ? 'foe' : ''}`, `${this.#face(u.character)}<div><h3>${escape(who.name)}</h3><div class="meter"><small>${escape(this.#h.text('short-hp'))}</small>${this.#bar('hp', u.hp, s.hp)}<small>${u.hp}/${s.hp}</small></div>`
       + `${s.focus > 0 ? `<div class="meter"><small>${escape(this.#h.text('short-focus'))}</small>${this.#bar('focus', u.focus, s.focus)}<small>${u.focus}/${s.focus}</small></div>` : ''}<div class="tags">${tags}</div></div>`);
   }
@@ -563,7 +563,7 @@ export class Hud {
     const over = this.#hover === undefined ? undefined : f.units.find((x) => !x.down && x.x === this.#hover!.x && x.y === this.#hover!.y);
     const about = this.#mode === 'aim' && u !== undefined ? struck(world, u, this.#ability, this.#cursor.x, this.#cursor.y)[0] : over;
     const show = world.tick < f.bannerUntil && f.banner !== '';
-    const state = f.units.map((x) => `${x.hp}.${x.focus}.${x.down}.${x.cast?.ability}.${x.statuses.map((s) => s.id + s.turns).join('+')}`).join();
+    const state = f.units.map((x) => `${x.hp}.${x.focus}.${x.down}.${x.cast?.ability}.${x.poise}${x.open}.${x.statuses.map((s) => s.id + s.turns).join('+')}`).join();
     const focus = (this.#fight.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset['key'] : undefined) ?? '';
     const changed = this.#fill(this.#fight, `${f.id}/${f.turn}/${f.phase}/${mode}/${state}/${this.#mode}/${this.#ability}/${this.#cursor.x},${this.#cursor.y}/${about?.id}/${show ? f.banner : ''}/${u?.moved}${u?.acted}/${u?.x},${u?.y}`, () => {
       const out: HTMLElement[] = [], b = content.get(BattleKind, f.id);
@@ -648,7 +648,7 @@ export class Hud {
       if (a.kind === 'mend') return `<div>${who} <span class="big">${text('fight-heals', { n: p.amount })}</span></div>`;
       if (a.kind === 'aid') return `<div>${who} <span class="big">${status}</span></div>`;
       if (p.parried) return `<div>${who} <span class="big">${text('fight-parried', { n: p.answer })}</span></div>`;
-      const notes = [hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, a.returns && u.moved ? text('fight-returns') : '', t.cast === null || p.amount === 0 ? '' : text('fight-spoils', { name: h.content().get(AbilityKind, t.cast.ability).name }), p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
+      const notes = [t.open ? text('fight-on-open') : hit.length > 1 || a.kind === 'spell' ? '' : text(`fight-${p.side === 'back' ? 'behind' : p.side}`), p.height > 0 ? text('fight-high') : p.height < 0 ? text('fight-low') : '', p.helper === '' ? '' : text('fight-assist', { name: this.#name(world.resource(Fight).units.find((x) => x.id === p.helper)!.character), n: p.assist }), p.pushHurt > 0 ? text(`fight-push-${p.push}`, { n: p.pushHurt }) : '', status, p.opens ? text('fight-opens') : p.poise > 0 ? text('fight-takes-poise', { n: p.poise }) : '', a.returns && u.moved ? text('fight-returns') : '', t.cast === null || p.amount === 0 ? '' : text('fight-spoils', { name: h.content().get(AbilityKind, t.cast.ability).name }), p.falls ? text('fight-falls') : ''].filter((x) => x !== '');
       return `<div>${who} <span class="big">${text('fight-damage', { n: p.amount })}</span> ${text('fight-chance', { n: Math.round(p.chance * 100) })}${notes.length > 0 ? ` <small>${notes.join(' · ')}</small>` : ''}</div>`;
     }).join('');
   }
