@@ -425,6 +425,14 @@ function hurt(world: World, t: Unit, amount: number): void {
   cue(world, t.foe ? 'fall' : 'ally-fall');
 }
 
+/** Harm that a script does in a battle: to a foe, to all the "foes", or to somebody in the party, who keeps the last of their health.
+ *  False when there is nobody of that name in one. */
+export function strike(world: World, who: string, amount: number): boolean {
+  const hit = world.resource(Fight).units.filter((u) => !u.down && (who === 'party' ? !u.foe : who === 'foes' ? u.foe : u.id === who));
+  for (const u of hit) hurt(world, u, u.foe ? amount : Math.min(amount, u.hp - 1));
+  return hit.length > 0;
+}
+
 /** Takes some of a foe's poise. With none left it is open: it loses what it was building up, its stance, and its place in the turn order. */
 function unsettle(world: World, t: Unit, poise: number): void {
   if (t.down || t.open || t.poise === 0 || poise === 0) return;

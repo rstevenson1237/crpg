@@ -76,6 +76,15 @@ what order, and the mistakes that have already been made once.
 - The camera follows whoever's turn it is, and shows about five rows above them: start a large foe that near, or nobody sees it.
 - Large scenery, such as a bonfire, hides two rows behind it. Put it behind the party, not between them and the foes.
 
+- A battle need not be a fight to the last: it can be lasted out (`do "hurt" "foes"` after a count), or talked down, with a word for each foe.
+- The wall at the bottom of an indoor map hides two rows above it. Put nothing there, or end the map on floor.
+
+## Endings
+
+- Each ending comes from something the player did or understood, and not from a menu at the end: the best one needs what was worked out on the way.
+- Somebody from every act gets a line in the last pages, with `page "..." when="..."` for each thing that was decided.
+- Bring back the first act in the last battles: who was buried, what was promised, what was asked and never answered.
+
 ## Before you call it done
 
 - Nobody is stuck in 30 plays, and what "could happen, and did not" has been looked at line by line.

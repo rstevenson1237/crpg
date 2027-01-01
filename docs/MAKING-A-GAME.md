@@ -72,7 +72,8 @@ map "meadow" name="Millbrook" {
 - Several tiles with the same spot letter make several things, or a wide doorway.
 - `mood="#9cb0d8"` tints the light. `indoor=#true` uses indoor light. `hour="19:50"` holds the light at
   that time for good, for a land without a sun.
-- `arena=#true` marks a map for battles. It needs a `party` spot with one tile for each member the party may have.
+- `arena=#true` marks a map for battles. It needs a `party` spot with one tile for each member the party may have. A `thing`
+  there with a `prop` or a `look` is only seen: put it on a tile with `walk=#false` if nobody should stand on it.
 
 ## Open country
 
@@ -349,6 +350,8 @@ battle "yard" name="The Graves Open" map="yard" goal="Defeat every foe" {
     beat "hp:a<50" after=4 warn="The floor is cracking." { do "ground" "floor" "hole" }
 }
 ```
+- **Holding out.** In a beat or a plea, `do "hurt" "king" n=30` hurts a foe, and `"foes"` all of them. So a battle can be won by lasting:
+  `beat "turn>=0" after=24 warn="Hold them off." { do "hurt" "foes" n=999 }`, with more of them on the way from other beats.
 - `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.
   Without it the player may try again, rested and with the bag as it was.
 - What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.

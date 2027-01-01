@@ -156,7 +156,7 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
         say "North. You can see where. I think that we have run out of other directions." when="quest:relics=all"
     }
     node "graves" to="hello" { say "Somebody is calling them. You cannot call the dead without a name for each one. Whoever it is *knew* them, Cass." }
-    node "alys" to="hello" { say "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it." }
+    node "alys" to="hello" { say "Edric's little girl. I sat with her at the end. He asked me to pray harder. I have never forgotten how he said it." when="!alys-rest"; say "I said those words over her in the winter, and I did not feel anything at all. This time I did." when="alys-rest" }
     node "heroes" to="hello" { say "Saint Elsbeth founded my order. She spent the last thirty years of her life in silence, and nobody ever learned why." }
     node "king" to="hello" { say "'Ask them who holds the door.' I have read every page we have about the heroes. There is nothing about a door." }
     topic "relics" "relics"
@@ -171,6 +171,10 @@ talk "with-maren" who="maren" unknown="Ask me when there is a roof over us." {
     topic "dragon-egg" "egg"
     topic "lucan" "lucan"
     topic "black-knight" "knight"
+    topic "crown" "crown"
+    topic "black-citadel" "citadel"
+    node "crown" to="hello" { say "A thing that holds the dead, and is never satisfied. My order would call that a demon. I would call it a very badly run parish." }
+    node "citadel" to="hello" { say "Everybody that I have ever buried is between us and that door. I would like to get to them before they get to you." when="!finn-safe"; say "He had laid a place for me. He had remembered that I do not like the window." when="finn-safe" }
     node "lastlight" to="hello" { say "I told a child that the sun comes up by itself, every day, without anybody doing anything. She asked me who pays for it." }
     node "vigil" to="hello" { say "Every hour of every night, for thirty years. And it was one man, and one hour. I would like to have a word with whoever decided that it should be *that* hour." }
     node "egg" to="hello" { say "She took it to keep a hundred people alive, and she has hated herself for it ever since. I do not have a penance for that. I think she has already done it." }
@@ -455,6 +459,12 @@ talk "durgan" who="durgan" unknown="Don't ask me. I'm only here for the heavy th
     topic "dragon-egg" "egg"
     topic "lucan" "lucan"
     topic "black-knight" "knight"
+    topic "crown" "crown"
+    topic "black-citadel" "citadel"
+    topic "finn" "finn"
+    node "crown" { say "Good gold, bad idea. I'd have put a *strap* on it, so he could take it off for his tea." }
+    node "citadel" { say "Whoever built this didn't like people. There's not one place in it to sit down and be comfortable." }
+    node "finn" { say "He shook my hand. He said it was an honour. I had to go and look at a wall." when="finn-safe"; say "We'll get him. I'm not leaving anybody on the wrong side of a door, ever again." when="!finn-safe" }
     node "lastlight" { say "Good wall. Whoever built that knew what they were doing. Whoever built those *gaps* wants a talking-to." }
     node "spire" { say "A dragon, sat on a great-aunt's shield. Mam would say, you ask politely, and if that doesn't work, you hit it on the toe." when="!item:dragonshield"; say "Bryn's own work. You can see where she's planished it. I keep wanting to *wash my hands* before I look at it." when="item:dragonshield" }
     node "egg" { say "It's a bairn. I don't care how big its mother is. You put it back where you got it." }
@@ -628,6 +638,10 @@ talk "nix" who="nix" unknown="Never heard of it. Is it worth anything?" {
     topic "lucan" "lucan"
     topic "black-knight" "knight"
     topic "vigil" "vigil"
+    topic "crown" "crown"
+    topic "black-citadel" "citadel"
+    node "crown" { say "I don't want it. Write that down. Solid gold, and I don't *want* it." }
+    node "citadel" { say "All the doors are open. Nobody leaves all the doors open. He *wants* somebody to come in." }
     node "lastlight" { say "Sixty-one people, no locks on any of the doors, and nothing worth taking. I gave that Wren a *button*. Don't look at me like that." }
     node "spire" { say "I said it was decorative. I *said*. Nobody tell me if it's not decorative." when="!been:wyrm-lair"; say "All that gold. I had one foot in it. I want everybody to remember that I took my foot back *out*." when="been:wyrm-lair" }
     node "egg" { say "I've stolen a lot of things. None of them had a mum." }
@@ -692,7 +706,7 @@ talk "nix" who="nix" unknown="Never heard of it. Is it worth anything?" {
     node "heroes" { say "Three people go up a mountain with the best sword, the best shield and the best lamp in the world, and come back without most of it, and nobody asks? I'd have asked." }
     node "king" { say "King of a country that's not on any map. I *checked*. Somebody's scraped it off. You can feel the rough patch with your thumb." }
     node "gate" { say "It's the only lock I've ever seen that I didn't want to touch." }
-    node "finn" { say "The jumpy one? He told me to halt. I did, as well. It seemed to mean such a lot to him. We'll get him back." }
+    node "finn" { say "The jumpy one? He told me to halt. I did, as well. It seemed to mean such a lot to him. We'll get him back." when="!finn-safe"; say "He said thank you. Twice. I *told* him I was only practising." when="finn-safe" }
 }
 talk "sheriff" who="sheriff" unknown="If it isn't a crime, it isn't my business." {
     open "angry" when="open:fernmill/jail"

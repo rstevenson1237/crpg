@@ -238,19 +238,6 @@ scene "have-three" {
     do "say" "ithiel" "I knew Halvard. That is precisely what it felt like." when="party:ithiel"
 }
 
-// --- The road north
-scene "citadel-view" {
-    do "narrate" "The road runs north, as straight as a rule, until it reaches the place where there are no stars."
-    do "say" "lucan" "You have been busy, little watchman. I felt the lantern go by. It is very *bright*. I had forgotten that about it."
-    do "say" "cass" "We're coming for Finn."
-    do "say" "lucan" "The boy is asleep. Nobody has hurt him. I am not a... I do keep my word. The old man is having supper with his daughter. You might let him finish."
-    do "say" "cass" "Lucan."
-    do "narrate" "The wind stops. All along the road, in the ditches and under the snow, everything that had been getting up stays exactly where it is."
-    do "say" "lucan" "...What did you say?"
-    do "say" "cass" "We're coming for you, too."
-    do "ending" "act-three"
-}
-
 // --- By the fire, at the waystones
 scene "waystone-night" {
     do "narrate" "A waystone, with a hollow in it for a fire. Somebody has left dry wood. Somebody has been leaving dry wood for a hundred years."

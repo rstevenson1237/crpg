@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Then open <http://localhost:5173>. The first two acts of four can be played.
+Then open <http://localhost:5173>. The whole story can be played, in four acts with three endings.
 
 **Keys:** arrows or WASD to walk, Enter or Space to talk and choose, Tab for the party, Escape to pause. A mouse or a gamepad does
 everything too.
@@ -65,4 +65,4 @@ Add `?debug=1` to the address for the frame budget and the replay panel.
 ## Publishing
 
 `.github/workflows/deploy.yml` publishes the game from `main` to GitHub Pages once Settings > Pages > Source is set to
-"GitHub Actions". The Ninth Bell is at the site's address, and The Hollow King is under it at `hollow-king/`. `.github/workflows/ci.yml` runs the checks on every push and pull request.
+"GitHub Actions". The Hollow King is at the site's address, and The Ninth Bell is under it at `ninth-bell/`. `.github/workflows/ci.yml` runs the checks on every push and pull request.

@@ -52,8 +52,8 @@ item "wolf-fang" name="Fang Knives" about="A pair. The wolf was very upset." kin
 item "vigil-mace" name="Mace of the Last Vigil" about="It stood by the abbey door for a hundred years, in case somebody came who knew how to hold it." kind="weapon" type="mace" { stats might=4 wit=3 }
 item "ember-mail" name="Firewatch Mail" about="Scorched on one side, and frosted on the other." kind="armour" type="heavy" price=70 { stats guard=4 hp=4 }
 item "fleece-coat" name="Fleece Coat" about="Everybody in Lastlight has one. Nobody in Lastlight has a sheep. Best not to ask." kind="armour" type="light" price=50 { stats hp=8 guard=2 }
-item "dragonshield" name="The Dragonshield" about="Bryn's work. Black iron, rimmed with silver, and quite cold, even under a dragon." kind="charm" icon="shield" { stats guard=4 hp=6 }
-item "saints-lantern" name="The Saint's Lantern" about="A small iron lantern with no oil in it. By its light, things look the way they are." kind="charm" icon="lantern" { stats wit=3 focus=5 }
+item "dragonshield" name="The Dragonshield" about="Bryn's work. Black iron, rimmed with silver, and quite cold, even under a dragon." kind="charm" icon="shield" { stats guard=4 hp=6; grants "bryns-ward" }
+item "saints-lantern" name="The Saint's Lantern" about="A small iron lantern with no oil in it. By its light, things look the way they are." kind="charm" icon="lantern" { stats wit=3 focus=5; grants "plain-light" }
 item "dragon-egg" name="The Dragon's Egg" about="As heavy as a child, as warm as a hand, and it moves when you talk to it." kind="key" icon="flame"
 item "abbey-key" name="Colm's Key" about="It opens the crypt under the abbey. He has not let go of it in forty years." kind="key" icon="key"
 item "strong-potion" name="Strong Potion" about="Black, and tastes of smoke. Restores 28 health." kind="use" heal=28 price=18 icon="potion" icon-color="cloth-violet"

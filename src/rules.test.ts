@@ -286,6 +286,14 @@ describe('things a review found', () => {
     const id = content.ids(AbilityKind).find((i) => { const a = content.get(AbilityKind, i); return a.push > 0 && a.kind === 'strike' && a.range === 1 && a.partner === null && a.build === 0; })!; by.focus = 20;
     expect(forecast(w, by, id, foe)).toMatchObject({ push: 'pit', pushHurt: 6 });
   });
+  it('a script can hurt a foe, all of them, or somebody in the party, and only a foe can fall of it', () => {
+    const sim = custom({ foes: [{ id: 'a' }, { id: 'b', at: 'east' }], beats: [{ when: 'turn>=0', steps: [{ verb: 'hurt', a: 'a', n: 2 }, { verb: 'hurt', a: 'party', n: 999 }] }, { when: 'turn>=1', steps: [{ verb: 'hurt', a: 'foes', n: 999 }] }] });
+    const w = sim.world, f = w.resource(Fight), a = (): { hp: number } => f.units.find((u) => u.id === 'a')!;
+    startFight(w, 'test'); const hp = a().hp;
+    until(sim, () => f.phase === 'command');
+    expect([a().hp, ...f.units.filter((u) => !u.foe).map((u) => u.hp)]).toEqual([hp - 2, ...f.units.filter((u) => !u.foe).map(() => 1)]);
+    until(sim, () => { if (f.phase === 'command') sim.send(FightWait, { facing: '' }); return holds(w, 'won:test'); });
+  });
   it('what is announced is counted down, comes up where nobody stands, and never comes once the battle is won', () => {
     const rising = { foes: [{ id: 'a' }, { id: 'b', at: 'east', later: true, rises: true }, { id: 'c', at: 'west', later: true, rises: true }], beats: [{ when: 'turn>=0', after: 2, warn: 'Look down.', steps: [{ verb: 'summon', a: 'b' }, { verb: 'summon', a: 'c' }] }] };
     const sim = custom(rising), w = sim.world, f = w.resource(Fight);

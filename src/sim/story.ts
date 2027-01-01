@@ -8,7 +8,7 @@ import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, Factio
 import { DIRS, gridOf, pathTo, toward, type Placed, type Point } from './map.ts';
 import { dayOf, goToTime, hourOf, partOf, passTime, setWeather, startClock, turnWeather } from './clock.ts';
 import { Atlas, Clock, contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
-import { changeGround, fightStats, startFight, summon } from './fight.ts';
+import { changeGround, fightStats, startFight, strike, summon } from './fight.ts';
 
 export const TICKS = 60;
 
@@ -403,7 +403,7 @@ function run(world: World, step: Step): boolean {
     case 'pass': passTime(world, n); newHours(world); return true;
     case 'weather': setWeather(world, a); return true;
     case 'heal': case 'camp': rest(world); if (step.verb === 'camp') setFlag(world, 'camped'); return true;
-    case 'hurt': for (const m of s.party) if (a === 'party' || m.id === a) m.hp = Math.max(1, m.hp - n); return true;
+    case 'hurt': if (strike(world, a, n)) return true; for (const m of s.party) if (a === 'party' || m.id === a) m.hp = Math.max(1, m.hp - n); return true;
     case 'shop': world.resource(Shop).id = a; return false;
     case 'train': world.resource(Shop).mentor = a; return false;
     case 'summon': summon(world, a); return true;

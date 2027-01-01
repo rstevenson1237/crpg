@@ -71,6 +71,11 @@ export function lint(content: Content): Finding[] {
       case 'text': words(where, value); break;
       case 'flag': set.add(value); break;
       case 'who': if (value !== '' && value !== 'party' && !ids.character.includes(value) && !(step.verb !== 'say' && (map === '' ? allThings : content.get(MapKind, map).things.map((x) => x.id)).includes(value))) error(where, `"${value}" is neither a character nor a thing here.${near(value, [...ids.character, ...allThings])}`); break;
+      case 'harmed':
+        if (value === 'party' || ids.character.includes(value)) break;
+        // A foe has a name only inside its battle.
+        if (where.startsWith('battle ')) { const b = content.get(BattleKind, where.split('"')[1]!); if (value !== 'foes') need(where, 'foe in this battle', value, b.foes.map((f) => f.id)); } else error(where, `"${value}" is not in the party. Only a battle's own beats and pleas can hurt a foe`);
+        break;
       case 'stage': if (ids.quest.includes(step.a)) need(where, `stage of quest "${step.a}"`, value, content.get(QuestKind, step.a).stages.map((s) => s.id)); break;
       case 'spot': need(where, 'spot', value, step.verb === 'go' && maps.includes(step.a) ? spotsOf(step.a) : map === '' ? allSpots : spotsOf(map)); break;
       case 'clock':

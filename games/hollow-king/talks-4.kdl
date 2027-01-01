@@ -1,0 +1,186 @@
+// Act 4: who there is to talk to in the Black Citadel.
+
+// Edric, at the head of a table laid for ninety.
+talk "edric-citadel" who="edric" unknown="Not at the table, Cass." {
+    open "hello" when="!met:edric-citadel"
+    open "table"
+    node "hello" {
+        say "Cass. You have not been sleeping. Sit down, child. There are ninety chairs, one for everybody at home. I had them laid."
+        say who="cass" "Where's Finn?"
+        say "Having a nap. I only ever needed his *hand*, for the gate. Alys, my love, look who has come. It's Cass."
+        say who="alys" "Will it hurt?"
+        say "No, my love. She says that. It is only a habit. She'll grow out of it."
+        choice "Hello, Alys." "alys"
+        choice "Edric. Look at her, in this light." "look"
+        choice "Give me Finn, and step away from the table." "fight"
+    }
+    node "alys" to="table" {
+        say who="cass" "You had the room next to mine. You used to knock on the wall."
+        say who="alys" "Will it hurt?"
+        say who="maren" "Oh, Edric."
+    }
+    node "look" to="table" {
+        say "I would rather that you didn't. It's a very hard sort of light."
+        do "narrate" "Cass puts the lantern down between the plates. There is a thread coming from the back of the small green dress, as fine as a spider's, and as blue as ice. It runs along the floor, and under the north door."
+    }
+    node "table" ask=#false {
+        say "I know. I have known since the first evening. She doesn't *blink*, Cass. I thought, well. She's tired. It was a long way."
+        say "It was the last thing that she ever said to me. I think it's the only thing that he could find."
+        choice "You left this on the altar. You had ironed it." "ribbon" when="item:ribbon"
+        choice "You stopped the cart, for a child with a cough." "wren" when="wren-told"
+        choice "You were talking to her, that night in the yard. You told her about her day." "yard" when="edric-caught"
+        choice "You sat down, when I told you that I knew. You were glad." "glad" when="edric-accused"
+        choice "Stand aside, Edric, or I'll have to make you." "fight"
+    }
+    node "ribbon" {
+        say "...She could never keep one in for an hour."
+        do "narrate" "He ties it in her hair. His hands have had nine years of practice. She does not put up a hand to feel it."
+        do "take" "ribbon"
+        do "set" "ribbon-tied"
+        choice "Edric." "enough"
+    }
+    node "wren" {
+        say "She was nine."
+        say who="cass" "She's *still* nine. And she hasn't got a cough. Nobody had to raise that from anywhere. That was only you."
+        choice "You could go home and do that. Every day." "enough"
+    }
+    node "yard" {
+        say "She used to like to hear about the goat."
+        say who="cass" "You didn't need anybody to answer. You just told her. You could do that at home, by the yew."
+        choice "She was there, as much as she is here." "enough"
+    }
+    node "glad" {
+        say "I was. I was so very tired of being clever."
+        say who="cass" "Then stop. That's all. I'm not angry any more. I thought that I would be, and I got here, and you'd *laid me a place*."
+        choice "Let her go, Edric. I'll stay with you." "enough"
+    }
+    node "enough" {
+        say "..."
+        say "She asked me if it would hurt, and I said no. All I have wanted, since then, was for that to be *true*."
+        say "Sister? I can't remember how the words go."
+        say who="maren" "I have them here. Hold her hand."
+        choice "Cass draws the Dawnblade, and cuts the thread." "end" { do "scene" "edric-turns" }
+    }
+    node "fight" {
+        say "No. I am sorry. I have got her *back*. You would do it too, Cass, for any one of them. You have come all this way to do it."
+        say "Alys, my love, put your hands over your eyes."
+        choice "I'm sorry, too." "end" { do "battle" "edric"; do "scene" "finn-wakes" }
+    }
+}
+talk "edric-door" who="edric" unknown="You will have to ask me when I've a hand free." {
+    open "hello"
+    topic "crown" "crown"
+    topic "alys" "alys"
+    topic "lucan" "lucan"
+    topic "finn" "finn"
+    node "hello" ask=#true {
+        say "I have got the bar across, and my good shoulder against it. I held a door *open* for him once. I find that the other way round is much better for one's posture."
+        choice "You could come with us." "come"
+        choice "Hold on, Edric." "end"
+    }
+    node "come" to="hello" { say "I'd only be in the way, and I have something to hold on to here. Afterwards, I shall walk home, and stand in the square, and they may say whatever they like. I won't sit down." }
+    node "crown" to="hello" { say "He isn't cruel. I should like you to know that. He holds them, and it takes all that he has got, and what is left over is *manners*." }
+    node "alys" to="hello" { say "I told her about the goat." }
+    node "lucan" to="hello" { say "They shut him out. I did wonder why he was so very kind to me. I thought that it was a trick. I think, now, it was the only part that wasn't." }
+    node "finn" to="hello" { say "I have said that I am sorry. He said, 'That's all right, sir.' It was *dreadful*." }
+}
+
+talk "finn-safe" who="finn" unknown="I was asleep for that bit." {
+    open "hello"
+    topic "crown" "crown"
+    topic "lucan" "king"
+    topic "hollow-king" "king"
+    topic "edric-secret" "edric"
+    topic "lastlight" "blanket"
+    topic "black-citadel" "here"
+    node "hello" ask=#true {
+        say "Hall is secure! I've counted the doors. There's three. I'm standing where I can see them all."
+        choice "You're doing fine, Finn." "fine" when="!finn-told"
+        choice "Carry on." "end"
+    }
+    node "fine" to="hello" { say "I was asleep, Cass. The *whole time*."; say who="cass" "So was I. Then we got up."; say "...Right. Yes. Standing up straight."; do "set" "finn-told" }
+    node "crown" to="hello" { say "He tries to take it off. When he thinks that nobody's looking. He gets his fingers under it, and then something outside sort of *moves*, and he puts them down again."; do "learn" "crown" }
+    node "king" to="hello" { say "He asked me if I was warm enough. I said, 'Halt.' He said, 'Quite right.'" }
+    node "edric" to="hello" { say "He gave me his coat, in the cart. I've still got it. I don't know whether I'm supposed to *want* it." }
+    node "blanket" to="hello" { say "There was a little girl. She put a blanket on me. I'd like to give it back to her. I've folded it." }
+    node "here" to="hello" { say "It's not as bad as it looks. There's a goose." }
+}
+
+// The king, before the end.
+talk "lucan" who="lucan" unknown="You will have to forgive me. There is so *much* noise." {
+    open "hello"
+    topic "heroes" "heroes"
+    topic "crown" "holding"
+    topic "finn" "finn"
+    topic "alys" "alys"
+    topic "vigil" "vigil"
+    node "hello" ask=#true {
+        say "The old man is holding my own door against me. I find that I'm rather proud of him." when="edric-turned"
+        say "He is with her, now. I did promise. I keep all of them, in the end." when="won:edric"
+        say "Halvard's sword. Bryn's shield. And Elsbeth's ugly little lamp. It is very like having them here. They don't look me in the eye, either."
+        choice "They shut the gate on you, Lucan. We know." "gate" when="!lucan-gate"
+        choice "Why do you take our dead?" "why" when="!lucan-why"
+        choice "You never let go. You're still holding them back." "holding" when="word:crown !lucan-told"
+        choice "We won't leave without you." "ready" when="lucan-told"
+        choice "It ends here." "fight" when="!lucan-told"
+    }
+    node "gate" to="hello" {
+        say "Do they say so? In the songs?"
+        say who="cass" "No. The songs leave it out. There's a plinth, and there's nothing on it."
+        say "Nothing at all? ...Thank you. Everybody else who comes here tells me that I am remembered."
+        say who="ithiel" "I told them that I could not see you. You had waved." when="party:ithiel"
+        say "Ithiel. You had a *cold*. I have been meaning to ask, for a hundred years, whether it got better." when="party:ithiel"
+        do "set" "lucan-gate"
+    }
+    node "why" to="hello" {
+        say "Have you ever held on to a rope, with something very heavy on the other end? One takes another turn round one's hand. And then one is holding more rope."
+        say "It *says* that it only wants a few more. It says that it will be easier, with a few more."
+        say who="cass" "What does?"
+        say "...What does what?"
+        do "set" "lucan-why"
+    }
+    node "holding" {
+        say "..."
+        say "Go *on*. Run! I'll hold them, I'll be along, I only need..."
+        say "What did I say? What did I say, just then?"
+        say who="cass" "The same as you said to them."
+        say "Then be quick. I can't put it down. I've *tried*. You'll have to come and take it from me, and I shall do my very best to stop you. I am so sorry about that."
+        do "set" "lucan-told"
+        choice "We won't leave without you. Not this time." "ready"
+        choice "Give us a moment." "end"
+    }
+    node "ready" { say "That is exactly what *I* said. ...Draw your sword, little watchman. He's coming back."; choice "Cass holds up the lantern." "end" { do "scene" "king-fight" } }
+    node "fight" { say "Yes. I do think that would be best. I should stand up straight, if I were you. He always did."; choice "Cass raises the sword." "end" { do "scene" "king-fight" }; choice "Wait." "hello" }
+    node "heroes" to="hello" { say "Halvard snored. Bryn cheated at dice. Elsbeth was terrified of her horse, and I swore never to tell anybody. That's the last thing of hers that I've got, and now I've gone and told *you*." }
+    node "finn" to="hello" { say "I liked the boy. He told me to halt. Nobody has told me to do anything for such a long time." }
+    node "alys" to="hello" { say "I looked for her. I did look. She wasn't anywhere that I could reach. I ought to have *told* him so." }
+    node "vigil" to="hello" { say "Twenty monks, singing to Elsbeth all night. I used to hum along. I hope that they didn't mind." }
+}
+
+// The king is down, and the crown is not.
+talk "the-crown" who="lucan" {
+    open "now"
+    node "now" {
+        say "Quickly. It has to be *somebody*. They're all looking up. Can't you feel them looking?"
+        say who="garrick" "If it is cut while he is wearing it, Cass, then he goes with it. And they all lie down." when="party:garrick"
+        say who="maren" "The sword will cut it, Cass. I think that he would go with it. And all of them would lie down." when="!party:garrick"
+        choice "Cut the crown in two." "cut"
+        choice "Take it off, Lucan. We'll hold the door." "wait" when="lucan-told"
+        choice "Give it to me." "wear"
+    }
+    node "cut" { say "Yes. Good. He'd have... Halvard would have hesitated."; choice "Cass brings down the Dawnblade." "end" { do "scene" "end-dawn" }; choice "Not yet." "now" }
+    node "wait" {
+        say "It can't be done. It would take an *hour*. There are forty thousand of them, and nobody..."
+        say who="cass" "One hour. We've got nowhere to be."
+        say "You'll go. I shouldn't blame you. Everybody would."
+        choice "Shoulder to shoulder. Nobody shuts anything." "end" { do "scene" "one-hour" }
+        choice "Not yet." "now"
+    }
+    node "wear" {
+        say "Do you know what it is that you're asking for?"
+        say who="cass" "It's a long watch. Somebody has to be awake."
+        say who="maren" "No. Cass, *no*. You do not have to make up for it. You never did."
+        choice "Cass holds out both hands." "end" { do "scene" "end-crown" }
+        choice "...No. Not that." "now"
+    }
+}

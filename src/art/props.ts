@@ -13,7 +13,7 @@ const SIZES: Partial<Record<Prop['shape'], [number, number]>> = {
   tree: [72, 92], pine: [52, 96], deadtree: [68, 84], bush: [44, 40], well: [48, 60], stocks: [44, 46], bell: [56, 76], statue: [40, 76], plinth: [40, 30], anvil: [44, 62], boat: [76, 46],
   stall: [72, 66], altar: [52, 50], bookcase: [38, 56], pillar: [34, 76], door: [40, 56], 'door-open': [40, 56], grate: [40, 52], hearth: [56, 60],
   lamp: [32, 64], bed: [38, 50], window: [36, 42], table: [44, 44], counter: [40, 46],
-  peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62], bonfire: [96, 92], nest: [64, 48], hoard: [84, 50],
+  peak: [100, 90], grove: [48, 48], hamlet: [108, 78], citadel: [116, 112], shrine: [48, 62], bonfire: [96, 92], nest: [64, 48], hoard: [84, 50], throne: [64, 92], banner: [36, 76], chains: [44, 30], goose: [34, 36],
 };
 
 export function propImage(prop: Prop, pal: Palette, seed = 0): Image {
@@ -203,6 +203,23 @@ function draw(p: Pix, t: Prop, cx: number, f: number, seed: number): void {
       p.layer = 5; p.oval(cx, f - 9, 20, 6, 'cloth-black', -0.1);
       if (a !== '') { p.layer = 8; p.oval(cx, f - 20, 10, 14, a, 0.05); for (let i = 0; i < 16; i++) { const x = -7 + ((i * 5) % 15), y = 9 + ((i * 7) % 22); if (((x / 9) ** 2 + ((y - 20) / 13) ** 2) < 1) { p.tint(cx + x, f - y, -1); p.tint(cx + x + 1, f - y, -1); } } p.oval(cx - 3, f - 27, 2.4, 3, `!${t.light === '' ? 'lamp' : t.light}`, 0.1); } break;
     }
+    case 'throne':
+      // Too tall for anybody, with a spike for every kingdom, and a cushion that nobody has sat back on.
+      box(cx - 22, f - 10, 44, 11, stone, 6); p.layer = 2; for (const [x, h] of [[-15, 62], [-9, 72], [-3, 80], [3, 80], [9, 72], [15, 62]] as const) { p.poly([[cx + x - 4, f - 10], [cx + x - 4, f - h + 9], [cx + x, f - h], [cx + x + 4, f - h + 9], [cx + x + 4, f - 10]], stone, (X) => (X < cx + x - 1 ? 0.72 : X > cx + x + 2 ? 0.28 : 0.5)); }
+      p.layer = 3; p.rect(cx - 11, f - 56, 22, 32, a || 'cloth-black', 0.35); for (let x = -9; x < 11; x += 5) for (let y = 30; y < 54; y += 6) p.dot(cx + x + ((y / 6) % 2) * 2, f - y, 'gold', 0.6); p.oval(cx, f - 64, 4, 4, '!ghost', 0.15);
+      p.layer = 4; box(cx - 14, f - 24, 28, 13, stone, 6); p.rect(cx - 11, f - 29, 22, 5, a || 'cloth-black', 0.55); p.layer = 5; for (const x of [-19, 13]) { box(cx + x, f - 34, 6, 25, stone, 2); p.oval(cx + x + 3, f - 36, 4, 3.4, stone, 0.14); } break;
+    case 'banner':
+      // Hung from a bar on the wall, and torn along the bottom.
+      p.limb(cx - 15, f - 66, cx + 15, f - 66, 1.6, 1.6, 'metal', 0.05); p.layer = 2;
+      for (let x = -12; x <= 12; x++) { const low = 14 + Math.round(hash(x >> 1, seed, 70) * 12); for (let y = 65; y > low; y--) p.dot(cx + x, f - y, t.color || 'cloth-black', 0.42 + Math.sin(x * 0.55) * 0.16 + (y - 40) / 220); }
+      p.layer = 3; p.tube(cx, f - 46, f - 42, 6, 6, a || 'gold', 0); for (const x of [-5, 0, 5]) p.poly([[cx + x - 2, f - 46], [cx + x, f - 53], [cx + x + 2, f - 46]], a || 'gold', 0.6); break;
+    case 'chains':
+      // Two rings in the floor, and a length of chain between, every other link seen edge on.
+      for (const x of [-15, 15]) { p.layer = 1; p.oval(cx + x, f - 2, 6, 3, stone, 0); p.layer = 2; p.oval(cx + x, f - 8, 4.4, 5, 'metal', 0.05, (X, Y) => ((X - cx - x) / 2.4) ** 2 + ((Y - f + 8) / 3) ** 2 > 1); }
+      for (let i = 0; i < 13; i++) { const x = -12 + i * 2, y = f - 5 - Math.round(Math.abs(Math.sin(i * 0.9)) * 7); p.layer = 3 + i; if (i % 2) p.oval(cx + x, y, 2.6, 1.8, 'metal', 0.12); else p.line(cx + x - 1, y, cx + x + 1, y, 'metal', 0.35, 2); } break;
+    case 'goose':
+      p.oval(cx, f, 9, 2.4, 'cloth-black', -0.3); for (const x of [-2, 2]) p.line(cx + x, f - 5, cx + x, f, a || stone, 0.5); p.layer = 2; p.oval(cx + 1, f - 10, 9.5, 6, t.color || stone, 0.1); p.poly([[cx + 8, f - 13], [cx + 15, f - 16], [cx + 9, f - 8]], t.color || stone, 0.45);
+      p.layer = 3; p.curve([cx - 6, f - 11], [cx - 12, f - 17], [cx - 7, f - 25], 3, 2, t.color || stone, 0.12); p.layer = 4; p.oval(cx - 7, f - 26, 3.6, 3, t.color || stone, 0.16); p.poly([[cx - 10, f - 27], [cx - 15, f - 25], [cx - 10, f - 24]], a || stone, 0.6); p.dot(cx - 8, f - 27, 'cloth-black', 0); p.layer = 5; p.oval(cx + 2, f - 11, 6, 3.4, t.color || stone, -0.06); break;
     case 'hoard':
       for (let x = -38; x <= 38; x++) { const top = 26 * Math.cos((x / 38) * 1.5) ** 0.8 * (0.85 + noise(x / 7, 3, 61) * 0.3) || 0; for (let y = 0; y < top; y++) { const h = hash(x >> 1, y >> 1, 62); p.dot(cx + x, f - y, h > 0.96 ? 'cloth-red' : h > 0.93 ? 'cloth-blue' : 'gold', 0.3 + (y / 30) * 0.35 + (hash(x >> 1, y, 63) > 0.6 ? 0.2 : 0) - (x / 38) * 0.12); } }
       p.layer = 2; p.limb(cx - 14, f - 18, cx - 24, f - 34, 1.4, 1, 'metal', 0.1); p.line(cx - 22, f - 25, cx - 14, f - 29, 'gold', 0.7, 2); p.layer = 3; p.oval(cx + 15, f - 20, 6, 4.6, 'metal', 0.05); p.oval(cx + 15, f - 22, 4.4, 2, 'cloth-black', -0.1); p.layer = 4; p.tube(cx - 2, f - 34, f - 26, 4.6, 2.4, 'gold', 0.1); p.tube(cx - 2, f - 26, f - 22, 1, 3, 'gold', 0); break;
