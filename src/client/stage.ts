@@ -8,12 +8,12 @@ import {
   Scene, ShaderMaterial, SRGBColorSpace, Vector3, WebGLRenderTarget, type Material, type WebGLRenderer,
 } from 'three';
 import { PropKind, TileKind } from '../sim/kinds.ts';
-import { gridOf, type Grid } from '../sim/map.ts';
+import { type Grid } from '../sim/map.ts';
 import { type Image } from '../art/pix.ts';
 import { bakeFace, bakeTop, bakeWater, facesOf, STEP_H, TILE_H, TILE_W } from '../art/ground.ts';
 import { cellOf, FRAMES } from '../art/people.ts';
 import { PROP_BASE } from '../art/props.ts';
-import { arrowImage, FX, FX_FRAMES, fxStrip, markImage, roundImage } from '../art/fx.ts';
+import { arrowImage, FX, FX_FRAMES, fxStrip, markImage, pipsImage, roundImage } from '../art/fx.ts';
 import { type Art } from './art.ts';
 
 const PX = TILE_W, PZ = TILE_H;
@@ -30,10 +30,10 @@ const TILES_ACROSS = 8;
 export type Facing = 'down' | 'up' | 'left' | 'right';
 export interface ActorPose {
   look: string; x: number; y: number; z: number; facing: string; frame: number;
-  flash?: number; ghost?: number; fallen?: boolean; hp?: number | undefined; foe?: boolean; lift?: number; grey?: boolean;
+  flash?: number; ghost?: number; fallen?: boolean; hp?: number | undefined; foe?: boolean; /** A foe's poise left, and the most it has. */ poise?: [number, number] | undefined; lift?: number; grey?: boolean;
 }
 export interface PropPose { prop: string; x: number; y: number; z: number; back: boolean }
-export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast'; x: number; y: number }
+export interface Mark { kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold' | 'soon'; x: number; y: number }
 /** What the hour and the weather do to a place out of doors. `fall` counts what falls, in shares of a full rain. */
 export interface Sky { light: Color; fall: 'none' | 'rain' | 'snow'; amount: number; fallColor: number; fog: number; fogColor: number }
 export interface Fx { id: string; kind: string; x: number; y: number; z: number; at: number }
@@ -81,7 +81,7 @@ function upright(q: Quads, x: number, y: number, z: number, w: number, h: number
   q.add([l, top, zz, r, top, zz, r, low, zz, l, low, zz], uv, UPRIGHT);
 }
 
-interface Actor { mesh: Mesh<BufferGeometry, MeshLambertMaterial>; shadow: Mesh; key: string; w: number; h: number; base: number; frame: string; bar?: [Mesh, Mesh] }
+interface Actor { mesh: Mesh<BufferGeometry, MeshLambertMaterial>; shadow: Mesh; key: string; w: number; h: number; base: number; frame: string; bar?: [Mesh, Mesh]; pips?: Mesh<PlaneGeometry, MeshBasicMaterial> }
 interface Lamp { x: number; y: number; z: number; color: Color; size: number; seed: number }
 
 export class Stage {
@@ -198,10 +198,10 @@ export class Stage {
     this.#motes = new Points(g, new PointsMaterial({ color: s.motes, size: 1, sizeAttenuation: false, transparent: true, opacity: 0.8, depthTest: false }));
     this.#motes.frustumCulled = false; this.#motes.renderOrder = 21;
     this.#world.add(this.#motes);
-    const map = this.#grid?.id;
+    const grid = this.#grid;
     this.#grid = undefined;
     this.#propKey = undefined;
-    if (map !== undefined) this.show(map);
+    if (grid !== undefined) this.show(grid);
   }
 
   #resize(): void {
@@ -228,8 +228,7 @@ export class Stage {
 
   get map(): string { return this.#grid?.id ?? ''; }
 
-  show(id: string): void {
-    const grid = gridOf(this.#art.content, id);
+  show(grid: Grid): void {
     if (grid === this.#grid) return;
     this.#grid = grid;
     this.#propKey = undefined;
@@ -348,7 +347,7 @@ export class Stage {
   #drop(id: string): void {
     const a = this.#actors.get(id);
     if (a === undefined) return;
-    this.#world.remove(a.mesh, a.shadow, ...(a.bar ?? []));
+    this.#world.remove(a.mesh, a.shadow, ...(a.bar ?? []), ...(a.pips === undefined ? [] : [a.pips]));
     a.mesh.geometry.dispose(); a.mesh.material.dispose();
     this.#actors.delete(id);
   }
@@ -398,6 +397,7 @@ export class Stage {
   }
 
   #bar(a: Actor, p: ActorPose, x: number, y: number, z: number): void {
+    if (a.pips !== undefined) a.pips.visible = false;
     if (p.hp === undefined) { a.bar?.forEach((m) => { m.visible = false; }); return; }
     if (a.bar === undefined) {
       const make = (color: number, order: number): Mesh => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color, depthTest: false, transparent: true })); m.renderOrder = order; this.#world.add(m); return m; };
@@ -407,6 +407,13 @@ export class Stage {
     back.visible = fill.visible = true;
     back.scale.set(W / PX, 4 / PZ, 1); back.position.set(x, high, z);
     fill.scale.set(w / PX, 2 / PZ, 1); fill.position.set(x - (W - 2 - w) / 2 / PX, high, z);
+    if (p.poise !== undefined && p.poise[1] > 0) {
+      const [left, most] = p.poise, wide = most * 6 + 1;
+      if (a.pips === undefined) { a.pips = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ depthTest: false, transparent: true })); a.pips.renderOrder = 31; this.#world.add(a.pips); }
+      const t = this.#tex(`pips/${left}/${most}`, () => pipsImage(left, most));
+      if (a.pips.material.map !== t) { a.pips.material.map = t; a.pips.material.needsUpdate = true; }
+      a.pips.visible = true; a.pips.scale.set(wide / PX, 6 / PZ, 1); a.pips.position.set(x + (wide % 2) / 2 / PX, high + 6 / PZ, z);
+    }
     ((fill as Mesh).material as MeshBasicMaterial).color.set(p.foe === true ? 0xe0584c : p.hp > 0.35 ? 0x6cd078 : 0xf0b040);
   }
 
@@ -418,9 +425,9 @@ export class Stage {
       const t = this.#tex(`mark/${k.kind}`, () => markImage(k.kind, this.#art.palette));
       if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; }
       m.material.opacity = k.kind === 'cursor' ? 1 : 0.72 + Math.sin(time * 4) * 0.14;
-      m.renderOrder = k.kind === 'cursor' ? 5 : 3;
+      m.renderOrder = k.kind === 'cursor' ? 5 : k.kind === 'soon' ? 4 : 3;
       m.visible = true;
-      m.position.set(k.x + 0.5, grid.ground(k.x, k.y) / 2 + (k.kind === 'cursor' ? 0.05 : 0.02), k.y + 0.5);
+      m.position.set(k.x + 0.5, grid.ground(k.x, k.y) / 2 + (k.kind === 'cursor' ? 0.05 : k.kind === 'soon' ? 0.035 : 0.02), k.y + 0.5);
     });
     for (let i = list.length; i < this.#marks.length; i++) this.#marks[i]!.visible = false;
     if (this.#arrow === undefined) {

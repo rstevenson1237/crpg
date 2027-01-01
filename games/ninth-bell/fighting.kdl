@@ -1,13 +1,16 @@
 // Everything battles are made of: what people can do, what it leaves on them, what they carry and what they face.
 
 // --- The company
-ability "cut" name="Cut" about="A plain, honest blow." kind="strike" power=4 cue="blade" fx="slash"
+ability "cut" name="Cut" about="A plain, honest blow." kind="strike" power=4 cue="blade" fx="slash" { practice 8 { teaches "parry" }; practice 20 { teaches "charge" } }
 ability "shield-bash" icon="shield" name="Shield Bash" about="Knocks a foe back a tile. Into water, off ledges, away from Pell. Water hurts most." kind="strike" power=1 cost=1 push=1 cue="smash" fx="smash"
 ability "hold-the-line" name="Hold the Line" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" time=4 cue="ward" fx="ward"
+ability "parry" icon="shield" name="Parry" about="A stance. The first blow from in front of you is turned aside, and answered." kind="aid" range=0 min-range=0 cost=1 time=3 status="parrying" cue="ward" fx="ward"
+ability "charge" icon="boot" name="Charge" about="Run at a foe in a straight line. Every tile you run adds to the blow, and it knocks them back." kind="strike" power=2 range=5 min-range=2 charge=1 push=1 cost=2 time=6 cue="smash" fx="smash"
 ability "staff-rap" name="Staff Rap" about="Undignified, but free." kind="strike" power=3 time=4 cue="smash" fx="smash"
 ability "ember" name="Ember" about="A thrown coal of light. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 time=4 cue="fire" fx="fire"
 ability "flare" name="Flare" about="Bursts on every foe near the target." kind="spell" power=4 range=4 area=1 cost=4 climb=9 time=3 build=3 cue="fire" fx="fire"
 ability "knife" name="Knife" about="Fast, and much worse from behind." kind="strike" power=3 time=3 cue="blade" fx="slash"
+ability "in-and-out" name="In and Out" about="Walk in, strike, and be back where you started before they turn round." kind="strike" power=3 cost=2 time=3 returns=#true cue="blade" fx="slash"
 ability "thrown-knife" name="Thrown Knife" about="Reaches three tiles. Tobin always gets it back." kind="strike" power=2 range=3 min-range=2 climb=6 cost=1 time=3 cue="blade" fx="arrow"
 ability "hamstring" name="Hamstring" about="A light cut that leaves a foe slow." kind="strike" power=1 cost=2 status="slowed" time=4 cue="blade" fx="slash"
 ability "mace" name="Mace" about="Blessed iron." kind="strike" power=5 time=6 cue="smash" fx="smash"
@@ -22,17 +25,20 @@ ability "vigil" name="Vigil" about="With Oda. Nobody else is lost tonight. Heals
 // --- What faces them
 ability "bite" name="Bite" about="" kind="strike" power=4 time=4 cue="bite" fx="slash"
 ability "latch" name="Latch" about="" kind="strike" power=2 cost=3 status="bleeding" cue="bite" fx="slash"
+ability "raise-claws" name="Raised Claws" about="" kind="aid" range=0 min-range=0 cost=1 time=3 status="braced" cue="ward" fx="ward"
 ability "pincer" name="Pincer" about="" kind="strike" power=6 time=7 cue="smash" fx="smash"
-ability "scuttle" name="Scuttling Charge" about="" kind="strike" power=2 cost=3 push=1 time=6 cue="smash" fx="smash"
+ability "scuttle" name="Scuttling Charge" about="" kind="strike" power=2 cost=2 range=4 min-range=2 charge=1 push=1 time=6 cue="smash" fx="smash"
 ability "cold-fire" name="Cold Fire" about="" kind="spell" power=2 range=3 cost=1 climb=9 cue="water" fx="light"
 ability "grasp" name="Grasp" about="" kind="strike" power=4 cue="water" fx="shade"
 ability "drag-under" name="Drag Under" about="" kind="strike" power=3 cost=3 status="slowed" time=6 cue="water" fx="water"
 ability "handbell" name="Handbell" about="" kind="spell" power=2 range=3 cost=2 climb=9 status="hollow" time=3 build=2 cue="toll" fx="shade"
-ability "rope-lash" name="Rope Lash" about="" kind="strike" power=5 range=2 climb=9 time=6 cue="blade" fx="slash"
+ability "rope-lash" name="Rope Lash" about="" kind="strike" power=5 range=2 shape="line" controls="ahead" climb=9 time=6 cue="blade" fx="slash"
 ability "toll" name="The Ninth Toll" about="" kind="spell" power=7 range=4 area=1 cost=4 climb=9 status="hollow" time=3 build=4 cue="toll" fx="water"
 ability "undertow" name="Undertow" about="" kind="strike" power=4 cost=2 push=2 climb=9 time=6 cue="water" fx="water"
 
 status "guarded" name="Guarded" about="Takes less from blows." turns=2 good=#true guard=3 color="#a0c8f0"
+status "parrying" name="Parrying" about="Answers the next blow from the front." turns=1 good=#true parry=#true color="#f0e0a0"
+status "braced" name="Braced" about="Strikes whoever steps onto the ground they hold." turns=1 good=#true brace=#true color="#e0c080"
 status "kindled" name="Kindled" about="Strikes harder." turns=3 good=#true might=3 wit=3 color="#ffd070"
 status "slowed" name="Slowed" about="Acts later, moves less." turns=2 speed=-4 move=-2 color="#80a0b0"
 status "burning" name="Burning" about="Loses health each turn." turns=2 hurt=3 color="#ff8040"
@@ -42,12 +48,12 @@ status "hollow" name="Hollow" about="Hears the bell. Hits softer." turns=2 might
 status "listening" name="Listening" about="Has stopped to listen." turns=1 stun=#true color="#c0fff0"
 status "remembered" name="Remembered" about="Someone said his name. The bell has less of a hold." turns=9 guard=-3 might=-3 wit=-3 color="#ffe0a0"
 
-character "leech" name="Bog Leech" look="leech" { stats hp=19 focus=3 might=6 wit=0 guard=1 speed=7 move=3 jump=1; abilities "bite" "latch" }
-character "crab" name="Bell Crab" look="crab" { stats hp=24 focus=3 might=7 wit=0 guard=4 speed=6 move=3 jump=1; abilities "pincer" "scuttle" }
+character "leech" name="Bog Leech" look="leech" poise=2 { stats hp=19 focus=3 might=6 wit=0 guard=1 speed=7 move=3 jump=1; abilities "bite" "latch" }
+character "crab" name="Bell Crab" look="crab" poise=3 { stats hp=24 focus=3 might=7 wit=0 guard=4 speed=6 move=3 jump=1; abilities "pincer" "scuttle" "raise-claws" }
 character "wisp" name="Marsh Wisp" look="wisp" { stats hp=14 focus=6 might=1 wit=6 guard=0 speed=10 move=4 jump=4; abilities "cold-fire" }
-character "drowned" name="Drowned Walker" look="drowned" { stats hp=24 focus=3 might=6 wit=1 guard=2 speed=6 move=3 jump=1; abilities "grasp" "drag-under" }
-character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" { stats hp=26 focus=6 might=6 wit=4 guard=2 speed=7 move=3 jump=1; abilities "grasp" "handbell" }
-character "warden" name="The Bell-Warden" look="warden" big=#true { stats hp=84 focus=9 might=8 wit=7 guard=4 speed=8 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
+character "drowned" name="Drowned Walker" look="drowned" poise=2 { stats hp=24 focus=3 might=6 wit=1 guard=2 speed=6 move=3 jump=1; abilities "grasp" "drag-under" }
+character "drowned-ringer" name="Drowned Ringer" look="drowned-ringer" poise=3 { stats hp=26 focus=6 might=6 wit=4 guard=2 speed=7 move=3 jump=1; abilities "grasp" "handbell" }
+character "warden" name="The Bell-Warden" look="warden" poise=6 big=#true { stats hp=84 focus=9 might=8 wit=7 guard=4 speed=8 move=3 jump=2; abilities "rope-lash" "toll" "undertow" }
 
 // --- Things to carry
 item "tonic" name="Reed Tonic" about="Bitter, green and warming. Restores 14 health." kind="use" heal=14 price=10 icon="potion" icon-color="cloth-green"

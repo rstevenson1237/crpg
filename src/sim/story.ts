@@ -8,7 +8,7 @@ import { AbilityKind, BattleKind, CampaignKind, CharacterKind, ClassKind, Factio
 import { DIRS, gridOf, pathTo, toward, type Placed, type Point } from './map.ts';
 import { dayOf, goToTime, hourOf, partOf, passTime, setWeather, startClock, turnWeather } from './clock.ts';
 import { Atlas, Clock, contentIn, Field, Fight, Script, Shop, Story, Talk, type Member } from './state.ts';
-import { fightStats, startFight, summon } from './fight.ts';
+import { changeGround, fightStats, startFight, summon } from './fight.ts';
 
 export const TICKS = 60;
 
@@ -394,6 +394,7 @@ function run(world: World, step: Step): boolean {
     case 'shop': world.resource(Shop).id = a; return false;
     case 'train': world.resource(Shop).mentor = a; return false;
     case 'summon': summon(world, a); return true;
+    case 'ground': changeGround(world, a, b); return true;
     case 'battle': startFight(world, a); return false;
     case 'go': arrive(world, a, b); return true;
     case 'talk': startTalk(world, a, ''); return false;
@@ -602,7 +603,7 @@ export function newGame(world: World): void {
   world.resource(Shop).id = '';
   world.resource(Atlas).maps = [];
   startClock(world);
-  Object.assign(world.resource(Fight), { beats: [], bag: [], id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
+  Object.assign(world.resource(Fight), { beats: [], pending: [], ground: [], bag: [], id: '', units: [], turn: -1, phase: 'clock', spoken: [], fx: [], banner: '', plan: null });
   const f = world.resource(Field);
   Object.assign(f, { facing: 'up', heldDir: '', steps: 0 });
   arrive(world, c.startMap, c.startSpot);

@@ -699,7 +699,7 @@ Written `texture "<id>"`.
 
 | Name | Type | Default | Kind | Written as |
 |---|---|---|---|---|
-| `pattern` | one of "flat", "grass", "earth", "cobble", "brick", "ashlar", "planks", "shingle", "water", "plaster", "flag", "mud", "carpet", "timber", "sand" | "flat" | config | property, or argument 1 |
+| `pattern` | one of "flat", "grass", "earth", "cobble", "brick", "ashlar", "planks", "shingle", "water", "plaster", "flag", "mud", "carpet", "timber", "sand", "cracked" | "flat" | config | property, or argument 1 |
 | `color` | text | "stone" | config | property, or argument 2 |
 | `accent` | text | "" | config | property, or argument 3 |
 | `image` | text | "" | config | property |
@@ -717,6 +717,8 @@ Written `tile "<id>"`.
 | `cost` | a whole number | 1 | config | property |
 | `prop` | the id of a prop | "" | config | property |
 | `water` | #true or #false | #false | config | property |
+| `becomes` | the id of a tile | "" | config | property |
+| `pit` | #true or #false | #false | config | property |
 
 ### `prop`
 
@@ -887,6 +889,7 @@ Written `character "<id>"`.
 | `charm` | the id of a item or #null | #null | config | property |
 | `bonds` | a list of text | (empty) | config | child node |
 | `big` | #true or #false | #false | config | property |
+| `poise` | a whole number | 1 | config | property |
 | `talk` | the id of a talk or #null | #null | config | property |
 
 ### `ability`
@@ -901,6 +904,10 @@ Written `ability "<id>"`.
 | `power` | a whole number | 0 | config | property |
 | `range` | a whole number | 1 | config | property |
 | `min-range` | a whole number | 1 | config | property |
+| `shape` | one of "blast", "line", "arc" | "blast" | config | property |
+| `controls` | one of "", "ahead", "corners" | "" | config | property |
+| `charge` | a whole number | 0 | config | property |
+| `returns` | #true or #false | #false | config | property |
 | `area` | a whole number | 0 | config | property |
 | `cost` | a whole number | 0 | config | property |
 | `climb` | a whole number | 2 | config | property |
@@ -941,6 +948,8 @@ Written `status "<id>"`.
 | `move` | a whole number | 0 | config | property |
 | `hurt` | a whole number | 0 | config | property |
 | `stun` | #true or #false | #false | config | property |
+| `parry` | #true or #false | #false | config | property |
+| `brace` | #true or #false | #false | config | property |
 | `color` | text | "#ffffff" | config | property |
 
 ### `item`
@@ -1076,17 +1085,24 @@ Written `rules "<id>"`.
 | `speed-chance` | a number | 0.01 | config | property |
 | `height-blow` | a number | 0.1 | config | property |
 | `height-most` | a number | 0.3 | config | property |
+| `height-range` | a whole number | 2 | config | property |
+| `answer-power` | a whole number | 4 | config | property |
 | `assist-bond` | a whole number | 1 | config | property |
 | `assist-power` | a whole number | 3 | config | property |
 | `assist-share` | a number | 0.7 | config | property |
 | `assist-top-bond` | a whole number | 3 | config | property |
 | `assist-top-share` | a number | 1 | config | property |
+| `front-poise` | a whole number | 1 | config | property |
+| `side-poise` | a whole number | 2 | config | property |
+| `back-poise` | a whole number | 3 | config | property |
+| `push-poise` | a whole number | 2 | config | property |
 | `duet-reach` | a whole number | 2 | config | property |
 | `throw-reach` | a whole number | 2 | config | property |
 | `push-wall` | a whole number | 3 | config | property |
 | `push-water` | a whole number | 8 | config | property |
 | `fall-from` | a whole number | 2 | config | property |
 | `push-fall` | a whole number | 3 | config | property |
+| `pit-fall` | a whole number | 6 | config | property |
 | `rest-time` | a whole number | 3 | config | property |
 | `walk-time` | a number | 0.5 | config | property |
 | `item-time` | a whole number | 4 | config | property |
@@ -1130,11 +1146,14 @@ Written `battle "<id>"`.
 | `foe › at` | text | "" | config | property, or argument 3 |
 | `foe › when` | text | "" | config | property |
 | `foe › later` | #true or #false | #false | config | property |
+| `foe › rises` | #true or #false | #false | config | property |
 | `before` | the id of a scene | "" | config | property |
 | `win` | the id of a scene | "" | config | property |
 | `lose` | the id of a scene | "" | config | property |
 | `beats` | a list of a child node | (empty) | config | one `beat` child node per item |
 | `beat › when` | text | "" | config | property, or argument 1 |
+| `beat › after` | a whole number | 0 | config | property |
+| `beat › warn` | text | "" | config | property |
 | `beat › steps` | a list of a child node | (empty) | config | one `do` child node per item |
 | `do › verb` | text | "" | config | property, or argument 1 |
 | `do › a` | text | "" | config | property, or argument 2 |

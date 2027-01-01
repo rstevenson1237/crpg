@@ -5,7 +5,7 @@ import { headless } from './headless.ts';
 import { Bot } from './bot.ts';
 import { carried, carry, holds, makeMember, runScript, setFlag, startTalk } from './sim/story.ts';
 import { AbilityKind } from './sim/kinds.ts';
-import { addStatus, catcher, currentUnit, forecast, order, reach, startFight, turnTime, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
+import { addStatus, canGoBack, catcher, fightGrid, heldBy, soon, currentUnit, forecast, order, reach, startFight, turnTime, struck, targetsFrom, unitAbilities, whyNot } from './sim/fight.ts';
 import { Act, Ask, Buy, Choose, contentIn, Equip, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, LeaveShop, modeOf, Sell, Shop, Story, UseItem } from './sim/state.ts';
 import { loadGame } from '../tools/load.ts';
 
@@ -143,6 +143,68 @@ describe('things a review found', () => {
       expect([u.cast, u.focus < focus, foe.hp < 19]).toEqual([null, !spoiled, !spoiled]);
     }
   });
+  /** Ines and one leech on open ground, everybody else gone. */
+  const duel = () => {
+    const sim = fight('undercroft-hall'), w = sim.world, f = w.resource(Fight);
+    until(sim, () => modeOf(w) === 'battle' && f.phase === 'command' && currentUnit(w)?.id === 'ines');
+    const u = currentUnit(w)!, foe = f.units.find((x) => x.foe)!;
+    for (const x of f.units) if (x !== u && x !== foe && x.id !== 'pell') x.down = true;
+    Object.assign(f.units.find((x) => x.id === 'pell')!, { x: 1, y: 10, ct: -900 });
+    Object.assign(u, { x: 7, y: 9, facing: 'up', hp: 30 }); Object.assign(foe, { x: 7, y: 6, facing: 'down', hp: 24, ct: -900 });
+    return { sim, w, f, u, foe };
+  };
+  it('the ground beside a foe ends a walk, and the ground behind it does not', () => {
+    const { w, u, foe } = duel(), at = (x: number, y: number) => reach(w, u).find((r) => r.x === x && r.y === y)?.cost;
+    expect(heldBy(w, foe).map((p) => `${p.x},${p.y}`).sort()).toEqual(['6,6', '7,7', '8,6']);
+    // Straight up is two tiles to the held one. Past the foe's side is not to be had in one walk.
+    expect([at(7, 7), at(6, 6), at(6, 5)]).toEqual([2, 4, undefined]);
+    Object.assign(u, { x: 6, y: 6 });
+    expect([at(6, 5), at(7, 5)]).toEqual([1, 2]);
+    addStatus(w, foe, 'staggered');
+    expect(heldBy(w, foe)).toEqual([]);
+  });
+  it('a charge runs up, hits harder for the run, and a braced foe stops it', () => {
+    for (const stand of [false, true]) {
+      const { sim, w, f, u, foe } = duel();
+      w.resource(Story).party[0]!.learned.push('charge');
+      if (stand) { addStatus(w, foe, 'braced'); }
+      const plan = forecast(w, u, 'charge', foe), hp = [foe.hp, u.hp];
+      sim.send(FightAct, { ability: 'charge', x: foe.x, y: foe.y }); sim.tick(1);
+      expect([u.x, u.y]).toEqual([7, 7]);
+      expect([hp[0]! - foe.hp, hp[1]! - u.hp]).toEqual(stand ? [0, plan.answer] : [expect.any(Number), 0]);
+      if (!stand) expect([0, plan.amount]).toContain(hp[0]! - foe.hp);
+      until(sim, () => f.phase !== 'acting');
+    }
+  });
+  it('a parry answers one blow from the front, and none from behind', () => {
+    const { w, u, foe } = duel();
+    w.resource(Story).party[0]!.learned.push('parry');
+    addStatus(w, u, 'parrying');
+    Object.assign(foe, { x: 7, y: 8 });
+    expect(forecast(w, foe, 'grasp', u)).toMatchObject({ parried: true, amount: 0 });
+    u.facing = 'down';
+    expect(forecast(w, foe, 'grasp', u).parried).toBe(false);
+  });
+  it('breaking a foe\'s poise leaves it open to everybody until its next turn', () => {
+    const { sim, w, f, u, foe } = duel(), pell = f.units.find((x) => x.id === 'pell')!;
+    Object.assign(foe, { poise: 3, hp: 200, ct: 40, facing: 'down' }); Object.assign(u, { x: 7, y: 7 });
+    expect(forecast(w, u, 'cut', foe)).toMatchObject({ side: 'front', poise: 1, opens: false });
+    Object.assign(u, { x: 7, y: 5 }); Object.assign(pell, { x: 7, y: 7 });
+    for (const m of w.resource(Story).party) m.bond = 1;
+    // From behind it takes all three, and nobody joins in until it is open.
+    expect(forecast(w, u, 'cut', foe)).toMatchObject({ side: 'back', poise: 3, opens: true, helper: '' });
+    const behind = forecast(w, u, 'cut', foe).amount;
+    sim.send(FightAct, { ability: 'cut', x: foe.x, y: foe.y }); sim.tick(1);
+    expect([foe.open, foe.poise, foe.ct, heldBy(w, foe)]).toEqual([true, 0, 0, []]);
+    Object.assign(u, { x: 7, y: 7 }); Object.assign(pell, { x: 6, y: 6 });
+    expect(forecast(w, u, 'cut', foe)).toMatchObject({ side: 'front', amount: behind, chance: 1, poise: 0, helper: 'pell' });
+    // Its next turn puts it back on its feet.
+    for (const x of f.units) if (x !== foe) x.ct = -900;
+    until(sim, () => f.phase === 'command');
+    sim.send(FightWait, { facing: 'up' }); sim.tick(1); u.ct = -900;
+    until(sim, () => !foe.open);
+    expect(foe.poise).toBe(2);
+  });
   it('the Warden calls for help once, when half beaten', () => {
     const sim = game(), w = sim.world, f = w.resource(Fight), s = w.resource(Story);
     for (const m of ['tobin', 'oda']) s.party.push(makeMember(contentIn(w), m));
@@ -155,9 +217,9 @@ describe('things a review found', () => {
   /** The Ninth Bell with a battle of our own in it. */
   const custom = (battle: Record<string, unknown>, scenes: Record<string, unknown[]> = {}) => {
     const data = structuredClone(content.data) as any, step = (s: object) => ({ verb: '', a: '', b: '', n: 1, when: '', ...s });
-    const foe = (f: object) => ({ id: '', character: 'crab', at: 'north', when: '', later: false, ...f });
+    const foe = (f: object) => ({ id: '', character: 'crab', at: 'north', when: '', later: false, rises: false, ...f });
     const base = data.kinds.battle['marsh-crabs'];
-    data.kinds.battle['test'] = { ...base, win: '', before: '', lose: '', target: '', pleas: [], ...battle, foes: (battle['foes'] as object[]).map(foe), beats: ((battle['beats'] ?? []) as any[]).map((b) => ({ when: b.when, steps: b.steps.map(step) })) };
+    data.kinds.battle['test'] = { ...base, win: '', before: '', lose: '', target: '', pleas: [], ...battle, foes: (battle['foes'] as object[]).map(foe), beats: ((battle['beats'] ?? []) as any[]).map((b) => ({ after: 0, warn: '', ...b, steps: b.steps.map(step) })) };
     for (const [id, steps] of Object.entries(scenes)) data.kinds.scene[id] = { steps: (steps as object[]).map(step) };
     const sim = headless(loadContent(data)); new Bot(sim).settle(); return sim;
   };
@@ -195,6 +257,44 @@ describe('things a review found', () => {
     expect(holds(w, 'won:test')).toBe(false);
     fell('b');
     until(sim, () => { if (f.phase === 'command') f.phase = 'clock'; return holds(w, 'won:test'); });
+  });
+  it('cracked ground falls in behind whoever crosses it, and under whoever stops on it or is pushed onto it', () => {
+    const sim = custom({ foes: [{ id: 'a' }] }), w = sim.world, f = w.resource(Fight);
+    startFight(w, 'test'); until(sim, () => f.phase === 'command');
+    const u = currentUnit(w)!, foe = f.units.find((x) => x.foe)!, step = { x: 0, y: 0 }, tile = (p: { x: number; y: number }) => fightGrid(w).tileId(p.x, p.y);
+    // A tile two steps off in a line, and the one between.
+    const line = reach(w, u).find((r) => r.from?.from !== undefined && r.from.from.from === undefined && Math.abs(r.x - u.x) + Math.abs(r.y - u.y) === 2 && (r.x === u.x || r.y === u.y))!;
+    Object.assign(step, { x: line.from!.x, y: line.from!.y }); f.ground = [{ ...step, tile: 'cracked' }];
+    const start = { x: u.x, y: u.y }, hp = u.hp;
+    sim.send(FightMove, { x: line.x, y: line.y }); sim.tick(1); until(sim, () => f.phase === 'command');
+    expect([u.x, u.y, u.hp, tile(step), fightGrid(w).open(step.x, step.y), canGoBack(u)]).toEqual([line.x, line.y, hp, 'hole', false, false]);
+    expect(start).not.toEqual({ x: u.x, y: u.y });
+    f.ground = [{ x: u.x, y: u.y, tile: 'cracked' }];
+    sim.send(FightWait, { facing: '' }); sim.tick(1);
+    expect([u.hp, tile(line), u.x === line.x && u.y === line.y]).toEqual([hp - 6, 'hole', false]);
+    // A push: the foe stays on the brink, hurt, and the ground goes.
+    until(sim, () => f.phase === 'command'); f.ground = [];
+    const by = currentUnit(w)!, at = reach(w, by).find((r) => fightGrid(w).open(r.x + 1, r.y) && fightGrid(w).open(r.x + 2, r.y) && !f.units.some((o) => o !== by && o.y === r.y && (o.x === r.x + 1 || o.x === r.x + 2)))!;
+    Object.assign(by, { x: at.x, y: at.y }); Object.assign(foe, { x: at.x + 1, y: at.y, hp: 30 });
+    f.ground = [{ x: at.x + 2, y: at.y, tile: 'cracked' }];
+    const id = content.ids(AbilityKind).find((i) => { const a = content.get(AbilityKind, i); return a.push > 0 && a.kind === 'strike' && a.range === 1 && a.partner === null && a.build === 0; })!; by.focus = 20;
+    expect(forecast(w, by, id, foe)).toMatchObject({ push: 'pit', pushHurt: 6 });
+  });
+  it('what is announced is counted down, comes up where nobody stands, and never comes once the battle is won', () => {
+    const rising = { foes: [{ id: 'a' }, { id: 'b', at: 'east', later: true, rises: true }, { id: 'c', at: 'west', later: true, rises: true }], beats: [{ when: 'turn>=0', after: 2, warn: 'Look down.', steps: [{ verb: 'summon', a: 'b' }, { verb: 'summon', a: 'c' }] }] };
+    const sim = custom(rising), w = sim.world, f = w.resource(Fight);
+    startFight(w, 'test'); until(sim, () => f.pending.length === 1);
+    const [next] = soon(w), due = f.pending[0]!.turn;
+    expect(next).toMatchObject({ text: 'Look down.', left: 2 }); expect(next!.rising).toHaveLength(2);
+    const ours = f.units.find((u) => !u.foe)!; Object.assign(ours, next!.rising[0]);
+    until(sim, () => { if (f.phase === 'command') sim.send(FightWait, { facing: '' }); return f.pending.length === 0; });
+    expect(f.rounds).toBe(due);
+    until(sim, () => modeOf(w) === 'battle');
+    expect(f.units.filter((u) => u.foe).map((u) => u.id)).toEqual(['a', 'c']);
+    const quick = custom(rising), q = quick.world, g = q.resource(Fight);
+    startFight(q, 'test'); until(quick, () => g.pending.length === 1);
+    Object.assign(g.units.find((u) => u.id === 'a')!, { hp: 0, down: true });
+    until(quick, () => { if (g.phase === 'command') g.phase = 'clock'; return holds(q, 'won:test'); });
   });
   it('a shop sells once what it sells once, and never on credit', () => {
     const sim = game(), w = sim.world, s = w.resource(Story);

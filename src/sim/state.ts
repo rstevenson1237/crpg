@@ -61,6 +61,8 @@ const unit = t.struct({
   id: t.str(), character: t.str(), foe: t.bool(), hp: t.int(), focus: t.int(), ct: t.int(),
   ...walker, path: t.list(t.int()), moved: t.bool(), acted: t.bool(), backX: t.int(), backY: t.int(),
   statuses: t.list(t.struct({ id: t.str(), turns: t.int() })), down: t.bool(), poseUntil: t.int(), pose: t.str(),
+  /** What is left of a foe's poise. With none it is `open` until its next turn begins. */
+  poise: t.int(), open: t.bool(),
   /** Segments this turn has taken so far, which say how soon the next one comes. */
   spent: t.int(),
   /** What it is building up, and at whom (`on`, a unit's id) or where. A blow before it lands spoils it. */
@@ -73,11 +75,17 @@ export const Fight = defineResource('Fight', {
   until: t.int(), rounds: t.int(), /** Scripts above this many belong to the battle, and hold its clock. */ depth: t.int(), spoken: t.list(t.str()), banner: t.str(), bannerUntil: t.int(),
   fx: t.list(t.struct({ kind: t.str(), x: t.int(), y: t.int(), text: t.str(), tick: t.int(), fromX: t.int(), fromY: t.int() })),
   /** Beats that have happened, and what was in the bag at the start, for another try. */
-  beats: t.list(t.int()), bag: t.list(t.struct({ item: t.str(), n: t.int() })),
+  beats: t.list(t.int()),
+  /** Beats that have been announced, and the turn each happens after. */
+  pending: t.list(t.struct({ beat: t.int(), turn: t.int() })),
+  /** Tiles that have changed since the battle began. */
+  ground: t.list(t.struct({ x: t.int(), y: t.int(), tile: t.str() })), bag: t.list(t.struct({ item: t.str(), n: t.int() })),
   /** Abilities that did something for somebody of ours, counted as practice when the battle ends. */
   practised: t.list(t.struct({ id: t.str(), ability: t.str() })),
   /** What was built up is landing now, out of its owner's turn. */
   landing: t.bool(),
+  /** Whoever has just struck goes back to where they came from. */
+  returning: t.bool(),
   /** Foe turns: what to do once the walk is over. */
   plan: t.maybe(t.struct({ ability: t.str(), x: t.int(), y: t.int() })),
 });

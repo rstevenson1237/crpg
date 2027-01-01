@@ -46,7 +46,7 @@ export function toward(from: Point, to: Point): string {
   return dy < 0 ? 'up' : 'down';
 }
 
-const NOWHERE: TileRecord = { top: '', side: '', height: 0, walk: false, cost: 1, prop: '', water: false };
+const NOWHERE: TileRecord = { top: '', side: '', height: 0, walk: false, cost: 1, prop: '', water: false, becomes: '', pit: false };
 const cache = new WeakMap<object, Map<string, Grid>>();
 
 export function gridOf(content: Content, id: string): Grid {
@@ -56,6 +56,21 @@ export function gridOf(content: Content, id: string): Grid {
   let grid = grids.get(id);
   if (grid === undefined) grids.set(id, (grid = build(content, id)));
   return grid;
+}
+
+export interface Change extends Point { tile: string }
+const altered = new WeakMap<Grid, { key: string; grid: Grid }>();
+
+/** A grid with some tiles turned into others. The same changes give the same grid object, until there are others. */
+export function changedGrid(content: Content, grid: Grid, changes: readonly Change[]): Grid {
+  if (changes.length === 0) return grid;
+  const key = changes.map((c) => `${c.x},${c.y},${c.tile}`).join(), had = altered.get(grid);
+  if (had?.key === key) return had.grid;
+  const tiles = [...grid.tiles];
+  for (const c of changes) tiles[c.y * grid.width + c.x] = c.tile;
+  const out = { ...grid, tiles, ...lookup(content, grid.width, grid.height, tiles, grid.lift) };
+  altered.set(grid, { key, grid: out });
+  return out;
 }
 
 function build(content: Content, id: string): Grid {
@@ -80,6 +95,10 @@ function build(content: Content, id: string): Grid {
     const own = i === 0 ? def.id : `${def.id}#${i + 1}`;
     return { ...p, id: own, key: `${id}/${own}`, def };
   }));
+  return { id, record, width, height, tiles, lift, spots, things, ...lookup(content, width, height, tiles, lift) };
+}
+
+function lookup(content: Content, width: number, height: number, tiles: readonly string[], lift: readonly number[]): Pick<Grid, 'inside' | 'tileId' | 'tile' | 'ground' | 'open'> {
   const inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < width && y < height;
   const tileId = (x: number, y: number): string => (inside(x, y) ? tiles[y * width + x]! : '');
   const tile = (x: number, y: number): TileRecord => {
@@ -87,7 +106,7 @@ function build(content: Content, id: string): Grid {
     return name === '' ? NOWHERE : content.get(TileKind, name);
   };
   return {
-    id, record, width, height, tiles, lift, spots, things, inside, tileId, tile,
+    inside, tileId, tile,
     ground: (x, y) => (inside(x, y) ? lift[y * width + x]! + tile(x, y).height : 0),
     open(x, y) {
       const t = tile(x, y);

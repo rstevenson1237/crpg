@@ -287,6 +287,7 @@ Things, scenes, talk nodes, choices and battle words all hold `do` lines, which 
 | `do "shop" "<shop>"` | Opens a shop. The script goes on when the party leaves it. |
 | `do "train" "<mentor>"` | Opens the lessons somebody gives. The script goes on when the party leaves them. |
 | `do "summon" "<foe>"` | In a battle: a foe marked later=#true arrives. |
+| `do "ground" "<spot>" "<tile>"` | In a battle: every tile of a spot turns into another kind, such as a hole. Whoever stands there is hurt and scrambles clear. |
 | `do "ending" "<ending>"` | Ends the game with an ending. |
 
 Where a line says a number, `n` is it: `do "give" "tonic" n=2`, `do "gold" n=-30`.
@@ -309,6 +310,19 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
   turn order on screen shows where a choice would put its owner.
 - **Building up.** An ability with `build=3` begins now and lands three segments later, on whoever it was aimed at, wherever they have got
   to. A blow on its owner before then spoils it, and it costs no focus. Give it more power than a quick one, since it may come to nothing.
+- **Held ground.** Everybody holds the tile ahead and one at each side, and none behind. A foe's walk ends on the first such tile. From there it
+  may leave freely, or go round one tile a turn. So two fighters with two tiles between them close a passage six tiles wide, for a turn.
+  Somebody stunned, or building up a spell, holds nothing. An ability with `controls="ahead"` or `controls="corners"` holds more for whoever knows it.
+- **High ground.** Each step up adds to the blow and, for anything with `range` above 1, a tile of range, up to two. A height also holds the second
+  tile ahead. Give arenas ledges, steps and narrow places that either side can take. Steps of 1 can be climbed by everybody.
+- **Skills.** `shape="line"` strikes everybody out to `range` in a straight line, and `shape="arc"` the three tiles ahead. `charge=1` runs at
+  a foe (`min-range=2`) with 1 more power for each tile, in place of the move. `returns=#true` walks back after the blow.
+- **Stances** are an `aid` on oneself with a status of `turns=1`. `parry=#true` turns aside the first blow from the front and answers it.
+  `brace=#true` strikes whoever steps onto held ground, and stops a charge. Any status with `guard` makes a plain defensive stance.
+- **Poise.** A foe has `poise`, 1 to 6, shown as pips over it. A blow from the front or a spell takes 1, from the side 2, from behind 3, and a
+  push into something 2 more. A word that answers takes it all. With none left the foe is **open** until its next turn: every blow lands as if from
+  behind, friends beside it join in, it holds no ground, and it loses its spell, its stance and its place in the turn order.
+  Give ordinary foes 1 or 2, guards 3, and only the last of them 5 or 6.
 - Blows from the side do 1.2 times, and from behind 1.5 times, the damage. Higher ground helps. The forecast on screen is exact.
 - An ability's `kind` is `strike` (might against guard), `spell` (wit), `mend` or `aid`. `push` knocks a foe back, into water or
   off a ledge if the arena has them.
@@ -317,10 +331,27 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
 - `gold=5 gold-more=3` gives 5 to 8 gold for winning, and `loot "tonic" n=1 chance=0.3 when="..."` gives an item by its own chance.
 - A `beat` happens once, between turns, when its condition first holds. `later=#true` keeps a foe back until `do "summon"`.
   A beat that summons somebody as the last foe falls keeps the battle going, and a `target` who is still to come has not been beaten.
+- **Warnings.** With `after=6 warn="The graves are opening."` a beat happens six turns after its condition first holds. Until then the warning counts
+  down on screen and the tiles it touches are marked. A turn is one character's turn, so with three on each side six turns is once round. A battle
+  that is won first is over, and nothing comes. To start the count with the battle, use `when="turn>=0"`.
+- **Rising foes.** A foe with `later=#true rises=#true` comes up out of its spot, unless one of the party is standing there: that keeps it down for good.
+- **Ground that gives way.** A tile with `becomes="hole"`, such as `cracked`, holds for one crossing and then falls in. Whoever ends a turn on it, or is
+  pushed onto it, falls for `pit-fall` damage and climbs out beside it. `do "ground" "floor" "hole"` changes every tile of a spot at once. Leave a way round:
+  `npm run lint:game` says when a battle could end with the two sides cut off.
+
+```kdl
+battle "yard" name="The Graves Open" map="yard" goal="Defeat every foe" {
+    foe "a" "skeleton" "north"
+    foe "b" "skeleton" "grave-1" later=#true rises=#true
+    foe "c" "skeleton" "grave-2" later=#true rises=#true
+    beat "turn>=0" after=6 warn="The graves are opening." { do "summon" "b"; do "summon" "c" }
+    beat "hp:a<50" after=4 warn="The floor is cracking." { do "ground" "floor" "hole" }
+}
+```
 - `lose="<scene>"` makes a defeat part of the story: that scene runs, and the script that started the battle stops there.
   Without it the player may try again, rested and with the bag as it was.
 - What a side blow, a drop, a push into water or a friend's help is worth is in the `rules` record, `content/world/rules.kdl`.
-- Try your numbers without playing. `npm run balance -- <battle> 24 my-game` fights one battle with every party that could turn up by
+- Try your numbers without playing. `npm run balance -- <battle> 24 my-game` fights one battle three ways (as a novice, plainly and cleverly) with every party that could turn up by
   then: once with what they start in, and once with the best that can be had before it. A real party is somewhere between.
 - `npm run playtest -- my-game` plays the whole game many times over with no plan, and shows how hard each battle was for the parties that
   really came to it. It also says where a play got stuck: see [Playing it](PLANNING-A-GAME.md#playing-it).

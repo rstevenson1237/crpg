@@ -25,6 +25,7 @@ texture "roof-slate" "shingle" "roof-2" "stone-dark"
 texture "plaster" "plaster" "plaster"
 texture "water" "water" "water" "water-2"
 texture "carpet" "carpet" "cloth-red" "gold"
+texture "cracked" "cracked" "stone-dark" "stone"
 texture "void" "flat" "#07070d"
 
 tile "grass" top="grass" side="earth"
@@ -41,6 +42,9 @@ tile "flagstone-dark" top="flagstone-dark" side="ashlar-dark"
 tile "planks" top="planks" side="timber"
 tile "boardwalk" top="planks-old" side="timber"
 tile "carpet" top="carpet" side="ashlar"
+// Ground that gives way in a battle: cross it and it is gone.
+tile "cracked" top="cracked" side="ashlar-dark" becomes="hole"
+tile "hole" top="void" side="ashlar-dark" height=-1 walk=#false pit=#true
 tile "water" top="water" side="water" walk=#false water=#true
 
 // Built things. `height` is in steps of half a metre.

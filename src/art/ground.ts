@@ -80,6 +80,12 @@ function dab(t: Texture, x: number, y: number): Dab {
       const lit = corner ? -1 : b.v === 1 ? 1 : b.v === bh! - 1 && big ? -1 : b.u === 1 && big ? 1 : 0;
       return { lum: shade(2 + lit + (lit === 0 ? strewn(x, y, CHIPS, 16, 8, big ? 0.16 : 0.07, 14) : 0)), second: t.accent !== '' && b.id > (big ? 0.88 : 0.95), half: lit === 0 && b.id < 0.4 };
     }
+    case 'cracked': {
+      // Veins where two slow noises cross their middles, with a lit edge below each.
+      const vein = (dy: number): boolean => { const m = (s: number, k: number): number => noise((x * s) / W, ((y + dy) * s) / H, k, s); return Math.abs(m(8, 81) - 0.5) < 0.035 || Math.abs(m(12, 82) - 0.5) < 0.03; };
+      if (vein(0)) return { lum: shade(0), second: false };
+      return { lum: shade(2 + (vein(-1) ? 1 : strewn(x, y, CHIPS, 8, 6, 0.4, 83))), second: n(8, 84) > 0.66, half: n(8, 85) < 0.45 };
+    }
     case 'planks': case 'timber': {
       const across = t.pattern === 'planks', a = across ? y : x, b = across ? x : y, size = 8, row = Math.floor(a / size), v = a - row * size, long = across ? 64 : 48;
       const at = b + Math.floor(hash(row, 41) * 64), end = mod(at, long), id = hash(row, Math.floor(mod(at, across ? W : H) / long), 42);

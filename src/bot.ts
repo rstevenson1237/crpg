@@ -5,10 +5,10 @@ import { type Sim } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
 import { BattleKind, ItemKind, STATS } from './sim/kinds.ts';
 import { DIRS, gridOf, pathTo, toward, type Point } from './sim/map.ts';
-import { Act, Ask, Buy, Choose, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train, UseItem } from './sim/state.ts';
+import { Act, Ask, Buy, Choose, contentIn, Converse, Equip, Farewell, Field, Fight, FightAct, FightItem, FightMove, FightRetry, FightSpeak, FightWait, Hold, LeaveShop, modeOf, Script, Search, Story, Talk, Train, type Unit, UseItem } from './sim/state.ts';
 import { asking, canLearnFrom, canWear, choicesNow, holds } from './sim/story.ts';
 import { facingThing, solid, thingsHere, walking } from './sim/field.ts';
-import { bestPlan, currentUnit, distance, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, skillOf } from './sim/fight.ts';
+import { bestPlan, currentUnit, distance, fightGrid, fightStats, forecast, reach, struck, targetsFrom, unitAbilities, whyNot, skillOf } from './sim/fight.ts';
 
 /** The bot cannot get to something, which may only mean not yet. */
 export class NoWay extends Error {}
@@ -28,6 +28,8 @@ export class Bot {
   words: string[] = [];
   /** False plays battles without duets, items or words, as somebody new might. */
   clever = true;
+  /** Plays battles like somebody new to them: walks up to the nearest foe by the shortest way and uses the first attack on the list. */
+  novice = false;
   constructor(sim: Sim) { this.sim = sim; }
   get world() { return this.sim.world; }
   get mode() { return modeOf(this.world); }
@@ -166,6 +168,19 @@ export class Bot {
     if (f.id !== id) { record.hp = record.hp.length > 0 ? record.hp : []; }
   }
 
+  /** What somebody new to battles would do: mend whoever is badly hurt, or else hit the nearest foe from the nearest tile. */
+  #simplest(u: Unit): ReturnType<typeof bestPlan> {
+    const world = this.world, f = world.resource(Fight), ways = reach(world, u).sort((a, b) => a.cost - b.cost), can = unitAbilities(world, u).filter((id) => whyNot(world, u, id) === '' && skillOf(world, u, id).partner === null);
+    const hurt = f.units.find((o) => !o.foe && !o.down && o.hp < fightStats(world, o).hp * 0.4);
+    const foes = f.units.filter((o) => o.foe && !o.down).sort((a, b) => distance(u, a) - distance(u, b));
+    for (const [kinds, who] of [[['mend'], hurt === undefined ? [] : [hurt]], [['strike', 'spell'], foes]] as const) for (const t of who) for (const to of ways) for (const id of can) {
+      const a = skillOf(world, u, id);
+      if (!(kinds as readonly string[]).includes(a.kind) || (a.charge > 0 && to.from !== undefined) || !targetsFrom(world, u, id, to).some((p) => p.x === t.x && p.y === t.y)) continue;
+      return { to, ability: id, x: t.x, y: t.y, score: 0 };
+    }
+    return bestPlan(world, u);
+  }
+
   #turn(): void {
     const world = this.world, f = world.resource(Fight), u = currentUnit(world)!, content = contentIn(world);
     const wait = (): void => { for (let i = 0; i < 2000 && (f.phase === 'moving' || f.phase === 'acting' || this.mode === 'line' || this.mode === 'script'); i++) { if (this.mode === 'line') this.#act(); else this.#tick(); } };
@@ -187,14 +202,14 @@ export class Bot {
       }
     }
     if (mine() && !u.acted) {
-      const plan = bestPlan(world, u);
+      const plan = this.novice ? this.#simplest(u) : bestPlan(world, u);
       if (plan !== undefined && !u.moved && (plan.to.x !== u.x || plan.to.y !== u.y)) { this.sim.send(FightMove, { x: plan.to.x, y: plan.to.y }); this.#tick(); wait(); }
       if (plan !== undefined && plan.ability !== '' && mine()) { this.sim.send(FightAct, { ability: plan.ability, x: plan.x, y: plan.y }); this.#tick(); wait(); }
     }
-    if (mine() && !u.moved && u.acted) {
+    if (mine() && !u.moved && u.acted && !this.novice) {
       // Then steps away, or closer, by what the character is for.
       const foes = f.units.filter((o) => o.foe && !o.down), ranged = unitAbilities(world, u).some((a) => { const x = skillOf(world, u, a); return x.kind === 'spell' && x.range > 2; });
-      const at = reach(world, u).map((r) => ({ r, d: Math.min(...foes.map((o) => distance(r, o))) })).sort((a, b) => (ranged ? b.d - a.d : a.d - b.d))[0];
+      const at = reach(world, u).filter((r) => fightGrid(world).tile(r.x, r.y).becomes === '').map((r) => ({ r, d: Math.min(...foes.map((o) => distance(r, o))) })).sort((a, b) => (ranged ? b.d - a.d : a.d - b.d))[0];
       if (at !== undefined && ranged && at.d <= 5) { this.sim.send(FightMove, { x: at.r.x, y: at.r.y }); this.#tick(); wait(); }
     }
     if (mine()) {

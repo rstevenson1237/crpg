@@ -68,16 +68,29 @@ function paint(kind: string, f: number): Pix {
   return p;
 }
 
+/** A foe's poise, as a row of pips 5 wide. Gold all round when there is none left and the foe is open. */
+export function pipsImage(left: number, most: number): Image {
+  const out = image(most * 6 + 1, 6);
+  for (let i = 0; i < most; i++) for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) {
+    const edge = x === 0 || x === 6 || y === 0 || y === 5, c = edge ? [10, 10, 18] : left === 0 ? [255, 190, 60] : i < left ? [214, 226, 240] : [64, 64, 84];
+    if (left === 0 && !edge && x > 1 && x < 5 && y > 1 && y < 4) out.data.set([60, 36, 10, 255], (y * out.width + i * 6 + x) * 4);
+    else out.data.set([...c, 255], (y * out.width + i * 6 + x) * 4);
+  }
+  return out;
+}
+
 /** Marks laid over a tile, 32 by 24: where one can go, what will be hit, and the cursor. */
-export function markImage(kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast', pal: Palette): Image {
+export function markImage(kind: 'move' | 'range' | 'hit' | 'help' | 'cursor' | 'here' | 'cast' | 'held' | 'danger' | 'hold' | 'soon', pal: Palette): Image {
   const w = 32, h = 24, out = image(w, h);
-  const c = pal.color({ move: 'cloth-blue', range: 'cloth-red', hit: 'cloth-red', help: 'cloth-green', cursor: 'lamp', here: 'cloth-white', cast: 'bell' }[kind]);
+  const c = pal.color({ move: 'cloth-blue', range: 'cloth-red', hit: 'cloth-red', help: 'cloth-green', cursor: 'lamp', here: 'cloth-white', cast: 'bell', held: 'lamp', danger: 'cloth-red', hold: 'cloth-white', soon: 'lamp' }[kind]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const e = Math.min(x, y, w - 1 - x, h - 1 - y);
     let a = 0, lift = 1;
     if (kind === 'cursor') { const corner = Math.min(x, w - 1 - x) < 9 && Math.min(y, h - 1 - y) < 7; a = corner && e < 2 ? 255 : 0; }
+    // A broken edge and a cross, which show over any other mark.
+    else if (kind === 'soon') a = (e < 2 && (x + y) % 8 < 5) || (e > 3 && Math.min(Math.abs(x * 0.75 - y), Math.abs((w - 1 - x) * 0.75 - y)) < 1.3) ? 235 : 0;
     else if (kind === 'here') a = e === 1 ? 200 : 0;
-    else { a = e === 0 ? 0 : e === 1 ? 235 : kind === 'range' || kind === 'cast' ? 62 : (x + y) % 4 < 2 ? 165 : 110; lift = e === 1 ? 1.5 : 1; }
+    else { a = e === 0 ? 0 : e === 1 ? 235 : kind === 'range' || kind === 'cast' || kind === 'danger' || kind === 'hold' ? 62 : (x + y) % 4 < 2 ? 165 : 110; lift = e === 1 ? 1.5 : 1; }
     out.data.set([Math.min(255, c[0] * lift), Math.min(255, c[1] * lift), Math.min(255, c[2] * lift), a], (y * w + x) * 4);
   }
   return out;
