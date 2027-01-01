@@ -61,6 +61,10 @@ const unit = t.struct({
   id: t.str(), character: t.str(), foe: t.bool(), hp: t.int(), focus: t.int(), ct: t.int(),
   ...walker, path: t.list(t.int()), moved: t.bool(), acted: t.bool(), backX: t.int(), backY: t.int(),
   statuses: t.list(t.struct({ id: t.str(), turns: t.int() })), down: t.bool(), poseUntil: t.int(), pose: t.str(),
+  /** Segments this turn has taken so far, which say how soon the next one comes. */
+  spent: t.int(),
+  /** What it is building up, and at whom (`on`, a unit's id) or where. A blow before it lands spoils it. */
+  cast: t.maybe(t.struct({ ability: t.str(), x: t.int(), y: t.int(), on: t.str() })),
 });
 export type Unit = DataOf<{ u: typeof unit }>['u'];
 
@@ -72,6 +76,8 @@ export const Fight = defineResource('Fight', {
   beats: t.list(t.int()), bag: t.list(t.struct({ item: t.str(), n: t.int() })),
   /** Abilities that did something for somebody of ours, counted as practice when the battle ends. */
   practised: t.list(t.struct({ id: t.str(), ability: t.str() })),
+  /** What was built up is landing now, out of its owner's turn. */
+  landing: t.bool(),
   /** Foe turns: what to do once the walk is over. */
   plan: t.maybe(t.struct({ ability: t.str(), x: t.int(), y: t.int() })),
 });

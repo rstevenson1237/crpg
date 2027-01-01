@@ -214,6 +214,10 @@ export const AbilityKind = defineKind('ability', {
   name: t.str(), about: t.str(), kind: t.oneOf('strike', 'spell', 'mend', 'aid'), power: t.int(0), range: t.int(1), minRange: t.int(1),
   /** Tiles around the target that are hit as well. */
   area: t.int(0), cost: t.int(0), climb: t.int(2), status: t.maybe(t.ref('status')), chance: t.num(1), push: t.int(0),
+  /** How many segments it takes: the next turn comes that much later. A dagger is 3, a sword 5, a great blow 8. */
+  time: t.int(5),
+  /** Segments it builds up for before it lands. A blow on whoever is building it spoils it, and it costs no focus then. */
+  build: t.int(0),
   /** A duet: needs this companion within 2 tiles, with at least this bond. */
   partner: t.maybe(t.ref('character')), bond: t.int(1),
   fx: t.oneOf('slash', 'fire', 'light', 'water', 'arrow', 'shade', 'ward', 'smash'), cue: t.ref('cue'),
@@ -338,8 +342,9 @@ export const RulesKind = defineKind('rules', {
   duetReach: t.int(2), throwReach: t.int(2),
   /** Being pushed: against something, into water, and off a drop of `fallFrom` steps or more, for each step. */
   pushWall: t.int(3), pushWater: t.int(8), fallFrom: t.int(2), pushFall: t.int(3),
-  /** How ready somebody is again, out of 100, after doing only one thing with a turn, or nothing. */
-  readyOne: t.int(15), readyNone: t.int(30),
+  /** Segments a turn takes: some before anybody is ready again, some for each point of ground walked (rounded up), and some for what was
+   *  done. Nobody is ready sooner than `leastTime`. `usualTime` is what the turn order guesses for somebody who has yet to choose. */
+  restTime: t.int(3), walkTime: t.num(0.5), itemTime: t.int(4), wordTime: t.int(5), leastTime: t.int(6), usualTime: t.int(5),
   focusBack: t.int(1),
   /** The share of an item's price a shop gives for it. */
   sellShare: t.num(0.5),

@@ -1,5 +1,5 @@
-// Battles on a grid. Everyone's clock fills by their speed; whoever reaches 100 first takes a turn: a move, an action
-// and a word, in any order. Height, facing and friends close by decide how hard a blow lands.
+// Battles on a grid. Everyone's clock fills by their speed; whoever reaches 100 first takes a turn: a move and an action,
+// in any order. Each takes segments, ten to a full clock, so quick blows come round sooner. Big spells build up before they land. Height, facing and friends close by decide how hard a blow lands.
 
 import { type World } from 'display-engine/core';
 import { type Content } from 'display-engine/content';
@@ -10,6 +10,8 @@ import { abilitiesOf, abilityOf, campaignOf, carried, carry, closeTalk, cue, hol
 
 const STEP = 10;
 export const ACT_TICKS = 46;
+/** What a full clock holds, and how much of it a segment is. */
+const FULL = 100, SEGMENT = 10;
 
 export type Ability = ReturnType<typeof abilityOf>;
 /** An ability as this unit has it: better for practice, if it is one of the party. */
@@ -39,7 +41,7 @@ export const unitAbilities = (world: World, u: Unit): string[] => abilitiesOf(co
 
 const make = (uid: string, character: string, foe: boolean, at: Point, hp: number, focus: number): Unit => ({
   id: uid, character, foe, hp, focus, ct: 0, x: at.x, y: at.y, fromX: at.x, fromY: at.y, since: -999, facing: foe ? 'down' : 'up', path: [],
-  moved: false, acted: false, backX: at.x, backY: at.y, statuses: [], down: false, poseUntil: 0, pose: '',
+  moved: false, acted: false, backX: at.x, backY: at.y, statuses: [], down: false, poseUntil: 0, pose: '', spent: 0, cast: null,
 });
 
 /** Brings in a foe that was waiting, on its own spot or as near as there is room. */
@@ -77,7 +79,7 @@ export function startFight(world: World, id: string): void {
     const other = units.filter((o) => o.foe !== u.foe).sort((a, c) => distance(u, a) - distance(u, c))[0];
     if (other !== undefined) u.facing = toward(u, other);
   }
-  Object.assign(f, { id, units, turn: -1, phase: 'clock', until: world.tick + 40, rounds: 0, depth: world.resource(Script).stack.length, spoken: [], beats: [], practised: [], bag: world.resource(Story).bag.map((x) => ({ ...x })), fx: [], plan: null, banner: b.name, bannerUntil: world.tick + 110 });
+  Object.assign(f, { id, units, turn: -1, phase: 'clock', until: world.tick + 40, rounds: 0, depth: world.resource(Script).stack.length, spoken: [], beats: [], practised: [], landing: false, bag: world.resource(Story).bag.map((x) => ({ ...x })), fx: [], plan: null, banner: b.name, bannerUntil: world.tick + 110 });
   if (b.before !== '') runScript(world, `scene/${b.before}`);
 }
 
@@ -115,7 +117,7 @@ function endFight(world: World, won: boolean, again = false): void {
     closeTalk(world);
     runScript(world, `scene/${content.get(BattleKind, id).lose}`);
   }
-  Object.assign(f, { id: '', units: [], turn: -1, phase: 'clock', fx: [], plan: null, banner: '' });
+  Object.assign(f, { id: '', units: [], turn: -1, phase: 'clock', fx: [], plan: null, landing: false, banner: '' });
   world.resource(Field).heldDir = '';
 }
 
@@ -178,7 +180,7 @@ export function moveUnit(world: World, x: number, y: number): void {
 }
 
 function begin(world: World, u: Unit, to: Reach): void {
-  Object.assign(u, { backX: u.x, backY: u.y, path: wayTo(to), moved: true });
+  Object.assign(u, { backX: u.x, backY: u.y, path: wayTo(to), moved: true, spent: u.spent + walkTime(world, to.cost) });
   world.resource(Fight).phase = 'moving';
 }
 
@@ -186,7 +188,7 @@ function begin(world: World, u: Unit, to: Reach): void {
 export function moveBack(world: World): void {
   const f = world.resource(Fight), u = currentUnit(world);
   if (f.phase !== 'command' || u === undefined || !u.moved || u.acted) return;
-  Object.assign(u, { x: u.backX, y: u.backY, fromX: u.backX, fromY: u.backY, since: -999, moved: false });
+  Object.assign(u, { x: u.backX, y: u.backY, fromX: u.backX, fromY: u.backY, since: -999, moved: false, spent: 0 });
 }
 
 // --- Acting ---------------------------------------------------------------------------------------------------------
@@ -265,7 +267,7 @@ function bondBetween(world: World, u: Unit, h: Unit): number {
 export function helperFor(world: World, u: Unit, target: Unit): Unit | undefined {
   if (u.foe) return undefined;
   const need = rulesOf(contentIn(world)).assistBond;
-  return world.resource(Fight).units.find((h) => !h.foe && !h.down && h !== u && distance(h, target) === 1 && bondBetween(world, u, h) >= need);
+  return world.resource(Fight).units.find((h) => !h.foe && !h.down && h.cast === null && h !== u && distance(h, target) === 1 && bondBetween(world, u, h) >= need);
 }
 
 export function fx(world: World, kind: string, at: Point, text = '', from: Point = at): void {
@@ -275,6 +277,7 @@ export function fx(world: World, kind: string, at: Point, text = '', from: Point
 
 function hurt(world: World, t: Unit, amount: number): void {
   t.hp = Math.max(0, t.hp - amount);
+  if (amount > 0) spoil(world, t);
   Object.assign(t, { pose: 'hurt', poseUntil: world.tick + 26 });
   fx(world, 'number', t, String(amount));
   if (t.hp > 0) return;
@@ -284,23 +287,53 @@ function hurt(world: World, t: Unit, amount: number): void {
   cue(world, t.foe ? 'fall' : 'ally-fall');
 }
 
+/** Ends what somebody was building up. It has cost them no focus. */
+function spoil(world: World, t: Unit): void {
+  if (t.cast === null) return;
+  t.cast = null;
+  fx(world, 'spoiled', t);
+}
+
 export function addStatus(world: World, t: Unit, id: string): void {
   if (t.down) return;
-  const turns = contentIn(world).get(StatusKind, id).turns;
+  const { turns, stun } = contentIn(world).get(StatusKind, id);
+  if (stun) spoil(world, t);
   const has = t.statuses.find((s) => s.id === id);
   if (has !== undefined) has.turns = turns; else t.statuses.push({ id, turns });
   fx(world, 'status', t, id);
 }
 
 export function act(world: World, u: Unit, id: string, x: number, y: number): boolean {
-  const content = contentIn(world), f = world.resource(Fight);
+  const f = world.resource(Fight);
   if (u.acted || !unitAbilities(world, u).includes(id) || whyNot(world, u, id) !== '') return false;
   const a = skillOf(world, u, id);
   if (!targetsFrom(world, u, id).some((p) => p.x === x && p.y === y)) return false;
-  const hit = struck(world, u, id, x, y);
-  if (hit.length === 0) return false;
-  u.focus -= a.cost;
+  if (struck(world, u, id, x, y).length === 0) return false;
   u.acted = true;
+  if (a.build === 0) { u.spent += a.time; land(world, u, id, x, y); return true; }
+  // It begins now and lands later, and whoever builds it stands still until then.
+  u.moved = true;
+  u.cast = { ability: id, x, y, on: unitAt(world, x, y)?.id ?? '' };
+  if (x !== u.x || y !== u.y) u.facing = toward(u, { x, y });
+  Object.assign(f, { phase: 'acting', until: world.tick + ACT_TICKS, banner: a.name, bannerUntil: world.tick + 50 });
+  fx(world, 'cast', u);
+  cue(world, 'ward');
+  return true;
+}
+
+/** What was built up lands: on whoever it was meant for, wherever they have got to, or on the ground it was meant for. */
+function landCast(world: World, u: Unit, cast: NonNullable<Unit['cast']>): void {
+  const f = world.resource(Fight), on = f.units.find((t) => t.id === cast.on) ?? cast;
+  u.cast = null;
+  Object.assign(f, { turn: f.units.indexOf(u), landing: true });
+  u.spent = skillOf(world, u, cast.ability).time;
+  land(world, u, cast.ability, on.x, on.y);
+}
+
+function land(world: World, u: Unit, id: string, x: number, y: number): void {
+  const content = contentIn(world), f = world.resource(Fight), a = skillOf(world, u, id), hit = struck(world, u, id, x, y);
+  // With nobody left there, nothing is spent.
+  if (hit.length > 0) u.focus -= a.cost;
   if (x !== u.x || y !== u.y) u.facing = toward(u, { x, y });
   Object.assign(u, { pose: 'attack', poseUntil: world.tick + 28 });
   f.phase = 'acting';
@@ -332,7 +365,6 @@ export function act(world: World, u: Unit, id: string, x: number, y: number): bo
     if (a.push > 0 && !t.down && !isBig(content, t)) shove(world, t, toward(u, t), a.push);
   }
   if (worked && !u.foe) f.practised.push({ id: u.character, ability: id });
-  return true;
 }
 
 /** Where a push would take somebody, how it would end, and the harm it would do. */
@@ -376,6 +408,7 @@ export function throwItem(world: World, u: Unit, item: string, x: number, y: num
   if (it.focus > 0) { t.focus = Math.min(max.focus, t.focus + it.focus); fx(world, 'ward', t); }
   if (it.cures) t.statuses = t.statuses.filter((s) => contentIn(world).get(StatusKind, s.id).good);
   u.acted = true;
+  u.spent += rulesOf(contentIn(world)).itemTime;
   f.phase = 'acting';
   f.until = world.tick + 36;
   cue(world, 'mend');
@@ -387,6 +420,7 @@ export function speak(world: World, u: Unit, word: string): boolean {
   const content = contentIn(world), f = world.resource(Fight), b = content.get(BattleKind, f.id);
   if (u.acted || !content.has(WordKind, word) || !world.resource(Story).words.includes(word)) return false;
   u.acted = true;
+  u.spent += rulesOf(content).wordTime;
   f.banner = `“${content.get(WordKind, word).name}”`;
   f.bannerUntil = world.tick + 80;
   f.phase = 'acting';
@@ -408,30 +442,46 @@ export function speak(world: World, u: Unit, word: string): boolean {
   return true;
 }
 
+/** Segments it takes to walk ground of this cost. */
+export const walkTime = (world: World, cost: number): number => Math.ceil(cost * rulesOf(contentIn(world)).walkTime);
+
+/** Segments until a unit is next heard from, if its turn ended now: its next turn, or the landing of what it is building up. */
+export function turnTime(world: World, u: Unit, more = 0): number {
+  const rules = rulesOf(contentIn(world));
+  return u.cast !== null ? skillOf(world, u, u.cast.ability).build + u.spent : Math.max(rules.leastTime, rules.restTime + u.spent + more);
+}
+
 export function endTurn(world: World, facing = '', lost = false): void {
   const f = world.resource(Fight), u = currentUnit(world);
   if (u === undefined) return;
   if (facing in DIRS) u.facing = facing;
-  // Somebody who holds back is ready again sooner. A turn lost to a status is lost.
-  const rules = rulesOf(contentIn(world));
-  u.ct = lost || (u.moved && u.acted) ? 0 : u.moved || u.acted ? rules.readyOne : rules.readyNone;
-  Object.assign(u, { moved: false, acted: false });
-  Object.assign(f, { turn: -1, phase: 'clock', until: world.tick + 6, plan: null });
+  // A turn lost to a status is a whole clock lost.
+  u.ct = lost ? 0 : FULL - SEGMENT * turnTime(world, u);
+  Object.assign(u, { moved: false, acted: false, spent: 0 });
+  Object.assign(f, { landing: false, turn: -1, phase: 'clock', until: world.tick + 6, plan: null });
 }
 
-/** The next turns, soonest first, for the turn order strip. */
-export function order(world: World, count = 7): Unit[] {
-  const f = world.resource(Fight);
-  const live = f.units.filter((u) => !u.down).map((u) => ({ u, ct: u.ct, speed: fightStats(world, u).speed }));
-  const out: Unit[] = [];
-  const now = currentUnit(world);
-  if (now !== undefined && !now.down) { out.push(now); const own = live.find((x) => x.u === now); if (own !== undefined) own.ct = 0; }
+export interface Coming { unit: Unit; /** Something built up lands then. It is not a turn. */ cast: boolean }
+
+/** What comes next, soonest first, for the turn order strip. `choice` is what the unit whose turn it is thinks of doing. */
+export function order(world: World, choice: { ability?: string; walk?: number } = {}, count = 7): Coming[] {
+  const f = world.resource(Fight), rules = rulesOf(contentIn(world)), now = currentUnit(world);
+  const live = f.units.filter((u) => !u.down).map((u) => ({ u, ct: u.ct, speed: fightStats(world, u).speed, cast: u.cast?.ability ?? '' }));
+  const out: Coming[] = [];
+  const own = live.find((x) => x.u === now);
+  if (own !== undefined) {
+    out.push({ unit: own.u, cast: f.landing });
+    const a = choice.ability === undefined ? undefined : skillOf(world, own.u, choice.ability), walk = walkTime(world, choice.walk ?? 0);
+    if (a !== undefined && a.build > 0) { own.cast = choice.ability!; own.ct = FULL - SEGMENT * (own.u.spent + a.build); }
+    else own.ct = FULL - SEGMENT * turnTime(world, own.u, walk + (own.u.acted || f.landing ? 0 : a?.time ?? rules.usualTime));
+  }
   while (out.length < count && live.length > 0) {
-    const next = live.reduce((a, b) => ((100 - b.ct) / b.speed < (100 - a.ct) / a.speed ? b : a));
-    const time = Math.max(0, (100 - next.ct) / next.speed);
+    const next = live.reduce((a, b) => ((FULL - b.ct) / b.speed < (FULL - a.ct) / a.speed ? b : a));
+    const time = Math.max(0, (FULL - next.ct) / next.speed);
     for (const x of live) x.ct += time * x.speed;
-    next.ct = 0;
-    out.push(next.u);
+    out.push({ unit: next.u, cast: next.cast !== '' });
+    next.ct = next.cast === '' ? 0 : FULL - SEGMENT * Math.max(rules.leastTime, rules.restTime + skillOf(world, next.u, next.cast).time);
+    next.cast = '';
   }
   return out;
 }
@@ -442,7 +492,7 @@ interface Plan { to: Reach; ability: string; x: number; y: number; score: number
 
 /** Picks the best thing to do from everywhere the unit can reach. */
 export function bestPlan(world: World, u: Unit): Plan | undefined {
-  const content = contentIn(world), f = world.resource(Fight);
+  const content = contentIn(world), f = world.resource(Fight), rules = rulesOf(content);
   let best: Plan | undefined;
   const tiles = reach(world, u);
   const others = f.units.filter((o) => !o.down && o.foe !== u.foe);
@@ -462,6 +512,8 @@ export function bestPlan(world: World, u: Unit): Plan | undefined {
           else score += Math.min(c.amount, t.hp) * c.chance + (c.falls ? 14 : 0) + c.pushHurt * c.chance + (a.status !== null && !t.statuses.some((s) => s.id === a.status) ? 4 : 0);
         }
         if (score <= 0) continue;
+        // What takes long has to be worth it, and what builds up may be spoiled.
+        score *= (rules.restTime + rules.usualTime) / (rules.restTime + a.time + a.build) * (a.build > 0 ? 0.85 : 1);
         // Reach is safety; walking far for nothing is not.
         score += (a.range > 1 ? near * 0.4 : 0) - to.cost * 0.15 - a.cost * 0.2;
         if (best === undefined || score > best.score) best = { to, ability: id, x: p.x, y: p.y, score };
@@ -563,11 +615,11 @@ export function fightTick(world: World): void {
     case 'clock': {
       if (now < f.until || settled(world) || beat(world)) return;
       const live = f.units.filter((x) => !x.down).map((x) => ({ x, speed: fightStats(world, x).speed }));
-      const next = live.reduce((a, b) => ((100 - b.x.ct) / b.speed < (100 - a.x.ct) / a.speed ? b : a));
-      const ticks = Math.max(0, Math.ceil((100 - next.x.ct) / next.speed));
+      const next = live.reduce((a, b) => ((FULL - b.x.ct) / b.speed < (FULL - a.x.ct) / a.speed ? b : a));
+      const ticks = Math.max(0, Math.ceil((FULL - next.x.ct) / next.speed));
       for (const l of live) l.x.ct += ticks * l.speed;
-      next.x.ct = 100;
-      beginTurn(world, next.x);
+      next.x.ct = FULL;
+      if (next.x.cast !== null) landCast(world, next.x, next.x.cast); else beginTurn(world, next.x);
       return;
     }
     case 'thinking': {
@@ -597,7 +649,7 @@ export function fightTick(world: World): void {
       if (settled(world)) return;
       if (u === undefined) { f.phase = 'clock'; return; }
       // Somebody of ours still has a way to face to choose.
-      if (u.down || u.foe) endTurn(world); else f.phase = 'command';
+      if (u.down || u.foe || f.landing) endTurn(world); else f.phase = 'command';
       return;
     case 'won': if (now >= f.until) endFight(world, true); return;
     case 'lost': if (now >= f.until && contentIn(world).get(BattleKind, f.id).lose !== '') endFight(world, false); return;

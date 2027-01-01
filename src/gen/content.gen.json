@@ -6,6 +6,7 @@
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -20,12 +21,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 4
       },
       "cold-fire": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 1,
@@ -40,12 +43,14 @@
         "practice": [],
         "push": 0,
         "range": 3,
-        "status": null
+        "status": null,
+        "time": 5
       },
       "cut": {
         "about": "A plain, honest blow.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -60,12 +65,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 5
       },
       "cutpurse-feint": {
         "about": "With Tobin. While they watch the shield, he is behind them. Stops a foe cold.",
         "area": 0,
         "bond": 2,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 3,
@@ -80,12 +87,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": "staggered"
+        "status": "staggered",
+        "time": 7
       },
       "drag-under": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 3,
@@ -100,12 +109,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": "slowed"
+        "status": "slowed",
+        "time": 6
       },
       "ember": {
         "about": "A thrown coal of light. Never misses.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 2,
@@ -120,12 +131,14 @@
         "practice": [],
         "push": 0,
         "range": 4,
-        "status": null
+        "status": null,
+        "time": 4
       },
       "flare": {
         "about": "Bursts on every foe near the target.",
         "area": 1,
         "bond": 1,
+        "build": 3,
         "chance": 1,
         "climb": 9,
         "cost": 4,
@@ -136,16 +149,18 @@
         "minRange": 1,
         "name": "Flare",
         "partner": null,
-        "power": 1,
+        "power": 4,
         "practice": [],
         "push": 0,
         "range": 4,
-        "status": null
+        "status": null,
+        "time": 3
       },
       "flarewall": {
         "about": "With Pell. Ines raises the shield; Pell sets the air behind it alight. Burns all it touches.",
         "area": 1,
         "bond": 2,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 3,
@@ -160,12 +175,14 @@
         "practice": [],
         "push": 0,
         "range": 2,
-        "status": "burning"
+        "status": "burning",
+        "time": 7
       },
       "grasp": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -180,12 +197,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 5
       },
       "hamstring": {
         "about": "A light cut that leaves a foe slow.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 2,
@@ -200,12 +219,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": "slowed"
+        "status": "slowed",
+        "time": 4
       },
       "handbell": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 2,
         "chance": 1,
         "climb": 9,
         "cost": 2,
@@ -216,16 +237,18 @@
         "minRange": 1,
         "name": "Handbell",
         "partner": null,
-        "power": 1,
+        "power": 2,
         "practice": [],
         "push": 0,
         "range": 3,
-        "status": "hollow"
+        "status": "hollow",
+        "time": 3
       },
       "hold-the-line": {
         "about": "You, and friends beside you, take less from every blow.",
         "area": 1,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 2,
@@ -240,12 +263,14 @@
         "practice": [],
         "push": 0,
         "range": 0,
-        "status": "guarded"
+        "status": "guarded",
+        "time": 4
       },
       "knife": {
         "about": "Fast, and much worse from behind.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -256,16 +281,18 @@
         "minRange": 1,
         "name": "Knife",
         "partner": null,
-        "power": 4,
+        "power": 3,
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 3
       },
       "lamplight": {
         "about": "Friends near the target strike harder.",
         "area": 1,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 2,
@@ -280,12 +307,14 @@
         "practice": [],
         "push": 0,
         "range": 3,
-        "status": "kindled"
+        "status": "kindled",
+        "time": 4
       },
       "latch": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 3,
@@ -300,12 +329,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": "bleeding"
+        "status": "bleeding",
+        "time": 5
       },
       "mace": {
         "about": "Blessed iron.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -316,16 +347,18 @@
         "minRange": 1,
         "name": "Mace",
         "partner": null,
-        "power": 4,
+        "power": 5,
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 6
       },
       "mend": {
         "about": "Restores a friend within three tiles.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 3,
@@ -340,12 +373,14 @@
         "practice": [],
         "push": 0,
         "range": 3,
-        "status": null
+        "status": null,
+        "time": 5
       },
       "pincer": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -356,16 +391,18 @@
         "minRange": 1,
         "name": "Pincer",
         "partner": null,
-        "power": 5,
+        "power": 6,
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 7
       },
       "rope-lash": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 0,
@@ -380,12 +417,14 @@
         "practice": [],
         "push": 0,
         "range": 2,
-        "status": null
+        "status": null,
+        "time": 6
       },
       "scuttle": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 3,
@@ -400,12 +439,14 @@
         "practice": [],
         "push": 1,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 6
       },
       "shield-bash": {
         "about": "Knocks a foe back a tile. Into water, off ledges, away from Pell. Water hurts most.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 1,
@@ -420,12 +461,14 @@
         "practice": [],
         "push": 1,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 5
       },
       "staff-rap": {
         "about": "Undignified, but free.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 0,
@@ -440,12 +483,14 @@
         "practice": [],
         "push": 0,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 4
       },
       "thrown-knife": {
         "about": "Reaches three tiles. Tobin always gets it back.",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 6,
         "cost": 1,
@@ -460,12 +505,14 @@
         "practice": [],
         "push": 0,
         "range": 3,
-        "status": null
+        "status": null,
+        "time": 3
       },
       "toll": {
         "about": "",
         "area": 1,
         "bond": 1,
+        "build": 4,
         "chance": 1,
         "climb": 9,
         "cost": 4,
@@ -476,16 +523,18 @@
         "minRange": 1,
         "name": "The Ninth Toll",
         "partner": null,
-        "power": 4,
+        "power": 7,
         "practice": [],
         "push": 0,
         "range": 4,
-        "status": "hollow"
+        "status": "hollow",
+        "time": 3
       },
       "undertow": {
         "about": "",
         "area": 0,
         "bond": 1,
+        "build": 0,
         "chance": 1,
         "climb": 9,
         "cost": 2,
@@ -500,12 +549,14 @@
         "practice": [],
         "push": 2,
         "range": 1,
-        "status": null
+        "status": null,
+        "time": 6
       },
       "vigil": {
         "about": "With Oda. Nobody else is lost tonight. Heals every friend nearby.",
         "area": 3,
         "bond": 2,
+        "build": 0,
         "chance": 1,
         "climb": 2,
         "cost": 3,
@@ -520,7 +571,8 @@
         "practice": [],
         "push": 0,
         "range": 0,
-        "status": null
+        "status": null,
+        "time": 7
       }
     },
     "action": {
@@ -6663,12 +6715,13 @@
         "frontChance": 0.88,
         "heightBlow": 0.1,
         "heightMost": 0.3,
+        "itemTime": 4,
+        "leastTime": 6,
         "noticeRange": 3,
         "pushFall": 3,
         "pushWall": 3,
         "pushWater": 8,
-        "readyNone": 30,
-        "readyOne": 15,
+        "restTime": 3,
         "searchMinutes": 10,
         "searchRange": 1,
         "sellShare": 0.5,
@@ -6676,7 +6729,10 @@
         "sideChance": 0.95,
         "speedChance": 0.01,
         "standingPrice": 0.2,
-        "throwReach": 2
+        "throwReach": 2,
+        "usualTime": 5,
+        "walkTime": 0.5,
+        "wordTime": 5
       }
     },
     "scene": {
@@ -13169,6 +13225,9 @@
       "fight-assist": "{name} joins in, +{n}",
       "fight-back": "Back",
       "fight-behind": "from behind",
+      "fight-builds": "Builds up for {build}, and a blow before then spoils it",
+      "fight-cast": "Gathering...",
+      "fight-casting": "Building up {name}",
       "fight-chance": "{n}%",
       "fight-damage": "{n} damage",
       "fight-face": "Choose which way to face",
@@ -13176,6 +13235,7 @@
       "fight-focus": "Needs {n} focus",
       "fight-front": "from the front",
       "fight-heals": "heals {n}",
+      "fight-heavy": "Heavy: takes {n}",
       "fight-high": "high ground",
       "fight-item": "Item",
       "fight-load": "Load last save",
@@ -13194,9 +13254,13 @@
       "fight-push-fall": "over the edge, +{n}",
       "fight-push-wall": "into a wall, +{n}",
       "fight-push-water": "into the water, +{n}",
+      "fight-quick": "Quick: takes {n}",
       "fight-retry": "Try again",
       "fight-side": "from the side",
       "fight-speak": "Speak a word",
+      "fight-spoiled": "Spoiled!",
+      "fight-spoils": "spoils {name}",
+      "fight-steady": "Takes {n}",
       "fight-undo": "Undo move",
       "fight-wait": "End turn",
       "fight-won": "Victory",

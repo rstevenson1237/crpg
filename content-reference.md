@@ -907,6 +907,8 @@ Written `ability "<id>"`.
 | `status` | the id of a status or #null | #null | config | property |
 | `chance` | a number | 1 | config | property |
 | `push` | a whole number | 0 | config | property |
+| `time` | a whole number | 5 | config | property |
+| `build` | a whole number | 0 | config | property |
 | `partner` | the id of a character or #null | #null | config | property |
 | `bond` | a whole number | 1 | config | property |
 | `fx` | one of "slash", "fire", "light", "water", "arrow", "shade", "ward", "smash" | "slash" | config | property |
@@ -1085,8 +1087,12 @@ Written `rules "<id>"`.
 | `push-water` | a whole number | 8 | config | property |
 | `fall-from` | a whole number | 2 | config | property |
 | `push-fall` | a whole number | 3 | config | property |
-| `ready-one` | a whole number | 15 | config | property |
-| `ready-none` | a whole number | 30 | config | property |
+| `rest-time` | a whole number | 3 | config | property |
+| `walk-time` | a number | 0.5 | config | property |
+| `item-time` | a whole number | 4 | config | property |
+| `word-time` | a whole number | 5 | config | property |
+| `least-time` | a whole number | 6 | config | property |
+| `usual-time` | a whole number | 5 | config | property |
 | `focus-back` | a whole number | 1 | config | property |
 | `sell-share` | a number | 0.5 | config | property |
 | `standing-price` | a number | 0.2 | config | property |

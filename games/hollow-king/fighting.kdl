@@ -4,11 +4,11 @@
 ability "slash" name="Slash" about="A good, plain swing." kind="strike" power=4 cue="blade" fx="slash" { practice 12 power=1; practice 30 power=1 }
 ability "shield-bash" icon="shield" name="Shield Bash" about="Knocks a foe back a tile, off a ledge or into whatever is there." kind="strike" power=2 cost=1 push=1 cue="smash" fx="smash"
 ability "second-wind" name="Second Wind" about="Grit your teeth. Restores some of your own health." kind="mend" power=7 range=0 min-range=0 cost=3 cue="mend" fx="light"
-ability "guard-stance" name="Guard Stance" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" cue="ward" fx="ward"
-ability "mace" name="Mace" about="Blessed iron. Bones do not like it." kind="strike" power=4 cue="smash" fx="smash" { practice 12 power=1 }
+ability "guard-stance" name="Guard Stance" about="You, and friends beside you, take less from every blow." kind="aid" range=0 min-range=0 area=1 cost=2 status="guarded" time=4 cue="ward" fx="ward"
+ability "mace" name="Mace" about="Blessed iron. Bones do not like it." kind="strike" power=5 time=6 cue="smash" fx="smash" { practice 12 power=1 }
 ability "heal" name="Heal" about="Restores a friend within three tiles." kind="mend" power=7 range=3 min-range=0 cost=3 climb=9 cue="mend" fx="light" { practice 10 power=1; practice 25 cost=-1 }
-ability "holy-light" name="Holy Light" about="Dawn, in the palm of a hand. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 cue="fire" fx="light" { practice 12 power=1 }
-ability "dawn-strike" name="Dawn Strike" about="With Maren. She lights the blade, and Cass brings it down." kind="strike" power=9 cost=3 partner="maren" bond=2 status="burning" cue="duet" fx="light"
+ability "holy-light" name="Holy Light" about="Dawn, in the palm of a hand. Never misses." kind="spell" power=3 range=4 cost=2 climb=9 time=4 cue="fire" fx="light" { practice 12 power=1 }
+ability "dawn-strike" name="Dawn Strike" about="With Maren. She lights the blade, and Cass brings it down." kind="strike" power=9 cost=3 partner="maren" bond=2 status="burning" time=7 cue="duet" fx="light"
 
 // Act 2's battles and fighters are stand-ins: plain numbers, to be tuned when the combat system is settled.
 ability "hammer" name="Hammer" about="The end of most arguments." kind="strike" power=5 cue="smash" fx="smash" { practice 12 power=1 }
@@ -19,11 +19,11 @@ ability "smoke" icon="flame" name="Smoke Bomb" about="Blinds whoever is standing
 
 // --- What faces them
 ability "rusty-blade" name="Rusty Blade" about="" kind="strike" power=3 cue="blade" fx="slash"
-ability "bone-arrow" name="Bone Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 cue="blade" fx="arrow"
-ability "crush" name="Crushing Blow" about="" kind="strike" power=4 cost=2 push=1 cue="smash" fx="smash"
-ability "maul" name="Maul" about="" kind="strike" power=3 cue="bite" fx="slash"
-ability "soul-bolt" name="Soul Bolt" about="" kind="spell" power=2 range=4 climb=9 cue="toll" fx="shade"
-ability "grave-chill" name="Grave Chill" about="" kind="spell" power=1 range=3 area=1 cost=4 climb=9 status="chilled" cue="toll" fx="shade"
+ability "bone-arrow" name="Bone Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 time=5 cue="blade" fx="arrow"
+ability "crush" name="Crushing Blow" about="" kind="strike" power=6 cost=2 push=1 time=8 cue="smash" fx="smash"
+ability "maul" name="Maul" about="" kind="strike" power=3 time=3 cue="bite" fx="slash"
+ability "soul-bolt" name="Soul Bolt" about="" kind="spell" power=2 range=4 climb=9 time=4 cue="toll" fx="shade"
+ability "grave-chill" name="Grave Chill" about="" kind="spell" power=4 range=3 area=1 cost=4 climb=9 status="chilled" time=3 build=3 cue="toll" fx="shade"
 
 ability "shiv" name="Shiv" about="" kind="strike" power=3 cue="blade" fx="slash"
 ability "little-arrow" name="Little Arrow" about="" kind="strike" power=2 range=4 min-range=2 climb=6 cue="blade" fx="arrow"

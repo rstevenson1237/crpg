@@ -303,7 +303,12 @@ battle "pond" name="The Millpond" map="pond" goal="Defeat every foe" win="after-
 }
 ```
 
-- Everybody acts in order of speed: move, then one action, then choose which way to face.
+- On a turn somebody may move and do one thing, in any order, and then choose which way to face.
+- **Time.** There are no rounds. A turn takes segments, and the next one comes sooner after a short turn: some to rest, one for every two
+  tiles walked, and the ability's `time`. A dagger is 3, a sword 5 (the default) and a great blow 8. Speed is how fast segments go by. The
+  turn order on screen shows where a choice would put its owner.
+- **Building up.** An ability with `build=3` begins now and lands three segments later, on whoever it was aimed at, wherever they have got
+  to. A blow on its owner before then spoils it, and it costs no focus. Give it more power than a quick one, since it may come to nothing.
 - Blows from the side do 1.2 times, and from behind 1.5 times, the damage. Higher ground helps. The forecast on screen is exact.
 - An ability's `kind` is `strike` (might against guard), `spell` (wit), `mend` or `aid`. `push` knocks a foe back, into water or
   off a ledge if the arena has them.

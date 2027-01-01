@@ -53,6 +53,7 @@
 .rpg .order span { width: calc(var(--u) * 22); height: calc(var(--u) * 22); overflow: hidden; background: color-mix(in srgb, var(--panel) 85%, #6cd078); border: var(--u) solid #6cd078; outline: var(--u) solid var(--line); }
 .rpg .order span.foe { border-color: #e0584c; background: color-mix(in srgb, var(--panel) 80%, #e0584c); }
 .rpg .order span:first-child { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+.rpg .order span.cast { border-style: dashed; filter: brightness(1.3) saturate(1.4); }
 .rpg .order img { width: calc(var(--u) * 36); margin: calc(var(--u) * -8) 0 0 calc(var(--u) * -7); }
 .rpg .order span:first-child img { margin: calc(var(--u) * -5) 0 0 calc(var(--u) * -4); }
 .rpg .order img.beast { margin-top: calc(var(--u) * -8); }
